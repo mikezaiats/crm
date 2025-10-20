@@ -1,0 +1,19 @@
+
+@font-face {
+    font-family: 'montserrat';
+    font-style: normal;
+    font-weight: 400;
+    src: local('Aleo'),
+    url(../../fonts/vn-aleo-400.ttf) format('ttf'),
+    url(../../fonts/vn-aleo-400.otf) format("opentype");
+}
+@font-face {
+    font-family: 'svn-aleo';
+    font-style: normal;
+    font-weight: 700;
+    src: local('Aleo'),
+        url(../../fonts/vn-aleo-700.ttf) format('ttf');
+}
+body, .wiswig-responsive *, h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, p, li, .MsoNormal *{
+    font-family: 'svn-aleo' !important;
+}

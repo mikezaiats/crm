@@ -1,0 +1,188 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Mail\MembersStorePromotionAccount;
+use App\Models\MtAccount;
+use App\Models\MtGroup;
+use App\Models\Order;
+use App\Models\OrderType;
+use App\Models\Promotion;
+use App\Models\UserPromotion;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use App\Helpers\PlatformConfigurationsHelper;
+
+class UserPromotionController extends Controller
+{
+    public function promotions()
+    {
+        return view('templates.crm.members.promotions');
+    }
+
+    public function index()
+    {
+        $promotions = Promotion::getAvailablePromotionsPerApp();
+
+        $enrolled_promotions = UserPromotion::query()
+            ->where('application_id', auth()->user()->application_id)
+            ->whereHas('promotion', function ($query) {
+                $query->whereRaw('NOT JSON_CONTAINS(filters, \'{"allow_multiple_enrollments": "1"}\')');
+            })
+            ->pluck('promotion_id')
+            ->toArray();
+
+        return view('templates.crm.members.user-promotions', compact('promotions', 'enrolled_promotions'));
+    }
+
+    public function getGroups(Request $request)
+    {
+        $promotion = Promotion::query()->where('id', $request->get('promotion'))->first();
+        $platform = $request->get('platform');
+
+        if ($promotion) {
+            $groups = MtGroup::query()
+                ->where('trading_platform_id', $platform)
+                ->whereIn('id', $promotion->mt_groups)
+                ->pluck('display_name', 'id');
+
+            return response()->json([
+                'success' => true,
+                'groups' => $groups,
+            ]);
+        }
+    }
+
+    public function enrollPromotion(Request $request, $id)
+    {
+        $user = auth()->user();
+
+        $request->validate([
+            'mt_group_id' => 'required',
+            'platform_id' => 'required',
+            'terms_conditions' => 'required|accepted',
+        ]);
+
+        // check if user can get this promotion
+        $promotion = Promotion::getAvailablePromotionsPerApp(promotion_id:$id);
+        if (!$promotion) {
+            $request->session()->flash('status', __('content.enroll_failed_contact_cs'));
+
+            return;
+        }
+
+        // check if user is already enrolled in this promotion
+        if (empty($promotion->filters['allow_multiple_enrollments']) || $promotion->filters['allow_multiple_enrollments'] != '1') {
+            $enrolled_promotion = UserPromotion::query()
+                ->where('application_id', $user->application_id)
+                ->where('promotion_id', $id)
+                ->exists();
+
+            if ($enrolled_promotion) {
+                $request->session()->flash('status', __('content.enroll_failed_contact_cs'));
+
+                return;
+            }
+        }
+
+        // check if user can be able to open a trading account
+        if ($user->cannot('auth-open-trading-account')) {
+            $request->session()->flash('status', __('content.eligible_enroll_promotion_message', [
+                'link' => route('create-ticket')
+            ]));
+
+            return;
+        } else {
+            $realAccountsCount = MtAccount::query()
+                ->activeAccount()
+                ->where('application_id', $user->application_id)
+                ->whereHas('mtGroup', function ($g) {
+                    $g->where('account_type', 'real');
+                })
+                ->count();
+
+            $mtAccountsLimited = (isset($promotion->filters['mt_account_limit']) && $promotion->filters['mt_account_limit']) == '1' ;
+
+            if ($mtAccountsLimited && $realAccountsCount >= MtAccount::MAX_NUM_ACCOUNTS) {
+                // check if the user reached the limit of real accounts
+                $request->session()->flash('status', __('content.enroll_failed_contact_cs'));
+
+                return;
+            } else {
+                $group = MtGroup::query()
+                    ->where('id', $request->mt_group_id)->with([
+                        'affiliateWebsite:id,name',
+                        'tradingPlatform:id,name',
+                        'tradingServer.configs'
+                    ])
+                    ->first();
+
+                # add a new account
+                $mt_account = MtAccount::createUserMtAccount($user, $group, restrict_agent_group: true);
+                $mt_account = json_decode((string) $mt_account, true);
+
+                if ($mt_account && $mt_account['status'] == 'success') {
+                    $mt_account_no = $mt_account['data']['login'];
+                    $master_password = $mt_account['data']['master_password'];
+                    $inv_password = $mt_account['data']['inv_password'];
+
+                    MtAccount::insertNewMtAccount($group->account_type, [
+                        'login' => $mt_account_no,
+                        'application_id' => $user->application_id,
+                        'mt_group_id' => $request->mt_group_id,
+                        'send_reports' => 1,
+                    ]);
+
+                    try {
+                        // get server name
+                        $server_name = null;
+                        $trading_platform_config = PlatformConfigurationsHelper::getConfigByMtGroup($group, $group->affiliateWebsite->name ?? null);
+                        if (array_key_exists('SERVER_NAME', $trading_platform_config)) {
+                            $server_name = $trading_platform_config['SERVER_NAME'];
+                        }
+
+                        Mail::to($user->email)
+                        ->locale(locale())
+                        ->bcc('info@ingotbrokers.com')
+                        ->send(new MembersStorePromotionAccount($user, [
+                            'login' => $mt_account_no,
+                            'password' => $master_password,
+                            'inv_password' => $inv_password,
+                            'server_name' => $server_name,
+                            'mt_group_name' => $group->display_name,
+                            'platform_name' => $group->tradingPlatform->name,
+                            'promotion' => $promotion,
+                        ]));
+                    } catch (Exception $exception) {
+                    }
+
+                    # add an approved order
+                    Order::query()->create([
+                        'user_id' => $user->id,
+                        'application_id' => $user->application_id,
+                        'order_type_id' => OrderType::query()->where('key', 'enroll_promotion')->value('id'),
+                        'role_id' => $user->role->id,
+                        'executed_by' => $user->id,
+                        'status' => Order::STATUS_APPROVED,
+                        'ip_address' => ip_address(),
+                    ]);
+
+                    # add to user promotion table
+                    UserPromotion::query()->create([
+                        'promotion_id' => $id,
+                        'application_id' => $user->application_id,
+                        'mt_group_id' => $request->mt_group_id,
+                    ]);
+
+                    $request->session()->flash('success', trans('content.successfully_enrolled_promotion'));
+                } else {
+                    $request->session()->flash('status', __('content.enroll_failed_contact_cs'));
+
+                    return;
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,191 @@
+@extends('templates.crm.layout')
+@section('content')
+
+    <section>
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title">{{__('content.create_slider')}}</h4>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-body">
+                            <form class="form-horizontal" action="{{ route('sliders.store') }}" method="POST" method="POST" enctype='multipart/form-data'>
+                                {{ csrf_field() }}
+
+                                <div class="form-body">
+                                    <div class="form-group row {{ $errors->has('title') ? ' has-error' : '' }}">
+                                        <label class="col-md-3 label-control" for="title">{{__('content.title')}}</label>
+                                        <div class="col-md-9">
+                                            <input type="text" id="title" name="title" value="{{ old('title')}}" class="form-control">
+                                            @if ($errors->has('title'))
+                                                <span class="help-block">
+                                                    <strong>{{ $errors->first('title') }}</strong>
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row {{ $errors->has('description') ? ' has-error' : '' }}">
+                                        <label class="col-md-3 label-control" for="description">{{__('content.description')}}</label>
+                                        <div class="col-md-9">
+                                            <input type="text" id="description" name="description" value="{{ old('description')}}" class="form-control">
+                                            @if ($errors->has('description'))
+                                                <span class="help-block">
+                                                    <strong>{{ $errors->first('description') }}</strong>
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row {{ $errors->has('attachment') ? ' has-error' : '' }}">
+                                        <label class="col-md-3 label-control" for="attachment">{{__('content.attachment')}}</label>
+                                        <div class="col-md-9">
+                                            <div class="custom-file">
+                                                <input type="file" id="attachment" name="attachment" value="{{ old('attachment')}}" class="custom-file-input">
+                                                <label class="custom-file-label" for="attachment">{{ __('content.choose_file') }}</label>
+                                            </div>
+                                            @if ($errors->has('attachment'))
+                                                <span class="help-block">
+                                                    <strong>{{ $errors->first('attachment') }}</strong>
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row {{ $errors->has('link') ? ' has-error' : '' }}">
+                                        <label class="col-md-3 label-control" for="website_affiliate _id">{{__('content.link')}}</label>
+                                        <div class="col-md-9">
+                                            <input type="text" id="link" name="link" value="{{ old('link')}}" class="form-control">
+                                            @if ($errors->has('link'))
+                                                <span class="help-block">
+                                                    <strong>{{ $errors->first('link') }}</strong>
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row {{ $errors->has('allow_reg_buttons') ? ' has-error' : '' }}">
+                                        <label class="col-md-3 label-control" for="allow_reg_buttons">{{__('content.allow_registration_buttons')}}</label>
+                                        <div class="col-md-9">
+                                            <div class="custom-control custom-radio">
+                                                <input @if ((old('allow_reg_buttons') && old('allow_reg_buttons') == '0') || !old('allow_reg_buttons')) checked @endif value="0" type="radio" class="custom-control-input" id="all_reg_0" name="allow_reg_buttons">
+                                                <label class="custom-control-label" for="all_reg_0">{{__('content.no')}}</label>
+                                            </div>
+                                            <div class="custom-control custom-radio">
+                                                <input @if (old('allow_reg_buttons') && old('allow_reg_buttons') == '1') checked @endif value="1" type="radio" class="custom-control-input" id="all_reg_1" name="allow_reg_buttons">
+                                                <label class="custom-control-label" for="all_reg_1">{{__('content.yes')}}</label>
+                                            </div>
+                                            @if ($errors->has('allow_reg_buttons'))
+                                                <span class="help-block">
+                                                    <strong>{{ $errors->first('allow_reg_buttons') }}</strong>
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row {{ $errors->has('alignment') ? ' has-error' : '' }}">
+                                        <label class="col-md-3 label-control" for="alignment">{{__('content.alignment')}}</label>
+                                        <div class="col-md-9">
+                                            <div class="custom-control custom-radio">
+                                                <input @if ((old('alignment') && old('alignment') == 'start') || !old('alignment'))  checked @endif value="start" type="radio" class="custom-control-input" id="alignment_left" name="alignment">
+                                                <label class="custom-control-label" for="alignment_left">{{__('content.left')}}</label>
+                                            </div>
+                                            <div class="custom-control custom-radio">
+                                                <input @if (old('alignment') && old('alignment') == 'center') checked @endif value="center" type="radio" class="custom-control-input" id="alignment_center" name="alignment">
+                                                <label class="custom-control-label" for="alignment_center">{{__('content.center')}}</label>
+                                            </div>
+                                            <div class="custom-control custom-radio">
+                                                <input @if (old('alignment') && old('alignment') == 'end') checked @endif value="end" type="radio" class="custom-control-input" id="alignment_right" name="alignment">
+                                                <label class="custom-control-label" for="alignment_right">{{__('content.right')}}</label>
+                                            </div>
+                                            @if ($errors->has('alignment'))
+                                            <span class="help-block">
+                                                <strong>{{ $errors->first('alignment') }}</strong>
+                                            </span>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row {{ $errors->has('websites') ? ' has-error' : '' }}">
+                                        <label class="col-md-3 label-control">{{__('content.make_it_visible_in') }} </label>
+                                        <div class="col-md-9">
+                                            @foreach($all_websites as $website)
+                                                <div class="custom-control custom-checkbox">
+                                                    <input name="websites[]" value="{{$website->id}}" type="checkbox" class="custom-control-input" id="websites_{{$website->id}}"
+                                                    @if (old('websites'))
+                                                        @if (in_array($website->id, old('websites')))
+                                                            checked
+                                                        @endif
+                                                    @else
+                                                        checked
+                                                    @endif
+                                                    >
+                                                    <label class="custom-control-label" for="websites_{{$website->id}}">{{$website->site_name}}</label>
+                                                </div>
+                                            @endforeach
+                                            @if ($errors->has('websites'))
+                                                <span class="help-block">
+                                                    <strong>{{ $errors->first('websites') }}</strong>
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row authorized_regions {{ $errors->has('countries') ? ' has-error' : '' }}">
+                                        <label class="col-md-3 label-control">{{__('content.authorized_regions')}}</label>
+                                        <div class="col-md-9">
+                                            <div class="row">
+                                                <div class="col-12">
+                                                    <div class="custom-control custom-checkbox custom-control-inline">
+                                                        <input type="checkbox" class="custom-control-input" id="all_countries" name="countries[]" value="all"
+                                                            @if(old('countries') && in_array('all', old('countries'))) checked @endif>
+                                                        <label class="custom-control-label" for="all_countries">{{ __('content.all_countries') }}</label>
+                                                    </div>
+                                                    <div class="custom-control custom-checkbox custom-control-inline">
+                                                        <input type="checkbox" class="custom-control-input check_all" id="select_all_country">
+                                                        <label class="custom-control-label" for="select_all_country">{{ __('content.select_all') }}</label>
+                                                    </div>
+                                                </div>
+                                                @foreach($all_countries as $region=>$countries)
+                                                    <div class="col-md-4 col-sm-6 col-xs-12 mt-2 mb-2 all_countries_checkboxes">
+                                                        <h5 class="text-uppercase"><strong>{{$region}}</strong></h5>
+                                                            <div class="custom-control custom-checkbox">
+                                                                <input type="checkbox" class="custom-control-input check_regions" region="{{$region}}" id="select_{{str_replace(' ', '_', $region)}}">
+                                                                <label class="custom-control-label" for="select_{{str_replace(' ', '_', $region)}}">{{__('content.select_all')}}</label>
+                                                            </div>
+                                                        @foreach($countries as $country)
+                                                            <div class="custom-control custom-checkbox">
+                                                                <input type="checkbox" class="custom-control-input all" id="country_ids_{{$country->id}}" name="countries[]"
+                                                                value="{{$country->id}}" region="{{$country->region}}">
+                                                                <label class="custom-control-label" for="country_ids_{{$country->id}}">{{ $country->name }}</label>
+                                                            </div>
+                                                        @endforeach
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                            @if ($errors->has('countries'))
+                                                <span class="help-block">
+                                                    <strong>{{ $errors->first('countries') }}</strong>
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-actions">
+                                    <div class="row">
+                                        <div class="offset-md-3 col-md-2">
+                                            <button type="submit" class="btn btn-md btn-outline-dark btn-loading">{{ __('content.create') }}</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+@endsection

@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Jobs;
+
+use Exception;
+use ReflectionException;
+use Illuminate\Bus\Queueable;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+
+class MailingJob implements ShouldQueue
+{
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
+
+    protected $user;
+
+    protected $lang;
+
+    /**
+     * Create a new job instance.
+     *
+     * @return void
+     */
+    public function __construct(protected $to, protected $mailer, protected $cc = null, protected $bcc = null, protected $locale = null)
+    {
+        $this->user = auth()->user();
+
+        $this->lang = $this->user?->language->abbreviation ?? $locale ?? 'en';
+
+        $this->onQueue(config('queue.connections.database.queue_notify'));
+    }
+
+    /**
+     * Execute the job.
+     *
+     * @return void
+     *
+     * @throws ReflectionException
+     * @throws Exception
+     */
+    public function handle()
+    {
+        $recipients = array_filter(array_unique((array) $this->to));
+
+        Mail::to($recipients)
+            ->locale($this->lang)
+            ->cc($this->cc)
+            ->bcc($this->bcc)
+            ->send($this->mailer);
+    }
+}

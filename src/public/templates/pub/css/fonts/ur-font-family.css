@@ -1,0 +1,13 @@
+@font-face {
+    font-family: 'Nafees';
+    font-style: normal;
+    font-weight: 400;
+    src: local('Nafees Naskh v2.01'), url(../../fonts/Nafees.ttf);
+}
+
+body,
+.wiswig-responsive *,
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, p, li,
+.MsoNormal * {
+    font-family: 'Nafees' !important;
+}

@@ -1,0 +1,12 @@
+.cke_vars ul {
+	display: flex;
+	list-style: none;
+}
+
+.cke_var {}
+
+.cke_var a {
+		color: #000;
+		font-family: Arial, sans-serif;
+		font-size: 12px;	
+} 

@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Models\MtAccount;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+
+class UpdateMtAccountInfoJob implements ShouldQueue
+{
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
+
+    protected $data;
+
+    protected $application;
+
+    /**
+     * Create a new job instance.
+     *
+     * @param array $data
+     * @param object $user
+     */
+    public function __construct(array $data, $application)
+    {
+        $this->data = $data;
+
+        $this->application = $application;
+    }
+
+    /**
+     * Execute the job.
+     *
+     * @return void
+     */
+    public function handle()
+    {
+        MtAccount::updateMtAccountInfo($this->data, $this->application);
+    }
+}

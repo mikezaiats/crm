@@ -1,0 +1,11 @@
+<?php
+
+namespace {{ namespace }};
+
+use {{ modelClassImport }};
+use {{ interfaceImport }};
+
+class {{ class }} extends BaseRepository implements {{ interface }}
+{
+    public $modelClass = {{ modelClass }};
+}

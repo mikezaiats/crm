@@ -1,0 +1,87 @@
+@extends('templates.crm.layout')
+@section('content')
+
+    <div class="card">
+        <div class="card-header">
+            <h4 class="card-title">@isset($readonly) {{__('content.show_mt_specs_swaps') }} @else {{__('content.update_mt_specs_swaps') }}  @endisset</h4>
+        </div>
+        <div class="card-content">
+            <div class="card-body">
+                <form class="form-horizontal" action="{{ route('mt-group-spec-swaps.update', $mtGroupSpecSwap->id) }}" method="POST">
+                    <div class="form-body">
+                        {{ csrf_field() }}
+                        {{ method_field('PUT') }}
+
+                        <div class="form-group row {{ $errors->has('mt_group_spec_id') ? ' has-error' : '' }}">
+                            <label class="col-md-3 label-control" for="mt_group_spec_id">{{__('content.mt_group_specification')}}</label>
+                            <div class="col-md-9">
+                                <select id="mt_group_spec_id" name="mt_group_spec_id" class="form-control selectpicker" data-live-search="true" data-live-search-placeholder="{{__('content.mt_group_specification')}}" title="{{__('content.mt_group_specification')}}">
+                                    <option value="">{{ __('content.mt_group_specification') }}</option>
+                                    @foreach($mtGroupSpecs as $spec_id => $spec_name)
+                                        <option value="{{$spec_id}}"
+                                        @if(old('mt_group_spec_id')==$spec_id)
+                                            selected
+                                        @elseif ($mtGroupSpecSwap->mt_group_spec_id == $spec_id)
+                                            selected
+                                        @endif>{{$spec_name}}</option>
+                                    @endforeach
+                                </select>
+                                @if ($errors->has('mt_group_spec_id'))
+                                    <span class="help-block">
+                                        <strong>{{ $errors->first('mt_group_spec_id') }}</strong>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="form-group row {{ $errors->has('symbol') ? ' has-error' : '' }}">
+                            <label class="col-md-3 label-control" for="symbol">{{__('content.symbol')}}</label>
+                            <div class="col-md-9">
+                                <input {{ $readonly ?? '' }} type="text" id="symbol" name="symbol" value="{{ old('symbol') ?? $mtGroupSpecSwap->symbol }}" class="form-control">
+                                @if ($errors->has('symbol'))
+                                    <span class="help-block">
+                                        <strong>{{ $errors->first('symbol') }}</strong>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="form-group row {{ $errors->has('grace_period') ? ' has-error' : '' }}">
+                            <label class="col-md-3 label-control" for="grace_period">{{__('content.grace_period')}}</label>
+                            <div class="col-md-9">
+                                <input type="text" id="grace_period" name="grace_period" value="{{ old('grace_period') ?? $mtGroupSpecSwap->grace_period }}" class="form-control">
+                                @if ($errors->has('grace_period'))
+                                    <span class="help-block">
+                                        <strong>{{ $errors->first('grace_period') }}</strong>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="form-group row {{ $errors->has('storage_fee') ? ' has-error' : '' }}">
+                            <label class="col-md-3 label-control" for="storage_fee">{{__('content.storage_fees')}}</label>
+                            <div class="col-md-9">
+                                <input type="text" id="storage_fee" name="storage_fee" value="{{ old('storage_fees') ?? $mtGroupSpecSwap->storage_fee }}" class="form-control">
+                                @if ($errors->has('storage_fee'))
+                                    <span class="help-block">
+                                        <strong>{{ $errors->first('storage_fee') }}</strong>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                    @if (!$readonly)
+                        <div class="form-actions">
+                            <div class="row">
+                                <div class="offset-md-3 col-md-9">
+                                    <button type="submit" class="btn btn-md btn-outline-dark btn-loading">{{ __('content.update') }}</button>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+                </form>
+            </div>
+        </div>
+    </div>
+
+@endsection
