@@ -15,10 +15,14 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - name: Build the Docker image
-      run: cd src ; docker build . --file Dockerfile --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal:0.1.1
+      run: cd src ; docker build . --file Dockerfile --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal:0.1.1     
     - name: Login to ECR
       run: |
         aws ecr get-login-password --region eu-central-1 | docker login --username AWS --password-stdin 183300739804.dkr.ecr.eu-central-1.amazonaws.com
+    - name: Export AWS credentials
+      run: |
+        export AWS_ACCESS_KEY_ID=${{ secrets.WHOLESALE_DEV_AWS_ACCESS_KEY }}
+        export AWS_SECRET_ACCESS_KEY=${{ secrets.WHOLESALE_DEV_AWS_SECRET_ACCESS_KEY }}         
     - name: push to ECR
       run: docker push 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal:0.1.1
       
