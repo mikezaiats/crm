@@ -37,7 +37,10 @@ COPY --from=vendor-builder --chown=82:82 /var/www/html/vendor ./vendor
 COPY --from=vendor-builder --chown=82:82 /usr/local/bin/composer /usr/local/bin/composer
 
 # copy the rest of the application
-COPY --exclude=./.git --exclude=./.vscode --exclude=./.github --exclude=./Dockerfile --chown=82:82 . .
+#COPY --exclude=./.git --exclude=./.vscode --exclude=./.github --exclude=./Dockerfile --chown=82:82 . .
+
+COPY --chown=82:82 . .
+
 
 # set permissions for Laravel
 RUN mkdir -p storage bootstrap/cache \
@@ -54,3 +57,4 @@ EXPOSE 9000
 
 # # drop to non-root
 USER www-data
+
