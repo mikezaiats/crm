@@ -30,7 +30,7 @@ RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --no-
 # ---------- app final image ----------
 FROM php-base AS app
 WORKDIR /var/www/html
-
+RUN sed -i 's|^listen = .*|listen = /var/run/php/php-fpm.sock|' /usr/local/etc/php-fpm.d/www.conf
 # copy vendor from builder
 COPY --from=vendor-builder --chown=82:82 /var/www/html/vendor ./vendor
 # copy composer binary so we can dump autoload in final image
