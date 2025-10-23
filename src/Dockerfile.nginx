@@ -1,0 +1,5 @@
+# ---------- base with PHP extensions ----------
+FROM nginx:1.28.0-bookworm
+
+
+COPY public  /var/www/ingotbrokers/public
