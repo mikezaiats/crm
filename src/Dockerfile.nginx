@@ -2,5 +2,5 @@
 FROM nginx:1.28.0-bookworm
 
 
-COPY public  /var/www/public
-COPY bootstrap /var/www/
+COPY public  /var/www/html/public
+COPY bootstrap /var/www/html/bootstrap
