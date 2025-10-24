@@ -11,7 +11,7 @@ RUN apk add --no-cache \
     && docker-php-ext-install -j$(nproc) pdo_mysql intl mbstring zip gd opcache bcmath sockets
 
 # working dir + ensure www-data exists with UID/GID 1000
-WORKDIR /var/www/html/ingotbrokers
+WORKDIR /var/www/html/
 # RUN usermod -u 1000 www-data || true && groupmod -g 1000 www-data || true
 
 # ---------- composer builder ----------
@@ -29,11 +29,11 @@ RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --no-
 
 # ---------- app final image ----------
 FROM php-base AS app
-WORKDIR /var/www/html/ingotbrokers
+WORKDIR /var/www/html/
 RUN sed -i 's|^listen = .*|listen = /var/run/php/php-fpm.sock|' /usr/local/etc/php-fpm.d/zz-docker.conf
 RUN echo 'listen.mode = 0666' >> /usr/local/etc/php-fpm.d/zz-docker.conf
 # copy vendor from builder
-COPY --from=vendor-builder --chown=82:82 /var/www/html/ingotbrokers/vendor ./vendor
+COPY --from=vendor-builder --chown=82:82 /var/www/html/vendor ./vendor
 # copy composer binary so we can dump autoload in final image
 COPY --from=vendor-builder --chown=82:82 /usr/local/bin/composer /usr/local/bin/composer
 
