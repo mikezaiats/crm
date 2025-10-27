@@ -1,0 +1,23 @@
+name: Manual Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Image version to deploy (e.g. 1.2.3)"
+        required: true
+
+jobs:
+  build:
+    runs-on: wh-dev-runner
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Deploy version
+        env:
+          VERSION: ${{ github.event.inputs.version }}
+        run: |
+          echo "Deploying version $VERSION ..."
+          # example Helm deployment
