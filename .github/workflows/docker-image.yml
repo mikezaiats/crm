@@ -14,12 +14,21 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      
+    - name: Auto Increment Semver Action
+      uses: MCKanpolat/auto-semver-action@v2
+      id: versioning
+      with:
+        releaseType: patch   # or minor / major
+        incrementPerCommit: true
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+    - name: Show version
+      run: echo "Next version is ${{ steps.versioning.outputs.version }}"        
+    - name: portal image
+      run: cd src ; docker build . --file Dockerfile --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal:${{ steps.versioning.outputs.version }}
 
     - name: portal image
-      run: cd src ; docker build . --file Dockerfile --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal:0.1.1
-
-    - name: portal image
-      run: cd src ; docker build . --file Dockerfile.nginx --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal-nginx:0.1.1
+      run: cd src ; docker build . --file Dockerfile.nginx --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal-nginx:${{ steps.versioning.outputs.version }}
 
     - name: Configure AWS credentials
       uses: aws-actions/configure-aws-credentials@v4
@@ -32,7 +41,7 @@ jobs:
       uses: aws-actions/amazon-ecr-login@v2
 
     - name: push to ECR
-      run: docker push 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal:0.1.1
+      run: docker push 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal:${{ steps.versioning.outputs.version }}
 
     - name: push to ECR
-      run: docker push 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal-nginx:0.1.1    
+      run: docker push 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal-nginx:${{ steps.versioning.outputs.version }}
