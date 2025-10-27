@@ -32,7 +32,7 @@ FROM php-base AS app
 WORKDIR /var/www/html/
 RUN sed -i 's|^listen = .*|listen = /var/run/php/php-fpm.sock|' /usr/local/etc/php-fpm.d/zz-docker.conf
 RUN echo 'listen.mode = 0666' >> /usr/local/etc/php-fpm.d/zz-docker.conf
-# copy vendor from builder
+# copy vendor from builder 1
 COPY --from=vendor-builder --chown=82:82 /var/www/html/vendor ./vendor
 # copy composer binary so we can dump autoload in final image
 COPY --from=vendor-builder --chown=82:82 /usr/local/bin/composer /usr/local/bin/composer
