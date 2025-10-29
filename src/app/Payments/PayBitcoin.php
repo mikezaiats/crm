@@ -12,7 +12,7 @@ class PayBitcoin
             'Session' => 'Session time out',
             'Limit' => 'The deposited amount is less than minimum limit',
             'InvalidTxHash' => 'Transaction ID (TxHash) is invalid',
-            'ExpiredTxHash' => 'Transaction ID (TxHash) is expired',
+            'ExpiredTxHash' => 'The transaction ID (TxHash) has expired',
             'DoubleSpend' => 'Double Spend Transaction',
         ];
 

@@ -79,8 +79,8 @@ button.bg-primary:focus {
 
 .bg-aurora.animate {
     background-size: 300% 300%;
-    animation: gradient 25s ease infinite;
-    -webkit-animation: gradient 25s ease infinite;
+    animation: gradient 40s ease infinite;
+    -webkit-animation: gradient 40s ease infinite;
 }
 
 .bg-aurora {
@@ -88,6 +88,11 @@ button.bg-primary:focus {
     background: linear-gradient(135deg, #512382, #BD1C80, #2e7eb8, #512382);
     color: rgb(var(--v-theme-on-primary)) !important;
     background-size: 300% 300%;
+}
+
+.auth-social-login img {
+    width: 32px;
+    height: 32px;
 }
 
 section.bg-aurora {
@@ -2001,7 +2006,7 @@ table .dataTable input {
 }
 
 .xx-small {
-    font-size: 60%;
+    font-size: 65%;
 }
 
 .card-widget {

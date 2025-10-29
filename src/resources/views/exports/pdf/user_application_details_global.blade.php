@@ -495,7 +495,7 @@
                 <h3>Financial Information</h3>
                 @if (!$app_payment_gateways->isEmpty())
                     <div class="sub-sections">
-                        <h3>Payment Gateways Information</h3>
+                        <h3>Payment Methods Information</h3>
                         @foreach ($app_payment_gateways as $app_payment_gateway)
                             <div class="form">
                                 <div class="form-group">

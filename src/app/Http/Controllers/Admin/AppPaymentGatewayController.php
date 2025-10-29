@@ -80,7 +80,7 @@ class AppPaymentGatewayController extends Controller
                 get_class($this),
                 'index',
                 $request->all(),
-                fileName: 'App Payment Gateways',
+                fileName: 'App Payment Methods',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

@@ -15,7 +15,7 @@ class PayTether
             'Session' => 'Session time out',
             'Limit' => 'The deposited amount is less than minimum limit',
             'InvalidTxHash' => 'Transaction ID (TxHash) is invalid',
-            'ExpiredTxHash' => 'Transaction ID (TxHash) is expired',
+            'ExpiredTxHash' => 'The transaction ID (TxHash) has expired',
             'Amount' => 'The deposited amount is not equal to the requested amount',
         ];
 

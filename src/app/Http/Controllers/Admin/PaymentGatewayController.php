@@ -339,7 +339,7 @@ class PaymentGatewayController extends Controller
         dispatch(new MailingJob(
             array_filter(array_merge($recipients, $managers)),
             new $mailClass($paymentGatewayName, array_filter($regulationEntities))
-        ))->onQueue(config('queue.connections.database.queue_notify'));
+        ));
     }
 
     public function destroy(Request $request, $id)
@@ -427,7 +427,7 @@ class PaymentGatewayController extends Controller
                 get_class($this),
                 'index',
                 $request->all(),
-                fileName: 'Payment Gateways',
+                fileName: 'Payment Methods',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
@@ -453,7 +453,7 @@ class PaymentGatewayController extends Controller
         $selected_mobile_provider = AppPaymentBank::find(request('payment_gateway_id'));
 
         $country = Country::findOrFail($country_id);
-        $mobile_providers = Cellulant::MOBILE_PAYMENT_PROVIDER[$country->country_code];
+        $mobile_providers = Cellulant::MOBILE_PAYMENT_PROVIDER[$country->country_code] ?? [];
 
         return response()->json([
             'mobile_providers' => $mobile_providers,
@@ -484,7 +484,7 @@ class PaymentGatewayController extends Controller
         $paymentGateway = PaymentGateway::query()->where('slug', $paymentSlug)->first();
 
         if (!$paymentGateway) {
-            return response()->json(['error' => 'Payment gateway not found'], 404);
+            return response()->json(['error' => 'Payment method not found'], 404);
         }
 
         $paymentConfig = PaymentGatewayConfig::getPaymentGatewayConfig(

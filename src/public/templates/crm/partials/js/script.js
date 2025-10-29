@@ -3262,6 +3262,29 @@ $("form[id='crypto-deposit'] input[name='amount']").on('keyup change', function 
     }
 });
 
+$("form[id='crypto-deposit'] select[name='cryptocurrency']").on("change", function () {
+    var selectedCrypto = $(this).val();
+
+    if (["erc20/usdt", "usdt_tron"].includes(selectedCrypto)) {
+        $(".disclaimer").show();
+
+        if (selectedCrypto === "erc20/usdt") {
+            $(".disclaimer_usdt_erc").show();
+        } else {
+            $(".disclaimer_usdt_erc").hide();
+        }
+
+        if (selectedCrypto === "usdt_tron") {
+            $(".disclaimer_usdt_trc").show();
+        } else {
+            $(".disclaimer_usdt_trc").hide();
+        }
+
+    } else {
+        $(".disclaimer, .disclaimer_usdt_erc, .disclaimer_usdt_trc").hide();
+    }
+});
+
 $("form[id='zain-cash-iraq-deposit'] input[name='amount']").on('keyup change', function () {
     var base_url = $('meta[name=base-url]').attr("content");
     var _token = $('meta[name="csrf-token"]').attr('content');
@@ -4136,7 +4159,7 @@ $(window).on('load', function () {
         $('.check_verification form select.selectpicker').selectpicker('refresh');
 
         // remove all buttons inside the form
-        $('.check_verification form').find('.btn').remove();
+        $('.check_verification').find('button[wire\\:click="submit"], button[type="submit"]').remove();
     }
 
     $('#withdraw_option').trigger('change')
@@ -4578,7 +4601,7 @@ $("#create-transactions [name=transaction_type]").on('change', function () {
 
                     if (data.mt_rec_accounts && show_rec_accounts) {
                         $('#rec_mt_account').show();
-                        $("#mt_account_id").prepend("<option disabled value=''>Receiver MetaTrader</option>").val('');
+                        $("#mt_account_id").prepend("<option disabled value=''>Receiver Account</option>").val('');
                         $.each(data.mt_rec_accounts, function (account_id, account_number) {
                             $("#mt_account_id").append('<option value=' + account_id + '>' + account_number + '</option>');
                         });

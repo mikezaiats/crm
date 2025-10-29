@@ -289,7 +289,7 @@ class DeusXPayCrypto
             ErrorLog::query()->create([
                 'user_id' => auth()->user()?->id,
                 'application_id' => auth()->user()?->application_id,
-                'table_name' => 'Payment Gateways > DeusXPay Crypto',
+                'table_name' => 'Payment Methods > DeusXPay Crypto',
                 'error' => $e->getMessage(),
                 'ip_address' => ip_address(),
                 'request' => json_encode([

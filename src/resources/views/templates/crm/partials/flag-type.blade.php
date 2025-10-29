@@ -27,7 +27,7 @@
                         <ul class="list-inline mb-05">
                             <li class="text-muted x-small">{{ $record->updated_at ?? $record->created_at }}</li>
                         </ul>
-                        <p class="text-secondary m-0 text-wrap text-break small">
+                        <p class="text-secondary m-0 text-wrap text-break x-small">
                             {{ $record->title }}
                         </p>
                         <p class="text-secondary m-0 text-wrap text-break x-small">

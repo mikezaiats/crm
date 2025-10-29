@@ -4,10 +4,11 @@ namespace App\Http\Middleware;
 
 use App\Models\Language;
 use Closure;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Session;
 
-class SetLocale
+class SetLocaleMiddleware
 {
     /**
      * This function to set the default UI language for the website
@@ -27,13 +28,17 @@ class SetLocale
             $defaultLang = null;
 
             // check if the language set by country
-            $location = location();
+            $location = geo_location();
+            if ($location && isset($location->id)) {
+                $currentSiteId = site_current()?->id ?? null;
+                $geoCacheKey = "lang_country_{$location->id}_site_{$currentSiteId}";
 
-            if (isset($location) && array_key_exists('id', $location)) {
-                $defaultLang = Language::getData(new Language(), [
-                    'where_json_contains' => ['country_ids' => ['all', $location['id']]],
-                    'select_arr' => ['abbreviation'],
-                ])->pluck('abbreviation')->first();
+                $defaultLang = Cache::remember($geoCacheKey, now()->addMonth(), function () use ($location) {
+                    return Language::getData(new Language(), [
+                        'where_json_contains' => ['country_ids' => ['all', $location->id]],
+                        'select_arr' => ['abbreviation'],
+                    ])->value('abbreviation');
+                });
             }
 
             // check if the language set by config

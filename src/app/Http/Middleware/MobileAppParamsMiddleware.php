@@ -7,7 +7,6 @@ use Throwable;
 use Laravel\Passport\Token;
 use Illuminate\Http\Request;
 use Lcobucci\JWT\Configuration;
-use Illuminate\Support\Facades\Log;
 use Lcobucci\JWT\Signer\Rsa\Sha256;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use App\Enums\UserPreferencesKeysEnum;
@@ -101,10 +100,6 @@ class MobileAppParamsMiddleware
 
             return Token::find($tokenId)?->user;
         } catch (Throwable $e) {
-            Log::channel('api')->warning('Invalid token received: ' . $e->getMessage(), [
-                'token' => $token
-            ]);
-
             return;
         }
     }

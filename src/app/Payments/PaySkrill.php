@@ -5,7 +5,7 @@ namespace App\Payments;
 class PaySkrill
 {
     /**
-     * Deposit via Skrill payment gateway.
+     * Deposit via Skrill payment method.
      *
      * @var array
      * array [

@@ -36,7 +36,7 @@
                                 @endif
                             </ul>
 
-                            <p class="text-secondary m-0 text-wrap text-break small">{{ $record->comment }}</p>
+                            <p class="text-secondary m-0 text-wrap text-break x-small">{{ $record->comment }}</p>
 
                             @if ($record->attachment)
                                 @php

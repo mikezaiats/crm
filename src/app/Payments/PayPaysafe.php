@@ -7,7 +7,7 @@ use App\Libraries\PaymentsApi\Paysafe\Paysafe;
 class PayPaysafe
 {
     /**
-     * Deposit via Neteller payment gateway.
+     * Deposit via Neteller payment method.
      *
      * @var array
      * array [

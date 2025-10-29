@@ -35,7 +35,7 @@ class lessThanOrEqualExchange implements Rule
 
         $req_currency = $request->get('req_currency');
         $rec_currency_id = $request->get('rec_currency');
-        $rec_currency = Currency::query()->where('id', $rec_currency_id)->pluck('code')->first();
+        $rec_currency = Currency::query()->where('id', $rec_currency_id)->value('code');
 
         $exchange_rate = 1;
 

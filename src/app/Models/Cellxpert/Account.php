@@ -26,7 +26,8 @@ class Account extends Model
             return;
         }
 
-        $account->loadMissing(['application.mainUser',]);
+        $account->loadMissing(['application.mainUser']);
+
         if ($account->application->mainUser->cannot('access-cellxpert-app')) {
             return;
         }
@@ -45,7 +46,7 @@ class Account extends Model
             return;
         }
 
-        $account->loadMissing(['application.mainUser',]);
+        $account->loadMissing(['application.mainUser']);
         if ($account->application->mainUser->cannot('access-cellxpert-app')) {
             return;
         }

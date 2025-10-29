@@ -7,7 +7,7 @@ use App\Libraries\PaymentsApi\Neteller\RequestPayment;
 class PayNeteller
 {
     /**
-     * Deposit via Neteller payment gateway.
+     * Deposit via Neteller payment method.
      *
      * @var array
      * array [

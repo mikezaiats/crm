@@ -55,7 +55,7 @@ class NotifyAccountManagerForCreation extends Mailable
             unset($object['icon']);
         }
 
-        if ($type == 'Payment Gateways') {
+        if ($type == 'Payment Methods') {
             if (isset($object['countries_withdraw']) && ($object['countries_withdraw'] != 'null')) {
                 $countries_withdraw = [];
                 $countries_withdraw_ids = json_decode($object['countries_withdraw']);

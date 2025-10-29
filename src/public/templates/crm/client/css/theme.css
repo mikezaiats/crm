@@ -1913,7 +1913,7 @@ table .dataTable input {
 }
 
 .xx-small {
-    font-size: 60%;
+    font-size: 65%;
 }
 
 .card-widget {
@@ -6630,7 +6630,7 @@ tr.no-hover:hover {
     border: none;
     outline: none;
     border-radius: 8px;
-    padding: 0.25rem 0.35rem;
+    padding: 0.25rem 0.5rem;
     font-weight: 400;
     font-size: 80%;
     white-space: nowrap;

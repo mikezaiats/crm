@@ -194,7 +194,10 @@
                             <tr>
                                 <th>#</th>
                                 <th>{{ __('content.app_id') }}</th>
+                                <th>{{ __('content.reference_id') }}</th>
                                 <th>{{ __('content.user_name') }}</th>
+                                <th>{{ __('content.country') }}</th>
+                                <th>{{ __('content.entity') }}</th>
                                 <th>{{ __('content.order') }}</th>
                                 <th>{{ __('content.transfer_to') }}</th>
                                 <th>{{ __('content.account_manager') }}</th>
@@ -202,11 +205,11 @@
                                     <th>{{ __('content.execution_time') }}</th>
                                     <th>{{ __('content.within_kpi') }}</th>
                                 @endif
-                                <th>{{ __('content.entity') }}</th>
                                 <th>{{ __('content.executed_by') }}</th>
                                 <th>{{ __('content.executed_at') }}</th>
                                 <th>{{ __('content.created_at') }}</th>
                                 <th>{{ __('content.updated_at') }}</th>
+                                <th>{{ __('content.ip_address') }}</th>
                                 <th>{{ __('content.status') }}</th>
                                 <th>{{ __('content.action') }}</th>
                             </tr>
@@ -221,6 +224,12 @@
                                         <td>{{ $counter++ }}</td>
                                         <td>{{ $order->application->appIdentifierId() ?? '-' }}</td>
                                         <td>
+                                            <a href="{{ route('orders.show', $order->id) }}" target="_blank"
+                                            class="border-dashed">
+                                                {{ $order->id }}
+                                            </a>
+                                        </td>
+                                        <td>
                                             @can('view-manage_application')
                                                 <a target="_blank" class="border-dashed"
                                                     href="{{ route('manage-applications.show', $order->application_id) }}">
@@ -229,6 +238,12 @@
                                                 @can('view-manage_application')
                                                 </a>
                                             @endcan
+                                        </td>
+                                        <td>{{ $order->user->country->name ?? '-' }} </td>
+                                        <td>
+                                            <div class="status badge badge-light-{{ $order->application->affiliateWebsite?->getBadgeClass() ?? 'primary' }}">
+                                                {{ $order->application->getRegulatedEntity() ?? '-' }}
+                                            </div>
                                         </td>
                                         <td>{{ $order->orderType->name ?? '-' }}</td>
                                         <td>{{ $order->role->display_name ?? '-' }}</td>
@@ -245,16 +260,13 @@
                                                 {{ is_null($order->satisfyingKpiCS()) ? '-' : ($order->satisfyingKpiCS() ? __('content.yes') : __('content.no'))  }}
                                             </td>
                                         @endif
-                                        <td>
-                                            <div class="status badge badge-light-{{ $order->application->affiliateWebsite?->getBadgeClass() ?? 'primary' }}">
-                                                {{ $order->application->getRegulatedEntity() ?? '-' }}
-                                            </div>
-                                        </td>
+                                    
 
                                         <td>{{ $order->executed_by ? $order->executedBy?->full_name ?? '-' : '-' }}</td>
                                         <td>{{ $order->executedAt?->created_at ?? '-' }}</td>
                                         <td>{{ $order->created_at ?? '-' }}</td>
                                         <td>{{ $order->updated_at ?? '-' }}</td>
+                                        <td>{{ $order->ip_address ?? '-' }}</td>
                                         <td>
                                             <div class="status badge @if ($order::$statuses[$order->status] == 'pending') badge-outline-warning
                                             @elseif($order::$statuses[$order->status] == 'approved')
@@ -293,7 +305,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="@if($has_cs_role) 15 @else 13 @endif">{{ __('content.no_data_available') }}</td>
+                                    <td colspan="@if($has_cs_role) 18 @else 16 @endif">{{ __('content.no_data_available') }}</td>
                                 </tr>
                             @endif
                         </tbody>

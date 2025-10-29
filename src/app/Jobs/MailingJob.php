@@ -22,6 +22,8 @@ class MailingJob implements ShouldQueue
 
     protected $lang;
 
+    public $tries = 3;
+
     /**
      * Create a new job instance.
      *

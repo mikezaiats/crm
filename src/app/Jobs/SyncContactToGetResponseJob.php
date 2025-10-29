@@ -19,6 +19,8 @@ class SyncContactToGetResponseJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
+    public $tries = 2;
+
     /**
      * Create a new job instance.
      *
@@ -135,7 +137,7 @@ class SyncContactToGetResponseJob implements ShouldQueue
             'id_application' => $user->application_id, // id_application
             'phone' => $valid_phone && $user->phone ? convert_to_e164($user->phone) : null, // phone_number
             'user_country' => $user->country_id ? $user->country->name : null, // country
-            'citizen' => $user->citizenship_id ? $user->userCitizenship?->nationality : null, // citizinship
+            'citizen' => $user->citizenship_id ? $user->userCitizenship?->nationality : null, // citizenship
             'birthdate' => is_valid_date($user->birthdate) ? $user->birthdate : null, // birthdate
             'age' => is_valid_date($user->birthdate) ? now()->diffInYears($user->birthdate) : null, // age
             'gender' => $user->gender_id ? ($user->gender_id == 1 ? 'Male' : 'Female') : null , // gender

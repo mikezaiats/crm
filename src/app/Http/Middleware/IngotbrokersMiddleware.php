@@ -7,7 +7,7 @@ use Closure;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Cache;
 
-class Ingotbrokers
+class IngotbrokersMiddleware
 {
     /**
      * Handle an incoming request.

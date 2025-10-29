@@ -241,18 +241,17 @@ class AuthRegisterCorporateJsc extends CountrySelect2Component
 
         $this->countries_of_registrations = $this->countries;
 
-        $location = location();
-        if ($location && array_key_exists('id', $location)) {
-            $countryId = $location['id'];
-            if (array_key_exists($countryId, $this->countries)) {
+        $location = geo_location();
+        if ($location && isset($location->id)) {
+            $countryId = $location->id;
+
+            if (isset($this->countries[$countryId])) {
                 $this->country = $countryId;
-                $this->post_code = $location['phone_code'];
-                $this->iso_country_code = $location['iso_country_code'];
+                $this->post_code = $location->calling_code ?? null;
+                $this->iso_country_code = $location->country_code ?? null;
             }
 
-            if (in_array($countryId, $this->taxCountries)) {
-                $this->taxApplied = true;
-            }
+            $this->taxApplied = in_array($countryId, $this->taxCountries ?? [], true);
         }
 
         if (!empty($this->currencies) && !empty($this->iso_country_code)) {

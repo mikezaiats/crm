@@ -1547,10 +1547,7 @@ class ApplicationManagementController extends Controller
                     $view_data['referral_links_ib_offers'] = MtGroup::generateAffiliateLinksIbOffers($application);
                 }
 
-                $http = config('app.https_status') ? 'https' : 'http';
-                $source = $application->affiliateWebsite->name ?? request()->getHost();
-                $source = $http . '://' . $source;
-                $view_data['source'] = $source;
+                $view_data['source'] = source_host($application->affiliateWebsite->name ?? request()->getHost());
                 $view_data['timeline'] = $application->timeline();
                 $view_data['comments'] = $application->comments();
                 $view_data['display_summary'] = true;

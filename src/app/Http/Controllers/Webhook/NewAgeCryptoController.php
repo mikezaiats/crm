@@ -23,7 +23,7 @@ class NewAgeCryptoController extends Controller
         if (!$paymentGateway) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Payment gateway not found',
+                'message' => 'Payment method not found',
             ], 400);
         }
 
@@ -49,7 +49,7 @@ class NewAgeCryptoController extends Controller
             || !array_key_exists('DEPOSIT_BASE_URL', $paymentConfig)) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Payment gateway not configured',
+                'message' => 'Payment method not configured',
             ], 400);
         }
 
@@ -140,7 +140,7 @@ class NewAgeCryptoController extends Controller
         if (!$paymentGateway) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Payment gateway not found',
+                'message' => 'Payment method not found',
             ], 400);
         }
 
@@ -166,7 +166,7 @@ class NewAgeCryptoController extends Controller
             || !array_key_exists('WITHDRAWAL_BASE_URL', $paymentConfig)) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Payment gateway not configured',
+                'message' => 'Payment method not configured',
             ], 400);
         }
 

@@ -2,12 +2,11 @@
 @section('content')
 
     @php
-        $time_zone = null;
         $last_ip = $user->application->mainUser->latestLogin?->ip_address;
         if ($last_ip) {
-            $geo_location = LocationHelper::get($last_ip);
-            if ($geo_location && isset($geo_location->time_zone)) {
-                $time_zone = $geo_location->time_zone?->name;
+            $location = geo_location($last_ip);
+            if ($location && isset($location->time_zone)) {
+                $time_zone_name = $location->time_zone?->name;
             }
         }
     @endphp
@@ -17,7 +16,7 @@
             action="{{ route('store-call-request') }}" method="POST">
             <div class="form-body">
                 {{ csrf_field() }}
-                <input type="hidden" id="user_timezone" name="text" value="{{ $time_zone }}" />
+                <input type="hidden" id="user_timezone" name="text" value="{{ $time_zone_name ?? null }}" />
 
                 <div class="form-group row {{ $errors->has('date') ? ' has-error' : '' }} group request_date">
                     <label for="group" class="col-md-3 label-control">{{ __('content.created_at') }}</label>

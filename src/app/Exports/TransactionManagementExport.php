@@ -41,7 +41,7 @@ class TransactionManagementExport implements FromQuery, WithMapping, WithHeading
             'Country',
             'Entity',
             'Transaction Type',
-            'Payment Gateway',
+            'Payment Method',
             'Account Number',
             'Amount',
             'Flag Type',

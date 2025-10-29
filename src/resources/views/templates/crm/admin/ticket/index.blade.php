@@ -241,7 +241,7 @@
                                         <td>{{ $t->firstAgentTicketConversation ? $t->firstAgentTicketConversation->user->getUserHolderName() : '-' }}</td>
                                         <td>{{ $t->latestTicketConversation ? $t->latestTicketConversation->user->getUserHolderName() : '-' }}</td>
                                         <td>{{ trans_choice('content.replies_count', $t->ticket_conversations_count) }}</td>
-                                        <td>{{ trans_choice('content.re_opend_count', $t->openedCount()) }} </td>
+                                        <td>{{ trans_choice('content.re_opened_count', $t->openedCount()) }} </td>
                                         <td>{{ $t->role_display_name }}</td>
                                         <td>{{ $t->created_at }}</td>
                                         <td>{{ $t->updated_at }}</td>

@@ -9,7 +9,6 @@
 			<input type="hidden" name="slug" value="{{ $payment_gateway->slug }}">
             <input type="hidden" name="payment_gateway_id" value="{{ $payment_gateway->id }}">
 
-
 			<div class="form-group row {{ $errors->has('cryptocurrency') ? ' has-error' : '' }}">
 				<label class="col-md-3 label-control" for="cryptocurrency">{{ __('content.cryptocurrency') }}</label>
 				<div class="col-md-9 {{ $errors->has('cryptocurrency') ? ' has-error' : '' }}">
@@ -29,6 +28,21 @@
                             <strong>{{ $errors->first('cryptocurrency') }}</strong>
                         </span>
 					@endif
+				</div>
+			</div>
+
+			<div class="form-group row disclaimer" style="display: none">
+				<label class="col-md-3 label-control"></label>
+				<div class="col-md-9 {{ $errors->has('cryptocurrency') ? ' has-error' : '' }}">
+					<div class="alert alert-secondary alert-icon-left alert-arrow-left alert-dismissible mb-0 small" role="alert">
+						<span class="alert-icon"><b class="las la-exclamation"></b></span>
+						<p class="disclaimer_usdt_erc" style="display: none">
+							{!! __('content.disclaimer_usdt_erc') !!}
+						</p>
+						<p class="disclaimer_usdt_trc" style="display: none">
+							{!! __('content.disclaimer_usdt_trc') !!}
+						</p>
+					</div>
 				</div>
 			</div>
 

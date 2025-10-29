@@ -445,6 +445,7 @@ class UserPolicy
         return $directDepositConfig && $directDepositConfig == 'yes';
     }
 
+    // deposit to metatrader account directly without wallet or app wallet
     public function access_direct_to_metatrader(User $user)
     {
         $affWebsiteName = $user->application->affiliateWebsite->name ?? null;

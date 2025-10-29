@@ -10,10 +10,11 @@ use App\Models\Order;
 use App\Models\OrderType;
 use App\Models\Promotion;
 use App\Models\UserPromotion;
-use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Helpers\PlatformConfigurationsHelper;
+use App\Models\Cellxpert\Account as CellxpertAccount;
+use Throwable;
 
 class UserPromotionController extends Controller
 {
@@ -128,12 +129,14 @@ class UserPromotionController extends Controller
                     $master_password = $mt_account['data']['master_password'];
                     $inv_password = $mt_account['data']['inv_password'];
 
-                    MtAccount::insertNewMtAccount($group->account_type, [
+                    $new_account = MtAccount::insertNewMtAccount($group->account_type, [
                         'login' => $mt_account_no,
                         'application_id' => $user->application_id,
                         'mt_group_id' => $request->mt_group_id,
                         'send_reports' => 1,
                     ]);
+
+                    CellxpertAccount::createMtAccount($new_account);
 
                     try {
                         // get server name
@@ -155,7 +158,7 @@ class UserPromotionController extends Controller
                             'platform_name' => $group->tradingPlatform->name,
                             'promotion' => $promotion,
                         ]));
-                    } catch (Exception $exception) {
+                    } catch (Throwable $exception) {
                     }
 
                     # add an approved order

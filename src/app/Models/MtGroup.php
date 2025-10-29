@@ -276,58 +276,62 @@ class MtGroup extends Model
     {
         $tokens = [];
 
-        if ($application) {
-            # single links based on application id
-            if ($application->referralLinksConfig?->type) {
-                $source = $application->affiliateWebsite->name ?? request()->getHost();
-                $source = config('app.https_status') ? 'https' . '://' . $source : 'http' . '://' . $source;
-                $tokens['link'] = [
-                    'hash' => base64_encode(json_encode(['app_id' => $application->id])),
-                    'source' => $source,
+        if (!$application) {
+            return $tokens;
+        }
+
+        if ($application->cellxpertApplication) {
+            return $tokens;
+        }
+
+        // single links based on application id
+        if ($application->referralLinksConfig?->type) {
+            $source = $application->affiliateWebsite->name ?? request()->getHost();
+            $tokens['link'] = [
+                'hash' => base64_encode(json_encode(['app_id' => $application->id])),
+                'source' => source_host($source),
+            ];
+        } else {
+            // multiple links based on (group id OR shared group id)
+            $agent_account_ids = MtAccount::query()
+                ->whereHas('mtGroup', function ($q) {
+                    $q->where('account_type', 'agent');
+                })
+                ->where('application_id', $application->id)
+                ->pluck('id')
+                ->toArray();
+
+            # multiple links based on (group id OR shared group id)
+            # In case agent registered into new group (owned group)
+            $agent_groups = MtGroup::query()->whereIn('mt_account_id', $agent_account_ids)->where('account_type', 'real')->get();
+            foreach ($agent_groups as $group) {
+                $group_entity = AffiliateWebsite::find($group->affiliate_website_id);
+                $entity_name = $group_entity ? $group_entity->name : $application->affiliateWebsite->name ?? request()->getHost();
+                $tokens[$group->display_name . " ($group->name)"] = [
+                    'hash' => base64_encode(json_encode([
+                        'group_ids' => [$group->id]
+                    ])),
+                    'source' => source_host($entity_name),
                 ];
-            } else {
-                $agent_account_ids = MtAccount::query()
-                    ->whereHas('mtGroup', function ($q) {
-                        $q->where('account_type', 'agent');
-                    })
-                    ->where('application_id', $application->id)
-                    ->pluck('id')
-                    ->toArray();
+            }
 
-                # multiple links based on (group id OR shared group id)
-                # In case agent registered into new group (owned group)
-                $agent_groups = MtGroup::query()->whereIn('mt_account_id', $agent_account_ids)->where('account_type', 'real')->get();
-                foreach ($agent_groups as $group) {
-                    $group_entity = AffiliateWebsite::find($group->affiliate_website_id);
-                    $entity_name = $group_entity ? $group_entity->name : $application->affiliateWebsite->name ?? request()->getHost();
-                    $source = config('app.https_status') ? 'https' . '://' . $entity_name : 'http' . '://' . $entity_name;
-                    $tokens[$group->display_name . " ($group->name)"] = [
-                        'hash' => base64_encode(json_encode([
-                            'group_ids' => [$group->id]
-                        ])),
-                        'source' => $source,
-                    ];
-                }
+            # In case agent registered into shared group
+            $shared_groups = MtGroupShared::query()
+            ->where(function ($g) use ($agent_account_ids, $application) {
+                $g->whereIn('mt_account_id', $agent_account_ids);
+                $g->orWhere('application_id', $application->id);
+            })->with('mtGroup')->get();
 
-                # In case agent registered into shared group
-                $shared_groups = MtGroupShared::query()
-                ->where(function ($g) use ($agent_account_ids, $application) {
-                    $g->whereIn('mt_account_id', $agent_account_ids);
-                    $g->orWhere('application_id', $application->id);
-                })->with('mtGroup')->get();
-
-                foreach ($shared_groups as $shared_group) {
-                    $mt_group = $shared_group->mtGroup;
-                    $group_entity = AffiliateWebsite::find($mt_group->affiliate_website_id);
-                    $entity_name = $group_entity ? $group_entity->name : $application->affiliateWebsite->name ?? request()->getHost();
-                    $source = config('app.https_status') ? 'https' . '://' . $entity_name : 'http' . '://' . $entity_name;
-                    $tokens[$mt_group->display_name . " ($mt_group->name)"] = [
-                        'hash' => base64_encode(json_encode([
-                            'mt_group_shared_id' => $shared_group->id
-                        ])),
-                        'source' => $source,
-                    ];
-                }
+            foreach ($shared_groups as $shared_group) {
+                $mt_group = $shared_group->mtGroup;
+                $group_entity = AffiliateWebsite::find($mt_group->affiliate_website_id);
+                $entity_name = $group_entity ? $group_entity->name : $application->affiliateWebsite->name ?? request()->getHost();
+                $tokens[$mt_group->display_name . " ($mt_group->name)"] = [
+                    'hash' => base64_encode(json_encode([
+                        'mt_group_shared_id' => $shared_group->id
+                    ])),
+                    'source' => source_host($entity_name),
+                ];
             }
         }
 

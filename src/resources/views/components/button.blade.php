@@ -65,4 +65,4 @@
         <span class="c-btn-append-icon"><i class="{{ $appendIcon }}"></i></span>
     @endisset
 
-    </{{ $tag }}>
+</{{ $tag }}>

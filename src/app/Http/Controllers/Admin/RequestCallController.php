@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Helpers\LocationHelper;
 use App\Http\Controllers\Controller;
 use App\Mail\NotifyAccountManagerCallRequest;
 use App\Models\ContactReminder;
@@ -38,9 +37,9 @@ class RequestCallController extends Controller
         $user = auth()->user();
         $last_ip = $user->application->mainUser->latestLogin?->ip_address;
         if ($last_ip) {
-            $geo_location = LocationHelper::get($last_ip);
-            if ($geo_location && isset($geo_location->time_zone)) {
-                $time_zone = $geo_location->time_zone?->name;
+            $location = geo_location($last_ip);
+            if ($location && isset($location->time_zone)) {
+                $time_zone = $location->time_zone->name;
             } else {
                 $time_zone = config('app.timezone');
             }

@@ -28,7 +28,7 @@
                                 && $real->leverage
                                 && $real->mtGroup->allow_change_leverage
                                 && is_array($real->mtGroup->leverages) && count($real->mtGroup->leverages) > 0
-                                && ($real->margin == 0 && $real->balance == $real->equity);
+                                && ($real->margin == 0 && $real->free_margin == $real->equity);
                         @endphp
 
                         <div class="col col-12 col-xl-4 col-lg-6 col-md-6 pb-2">

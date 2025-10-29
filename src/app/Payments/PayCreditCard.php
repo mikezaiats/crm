@@ -5,7 +5,7 @@ namespace App\Payments;
 class PayCreditCard
 {
     /**
-     * Deposit via credit card payment gateway.
+     * Deposit via credit card payment method.
      *
      * @var array
      * array [

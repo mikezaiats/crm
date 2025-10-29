@@ -72,8 +72,7 @@ class IngoteersClubController extends Controller
                     $mt_group = $keyword->mtGroup;
                     $group_entity = AffiliateWebsite::find($mt_group?->affiliate_website_id) ?? site_current();
                     $entity_name = $group_entity ? $group_entity->name : $application->affiliateWebsite->name ?? request()->getHost();
-                    $source = config('app.https_status') ? 'https' . '://' . $entity_name : 'http' . '://' . $entity_name;
-                    $keyword->source = $source;
+                    $keyword->source = source_host($entity_name);
                 }
 
                 return view('templates.crm.members.affiliate-links', compact(

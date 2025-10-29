@@ -357,8 +357,9 @@
                                 <th>#</th>
                                 <th>{{ __('content.app_id') }}</th>
                                 <th>{{ __('content.reference_id') }}</th>
-                                <th>{{ __('content.name') }}</th>
+                                <th>{{ __('content.user_name') }}</th>
                                 <th>{{ __('content.country') }}</th>
+                                <th>{{ __('content.entity') }}</th>
                                 <th>{{ __('content.transaction') }}</th>
                                 <th>{{ __('content.amount') }}</th>
                                 <th>{{ __('content.payment_type') }}</th>
@@ -389,6 +390,7 @@
                                 <th>{{ __('content.created_at') }}</th>
                                 <th>{{ __('content.updated_at') }}</th>
                                 <th>{{ __('content.execution_time') }}</th>
+                                <th>{{ __('content.ip_address') }}</th>
                                 <th>{{ __('content.status') }}</th>
                                 <th>{{ __('content.action') }}</th>
                             </tr>
@@ -416,6 +418,11 @@
                                             @endcan
                                         </td>
                                         <td>{{ $transaction->user->country->name ?? '-' }} </td>
+                                        <td>
+                                            <div class="status badge badge-light-{{ $transaction->application->affiliateWebsite?->getBadgeClass() ?? 'primary' }}">
+                                                {{ $transaction->application->getRegulatedEntity() ?? '-' }}
+                                            </div>
+                                        </td>
                                         <td>{{ $transaction->transactionType->name ?? '-' }}</td>
                                         <td>
                                             @if ($transaction->rec_amount && $transaction->rec_currency)
@@ -490,6 +497,7 @@
                                                 -
                                             @endif
                                         </td>
+                                        <td>{{ $transaction->ip_address ?? '-' }}</td>
                                         <td>
                                             <div
                                                 class="status badge
@@ -547,7 +555,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="@can('is-payment') 19 @else 18 @endif">{{ __('content.no_data_available') }}</td>
+                                    <td colspan="@can('is-payment') 21 @else 20 @endif">{{ __('content.no_data_available') }}</td>
                                 </tr>
                             @endif
                             </tbody>

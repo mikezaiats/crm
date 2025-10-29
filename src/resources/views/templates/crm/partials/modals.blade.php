@@ -71,17 +71,12 @@
                                 </div>
 
                                 @if ($wallet_currencies)
-                                    @php
-                                        $location = location();
-                                        $selected_currency = $location['currency_code'] ?? 'USD';
-                                    @endphp
-
                                     <div class="form-group row">
                                         <label class="col-md-3 display-6 label-control">{{ __('content.account_currency') }}</label>
                                         <div class="col-md-9 col-12">
                                             <select name='wallet_currency' id="wallet_currency" class="form-control selectpicker" data-live-search="true">
                                                 @foreach ($wallet_currencies as $currencyId => $currencyCode)
-                                                    <option data-value="{{ $currencyCode }}" value="{{ $currencyId }}" @if ($currencyCode === $selected_currency) selected @endif>
+                                                    <option data-value="{{ $currencyCode }}" value="{{ $currencyId }}">
                                                         {{ $currencyCode }}
                                                     </option>
                                                 @endforeach

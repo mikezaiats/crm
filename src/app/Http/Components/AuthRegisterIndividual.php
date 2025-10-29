@@ -252,12 +252,13 @@ class AuthRegisterIndividual extends CountrySelect2Component
         $this->citizenships = resolve(CountryRepositoryInterface::class)->getAllActiveCitizenshipsPluckNameAndId();
 
         $countryId = null;
-        $location = location();
-        if ($location && array_key_exists('id', $location)) {
-            $countryId = $location['id'];
-            if (array_key_exists($countryId, $this->countries)) {
+        $location = geo_location();
+        if ($location && isset($location->id)) {
+            $countryId = $location->id;
+
+            if (isset($this->countries[$countryId])) {
                 $this->country = $countryId;
-                $this->post_code = $location['phone_code'];
+                $this->post_code = $location->calling_code ?? null;
             }
         }
 

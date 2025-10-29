@@ -1,10 +1,11 @@
 <?php
 
-use App\Http\Controllers\Api\IngotApiController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\TwoFactorController;
-
 use App\Http\Controllers\Admin\DepositsAndWithdrawalsSummaryController;
+use App\Http\Controllers\Admin\MarketAnalysisController;
+use App\Http\Controllers\Api\IngotApiController;
+
+use App\Http\Controllers\Auth\TwoFactorController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -42,7 +43,6 @@ Route::group([
         Route::get('get-affiliate-website', 'IngotApiController@getAffiliateWebsite')->name('api.get-affiliate-website');
         Route::get('detect-referral-source', 'IngotApiController@detectReferralSource')->name('api.detect-referral-source');
         Route::get('get-product-category-examples', 'IngotApiController@getProductCategoryExamples')->name('api.get-product-category-examples');
-        Route::get('get-location', 'IngotApiController@getLocation')->name('api.get-location');
         Route::get('get-affiliate-website', 'IngotApiController@getAffiliateWebsite')->name('api.get-affiliate-website');
         Route::get('get-affiliate-config', 'IngotApiController@getAffiliateConfig')->name('api.get-affiliate-config');
         Route::get('get-affiliate-translatable-config', 'IngotApiController@getAffiliateTranslatableConfig')->name('api.get-affiliate-translatable-config');
@@ -315,4 +315,5 @@ Route::group(['middleware' => 'auth'], function () {
 
     Route::post('/expo-dubai/skip', [IngotApiController::class, 'skipExpoDubai'])->name('expo-dubai-skip');
     Route::post('/expo-dubai/close', [IngotApiController::class, 'closeExpoDubai'])->name('expo-dubai-close');
+    Route::get('/generate-trading-central-url', [MarketAnalysisController::class, 'generateTradingCentralToken']);
 });

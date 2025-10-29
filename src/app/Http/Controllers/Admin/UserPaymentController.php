@@ -232,7 +232,7 @@ class UserPaymentController extends Controller
 
             $slug = $validated['slug'];
 
-            # payment gateway config
+            # payment method config
             $payment_config = PaymentGatewayConfig::getPaymentGatewayConfig($slug, affiliateName: $user->application->getLeadSource());
 
             if (!$payment_config
@@ -248,7 +248,7 @@ class UserPaymentController extends Controller
             $amount = floatval($validated['amount']);
             $cryptocurrency = $request->cryptocurrency;
             $currency = $validated['currency'];
-            $pay_currency = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency = Currency::query()->where('id', $currency)->value('code');
 
             $rec_mt_account_id = $validated['mt_account'] ?? null;
             $fund_token = generate_unique_token();
@@ -324,7 +324,7 @@ class UserPaymentController extends Controller
 
             $slug = $validated['slug'];
 
-            # payment gateway config
+            # payment method config
             $payment_config = PaymentGatewayConfig::getPaymentGatewayConfig($slug, affiliateName: $user->application->getLeadSource());
 
             if (!$payment_config
@@ -340,7 +340,7 @@ class UserPaymentController extends Controller
             $amount = floatval($validated['amount']);
             $cryptocurrency = $validated['cryptocurrency'];
             $currency = $validated['currency'];
-            $pay_currency = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency = Currency::query()->where('id', $currency)->value('code');
 
             $rec_mt_account_id = $validated['mt_account'] ?? null;
             $fund_token = generate_unique_token();
@@ -668,7 +668,7 @@ class UserPaymentController extends Controller
 
             $amount = floatval($validated['amount']);
             $currency = $validated['currency'];
-            $pay_currency = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency = Currency::query()->where('id', $currency)->value('code');
             $fund_token = generate_unique_token();
             $transactionId = uniqid(random_int(0, getrandmax()), true);
             $uniqu_id = time();
@@ -974,7 +974,7 @@ class UserPaymentController extends Controller
             # get payment specifications
             $slug = $validated['slug'];
 
-            # payment gateway config
+            # payment method config
             $payment_config = PaymentGatewayConfig::getPaymentGatewayConfig($slug, affiliateName: $user->application->getLeadSource());
 
             if (!$payment_config
@@ -989,7 +989,7 @@ class UserPaymentController extends Controller
 
             $amount = floatval($validated['amount']);
             $currency = $validated['currency'];
-            $pay_currency = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency = Currency::query()->where('id', $currency)->value('code');
 
             $fund_token = md5($user->id . time());
             $transactionId = uniqid(rand(), true);
@@ -1119,7 +1119,7 @@ class UserPaymentController extends Controller
             $amount = floatval($validated['amount']);
             $currency = $validated['currency'];
 
-            $pay_currency = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency = Currency::query()->where('id', $currency)->value('code');
             $paymentGateway = PaymentGateway::query()->where('slug', $slug)->firstOrFail();
 
             if ($pay_currency !== 'JOD') {
@@ -1157,7 +1157,7 @@ class UserPaymentController extends Controller
             $validated = $request->validated();
             $slug = $validated['slug'];
 
-            # payment gateway config
+            # payment method config
             $payment_config = PaymentGatewayConfig::getPaymentGatewayConfig($slug, affiliateName: $user->application->getLeadSource());
             $currency = $validated['currency'];
 
@@ -1173,7 +1173,7 @@ class UserPaymentController extends Controller
                 return $doRedirectBack();
             }
 
-            $currencyCode = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $currencyCode = Currency::query()->where('id', $currency)->value('code');
 
             if (!isset(Cellulant::$countries[$currencyCode])) {
                 return $doRedirectBack(trans('content.cant_process_your_transaction'));
@@ -1242,7 +1242,7 @@ class UserPaymentController extends Controller
             $rec_mt_account_id = $validated['mt_account'] ?? null;
 
             // preparing data
-            $pay_currency_code = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency_code = Currency::query()->where('id', $currency)->value('code');
             $order_id = 'ipay' . time();
 
             $fund_token = generate_unique_token();
@@ -1503,7 +1503,7 @@ class UserPaymentController extends Controller
             }
 
             $currency = $validated['currency'];
-            $pay_currency_code = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency_code = Currency::query()->where('id', $currency)->value('code');
             $amount = floatval($validated['amount']);
 
             $fund_token = generate_unique_token();
@@ -1586,7 +1586,7 @@ class UserPaymentController extends Controller
             $validated = $request->validated();
             $slug = $validated['slug'];
 
-            # payment gateway config
+            # payment method config
             $payment_config = PaymentGatewayConfig::getPaymentGatewayConfig($slug, affiliateName: $user->application->getLeadSource());
 
             if (!$payment_config
@@ -1600,7 +1600,7 @@ class UserPaymentController extends Controller
 
             $amount = floatval($validated['amount']);
             $currency = $validated['currency'];
-            $pay_currency = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency = Currency::query()->where('id', $currency)->value('code');
 
             $rec_mt_account_id = $validated['mt_account'] ?? null;
             $fund_token = generate_unique_token();
@@ -1714,7 +1714,7 @@ class UserPaymentController extends Controller
                 ->where('account_number', $validated['phone_number'])
                 ->first();
 
-            # payment gateway config
+            # payment method config
             $payment_config = PaymentGatewayConfig::getPaymentGatewayConfig($slug, affiliateName: $user->application->getLeadSource());
             if (!$payment_config
                 || !array_key_exists('CLIENT_CODE_C2B', $payment_config)
@@ -2118,7 +2118,7 @@ class UserPaymentController extends Controller
             $currency = $validated['currency'];
             $rec_mt_account_id = $validated['mt_account'] ?? null;
 
-            $pay_currency = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency = Currency::query()->where('id', $currency)->value('code');
             $fund_token = generate_unique_token();
             $transaction_id = 'INGOT-POLIPAY-' . time();
 
@@ -2223,7 +2223,7 @@ class UserPaymentController extends Controller
             // preparing paymnent data
             $payment_data = base64_encode(json_encode([
                 'amount' => $amount,
-                'currency' => Currency::query()->where('id', $currency)->pluck('code')->first(),
+                'currency' => Currency::query()->where('id', $currency)->value('code'),
                 'description' => 'INGOT Brokers Online Funding',
             ]));
             $payment = 'CC';
@@ -2509,7 +2509,7 @@ class UserPaymentController extends Controller
             $rec_mt_account_id = $validated['mt_account'];
 
             // preparing data
-            $pay_currency = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency = Currency::query()->where('id', $currency)->value('code');
             $pay_country = Country::query()->where('id', $country_id)->pluck('country_code')->first();
             $fund_token = generate_unique_token();
 
@@ -2610,7 +2610,7 @@ class UserPaymentController extends Controller
             $rec_mt_account_id = $validated['mt_account'];
 
             // preparing data
-            $pay_currency = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency = Currency::query()->where('id', $currency)->value('code');
             $fund_token = generate_unique_token();
             $order_id = time();
 
@@ -2704,7 +2704,7 @@ class UserPaymentController extends Controller
             $rec_mt_account_id = $validated['mt_account'];
 
             // preparing data
-            $pay_currency = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency = Currency::query()->where('id', $currency)->value('code');
             $fund_token = generate_unique_token();
             $current_website = parse_url(url()->current());
             $current_website = $current_website['host'];
@@ -2807,7 +2807,7 @@ class UserPaymentController extends Controller
 
                 $fund_token = generate_unique_token();
                 $order_id = 'AstroPay-' . time();
-                $pay_currency = Currency::query()->where('id', $currency)->pluck('code')->first();
+                $pay_currency = Currency::query()->where('id', $currency)->value('code');
 
                 // we have to set the mcc (merchant category code) & merchant code
                 // mcc = 7995
@@ -2900,7 +2900,7 @@ class UserPaymentController extends Controller
             $currency = $validated['currency'];
 
             // preparing data
-            $pay_currency_code = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency_code = Currency::query()->where('id', $currency)->value('code');
             $user_id = $user->id;
             $order_id = 'sticpay' . time();
 
@@ -2979,7 +2979,7 @@ class UserPaymentController extends Controller
             $rec_mt_account_id = $validated['mt_account'];
 
             // preparing data
-            $pay_currency_code = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency_code = Currency::query()->where('id', $currency)->value('code');
             $order_id = 'fasapay' . time();
 
             $fund_token = generate_unique_token();
@@ -3042,7 +3042,7 @@ class UserPaymentController extends Controller
             $validated = $request->validated();
             $slug = $validated['slug'];
 
-            # payment gateway config
+            # payment method config
             $payment_config = PaymentGatewayConfig::getPaymentGatewayConfig($slug, affiliateName: $user->application->getLeadSource());
 
             # getting requested data
@@ -3077,7 +3077,7 @@ class UserPaymentController extends Controller
             $fund_token = generate_unique_token();
             $amount = floatval($validated['amount']);
             $currency = $validated['currency'];
-            $pay_currency = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency = Currency::query()->where('id', $currency)->value('code');
 
             $payment_config = PaymentGatewayConfig::getPaymentGatewayConfig($slug, affiliateName: $user->application->getLeadSource());
             $data = [
@@ -3190,7 +3190,7 @@ class UserPaymentController extends Controller
             # getting requested data
             $amount = floatval($validated['amount']);
             $currency = $validated['currency'];
-            $pay_currency = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency = Currency::query()->where('id', $currency)->value('code');
 
             if ($validated['type'] == 'mobile') {
                 $raliasValue = $validated['phone_number'];
@@ -3291,7 +3291,7 @@ class UserPaymentController extends Controller
             $currency = $validated['currency'];
             $rec_mt_account_id = $validated['mt_account'] ?? null;
 
-            $pay_currency = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency = Currency::query()->where('id', $currency)->value('code');
             $fund_token = generate_unique_token();
             $transaction_id = 'Skrl-' . time();
 
@@ -3379,7 +3379,7 @@ class UserPaymentController extends Controller
 
             $tazaPay = new TazaPay();
             $payment_config = PaymentGatewayConfig::getPaymentGatewayConfig($slug, affiliateName: $user->application->getLeadSource());
-            $payCurrency = Currency::query()->where('id', request()->currency)->pluck('code')->first();
+            $payCurrency = Currency::query()->where('id', request()->currency)->value('code');
             $user->country;
 
             // append country to user object
@@ -3470,7 +3470,7 @@ class UserPaymentController extends Controller
             $currency = $validated['currency'];
             $rec_mt_account_id = $validated['mt_account'];
 
-            $pay_currency = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency = Currency::query()->where('id', $currency)->value('code');
 
             $fund_token = generate_unique_token();
             $merchant_tx_id = (string) date('YmdHis');
@@ -3561,7 +3561,7 @@ class UserPaymentController extends Controller
             $currency = $validated['currency'];
 
             // preparing data
-            $pay_currency_code = Currency::query()->where('id', $currency)->pluck('code')->first();
+            $pay_currency_code = Currency::query()->where('id', $currency)->value('code');
             $fund_token = generate_unique_token();
             $user_id = $user->id;
             $application_id = $user->application_id;
@@ -3639,7 +3639,7 @@ class UserPaymentController extends Controller
             $amount = number_format($validated['amount'], 2);
             $rec_mt_account_id = $validated['mt_account'];
             $currency_id = $validated['currency'];
-            $currency_code = Currency::query()->where('id', $currency_id)->pluck('code')->first();
+            $currency_code = Currency::query()->where('id', $currency_id)->value('code');
             $order_id = (string) date('YmdHis');
             $fund_token = generate_unique_token();
 

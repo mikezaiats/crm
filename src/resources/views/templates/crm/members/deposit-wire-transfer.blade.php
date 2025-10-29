@@ -170,7 +170,7 @@
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div class="table-responsive mb-0">
+                    <div class="table-responsive">
                         <table class="table table-hover">
                             <tbody>
                                 <tr>

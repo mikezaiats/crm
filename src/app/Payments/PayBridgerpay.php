@@ -7,7 +7,7 @@ use App\Libraries\PaymentsApi\Bridgerpay\Bridgerpay;
 class PayBridgerpay
 {
     /**
-     * Deposit via Bridgerpay payment gateway.
+     * Deposit via Bridgerpay payment method.
      *
      * @var array
      * array [

@@ -52,7 +52,7 @@ class NotifyAccountManagerForChange extends Mailable
             unset($new_data['icon']);
         }
 
-        if ($type == 'Payment Gateways') {
+        if ($type == 'Payment Methods') {
             if (isset($new_data['countries_withdraw'])) {
                 $old_countries_withdraw_names = [];
                 $new_countries_withdraw_names = [];

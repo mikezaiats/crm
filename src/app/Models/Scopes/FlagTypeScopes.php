@@ -22,9 +22,12 @@ trait FlagTypeScopes
 
         $allowedRoles = match (true) {
             // if auth user is one of the following roles, allow access flags for the following roles
-            in_array($roleName, array_merge($csRoles, $complianceRoles, $salesRoles)) => array_merge($csRoles, $complianceRoles, $salesRoles),
-            in_array($roleName, array_merge($paymentRoles, $complianceRoles)) => array_merge($paymentRoles, $complianceRoles),
-            in_array($roleName, $complianceRoles) => $complianceRoles,
+            // CS, or sales can see CS + compliance + sales
+            in_array($roleName, array_merge($csRoles, $salesRoles)) => array_merge($csRoles, $complianceRoles, $salesRoles),
+            // payment or sales can see payment + compliance
+            in_array($roleName, array_merge($paymentRoles, $salesRoles)) => array_merge($paymentRoles, $complianceRoles),
+            // compliance can see all
+            in_array($roleName, $complianceRoles) => array_merge($complianceRoles, $csRoles, $paymentRoles, $salesRoles),
             default => $salesRoles,
         };
 

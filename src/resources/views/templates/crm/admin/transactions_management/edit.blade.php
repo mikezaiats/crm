@@ -938,6 +938,9 @@
             <div class="card">
                 <div class="card-header">
                     <h4 class="card-title">{{ __('content.transaction_log') }}</h4>
+                    <div class="heading-elements">
+                        <a data-action="expand" class="p-0"><i class="las la-expand ml-05"></i></a>
+                    </div>
                 </div>
                 <div class="card-content collapse show">
                     <div class="card-body">
@@ -946,7 +949,12 @@
                                 <thead>
                                     <tr>
                                         <th>#</th>
-                                        <th>{{ __('content.requested') }}</th>
+                                        <th>{{ __('content.payment_gateway') }}</th>
+                                        <th>{{ __('content.requested_amount') }}</th>
+                                        <th>{{ __('content.received_amount') }}</th>
+                                        <th>{{ __('content.mt_sender') }}</th>
+                                        <th>{{ __('content.mt_receiver') }}</th>
+                                        <th>{{ __('content.exchange_rate') }}</th>
                                         <th>{{ __('content.transfer_to') }}</th>
                                         <th>{{ __('content.executed_by') }}</th>
                                         <th>{{ __('content.status') }}</th>
@@ -959,103 +967,62 @@
                                         @foreach ($transaction_logs as $log)
                                             <tr>
                                                 <td>{{ $counter++ }}</td>
+                                                <td>{{ $log->paymentGateway->name ?? '-' }}</td>
                                                 <td>
-                                                    @if ($log->req_amount && $log->req_currency_code)
-                                                        {{ round($log->req_amount, 3) }} {{ $log->req_currency_code }}
+                                                    @if ($log->req_amount && $log->req_currency)
+                                                        {{ round($log->req_amount, 3) }}
+                                                        {{ $log->reqCurrency->code }}
                                                     @else
                                                         -
                                                     @endif
                                                 </td>
-                                                <td>{{ $log->role_display_name ?? '-' }}</td>
-                                                <td>{{ $log->executedBy?->full_name ?? '-' }}</td>
                                                 <td>
-                                                    <div class="status badge {{ $log->getBadgeClass() }}">
-                                                        {{ $log->getStringStatus() }}
+                                                    @if ($log->rec_amount && $log->rec_currency)
+                                                        {{ round($log->rec_amount, 3) }}
+                                                        {{ $log->recCurrency->code }}
+                                                    @else
+                                                        -
+                                                    @endif
+                                                </td>
+                                                <td>{{ $log->trashedSenderMtAccount->login ?? '-' }}</td>
+                                                <td>{{ $log->trashedRecMtAccount->login ?? '-' }}</td>
+                                                <td>{{ $log->exchange_rate ?? '-' }}</td>
+                                                <td>{{ $log->role?->display_name ?? '-' }}</td>
+                                                <td>{{ $log->executedBy->first_name ?? '' }} {{ $log->executedBy->last_name ?? '' }}</td>
+                                                <td>
+                                                    <div class="status badge
+                                                    @if ($log::$statuses[$log->status] == 'pending')
+                                                        badge-outline-warning
+                                                    @elseif($log::$statuses[$log->status] == 'approved')
+                                                        badge-outline-success
+                                                    @elseif($log::$statuses[$log->status] == 'rejected')
+                                                        badge-outline-danger
+                                                    @elseif($log::$statuses[$log->status] == 'canceled')
+                                                        badge-outline-secondary
+                                                    @elseif($log::$statuses[$log->status] == 'processing')
+                                                        badge-outline-dark
+                                                    @endif">
+                                                    {{ __('content.' . $log::$statuses[$log->status]) }}
+                                                    @if (!empty($log->comment))
+                                                        <i class="las la-question" data-title="tooltip" data-placement="top" title="{{ rip_tags($log->comment) }}"></i>
+                                                    @endif
+                                                </div>
 
-                                                        @if (!empty($log->comment))
-                                                            <i class="las la-question" data-title="tooltip"
-                                                                data-placement="top"
-                                                                title="{{ rip_tags($log->comment) }}"></i>
-                                                        @endif
-                                                    </div>
                                                 </td>
                                                 <td>{{ $log->updated_at }}</td>
                                             </tr>
+                                            @if(!empty($log->comment))
+                                                <tr>
+                                                    <td colspan="11" class="wrap-spaces">
+                                                        {{ __('content.comment') }}:
+                                                        {{ $log->comment ?? '-' }} 
+                                                    </td>
+                                                </tr>
+                                            @endif
                                         @endforeach
                                     @else
                                         <tr>
-                                            <td colspan="6">{{ __('content.there_are_no_transactions') }}</td>
-                                        </tr>
-                                    @endif
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <h4 class="card-title text-capitalize font-weight-bold text-capitalize">
-                        {{ __('content.recent_transactions') }}
-                    </h4>
-                </div>
-                <div class="card-content collapse show">
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th>{{ __('content.transaction_type') }}</th>
-                                        <th>{{ __('content.requested') }}</th>
-                                        <th>{{ __('content.received') }}</th>
-                                        <th>{{ __('content.transfer_to') }}</th>
-                                        <th>{{ __('content.executed_by') }}</th>
-                                        <th>{{ __('content.status') }}</th>
-                                        <th>{{ __('content.created_at') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if (count($recent_transactions) > 0)
-                                        @php $r_counter = 1; @endphp
-                                        @foreach ($recent_transactions as $latest_t)
-                                            <tr>
-                                                <td>{{ $r_counter++ }}</td>
-                                                <td>{{ ucfirst($latest_t->transaction_type_name) ?? '-' }}</td>
-                                                <td>
-                                                    @if ($latest_t->req_amount && $latest_t->req_currency_code)
-                                                        {{ $latest_t->req_amount }} {{ $latest_t->req_currency_code }}
-                                                    @else
-                                                        -
-                                                    @endif
-                                                </td>
-                                                <td>
-                                                    @if ($latest_t->rec_amount && $latest_t->rec_currency_code)
-                                                        {{ $latest_t->rec_amount }} {{ $latest_t->rec_currency_code }}
-                                                    @else
-                                                        -
-                                                    @endif
-                                                </td>
-                                                <td>{{ $latest_t->role_display_name ?? '-' }}</td>
-                                                <td>{{ $latest_t->executedBy?->full_name ?? '-' }}</td>
-                                                <td>
-                                                    <div class="status badge {{ $latest_t->getBadgeClass() }}">
-                                                        {{ $latest_t->getStringStatus() }}
-
-                                                        @if (!empty($latest_t->comment))
-                                                            <i class="las la-question" data-title="tooltip"
-                                                                data-placement="top"
-                                                                title="{{ rip_tags($latest_t->comment) }}"></i>
-                                                        @endif
-                                                    </div>
-                                                </td>
-                                                <td>{{ $latest_t->updated_at }}</td>
-                                            </tr>
-                                        @endforeach
-                                    @else
-                                        <tr>
-                                            <td colspan="8">{{ __('content.there_are_no_transactions') }}</td>
+                                            <td colspan="11">{{ __('content.there_are_no_transactions') }}</td>
                                         </tr>
                                     @endif
                                 </tbody>

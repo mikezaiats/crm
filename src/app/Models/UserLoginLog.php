@@ -59,7 +59,7 @@ class UserLoginLog extends Model
 
     public static function addLog($event)
     {
-        $location = geoLocation();
+        $location = geo_location();
 
         UserLoginLog::query()->create([
             'user_id' => $event->user->id,
@@ -69,7 +69,7 @@ class UserLoginLog extends Model
             'platform' => Browser::platformFamily(), // Operating system's vendor like Linux, Windows, Mac.
             'device_type' => Browser::deviceType(), // Enumerated response for [Mobile, Tablet, Desktop, and Bot]
             'device_family' => Browser::deviceFamily(), // Device's vendor like Samsung, Apple, Huawei.
-            'isp' => $location->isp ?? null, // Internet Service Provider name.
+            'isp' => $location?->asn?->name ?? null, // Internet Service Provider name.
             'ip_address' => ip_address(),
         ]);
     }

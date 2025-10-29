@@ -104,7 +104,7 @@ class UserTransactionController extends Controller
             'where_arr' => ['financeable' => 1],
         ]), session('locale'));
 
-        # app payment gateways with temp app payment gateways
+        # app payment methods with temp app payment methods
         $app_payment_gateways = $user->application->appPaymentGateway()->whereHas('paymentGateway', function ($p) {
             $p->whereNotIn('slug', PaymentGateway::$ignored_fe_list);
         })->with(['paymentGateway'])->get();
@@ -118,7 +118,7 @@ class UserTransactionController extends Controller
         $app_payment_banks_temp = $user->application->appPaymentBankOrder()->get();
         $app_payment_banks = $app_payment_banks->merge($app_payment_banks_temp);
 
-        # merge app payment gateways with app payment banks
+        # merge app payment methods with app payment banks
         $app_payment_gateways = $app_payment_gateways->merge($app_payment_banks)->sortByDesc('created_at');
 
         foreach ($payment_gateways as $payment_gateway) {
@@ -555,7 +555,7 @@ class UserTransactionController extends Controller
                         $validatedData['status'] == '1' ? 'approved' : 'rejected',
                         $validatedData['comment']
                     ))->locale('en')
-                ))->onQueue(config('queue.connections.database.queue_notify'));
+                ));
             }
 
             $request->session()->flash(
@@ -1742,7 +1742,7 @@ class UserTransactionController extends Controller
                     'user_id' => auth()->user()?->id,
                     'application_id' => auth()->user()?->application_id,
                     'table_name' => 'storeGateToPayWithdraw',
-                    'error' => 'Missing Exchange Rate: net_amount_ex',
+                    'error' => 'Missing FX Rate: net_amount_ex',
                     'ip_address' => ip_address(),
                     'request' => json_encode($request->request->all()),
                 ]);
@@ -1787,7 +1787,7 @@ class UserTransactionController extends Controller
                 'user_id' => auth()->user()?->id,
                 'application_id' => auth()->user()?->application_id,
                 'table_name' => 'storeGateToPayWithdraw',
-                'error' => 'Missing Exchange Rate: withdraw_balance',
+                'error' => 'Missing FX Rate: withdraw_balance',
                 'ip_address' => ip_address(),
                 'request' => json_encode($request->request->all()),
             ]);
@@ -2083,7 +2083,7 @@ class UserTransactionController extends Controller
             return $authorization;
         }
 
-        // get payment gateway id
+        // get payment method id
         $account_id = $request->get('account_id');
         if ($account_id) {
             $app_payment_gateway = AppPaymentGateway::query()->where([
@@ -2170,7 +2170,7 @@ class UserTransactionController extends Controller
                 $to_currency_code = $sender_mt_account->mtGroup->currency->code;
                 $sender_mt_account_id = $sender_mt_account->id;
 
-                $from_currency_code = Currency::query()->where('id', $req_currency_id)->pluck('code')->first();
+                $from_currency_code = Currency::query()->where('id', $req_currency_id)->value('code');
 
                 // get the free margin
                 $net_amount_ex = ExchangeRateHelper::getExchangeRate([
@@ -2391,7 +2391,7 @@ class UserTransactionController extends Controller
             $to_currency_code = $sender_mt_account->mtGroup->currency->code;
             $sender_mt_account_id = $sender_mt_account->id;
 
-            $from_currency_code = Currency::query()->where('id', $req_currency_id)->pluck('code')->first();
+            $from_currency_code = Currency::query()->where('id', $req_currency_id)->value('code');
 
             // get the free margin
             $net_amount_ex = ExchangeRateHelper::getExchangeRate([
@@ -2603,7 +2603,7 @@ class UserTransactionController extends Controller
 
         // get the account balance
         if (!$user->can('access-app-wallet')) {
-            $from_currency_code = Currency::query()->where('id', $req_currency_id)->pluck('code')->first();
+            $from_currency_code = Currency::query()->where('id', $req_currency_id)->value('code');
 
             // no app wallet, withdraw from mt wallet or trading account
             $wallet = $user->application->appMtWallet;
@@ -3419,7 +3419,7 @@ class UserTransactionController extends Controller
         } else {
             $account_currency = MtAccount::query()->where('id', $transfer_from)->pluck('mt_group_id')->first();
             $account_currency = MtGroup::query()->where('id', $account_currency)->pluck('currency_id')->first();
-            $transfer_currency = Currency::query()->where('id', $account_currency)->pluck('code')->first();
+            $transfer_currency = Currency::query()->where('id', $account_currency)->value('code');
         }
 
         return response(['transfer_currency' => $transfer_currency]);
@@ -4251,7 +4251,7 @@ class UserTransactionController extends Controller
         if ($app_wallet) {
             $wallet_details = [
                 'balance' => $app_wallet->balance,
-                'currency' => Currency::query()->where('id', $app_wallet->currency_id)->pluck('code')->first(),
+                'currency' => Currency::query()->where('id', $app_wallet->currency_id)->value('code'),
             ];
         }
 

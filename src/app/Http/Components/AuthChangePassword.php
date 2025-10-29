@@ -68,7 +68,7 @@ class AuthChangePassword extends Component
 
         session()->flash('success', __('content.your_password_has_been_changed_successfully'));
 
-        dispatch(new MailingJob($user->email, new ChangePasswordNotifyClient($user)))->onQueue(config('queue.connections.database.queue_notify'));
+        dispatch(new MailingJob($user->getRawOriginal('email'), new ChangePasswordNotifyClient($user)));
 
         return redirect()->route('dashboard')->with('success', __('content.your_password_has_been_changed_successfully'));
     }
@@ -86,7 +86,7 @@ class AuthChangePassword extends Component
 
         $user = auth()->user();
 
-        dispatch(new MailingJob($user->email, new ChangePasswordReminderClient($user)))->onQueue(config('queue.connections.database.queue_notify'));
+        dispatch(new MailingJob($user->getRawOriginal('email'), new ChangePasswordReminderClient($user)));
 
         return redirect()->route('dashboard');
     }

@@ -30,7 +30,7 @@ class RemoveDuplicateFinancialInformation extends Seeder
             ->get();
 
         foreach ($appPaymentBanks as $appPaymentBank) {
-            $this->command->info('Removing duplicate financial information for application ' . $appPaymentBank->application_id . ' and payment gateway ' . $appPaymentBank->payment_gateway_id . ' and account number ' . $appPaymentBank->account_number);
+            $this->command->info('Removing duplicate financial information for application ' . $appPaymentBank->application_id . ' and payment method ' . $appPaymentBank->payment_gateway_id . ' and account number ' . $appPaymentBank->account_number);
             AppPaymentBank::query()->where('application_id', $appPaymentBank->application_id)
                 ->where('payment_gateway_id', $appPaymentBank->payment_gateway_id)
                 ->where('account_number', $appPaymentBank->account_number)
@@ -55,7 +55,7 @@ class RemoveDuplicateFinancialInformation extends Seeder
             ->get();
 
         foreach ($appPaymentGateways as $appPaymentGateway) {
-            $this->command->info('Removing duplicate financial information for application ' . $appPaymentGateway->application_id . ' and payment gateway ' . $appPaymentGateway->payment_gateway_id);
+            $this->command->info('Removing duplicate financial information for application ' . $appPaymentGateway->application_id . ' and payment method ' . $appPaymentGateway->payment_gateway_id);
             AppPaymentGateway::query()->where('application_id', $appPaymentGateway->application_id)
                 ->where('payment_gateway_id', $appPaymentGateway->payment_gateway_id)
                 ->where('id', '!=', $appPaymentGateway->id)

@@ -152,7 +152,7 @@ class CampaignLeadController extends Controller
         $application_entity = request()->getHost();
 
         if (empty($contact_leads->user)) {
-            $source = config('app.https_status') ? 'https' . '://' . $application_entity : 'http' . '://' . $application_entity;
+            $source = source_host($application_entity);
             $referral_link = $source . route('open-account', ['app_type' => 'individual', 'token' => base64_encode(json_encode(['lead_id' => $contact_leads->id]))], false);
         }
 

@@ -76,7 +76,7 @@ class KycProfileGlobal extends Component
 
     public $is_user;
 
-    public $today_triles;
+    public $today_trials;
 
     // user variables
     public $password = '';
@@ -91,7 +91,7 @@ class KycProfileGlobal extends Component
 
     public $country;
 
-    public $citizinship;
+    public $citizenship;
 
     public $address;
 
@@ -455,7 +455,7 @@ class KycProfileGlobal extends Component
             $this->gender_id = $user->gender_id;
             $this->birthdate = $user->birthdate;
             $this->country = $user->country_id;
-            $this->citizinship = $user->citizenship_id;
+            $this->citizenship = $user->citizenship_id;
             $this->address = $user->address;
             $this->city = $user->city;
             $this->first_name_en = $user->userExtra?->first_name_en;
@@ -648,7 +648,7 @@ class KycProfileGlobal extends Component
             $user->birthdate = $this->birthdate;
             $user->phone = implode('-', [$this->post_code, $this->phone_number]);
             $user->country_id = $this->country;
-            $user->citizenship_id = $this->citizinship;
+            $user->citizenship_id = $this->citizenship;
             $user->address = $this->address;
             $user->city = $this->city;
 
@@ -918,7 +918,7 @@ class KycProfileGlobal extends Component
         ];
 
         // re fill required docs
-        if (in_array($this->user->userCitizenship?->country_code, ['TH']) || $this->citizinship == $this->thailand) {
+        if (in_array($this->user->userCitizenship?->country_code, ['TH']) || $this->citizenship == $this->thailand) {
             if (($key = array_search('id_card_2', $required_documents)) !== false) {
                 unset($required_documents[$key]);
             }
@@ -1147,7 +1147,7 @@ class KycProfileGlobal extends Component
                     new AcceptedRegulationCountry(application: $this->user->application),
 
                 ],
-                'citizinship' => [
+                'citizenship' => [
                     'nullable',
                     'numeric',
                     'exists:countries,id,deleted_at,NULL',

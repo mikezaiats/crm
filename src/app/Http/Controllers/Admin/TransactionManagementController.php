@@ -2,79 +2,80 @@
 
 namespace App\Http\Controllers\Admin;
 
-use stdClass;
-use Exception;
-use App\Models\Role;
-use App\Models\User;
-use App\Models\MtTag;
-use App\Models\Comment;
-use App\Models\Currency;
-use App\Models\ErrorLog;
-use App\Models\FlagType;
-use App\Models\PageView;
-use App\Models\AppWallet;
-use App\Models\CheckList;
-use App\Models\MtAccount;
-use App\Payments\HexoPay;
-use App\Mail\FirstDeposit;
-use App\Models\Whitelabel;
-use App\Payments\Help2Pay;
-use App\Helpers\MailHelper;
-use App\Mail\RejectDeposit;
-use App\Models\Application;
-use App\Models\Transaction;
-use App\Payments\GateToPay;
-use App\Mail\ApproveDeposit;
-use App\Services\TransactionService;
-use Illuminate\Http\Request;
 use App\Enums\TransactionEnum;
-use App\Mail\RejectWithdrawal;
-use App\Models\AppPaymentBank;
-use App\Models\PaymentGateway;
-use App\Payments\CliQGate2Pay;
-use App\Mail\ApproveWithdrawal;
-use App\Models\EmailTagSubType;
-use App\Models\TradingPlatform;
-use App\Models\TransactionType;
-use Illuminate\Validation\Rule;
-use App\Mail\RejectCreditRequest;
-use App\Models\AppPaymentGateway;
-use App\Models\SiteBankingDetail;
-use App\Payments\NewAgeCryptoPay;
-use App\Payments\DeusXPayCrypto;
-use App\Helpers\LeadsAssignHelper;
-use App\Jobs\ExportDataToExcelJob;
-use App\Mail\CreditRequestApprove;
+use App\Events\Transaction\DepositApproved;
+use App\Events\Transaction\DepositRejected;
+use App\Events\Transaction\WithdrawalApproved;
+use App\Events\Transaction\WithdrawalRejected;
+use App\Exports\TransactionManagementExport;
 use App\Helpers\ExchangeRateHelper;
+use App\Helpers\FinancialInformationHelper;
+use App\Helpers\LeadsAssignHelper;
+use App\Helpers\MailHelper;
 use App\Http\Controllers\Controller;
-use App\Mail\RejectInternalTransfer;
-use App\Models\PaymentGatewayConfig;
-use App\Models\TransactionCheckList;
-use Illuminate\Support\Facades\Mail;
-use App\Mail\ApproveWithdrawalCheque;
-use Illuminate\Support\Facades\Cache;
-use App\Mail\NotifyActionAssignUpdate;
-use App\Models\TransactionAttachement;
-use App\Rules\lessThanOrEqualExchange;
+use App\Http\Requests\StoreTransactionRequest;
+use App\Jobs\CorrectTransactionsBalanceJob;
+use App\Jobs\EnableTradingAccountTradeRight;
+use App\Jobs\ExportDataToExcelJob;
 use App\Jobs\InternalTransferHedgingJob;
 use App\Libraries\CellxpertApi\Cellxpert;
 use App\Libraries\Manaf\AccountsTransfer;
 use App\Libraries\Manaf\OutgoingTransfer;
-use App\Events\Transaction\DepositApproved;
-use App\Events\Transaction\DepositRejected;
-use App\Helpers\FinancialInformationHelper;
-use App\Jobs\CorrectTransactionsBalanceJob;
-use App\Exports\TransactionManagementExport;
-use App\Jobs\EnableTradingAccountTradeRight;
 use App\Libraries\Manaf\TransferDepositions;
-use App\Events\Transaction\WithdrawalApproved;
-use App\Events\Transaction\WithdrawalRejected;
-use App\Http\Requests\StoreTransactionRequest;
-use App\Repositories\Interfaces\RoleRepositoryInterface;
+use App\Libraries\Mt5Api\MTEnDealAction;
+use App\Mail\ApproveDeposit;
+use App\Mail\ApproveWithdrawal;
+use App\Mail\ApproveWithdrawalCheque;
+use App\Mail\CreditRequestApprove;
+use App\Mail\FirstDeposit;
+use App\Mail\NotifyActionAssignUpdate;
+use App\Mail\RejectCreditRequest;
+use App\Mail\RejectDeposit;
+use App\Mail\RejectInternalTransfer;
+use App\Mail\RejectWithdrawal;
+use App\Models\Application;
+use App\Models\AppPaymentBank;
+use App\Models\AppPaymentGateway;
+use App\Models\AppWallet;
 use App\Models\Cellxpert\Transaction as CellxpertTransaction;
+use App\Models\CheckList;
+use App\Models\Comment;
+use App\Models\Currency;
+use App\Models\EmailTagSubType;
+use App\Models\ErrorLog;
+use App\Models\FlagType;
+use App\Models\MtAccount;
+use App\Models\MtTag;
+use App\Models\PageView;
+use App\Models\PaymentGateway;
+use App\Models\PaymentGatewayConfig;
+use App\Models\Role;
+use App\Models\SiteBankingDetail;
+use App\Models\TradingPlatform;
+use App\Models\Transaction;
+use App\Models\TransactionAttachement;
+use App\Models\TransactionCheckList;
+use App\Models\TransactionType;
+use App\Models\User;
+use App\Models\Whitelabel;
+use App\Payments\CliQGate2Pay;
+use App\Payments\DeusXPayCrypto;
+use App\Payments\GateToPay;
+use App\Payments\Help2Pay;
+use App\Payments\HexoPay;
+use App\Payments\NewAgeCryptoPay;
 use App\Repositories\Interfaces\PaymentGatewayRepositoryInterface;
-use App\Repositories\Interfaces\TransactionTypeRepositoryInterface;
 use App\Repositories\Interfaces\RegulationEntityRepositoryInterface;
+use App\Repositories\Interfaces\RoleRepositoryInterface;
+use App\Repositories\Interfaces\TransactionTypeRepositoryInterface;
+use App\Rules\lessThanOrEqualExchange;
+use App\Services\TransactionService;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
+use stdClass;
 
 class TransactionManagementController extends Controller
 {
@@ -367,28 +368,18 @@ class TransactionManagementController extends Controller
             ->whereHas('mtGroup', fn ($g) => $g->where('account_type', 'not like', '%demo%'))
             ->get();
 
-        $recent_transactions = Transaction::query()
-            ->where('application_id', $transaction->application_id)
-            ->where('status', Transaction::STATUS_APPROVED)
-            ->with([
-                'executedBy',
-                'application.appRelation.followerApplication.user',
-                'application.affiliateWebsite.regulationEntity',
-            ])
-            ->withAggregate('transactionType', 'name')
-            ->withAggregate('role', 'display_name')
-            ->withAggregate('reqCurrency', 'code')
-            ->withAggregate('recCurrency', 'code')
-            ->orderBy('id', 'Desc')
-            ->take(5)
-            ->get();
-
         $transaction_logs = $transaction->transactionLogs()
-            ->with(['executedBy'])
-            ->withAggregate('role', 'display_name')
-            ->withAggregate('reqCurrency', 'code')
-            ->orderBy('id', 'Desc')
-            ->get();
+        ->with([
+            'paymentGateway:id,name',
+            'reqCurrency:id,code',
+            'recCurrency',
+            'executedBy:id,first_name,last_name',
+            'role:id,display_name',
+            'trashedSenderMtAccount:id,login',
+            'trashedRecMtAccount:id,login',
+        ])
+        ->orderBy('id', 'Desc')
+        ->get();
 
         $comments = $transaction->comments()->with(['commenter', 'commentLog']);
 
@@ -397,7 +388,7 @@ class TransactionManagementController extends Controller
         }
 
         if ($slug == 'interac') {
-            $rec_currency_code = Currency::id($transaction->req_currency)->pluck('code')->first();
+            $rec_currency_code = Currency::id($transaction->req_currency)->value('code');
             $exchange = [
                 'from_currency' => $rec_currency_code,
                 'to_currency' => Currency::$transactional_currencies[$slug],
@@ -471,7 +462,6 @@ class TransactionManagementController extends Controller
                 'crypto_gateways_names',
                 'mt_accounts',
                 'readonly',
-                'recent_transactions',
                 'transaction_logs',
                 'comments',
                 'auth_user',
@@ -546,6 +536,7 @@ class TransactionManagementController extends Controller
         }
 
         $transaction_status = $request->get('status');
+        $margin_check = $request->get('margin_check');
 
         $rules = [
             'role_id' => 'required|exists:roles,id,deleted_at,NULL',
@@ -571,8 +562,6 @@ class TransactionManagementController extends Controller
             'transaction_attachments' => 'nullable|array',
         ];
 
-        $margin_check = $request->get('margin_check');
-
         if ($transaction_status == Transaction::STATUS_APPROVED && !$transaction->isWhitelabel()) {
             $rules['rec_amount'] += ['required'];
             $rules['rec_currency'] .= '|required|exists:currencies,id,deleted_at,NULL';
@@ -592,7 +581,7 @@ class TransactionManagementController extends Controller
         }
 
         if ((in_array($transaction_type->key, ['withdrawal', 'withdrawal_correction'])
-        && $request->get('refund_mt') == '1' && in_array($transaction_status, [Transaction::STATUS_REJECTED]))) {
+            && $request->get('refund_mt') == '1' && in_array($transaction_status, [Transaction::STATUS_REJECTED]))) {
             $rules['mt_account'] .= '|required|exists:mt_accounts,id,deleted_at,NULL';
         }
 
@@ -615,17 +604,17 @@ class TransactionManagementController extends Controller
         }
 
         // get auth user comments on this transaction
-        $comments_count = $transaction->comments()->where('admin_user_id', $auth_user->id)
+        $comments_count = $transaction->comments()
+            ->where('admin_user_id', $auth_user->id)
             ->whereHas('commenter', function ($u) {
                 $u->whereHas('role', function ($r) {
                     $r->whereIn('name', ['jr-payment-analyst', 'data-analytics', 'mg-risk-management', 'mg-hedging']);
                 });
-            })->count();
+            })
+            ->count();
 
         // if user role is jr payment and not commented yet
-        if (in_array($auth_user->role->name, [
-            'jr-payment-analyst', 'data-analytics', 'mg-risk-management', 'mg-hedging'
-        ]) && $comments_count <= 0) {
+        if (in_array($auth_user->role->name, ['jr-payment-analyst', 'data-analytics', 'mg-risk-management', 'mg-hedging']) && $comments_count <= 0) {
             $request->session()->flash('status', trans('content.comment_first'));
 
             $lock->release();
@@ -634,9 +623,9 @@ class TransactionManagementController extends Controller
         }
 
         $newRole = Role::query()->where('id', $valid_request['role_id'])->first();
+        $new_role_name = $newRole->name;
 
         $origin_role_name = $transaction->role->name;
-        $new_role_name = $newRole->name;
         $comment = rip_tags($valid_request['comment'] ?? $transaction->comment);
 
         $transaction->role_id = $valid_request['role_id'];
@@ -655,7 +644,6 @@ class TransactionManagementController extends Controller
 
             foreach ($attachments as $attachment) {
                 $file_name = file_upload('/storage/attachments/', $attachment);
-
                 TransactionAttachement::query()->create(['transaction_id' => $transaction->id, 'attachement' => $file_name]);
             }
         }
@@ -902,7 +890,7 @@ class TransactionManagementController extends Controller
                     // re fund to mt account
                     $transfer_amount = $transaction->req_amount;
 
-                    $from_currency = Currency::query()->where('id', $transaction->req_currency)->pluck('code')->first();
+                    $from_currency = Currency::query()->where('id', $transaction->req_currency)->value('code');
 
                     // if the user has requested a withdrawal from mt account
                     if ($transaction->senderMtAccount) {
@@ -1253,7 +1241,7 @@ class TransactionManagementController extends Controller
 
             case 'request_credit':
                 // requested currency
-                $currency = Currency::query()->where('id', $transaction->req_currency)->pluck('code')->first();
+                $currency = Currency::query()->where('id', $transaction->req_currency)->value('code');
                 // get mt login
                 $receiver_account = MtAccount::query()->where('id', $transaction->rec_mt_account_id)->first();
 
@@ -1546,6 +1534,47 @@ class TransactionManagementController extends Controller
                     }
                 } elseif ($transaction->status == Transaction::STATUS_REJECTED) {
                     $status = TransactionService::commissionWalletDeposit($cellxpertWallet, $amount);
+                }
+
+                break;
+            case 'mt_re_fund':
+                if ($transaction->status == Transaction::STATUS_APPROVED) {
+                    // exchange from requested currency to meta trader currency (always USD)
+                    $exchange_data = ExchangeRateHelper::getExchangeRate([
+                        'transfer_amount' => $transaction->req_amount,
+                        'from_currency' => $transaction->reqCurrency?->code,
+                        'to_currency' => $transaction->recMtAccount->mtGroup->currency->code,
+                    ]);
+
+                    if ($exchange_data['status'] != 'success') {
+                        $request->session()->flash('fail', trans('content.cant_get_the_exchange_rate'));
+                        $lock->release();
+
+                        return redirect()->back();
+                    }
+
+                    $reFundAmount = $exchange_data['data']['net_amount'];
+
+                    $depositStatus = TransactionService::mtDeposit(
+                        mt_account_id: $transaction->rec_mt_account_id,
+                        amount: $reFundAmount,
+                        comment: 'Refund Free First Trade',
+                        type: MTEnDealAction::DEAL_CORRECTION,
+                    );
+
+                    if ($depositStatus['status'] != 'success') {
+                        $request->session()->flash('fail', trans('content.failed'));
+                        $lock->release();
+
+                        return redirect()->back();
+                    }
+
+                    if (array_key_exists('status', $depositStatus) && $depositStatus['status'] == 'success') {
+                        $transaction->status = Transaction::STATUS_APPROVED;
+                        $status = 'success';
+                    }
+                } elseif ($transaction->status == Transaction::STATUS_REJECTED) {
+                    $status = 'success';
                 }
 
                 break;

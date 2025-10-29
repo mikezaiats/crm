@@ -39,12 +39,10 @@ class SyncCellxpertClientsSeeder extends Seeder
             // check if exists in affiliate
             $aff_cx = Affiliate::query()->where('affiliate_id', $affiliate_id)->first();
             if ($aff_cx) {
-                $this->command->warn('Affiliate exists for application ID: ' . $ingot_app_id . ' - CX ID: ' . $affiliate_id);
-
                 continue;
             }
 
-            $this->command->info('Creating new affiliate for application ID: ' . $ingot_app_id . ' - CX ID: ' . $affiliate_id);
+            $this->command->warn('Creating new affiliate for application ID: ' . $ingot_app_id . ' - CX ID: ' . $affiliate_id);
 
             Affiliate::query()->create([
                 'affiliate_id' => $affiliate_id,
@@ -65,8 +63,6 @@ class SyncCellxpertClientsSeeder extends Seeder
             $this->command->info('Application ID: ' . $ingot_app_id . ' - CX ID: ' . $affiliate_id . ' - Referred clients count: ' . $referred_clients_count);
 
             if (!$referred_clients_count) {
-                $this->command->warn('No referred clients for application ID: ' . $ingot_app_id . ' - CX ID: ' . $affiliate_id);
-
                 continue;
             }
 
@@ -77,19 +73,17 @@ class SyncCellxpertClientsSeeder extends Seeder
 
                 $cx_registration = Registration::query()->where('user_id', $register->id)->first();
                 if ($cx_registration) {
-                    $this->command->warn('Registration exists in Cellxpert for application ID: ' . $register->id);
-
                     continue;
                 }
 
-                $this->command->info('Creating registration in Cellxpert for application ID: ' . $register->id);
+                $this->command->warn('Creating registration App ID: ' . $register->id);
 
                 Registration::query()->create([
                     'user_id' => $register->id,
                     'cxd' => $affiliate_id . '_0',
                     'affiliate_id' => $affiliate_id,
                     'registration_date' => $register->created_at,
-                    'last_modification_date' => $register->updated_at,
+                    'last_modification_date' => now(),
                     'country_iso' => $register->mainUser->country->country_code ?? null,
                 ]);
             }
@@ -101,8 +95,6 @@ class SyncCellxpertClientsSeeder extends Seeder
 
                 $ingot_mt_account = $register->realMtAccount;
                 if (!$ingot_mt_account) {
-                    $this->command->warn('No MT account for referred client ID: ' . $register->id);
-
                     continue;
                 }
 
@@ -120,12 +112,10 @@ class SyncCellxpertClientsSeeder extends Seeder
                         ->first();
 
                     if ($cx_mt) {
-                        $this->command->warn('MT account exists in Cellxpert for login: ' . $account->login . ' - Application ID: ' . $account->application_id);
-
                         continue;
                     }
 
-                    $this->command->info('Creating MT account in Cellxpert for login: ' . $account->login . ' - Application ID: ' . $account->application_id);
+                    $this->command->warn('Creating new MT account login: ' . $account->login . ' - Application ID: ' . $account->application_id);
 
                     Account::query()->create([
                         'user_id' => $account->application_id,
@@ -144,8 +134,6 @@ class SyncCellxpertClientsSeeder extends Seeder
 
                 $ingot_transactions = $register->approvedDepositsAndWithdrawals;
                 if (!$ingot_transactions) {
-                    $this->command->warn('No approved transactions for referred client ID: ' . $register->id);
-
                     continue;
                 }
 
@@ -160,19 +148,17 @@ class SyncCellxpertClientsSeeder extends Seeder
                         ->first();
 
                     if ($cx_tx) {
-                        $this->command->warn('Transaction exists in Cellxpert for transaction ID: ' . $transaction->id . ' - Application ID: ' . $transaction->application_id);
-
                         continue;
                     }
 
-                    $this->command->info('Creating transaction in Cellxpert for transaction ID: ' . $transaction->id . ' - Application ID: ' . $transaction->application_id);
+                    $this->command->warn('Creating new transaction ID: ' . $transaction->id . ' - Application ID: ' . $transaction->application_id);
 
                     Transaction::query()->create([
                         'user_id' => $transaction->application_id,
                         'transaction_id' => $transaction->id,
                         'type' => $transaction_type,
                         'amount' => $transaction->rec_amount,
-                        'date' => $transaction->executed_at ?? $transaction->created_at,
+                        'date' => now(),
                         'base_currency' => $transaction_currency,
                         'product_id' => null,
                     ]);

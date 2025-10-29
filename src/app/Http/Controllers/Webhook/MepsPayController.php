@@ -79,7 +79,7 @@ class MepsPayController extends Controller
         if (!$paymentGateway) {
             return response()->json([
                 'status' => 'false',
-                'message' => 'Payment gateway not found',
+                'message' => 'Payment method not found',
             ]);
         }
 

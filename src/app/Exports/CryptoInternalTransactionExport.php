@@ -43,7 +43,7 @@ class CryptoInternalTransactionExport implements FromQuery, WithMapping, WithHea
             'TxHash',
             'Amount',
             'Comment',
-            'Payment Gateway',
+            'Payment Method',
             'Created By',
             'Created Date',
             'Updated On',

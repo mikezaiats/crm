@@ -49,7 +49,7 @@ class MailHelper
                         $destinations,
                         new NotifyNewOrder($order, self::$locale)
                     )
-                )->onQueue(config('queue.connections.database.queue_notify'));
+                );
             }
         } catch (Throwable $e) {
             report_error([
@@ -85,7 +85,7 @@ class MailHelper
                         $destinations,
                         new NotifyNewJoinPartner($lead->user, self::$locale)
                     )
-                )->onQueue(config('queue.connections.database.queue_notify'));
+                );
             }
 
             if ($lead->user->email) {
@@ -95,7 +95,7 @@ class MailHelper
                         $destinations,
                         new NotifyUserJoinPartner($lead->user, $userLocale)
                     )
-                )->onQueue(config('queue.connections.database.queue_notify'));
+                );
             }
         } catch (Throwable $e) {
             report_error([
@@ -135,7 +135,7 @@ class MailHelper
                         $destinations,
                         new NewCompleteApplication($order->user)
                     )
-                )->onQueue(config('queue.connections.database.queue_notify'));
+                );
             }
         } catch (Throwable $e) {
             report_error([
@@ -174,7 +174,7 @@ class MailHelper
                         $destinations,
                         new NewTicketCreated($ticket, self::$locale)
                     )
-                )->onQueue(config('queue.connections.database.queue_notify'));
+                );
             }
         } catch (Throwable $e) {
             report_error([
@@ -213,7 +213,7 @@ class MailHelper
                         $destinations,
                         new NewComplaintCreated($complaint, self::$locale)
                     )
-                )->onQueue(config('queue.connections.database.queue_notify'));
+                );
             }
         } catch (Throwable $e) {
             report_error([
@@ -249,7 +249,7 @@ class MailHelper
                         $destinations,
                         new NotifyNewAppRegistered($user)
                     )
-                )->onQueue(config('queue.connections.database.queue_notify'));
+                );
             }
         } catch (Throwable $e) {
             report_error([
@@ -288,7 +288,7 @@ class MailHelper
                             $destinations,
                             new NotifyNewTransaction($transaction, self::$locale, auth()->user())
                         )
-                    )->onQueue(config('queue.connections.database.queue_notify'));
+                    );
                 }
             }
         } catch (Throwable $e) {
@@ -336,7 +336,7 @@ class MailHelper
                             $user->application_id
                         )
                     )
-                )->onQueue(config('queue.connections.database.queue_notify'));
+                );
             }
         } catch (Throwable $e) {
             report_error([

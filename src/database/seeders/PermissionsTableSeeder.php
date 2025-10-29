@@ -31,8 +31,8 @@ class PermissionsTableSeeder extends Seeder
 
         $this->command->info('Permissions table seeded with initial data.');
 
-        $this->command->info('Truncating existing permissions...');
-        Permission::query()->truncate();
+        // $this->command->info('Truncating existing permissions...');
+        // Permission::query()->truncate();
 
         foreach ($modelsConfig as $config) {
             $permissionBase = $config['permission'];

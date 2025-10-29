@@ -58,8 +58,8 @@ class ThunderxPayController extends Controller
         $request = $appRequest->request;
         $fpSecurityWord = null;
 
-        // Retrieve data returned in payment gateway callback
-        // Varies per payment gateway
+        // Retrieve data returned in payment method callback
+        // Varies per payment method
         $provider = $request->get('provider');
         $transactionCode = $request->get('transaction_code');
         $depositAmount = $request->get('deposit_amount');

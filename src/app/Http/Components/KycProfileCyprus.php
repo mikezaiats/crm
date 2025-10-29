@@ -114,7 +114,7 @@ class KycProfileCyprus extends Component
 
     public $country;
 
-    public $citizinship;
+    public $citizenship;
 
     public $errorMessage = false;
 
@@ -228,7 +228,7 @@ class KycProfileCyprus extends Component
         $this->docs_uploaded = true;
     }
 
-    public function fetech()
+    public function fetch()
     {
         if ($this->currentStep == $this->last_step_fetched || !$this->multiSteps) {
             if ($this->form == 'source_of_income' || ($this->multiSteps == false && in_array('source_of_income', $this->forms))) {
@@ -269,7 +269,9 @@ class KycProfileCyprus extends Component
                     })
                     ->with(['asicQuestion' => function ($query) {
                         $query->where('type', AsicQuestion::TRADING_EXPERIENCE)
-                        ->with('asicAnswer');
+                        ->with(['asicAnswer' => function ($subQuery) {
+                            $subQuery->orderBy('sort_order');
+                        }]);
                     }])
                     ->withAggregate('asicQuestion', 'sort_order')
                     ->orderBy('asic_question_sort_order')
@@ -277,7 +279,9 @@ class KycProfileCyprus extends Component
 
                 if ($this->trading_experience_question->count() == 0) {
                     $this->trading_experience_question = $this->user->application->userEligibility()
-                        ->with('asicQuestion.asicAnswer')
+                        ->with(['asicQuestion.asicAnswer' => function ($subQuery) {
+                            $subQuery->orderBy('sort_order');
+                        }])
                         ->withAggregate('asicQuestion', 'sort_order')
                         ->orderBy('asic_question_sort_order')
                         ->get();
@@ -289,11 +293,9 @@ class KycProfileCyprus extends Component
                     ->toArray();
 
                 foreach ($this->trading_experience_question as $question) {
-                    if ($question->answer_text) {
+                    if (!blank($question->answer_text)) {
+                        $this->shouldBeTextAnswers[] = $question->asic_answer_id;
                         $this->user_eligibility_text_answers[$question->asic_question_id] = $question->answer_text;
-                        if (!in_array($question->asic_question_id, $this->shouldBeTextAnswers)) {
-                            $this->shouldBeTextAnswers[] = $question->asic_question_id;
-                        }
                     }
                 }
 
@@ -301,15 +303,22 @@ class KycProfileCyprus extends Component
 
                 foreach ($this->trading_experience_question as $question) {
                     foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
+                        $translated_answers = $translated_question->getTranslatedAsicAnswer(session('locale'));
+                        if ($translated_answers->isEmpty()) {
+                            continue;
+                        }
+
                         $this->user_eligibility[$question->asic_question_id]['question'] = $translated_question->question;
                         $this->user_eligibility[$question->asic_question_id]['note'] = $translated_question->note;
                         $this->user_eligibility[$question->asic_question_id]['sort_order'] = $translated_question->sort_order ?? $question->asic_question_sort_order ?? 0;
-                        foreach ($translated_question->getTranslatedAsicAnswer(session('locale')) as $answer) {
+
+                        foreach ($translated_answers as $answer) {
                             $this->user_eligibility[$question->asic_question_id]['answer'][$answer->id] =
                             [
                                 'question_answer' => $answer->question_answer,
                                 'correct' => $answer->correct,
                                 'is_text' => $answer->is_text,
+                                'sort_order' => $answer->sort_order ?? 0,
                                 'placeholder' => $answer->placeholder,
                             ];
                         }
@@ -324,7 +333,9 @@ class KycProfileCyprus extends Component
                     })
                     ->with(['asicQuestion' => function ($query) {
                         $query->where('type', AsicQuestion::INVESTMENT_KNOWLEDGE)
-                        ->with('asicAnswer');
+                        ->with(['asicAnswer' => function ($subQuery) {
+                            $subQuery->orderBy('sort_order');
+                        }]);
                     }])
                     ->withAggregate('asicQuestion', 'sort_order')
                     ->orderBy('asic_question_sort_order')
@@ -332,7 +343,9 @@ class KycProfileCyprus extends Component
 
                 if ($this->investment_knowledge_question->count() == 0) {
                     $this->investment_knowledge_question = $this->user->application->userEligibility()
-                    ->with('asicQuestion.asicAnswer')
+                    ->with(['asicQuestion.asicAnswer' => function ($subQuery) {
+                        $subQuery->orderBy('sort_order');
+                    }])
                     ->withAggregate('asicQuestion', 'sort_order')
                     ->orderBy('asic_question_sort_order')
                     ->get();
@@ -347,14 +360,21 @@ class KycProfileCyprus extends Component
 
                 foreach ($this->investment_knowledge_question as $question) {
                     foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
+                        $translated_answers = $translated_question->getTranslatedAsicAnswer(session('locale'));
+                        if ($translated_answers->isEmpty()) {
+                            continue;
+                        }
+
                         $this->user_eligibility_investment_knowledge[$question->asic_question_id]['question'] = $translated_question->question;
                         $this->user_eligibility_investment_knowledge[$question->asic_question_id]['note'] = $translated_question->note;
                         $this->user_eligibility_investment_knowledge[$question->asic_question_id]['sort_order'] = $translated_question->sort_order ?? $question->asic_question_sort_order ?? 0;
-                        foreach ($translated_question->getTranslatedAsicAnswer(session('locale')) as $answer) {
+
+                        foreach ($translated_answers as $answer) {
                             $this->user_eligibility_investment_knowledge[$question->asic_question_id]['answer'][$answer->id] =
                             [
                                 'question_answer' => $answer->question_answer,
                                 'correct' => $answer->correct,
+                                'sort_order' => $answer->sort_order ?? 0,
                             ];
                         }
                     }
@@ -368,7 +388,9 @@ class KycProfileCyprus extends Component
                     })
                     ->with(['asicQuestion' => function ($query) {
                         $query->where('type', AsicQuestion::ABILITY_TO_BEAR_LOSSES)
-                        ->with('asicAnswer');
+                        ->with(['asicAnswer' => function ($subQuery) {
+                            $subQuery->orderBy('sort_order');
+                        }]);
                     }])
                     ->withAggregate('asicQuestion', 'sort_order')
                     ->orderBy('asic_question_sort_order')
@@ -376,7 +398,9 @@ class KycProfileCyprus extends Component
 
                 if ($this->ability_question->count() == 0) {
                     $this->ability_question = $this->user->application->userEligibility()
-                    ->with('asicQuestion.asicAnswer')
+                    ->with(['asicQuestion.asicAnswer' => function ($subQuery) {
+                        $subQuery->orderBy('sort_order');
+                    }])
                     ->withAggregate('asicQuestion', 'sort_order')
                     ->orderBy('asic_question_sort_order')
                     ->get();
@@ -391,14 +415,21 @@ class KycProfileCyprus extends Component
 
                 foreach ($this->ability_question as $question) {
                     foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
+                        $translated_answers = $translated_question->getTranslatedAsicAnswer(session('locale'));
+                        if ($translated_answers->isEmpty()) {
+                            continue;
+                        }
+
                         $this->user_eligibility_ability_knowledge[$question->asic_question_id]['question'] = $translated_question->question;
                         $this->user_eligibility_ability_knowledge[$question->asic_question_id]['note'] = $translated_question->note;
                         $this->user_eligibility_ability_knowledge[$question->asic_question_id]['sort_order'] = $translated_question->sort_order ?? $question->asic_question_sort_order ?? 0;
-                        foreach ($translated_question->getTranslatedAsicAnswer(session('locale')) as $answer) {
+
+                        foreach ($translated_answers as $answer) {
                             $this->user_eligibility_ability_knowledge[$question->asic_question_id]['answer'][$answer->id] =
                             [
                                 'question_answer' => $answer->question_answer,
                                 'correct' => $answer->correct,
+                                'sort_order' => $answer->sort_order ?? 0,
                             ];
                         }
                     }
@@ -439,7 +470,7 @@ class KycProfileCyprus extends Component
         if ($this->currentStep < $this->numberOfSteps) {
             $this->currentStep++;
             $this->form = $this->forms[$this->currentStep];
-            $this->fetech();
+            $this->fetch();
         }
     }
 
@@ -581,12 +612,12 @@ class KycProfileCyprus extends Component
             $this->gender_id = $user->gender_id;
             $this->birthdate = $user->birthdate;
             $this->country = $user->country_id;
-            $this->citizinship = $user->citizenship_id;
+            $this->citizenship = $user->citizenship_id;
             $this->address = $user->address;
             $this->city = $user->city;
         }
 
-        $this->fetech();
+        $this->fetch();
     }
 
     public function render()
@@ -995,15 +1026,22 @@ class KycProfileCyprus extends Component
     public function updatedTradingExperienceAnswers($value)
     {
         $answer = AsicAnswer::query()->where('id', $value)->first();
+
+        if (!$answer) {
+            return;
+        }
+
+        $questionId = $answer->asic_question_id;
+
+        foreach ($this->shouldBeTextAnswers as $key => $aId) {
+            $prevAnswer = AsicAnswer::find($aId);
+            if ($prevAnswer && $prevAnswer->asic_question_id == $questionId) {
+                unset($this->shouldBeTextAnswers[$key], $this->user_eligibility_text_answers[$questionId]);
+            }
+        }
+
         if ($answer->is_text) {
-            if (!in_array($answer->asic_question_id, $this->shouldBeTextAnswers)) {
-                $this->shouldBeTextAnswers[] = $answer->asic_question_id;
-            }
-        } else {
-            $key = array_search($answer->asic_question_id, $this->shouldBeTextAnswers);
-            if ($key !== false) {
-                unset($this->shouldBeTextAnswers[$key], $this->user_eligibility_text_answers[$answer->asic_question_id]);
-            }
+            $this->shouldBeTextAnswers[] = $answer->id;
         }
     }
 

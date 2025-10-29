@@ -217,7 +217,7 @@ return [
         'year' => 'Năm',
         'address' => 'Địa chỉ',
         'citizenship_id' => 'Quốc tịch',
-        'payment_gateway_id' => 'payment gateway id',
+        'payment_gateway_id' => 'payment method id',
         'account_number' => 'Số tài khoản',
         'current_password' => 'Mật khẩu hiện tại',
         'new_password' => 'Mật khẩu mới',

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Webhook;
 use App\Models\TemporaryFund;
 use App\Models\PaymentGateway;
 use App\Helpers\TransactionHelper;
-use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use App\Models\PaymentMethodWebhookLog;
 
@@ -45,8 +44,6 @@ class AstroPayController extends Controller
         ]);
 
         if (!$paymentGateway) {
-            Log::channel('payments')->warning('AstroPay payment gateway not found!');
-
             return;
         }
 

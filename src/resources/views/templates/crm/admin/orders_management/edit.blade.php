@@ -472,7 +472,7 @@
                                 </div>
                                 <div class="form-group row">
                                     <div class="offset-md-3 col-md-9">
-                                        <div class="table-responsive mb-0">
+                                        <div class="table-responsive">
                                             <table class="table table-bordered table-hover">
                                                 <thead>
                                                 <tr>
@@ -502,7 +502,7 @@
                                 </div>
                                 <div class="form-group row">
                                     <div class="offset-md-3 col-md-9">
-                                        <div class="table-responsive mb-0">
+                                        <div class="table-responsive">
                                             <table class="table table-bordered table-hover">
                                                 <thead>
                                                 <tr>
@@ -539,7 +539,7 @@
                                     @if (is_array($data))
                                         <div class="form-group row">
                                             <div class="offset-md-3 col-md-9">
-                                                <div class="table-responsive mb-0">
+                                                <div class="table-responsive">
                                                     <table class="table table-bordered table-hover">
                                                         <thead>
                                                             <tr>
@@ -930,7 +930,7 @@
 
                                 <div class="form-group row">
                                     <div class="offset-md-3 col-md-9">
-                                        <div class="table-responsive mb-0">
+                                        <div class="table-responsive">
                                             <table class="table table-bordered table-hover">
                                                 <thead>
                                                 <tr>
@@ -975,7 +975,7 @@
 
                                 <div class="form-group row">
                                     <div class="offset-md-3 col-md-9">
-                                        <div class="table-responsive mb-0">
+                                        <div class="table-responsive">
                                             <table class="table table-bordered table-hover">
                                                 <thead>
                                                     <tr>
@@ -1487,7 +1487,7 @@
                                         <label for="instrument"
                                                class="col-sm-3 label-control">{{ __('content.instrument') }}</label>
                                         <div class="col-md-9">
-                                            <div class="table-responsive mb-0">
+                                            <div class="table-responsive">
                                                 <table class="table table-bordered table-hover">
                                                     <thead>
                                                     <tr>
@@ -2116,30 +2116,28 @@
                                 </div>
                             @endif
 
-                            @if (!in_array($order->orderType->key, ['compliance_review']))
-                                <div class="form-group row {{ $errors->has('key') ? ' has-error' : '' }} key"
-                                     style="display:none;">
-                                    <label class="label-control col-md-3" for="key">{{ __('content.email_tags') }}
-                                        <i class="la la-question-circle text-info" data-title="tooltip"
-                                           data-placement="top"
-                                           title="{{ __('content.email_key_tip') }}"></i>
-                                    </label>
-                                    <div class="col-md-9">
-                                        <select name="key" id="email_tag" class="form-control selectpicker"
-                                                data-live-search="true"
-                                                data-live-search-placeholder="{{ __('content.email_tags') }}"
-                                                title="{{ __('content.email_tags') }}">
-                                                <option value=''>{{ __('content.email_tags') }}</option>
-                                                <option value="other">{{ __('content.other') }}</option>
-                                        </select>
-                                        @if ($errors->has('key'))
-                                            <span class="help-block">
-                                                <strong>{{ $errors->first('key') }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
+                            <div class="form-group row {{ $errors->has('key') ? ' has-error' : '' }} key"
+                                    style="display:none;">
+                                <label class="label-control col-md-3" for="key">{{ __('content.email_tags') }}
+                                    <i class="la la-question-circle text-info" data-title="tooltip"
+                                        data-placement="top"
+                                        title="{{ __('content.email_key_tip') }}"></i>
+                                </label>
+                                <div class="col-md-9">
+                                    <select name="key" id="email_tag" class="form-control selectpicker"
+                                            data-live-search="true"
+                                            data-live-search-placeholder="{{ __('content.email_tags') }}"
+                                            title="{{ __('content.email_tags') }}">
+                                            <option value=''>{{ __('content.email_tags') }}</option>
+                                            <option value="other">{{ __('content.other') }}</option>
+                                    </select>
+                                    @if ($errors->has('key'))
+                                        <span class="help-block">
+                                            <strong>{{ $errors->first('key') }}</strong>
+                                        </span>
+                                    @endif
                                 </div>
-                            @endif
+                            </div>
 
                             <div class="form-group row {{ $errors->has('comment') ? ' has-error' : '' }} comment" style="display:none;">
                                 <label class="label-control col-md-3" for="comment">{{ __('content.comment') }}
@@ -2262,10 +2260,13 @@
             <div class="card">
                 <div class="card-header">
                     <h4 class="card-title">{{ __('content.order_log') }}</h4>
+                    <div class="heading-elements">
+                        <a data-action="expand" class="p-0"><i class="las la-expand ml-05"></i></a>
+                    </div>
                 </div>
                 <div class="card-content">
                     <div class="card-body">
-                        <div class="table-responsive mb-0">
+                        <div class="table-responsive">
                             <table class="table table-hover">
                                 <thead>
                                 <tr>
@@ -2299,8 +2300,9 @@
                                         </tr>
                                         @if (!empty($log->comment))
                                             <tr>
-                                                <td colspan="5" class="wrap-spaces"> {{ __('content.comment') }}
-                                                    : {{ $log->comment ?? '-' }} </td>
+                                                <td colspan="5" class="wrap-spaces">{{ __('content.comment') }}:
+                                                    {{ $log->comment ?? '-' }} 
+                                                </td>
                                             </tr>
                                         @endif
                                     @endforeach

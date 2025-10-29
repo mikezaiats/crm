@@ -6,7 +6,7 @@ use App\Models\ErrorLog;
 use Closure;
 use Throwable;
 
-class ClientOriginalIp
+class ClientOriginalIpMiddleware
 {
     /**
      * Handle an incoming request.

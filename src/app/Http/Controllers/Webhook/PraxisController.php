@@ -26,7 +26,7 @@ class PraxisController extends Controller
     {
         $data = request()->all();
 
-        // Get Payment Gateway
+        // Get Payment Method
         $paymentGateway = PaymentGateway::query()
             ->where('slug', 'praxis-cashier')->with([
                 'paymentGatewayConfigs'
@@ -51,7 +51,7 @@ class PraxisController extends Controller
         ];
 
         if (!$paymentGateway) {
-            $response['description'] = 'payment gateway not found or configured';
+            $response['description'] = 'payment method not found or configured';
 
             return response()->json($response);
         }

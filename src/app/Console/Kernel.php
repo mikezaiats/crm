@@ -20,7 +20,7 @@ class Kernel extends ConsoleKernel
 
         /* Fast / transaction */
         $schedule->command('queue:work', [
-            '--queue' => implode(',', [$transactionQueue]),
+            '--queue' => $transactionQueue,
             '--stop-when-empty',
             '--no-interaction',
             '--sleep' => 1,
@@ -32,7 +32,7 @@ class Kernel extends ConsoleKernel
 
         /* Notify */
         $schedule->command('queue:work', [
-            '--queue' => implode(',', [$notifyQueue, $defaultQueue, $thirdPartyQueue]),
+            '--queue' => $notifyQueue,
             '--stop-when-empty',
             '--no-interaction',
             '--sleep' => 2,
@@ -44,7 +44,7 @@ class Kernel extends ConsoleKernel
 
         /* Default */
         $schedule->command('queue:work', [
-            '--queue' => implode(',', [$defaultQueue, $notifyQueue, $thirdPartyQueue]),
+            '--queue' => $defaultQueue,
             '--stop-when-empty',
             '--no-interaction',
             '--sleep' => 3,
@@ -56,10 +56,10 @@ class Kernel extends ConsoleKernel
 
         /* Third party */
         $schedule->command('queue:work', [
-            '--queue' => implode(',', [$thirdPartyQueue, $defaultQueue, $notifyQueue]),
+            '--queue' => $thirdPartyQueue,
             '--stop-when-empty',
             '--no-interaction',
-            '--sleep' => 5,
+            '--sleep' => 4,
             '--backoff' => 300,
             '--timeout' => 1800,
             '--memory' => 1024,

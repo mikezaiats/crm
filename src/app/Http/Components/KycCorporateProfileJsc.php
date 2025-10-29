@@ -94,7 +94,7 @@ class KycCorporateProfileJsc extends Component
 
     public $is_user;
 
-    public $today_triles;
+    public $today_trials;
 
     public $affiliate_website_id;
 
@@ -113,7 +113,7 @@ class KycCorporateProfileJsc extends Component
 
     public $country;
 
-    public $citizinship;
+    public $citizenship;
 
     public $address;
 
@@ -1385,7 +1385,7 @@ class KycCorporateProfileJsc extends Component
             $this->gender_id = $user->gender_id;
             $this->birthdate = $this->user->birthdate;
             $this->country = $user->country_id;
-            $this->citizinship = $user->citizenship_id;
+            $this->citizenship = $user->citizenship_id;
             $this->address = $user->address;
             $this->city = $user->city;
 
@@ -1640,7 +1640,7 @@ class KycCorporateProfileJsc extends Component
             $user->birthdate = $this->birthdate;
             $user->phone = implode('-', [$this->post_code, $this->phone_number]);
             $user->country_id = $this->country;
-            $user->citizenship_id = $this->citizinship;
+            $user->citizenship_id = $this->citizenship;
             $user->address = $this->address;
             $user->city = $this->city;
 
@@ -2054,9 +2054,9 @@ class KycCorporateProfileJsc extends Component
     {
         $this->show_contact_docs_section = true;
 
-        if ($this->citizinship && $this->citizinship == $this->jordan) {
+        if ($this->citizenship && $this->citizenship == $this->jordan) {
             $this->jo_contact_docs = true;
-        } elseif ($this->citizinship && $this->citizinship != $this->jordan) {
+        } elseif ($this->citizenship && $this->citizenship != $this->jordan) {
             $this->jo_contact_docs = false;
         }
         $this->public_private_company = $this->user->application->company?->companyType?->GetPublicPrivate();
@@ -2340,7 +2340,7 @@ class KycCorporateProfileJsc extends Component
                 'gender_id' => 'nullable|exists:genders,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps),
                 'birthdate' => 'nullable|date|date_format:Y-m-d|before:-18 years',
                 // user Address
-                'citizinship' => 'nullable|numeric|exists:countries,id,deleted_at,NULL',
+                'citizenship' => 'nullable|numeric|exists:countries,id,deleted_at,NULL',
                 'country' => ['nullable', 'exists:countries,id,deleted_at,NULL'],
                 'city' => 'nullable|string|max:191|' . Rule::requiredIf($this->multiSteps),
                 'address' => 'nullable|string|max:191',
@@ -2364,9 +2364,9 @@ class KycCorporateProfileJsc extends Component
                 'equity' => 'nullable|numeric|' . Rule::requiredIf($this->is_public_private_company && $this->user_as_holder),
                 'politically_exposed_confirm' => 'nullable',
                 'user_public_sector_confirm' => 'nullable',
-                'front_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->citizinship == 109 && $this->is_user && (!array_key_exists('id_card_1', $this->user_documents) && $this->user->can('access-corporate-account'))),
-                'back_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->citizinship == 109 && $this->is_user && !array_key_exists('id_card_2', $this->user_documents) && $this->user->can('access-corporate-account')),
-                'passport' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->citizinship != 109 && $this->is_user && !array_key_exists('passport', $this->user_documents) && $this->user->can('access-corporate-account')),
+                'front_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->citizenship == 109 && $this->is_user && (!array_key_exists('id_card_1', $this->user_documents) && $this->user->can('access-corporate-account'))),
+                'back_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->citizenship == 109 && $this->is_user && !array_key_exists('id_card_2', $this->user_documents) && $this->user->can('access-corporate-account')),
+                'passport' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->citizenship != 109 && $this->is_user && !array_key_exists('passport', $this->user_documents) && $this->user->can('access-corporate-account')),
                 'utility_bills' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->is_user && !array_key_exists('utility_bill', $this->user_documents) && $this->user->can('access-corporate-account')),
                 'back_of_the_proof_of_identification' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
                 'other_document' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',

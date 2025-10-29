@@ -72,6 +72,9 @@ class AsicQuestion extends TranslationModel
 
         static::deleting(function ($question) {
             $question->asicAnswer()->delete();
+            $question->userEligibilities()->delete();
+            $question->dependencies()->delete();
+            $question->secondaryDependencies()->delete();
         });
     }
 
@@ -93,5 +96,10 @@ class AsicQuestion extends TranslationModel
     public function dependencies()
     {
         return $this->hasMany(QuestionDependency::class, 'dependent_question_id');
+    }
+
+    public function secondaryDependencies()
+    {
+        return $this->hasMany(QuestionDependency::class, 'dependent_question_id_second');
     }
 }

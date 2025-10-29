@@ -293,7 +293,7 @@ class KycProfileJsc extends Component
         if ($this->currentStep < $this->numberOfSteps) {
             $this->currentStep++;
             $this->form = $this->forms[$this->currentStep];
-            $this->fetech();
+            $this->fetch();
         }
     }
 
@@ -391,10 +391,10 @@ class KycProfileJsc extends Component
             }
         }
 
-        $this->fetech();
+        $this->fetch();
     }
 
-    public function fetech()
+    public function fetch()
     {
         if ($this->user->userCitizenship) {
             $this->updatedCitizinship($this->user->userCitizenship->id);

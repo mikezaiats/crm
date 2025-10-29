@@ -17,6 +17,7 @@ use App\Models\Instrument;
 use App\Models\MtGroup;
 use App\Models\Order;
 use App\Models\OrderType;
+use App\Models\PageView;
 use App\Models\PaymentGateway;
 use App\Models\ProductCategory;
 use App\Models\Role;
@@ -159,18 +160,15 @@ class OrderController extends Controller
             'application.appRelation.closerApplication.mainUser',
             'user.application.appType',
             'user.application.company',
+            'user.country:id,name',
             'orderType:id,name,key',
             'orderLog',
             'application.affiliateWebsite.regulationEntity',
             'role:id,display_name',
-            'executedAt'
+            'executedAt',
         ]);
 
         if ($export) {
-            $orders->with([
-                'user.country:id,name',
-            ]);
-
             return $orders;
         }
 
@@ -211,7 +209,10 @@ class OrderController extends Controller
             'orderType',
             'comments',
             'mtAccount.mtGroup.tradingPlatform',
+            'viewers.user.role',
         ])->findOrFail($id);
+
+        PageView::createView($order);
 
         $auth_user = $this->user;
 
@@ -236,7 +237,6 @@ class OrderController extends Controller
 
         $orders = TranslationModel::getTranslatedContent(OrderType::all(), session('locale'));
 
-        // initialize variables
         $ib_offer = $countries = null;
 
         $new_data = $old_data = $user_eligibilities = $users_info = $app_users = $mt_group_details = $mt_account_leverage = $extra_data = $trading_platforms = $partner_data = $currencies = [];
@@ -260,6 +260,8 @@ class OrderController extends Controller
         }
 
         $order_user = $application->user->first()->getUserHolderName();
+
+        $viewers = $order->viewers->sortByDesc('created_at');
 
         switch ($order->orderType->key) {
             case 'complete_ib_offer':
@@ -368,6 +370,7 @@ class OrderController extends Controller
         }
 
         $data_view = compact(
+            'viewers',
             'application',
             'order',
             'departments',

@@ -20,12 +20,12 @@ class Kernel extends HttpKernel
         \App\Http\Middleware\TrimStrings::class,
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
         \Illuminate\Session\Middleware\StartSession::class,
-        \App\Http\Middleware\ClientOriginalIp::class,
+        \App\Http\Middleware\ClientOriginalIpMiddleware::class,
         \App\Http\Middleware\SetAppTimezoneMiddleware::class,
         \App\Http\Middleware\MobileAppParamsMiddleware::class,
-        \App\Http\Middleware\SetLocale::class,
-        \App\Http\Middleware\GlobalConfig::class,
-        \App\Http\Middleware\Ingotbrokers::class,
+        \App\Http\Middleware\SetLocaleMiddleware::class,
+        \App\Http\Middleware\GlobalConfigMiddleware::class,
+        \App\Http\Middleware\IngotbrokersMiddleware::class,
         \App\Http\Middleware\StripEmptyParams::class,
     ];
 
@@ -90,8 +90,8 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         // custom routeMiddleware
-        'Ingotbrokers' => \App\Http\Middleware\Ingotbrokers::class,
         'localize' => \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRoutes::class,
+        'Ingotbrokers' => \App\Http\Middleware\IngotbrokersMiddleware::class,
         'localizationRedirect' => \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
         'localeSessionRedirect' => \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
         'localeCookieRedirect' => \Mcamara\LaravelLocalization\Middleware\LocaleCookieRedirect::class,

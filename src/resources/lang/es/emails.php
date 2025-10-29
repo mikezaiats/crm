@@ -782,6 +782,6 @@ return [
     'import_failed_1' => 'Unfortunately, your import has failed.',
     'failed_reason' => 'Error Message',
     'import_status_subject' => 'Importing Campaign Lead Status Notification',
-    'payment_gateway_disabled' => 'Payment Gateway Disabled',
-    'payment_gateway_enabled' => 'Payment Gateway Enabled',
+    'payment_gateway_disabled' => 'Payment Method Disabled',
+    'payment_gateway_enabled' => 'Payment Method Enabled',
 ];

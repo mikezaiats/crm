@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\Application;
 use App\Models\AppParentRelation;
 use App\Models\AppType;
+use App\Models\MtAccount;
 use App\Models\MtGroup;
 use App\Models\MTSync\Real\MTRealAccount;
 use App\Models\Referral;
@@ -250,6 +251,36 @@ trait ApplicationScopes
         });
     }
 
+    public function scopeHasDeposit($query, $time = null)
+    {
+        $builder = $query->whereHas('transaction', function ($u) {
+            $u->whereHas('transactionType', function ($t) {
+                $t->keys(['deposit', 'deposit_correction']);
+            })->where('status', Transaction::STATUS_APPROVED);
+        });
+
+        if ($time) {
+            $builder->where('created_at', '>', $time);
+        }
+
+        return $builder;
+    }
+
+    public function scopeHasNotDeposit($query, $time = null)
+    {
+        $builder = $query->whereDoesntHave('transaction', function ($u) {
+            $u->whereHas('transactionType', function ($t) {
+                $t->keys(['deposit', 'deposit_correction']);
+            })->where('status', Transaction::STATUS_APPROVED);
+        });
+
+        if ($time) {
+            $builder->where('created_at', '>', $time);
+        }
+
+        return $builder;
+    }
+
     public function scopeHasWithdrawn($query)
     {
         return $query->whereHas('transaction', function ($a) {
@@ -260,11 +291,6 @@ trait ApplicationScopes
         });
     }
 
-    public function scopeRelationshipChangedCount($query)
-    {
-        return $query->has('relationLogCount', '>', 1);
-    }
-
     public function scopeHasNotWithdrawn($query)
     {
         return $query->whereDoesntHave('transaction', function ($u) {
@@ -273,6 +299,37 @@ trait ApplicationScopes
                     $t->keys(['withdrawal', 'withdrawal_correction']);
                 });
         });
+    }
+
+    public function scopeLastDepositBeforeDate($query, $date = null)
+    {
+        if ($date == null) {
+            return $query->hasDeposit();
+        }
+
+        return $query->whereHas('transaction', function ($u) use ($date) {
+            $u->whereHas('transactionType', function ($t) {
+                $t->keys(['deposit', 'deposit_correction']);
+            })->where('status', Transaction::STATUS_APPROVED)->where('created_at', '>=', $date);
+        });
+    }
+
+    public function scopeLastWithdrawnBeforeDate($query, $date = null)
+    {
+        if ($date == null) {
+            return $query->hasWithdrawn();
+        }
+
+        return $query->whereHas('transaction', function ($u) use ($date) {
+            $u->whereHas('transactionType', function ($t) {
+                $t->keys(['withdrawal', 'withdrawal_correction']);
+            })->where('status', Transaction::STATUS_APPROVED)->where('created_at', '>=', $date);
+        });
+    }
+
+    public function scopeRelationshipChangedCount($query)
+    {
+        return $query->has('relationLogCount', '>', 1);
     }
 
     public function scopeHasDepositBeforeDate($query, $date = null)
@@ -522,36 +579,6 @@ trait ApplicationScopes
             ->orWhereHas('suspendedApplication');
     }
 
-    public function scopeHasDeposit($query, $time = null)
-    {
-        $builder = $query->whereHas('transaction', function ($u) {
-            $u->whereHas('transactionType', function ($t) {
-                $t->keys(['deposit', 'deposit_correction']);
-            })->where('status', Transaction::STATUS_APPROVED);
-        });
-
-        if ($time) {
-            $builder->where('created_at', '>', $time);
-        }
-
-        return $builder;
-    }
-
-    public function scopeHasNotDeposit($query, $time = null)
-    {
-        $builder = $query->whereDoesntHave('transaction', function ($u) {
-            $u->whereHas('transactionType', function ($t) {
-                $t->keys(['deposit', 'deposit_correction']);
-            })->where('status', Transaction::STATUS_APPROVED);
-        });
-
-        if ($time) {
-            $builder->where('created_at', '>', $time);
-        }
-
-        return $builder;
-    }
-
     public function scopeNotTraded($query, $date = null)
     {
         return $query->where(function ($m) {
@@ -645,13 +672,27 @@ trait ApplicationScopes
         });
     }
 
-    public function scopeLastTradeBefore($query, $date)
+    public function scopeLastTradeBefore($query, $date, $application_id = null)
     {
+        $mt_account_ids = [];
+        if ($application_id) {
+            $mt_account_ids = MtAccount::query()
+                ->activeAccount()
+                ->realAccounts()
+                ->where('application_id', $application_id)
+                ->pluck('id')
+                ->toArray();
+        }
+
         $mt_real_accounts = MTRealAccount::query()
             ->whereHas('mt5Deals', function ($q) use ($date) {
                 $q->whereNot('symbol', '')->whereDate('time', '>=', $date);
-            })->orWhereHas('mt4Trades', function ($q) use ($date) {
+            })
+            ->orWhereHas('mt4Trades', function ($q) use ($date) {
                 $q->whereNot('symbol', '')->whereDate('open_time', '>=', $date);
+            })
+            ->when(!empty($mt_account_ids), function ($q) use ($mt_account_ids) {
+                $q->whereIn('mt_account_id', $mt_account_ids);
             })
             ->pluck('mt_account_id')
             ->toArray();

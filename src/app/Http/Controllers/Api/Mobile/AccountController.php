@@ -340,7 +340,7 @@ class AccountController extends Controller
 
         $lookupMessages = PaymentGateway::INGOT_CARD_STATUS;
 
-        // Check eligibility based on payment gateway availability
+        // Check eligibility based on payment method availability
         $isGatewayAvailable = PaymentGateway::query()
             ->where('slug', 'gate-to-pay')
             ->country($country)
@@ -928,6 +928,8 @@ class AccountController extends Controller
                 'send_reports' => $validatedData['isConfirmationReport'] ?: 0,
             ]);
 
+            CellxpertAccount::createMtAccount($new_account);
+
             // create new order
             $order = Order::query()->create([
                 'user_id' => $user->id,
@@ -939,9 +941,6 @@ class AccountController extends Controller
                 'mt_account_id' => $new_account->id,
                 'executed_by' => auth()->user()?->id,
             ]);
-
-            // Cellxpert create affiliate
-            CellxpertAccount::createMtAccount($new_account);
 
             // update to individual account if demo
             if (Application::isAppType('demo', $user)) {
@@ -1581,14 +1580,14 @@ class AccountController extends Controller
 
         $idwiseConfig = config('idwise');
 
-        // Check eligibility based on payment gateway availability
+        // Check eligibility based on payment method availability
         $ingotCardPaymentEnabled = PaymentGateway::query()
             ->where('slug', 'gate-to-pay')
             ->country($country)
             ->website($entity)
             ->exists();
 
-        // ingot card payment gateway enabled and user has an approved account
+        // ingot card payment method enabled and user has an approved account
         $canRequestIngotCard = $ingotCardPaymentEnabled && $user->can('approved-account');
 
         $shouldDisplayIdWise = true;

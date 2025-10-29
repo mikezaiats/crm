@@ -88,6 +88,18 @@
                                 </span>
                             </li>
 
+                            @if (is_local_env())
+                                <li class="list-group-item px-0">
+                                    <h5 class="card-title mb-0 text-uppercase">{{__('content.causer_id')}}</h5>
+                                    <span class="font-small-1 text-muted d-block">
+                                        {{ $application->mainUser->created_at }}
+                                    </span>
+                                    <span class="h5 text-secondary mb-0 d-block">
+                                        {{ $application->mainUser->id }}
+                                    </span>
+                                </li>
+                            @endif
+
                             @if ($application->cellxpertApplication)
                                 <li class="list-group-item px-0">
                                     <h5 class="card-title mb-0 text-uppercase">{{__('content.cx_affiliate_id')}}</h5>

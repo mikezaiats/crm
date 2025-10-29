@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use App\Models\ErrorLog;
 use App\Models\Timezone;
 use Closure;
-use DateInterval;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
@@ -27,19 +26,15 @@ class SetAppTimezoneMiddleware
             if (auth()->check()) {
                 $delimiter = auth()?->id();
             } else {
-                $location = location();
-                if ($location && array_key_exists('country_code', $location)) {
-                    $delimiter = strtolower($location['country_code']);
+                $location = geo_location();
+                if ($location?->country_code) {
+                    $delimiter = strtolower($location->country_code);
                 }
             }
 
-            $timezone = Cache::remember(
-                "country_timezone_{$delimiter}",
-                DateInterval::createFromDateString('1 month'),
-                function () {
-                    return $this->getTimezone();
-                }
-            );
+            $timezone = Cache::remember("country_timezone_{$delimiter}", now()->addMonth(), function () {
+                return $this->getTimezone();
+            });
 
             app()->instance('localTimezone', $timezone);
         } catch (Throwable $e) {
@@ -60,7 +55,8 @@ class SetAppTimezoneMiddleware
     {
         $user = auth()?->user();
         if ($user) {
-            $timezone = $user->timezone?->name ?? Timezone::query()->whereRelation('countries', 'id', $user?->country_id)->pluck('name')->first();
+            $timezone = $user->timezone?->name
+            ?? Timezone::query()->whereRelation('countries', 'id', $user?->country_id)->pluck('name')->first();
         }
 
         return $timezone ?? config('app.timezone');

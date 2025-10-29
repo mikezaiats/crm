@@ -44,7 +44,7 @@ class DeusXPayCryptoController extends Controller
             || !array_key_exists('API_SECRET', $paymentConfig)) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Payment gateway not configured',
+                'message' => 'Payment method not configured',
             ], 400);
         }
 

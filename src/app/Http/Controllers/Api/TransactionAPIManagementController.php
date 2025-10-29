@@ -102,7 +102,7 @@ class TransactionAPIManagementController extends Controller
 
         $app_payment_bank = $user->application->appPaymentBank->where('id', $payment_id)->first();
 
-        $from_currency_code = Currency::query()->where('id', $currency)->pluck('code')->first();
+        $from_currency_code = Currency::query()->where('id', $currency)->value('code');
 
         $sender_mt_account = MtAccount::query()->where('id', $mt_account)->first();
 

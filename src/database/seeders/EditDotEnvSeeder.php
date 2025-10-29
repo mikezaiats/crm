@@ -8,7 +8,12 @@ class EditDotEnvSeeder extends Seeder
 {
     // 'KEY' => 'value',
     private array $newKeys = [
-
+        'IP_GEOLOCATION_API_KEY' => 'd156764392c9',
+        'IP_GEOLOCATION_BASE_URL' => 'https://ipfly.world/api',
+        'LOG_CHANNEL' => 'graylog',
+        'GRAYLOG_HOST' => 'graylog.ingot-extsrv.com',
+        'GRAYLOG_PORT' => '12210',
+        'GRAYLOG_PROTOCOL' => 'tcp',
     ];
 
     // 'KEY_TO_DELETE',
@@ -18,6 +23,12 @@ class EditDotEnvSeeder extends Seeder
 
     public function run(): void
     {
+        if (!is_local_env()) {
+            $this->command->info('Production environment detected; skipping .env edits.');
+
+            return;
+        }
+
         $envPath = base_path('.env');
 
         if (!file_exists($envPath)) {

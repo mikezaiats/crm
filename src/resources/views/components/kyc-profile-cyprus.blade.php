@@ -413,9 +413,8 @@
                                             </label>
                                         </div>
 
-                                        @if ($answer['is_text'])
-                                            @if (
-                                                ($question['type'] == 'radio' &&
+                                        @if (array_key_exists('is_text', $answer) && $answer['is_text'])
+                                            @if (($question['type'] == 'radio' &&
                                                     ($source_of_fund_answers['source_of_fund_answer_id-' . $question['id']] ?? null) == $answer['id']) ||
                                                     ($question['type'] == 'checkbox' && isset($source_of_fund_multi_answers[$question['id']][$answer['id']])))
                                                 <input type="text"
@@ -498,7 +497,10 @@
                             </label>
                             <div class="col-md-9">
                                 <p class="font-weight-bold">{{ $question['question'] }}</p>
-                                @foreach ($question['answer'] as $a_id => $answer)
+                                @php
+                                    $sorted_trading_experience_answers = collect($question['answer'])->sortBy('sort_order');
+                                @endphp
+                                @foreach ($sorted_trading_experience_answers as $a_id => $answer)
                                     <div class="custom-control custom-radio text-justify">
                                         <input @if ($is_user && $user->can('approved-account')) disabled @endif
                                             id="ans_{{ $a_id }}" value="{{ $a_id }}"
@@ -511,7 +513,7 @@
                                                 {{ $answer['question_answer'] ?? '-' }}
                                             @endif
                                         </label>
-                                        @if ($answer['is_text'] && in_array($q_id, $shouldBeTextAnswers))
+                                        @if (array_key_exists('is_text', $answer) && $answer['is_text'] && in_array($a_id, $shouldBeTextAnswers))
                                             <input type="text"
                                                 class="form-control mt-1 @error('user_eligibility_text_answers.' . $q_id) is-invalid @enderror"
                                                 wire:model.lazy="user_eligibility_text_answers.{{ $q_id }}"
@@ -573,7 +575,11 @@
                             </label>
                             <div class="col-md-9">
                                 <p class="font-weight-bold">{{ $question['question'] }}</p>
-                                @foreach ($question['answer'] as $a_id => $answer)
+                                @php 
+                                    $sorted_investment_knowledge_answers = collect($question['answer'])->sortBy('sort_order');
+                                @endphp
+
+                                @foreach ($sorted_investment_knowledge_answers as $a_id => $answer)
                                     <div class="custom-control custom-radio text-justify">
                                         <input @if ($is_user && $user->can('approved-account')) disabled @endif
                                             id="ans_{{ $a_id }}" value="{{ $a_id }}"
@@ -638,7 +644,11 @@
                             </label>
                             <div class="col-md-9">
                                 <p class="font-weight-bold">{{ $question['question'] }}</p>
-                                @foreach ($question['answer'] as $a_id => $answer)
+                                @php 
+                                    $sorted_ability_answers = collect($question['answer'])->sortBy('sort_order');
+                                @endphp
+
+                                @foreach ($sorted_ability_answers as $a_id => $answer)
                                     <div class="custom-control custom-radio text-justify">
                                         <input @if ($is_user && $user->can('approved-account')) disabled @endif
                                             id="ans_{{ $a_id }}" value="{{ $a_id }}"

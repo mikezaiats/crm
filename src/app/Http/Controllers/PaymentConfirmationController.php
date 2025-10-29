@@ -17,7 +17,6 @@ use App\Payments\Ozow;
 use App\Payments\Praxis;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class PaymentConfirmationController extends Controller
@@ -158,8 +157,6 @@ class PaymentConfirmationController extends Controller
         ]);
 
         if (!$paymentGateway) {
-            Log::channel('payments')->info('payment gateway not found');
-
             return redirect()->route('view-failed-deposit');
         }
 
@@ -177,8 +174,6 @@ class PaymentConfirmationController extends Controller
         $respMessage = $data['respMessage'] ?? null;
 
         if (!$cartId || !$respStatus) {
-            Log::channel('payments')->info('cartId or respStatus not found');
-
             return redirect()->route('view-failed-deposit');
         }
 
@@ -198,8 +193,6 @@ class PaymentConfirmationController extends Controller
         ->first();
 
         if (!$tempFundsObj) {
-            Log::channel('payments')->info('temp fund object not found');
-
             return redirect()->route('view-failed-deposit');
         }
 
@@ -208,11 +201,7 @@ class PaymentConfirmationController extends Controller
             affiliateName: $tempFundsObj->application->affiliateWebsite->name
         );
 
-        Log::channel('payments')->info('payment config: ' . json_encode($payment_config));
-
         if (!$payment_config) {
-            Log::channel('payments')->info('payment config not found');
-
             return redirect()->route('view-failed-deposit');
         }
 
@@ -220,8 +209,6 @@ class PaymentConfirmationController extends Controller
 
         // This is just to check the signature
         if ($signature != $signature_check) {
-            Log::channel('payments')->info('signature mismatch');
-
             return redirect()->route('view-failed-deposit');
         }
 
@@ -229,8 +216,6 @@ class PaymentConfirmationController extends Controller
         $tempFundsObj->save();
 
         if (!auth()->check()) {
-            Log::channel('payments')->info('auth check and login');
-
             auth()->loginUsingId($tempFundsObj->user_id);
         }
 
@@ -240,8 +225,6 @@ class PaymentConfirmationController extends Controller
         }
 
         if (in_array($respStatus, NewMepsPay::$approvedStatues)) {
-            Log::channel('payments')->info('approved status');
-
             return redirect()->route('view-success-deposit', ['verification' => $requireVerification]);
         }
 
@@ -271,7 +254,7 @@ class PaymentConfirmationController extends Controller
                 'user_id' => $user?->id ?? null,
                 'application_id' => $user?->application_id ?? null,
                 'table_name' => 'transactions',
-                'error' => 'Network Pay : Payment Gateway not found',
+                'error' => 'Network Pay : Payment Method not found',
                 'ip_address' => ip_address(),
                 'request' => json_encode($data),
             ]);

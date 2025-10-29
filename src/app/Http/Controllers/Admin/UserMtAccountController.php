@@ -47,6 +47,7 @@ use App\Mail\NotifyOpenMtAccountIssue;
 use Illuminate\Support\Facades\Validator;
 use App\Helpers\PlatformConfigurationsHelper;
 use App\Models\Cellxpert\Account as CellxpertAccount;
+use Throwable;
 
 class UserMtAccountController extends MtAccountManagementController
 {
@@ -176,7 +177,7 @@ class UserMtAccountController extends MtAccountManagementController
                                 $password_type,
                                 $affiliate_website_name
                             ));
-                    } catch (Exception $e) {
+                    } catch (Throwable $e) {
                     }
                 }
 
@@ -554,6 +555,9 @@ class UserMtAccountController extends MtAccountManagementController
                     'send_reports' => $send_reports ?: 0,
                 ]);
 
+                # Cellxpert create affiliate
+                CellxpertAccount::createMtAccount($new_account);
+
                 # assign lead to retention
                 LeadsAssignHelper::autoAssignRetention(
                     $user->application_id,
@@ -574,9 +578,6 @@ class UserMtAccountController extends MtAccountManagementController
                     'mt_account_id' => $new_account->id,
                     'executed_by' => auth()->user()?->id,
                 ]);
-
-                # Cellxpert create affiliate
-                CellxpertAccount::createMtAccount($new_account);
 
                 // convert the app to individual if it was a demo
                 if ($wallet_currency) {
@@ -616,7 +617,7 @@ class UserMtAccountController extends MtAccountManagementController
                     ], $user));
 
                     MailHelper::sendOrderNotification($order);
-                } catch (Exception $e) {
+                } catch (Throwable $e) {
                 }
 
                 if ($new_account->application->isEligibleForManaf()) {
@@ -688,7 +689,7 @@ class UserMtAccountController extends MtAccountManagementController
                                 comment: $comment
                             ));
                     }
-                } catch (Exception $e) {
+                } catch (Throwable $e) {
                 }
 
                 return back();
@@ -927,7 +928,7 @@ class UserMtAccountController extends MtAccountManagementController
                 ]));
 
                 MailHelper::sendOrderNotification($order);
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
             }
 
             $request->session()->flash('success', trans('content.demo_account_created_successfully'));
@@ -1044,7 +1045,7 @@ class UserMtAccountController extends MtAccountManagementController
                             $mt_account->setAttribute('margin', $result['data']['margin'] ?? 0);
                         }
                     }
-                } catch (Exception $e) {
+                } catch (Throwable $e) {
                 }
             }
         }
@@ -1120,7 +1121,7 @@ class UserMtAccountController extends MtAccountManagementController
                             $mt_account->setAttribute('credit', $result['data']['credit'] ?? 0);
                         }
                     }
-                } catch (Exception $e) {
+                } catch (Throwable $e) {
                 }
             }
         }
@@ -1388,7 +1389,7 @@ class UserMtAccountController extends MtAccountManagementController
                     $summary[$counter]['status'] = 'approved';
                 }
             }
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
         }
 
         // paginate the array result
@@ -1551,7 +1552,7 @@ class UserMtAccountController extends MtAccountManagementController
             MtAccount::query()->where(['application_id' => $user->application_id, 'login' => $login])->update(['label' => $label]);
 
             $request->session()->flash('success', trans('content.updated_successfully'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             $request->session()->flash('fail', trans('content.request_failed'));
         }
 
@@ -1583,7 +1584,7 @@ class UserMtAccountController extends MtAccountManagementController
             $equity = MtAccount::getMtAvailableEquityWithCurrency($mt_account->id);
             $current_equity = $equity['balance'] ?? null;
             $current_leverage = MtAccount::getMtAvailableLeverage($mt_account) ?? null;
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
         }
 
         $leverageChangedAccounts = $user->application->mtAccount()
@@ -1709,7 +1710,7 @@ class UserMtAccountController extends MtAccountManagementController
 
                 $orderStatus = Order::STATUS_APPROVED;
             }
-        } catch (Exception $exception) {
+        } catch (Throwable $exception) {
             report_error([
                 'user_id' => $user?->id,
                 'application_id' => $user?->application_id,
@@ -1760,7 +1761,7 @@ class UserMtAccountController extends MtAccountManagementController
                     Mail::to($riskRole?->department_email)->send(new MembersChangeLeverage());
                 }
             }
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
         }
 
         $request->session()->flash('info', trans('content.leverage_changed_successfully'));
@@ -2052,7 +2053,7 @@ class UserMtAccountController extends MtAccountManagementController
                 MailHelper::sendOrderNotification($order);
 
                 $request->session()->flash('info', trans('content.request_was_sent_for_review'));
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
                 $request->session()->flash('fail', trans('content.something_went_wrong'));
             }
         }

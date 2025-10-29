@@ -21,7 +21,6 @@ use App\Models\MTSync\Real\MTRealAccount;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use App\Casts\ConfidentialMaskCast;
 
 class MtAccount extends Model
 {
@@ -45,10 +44,6 @@ class MtAccount extends Model
     ];
 
     protected $guarded = ['id'];
-
-    protected $casts = [
-        'login' => ConfidentialMaskCast::class,
-    ];
 
     protected $perPage = 50;
 
@@ -732,8 +727,7 @@ class MtAccount extends Model
                 $threshold = ceil($total_available * 0.95); // 95% threshold
                 if ($used_count >= $threshold) {
                     $cs_email = site_config('site_support_email');
-                    dispatch(new MailingJob($cs_email, new IbCodeChangeReminder($agent, $used_count, $max_limit, $auth_user)))
-                    ->onQueue(config('queue.connections.database.queue_notify'));
+                    dispatch(new MailingJob($cs_email, new IbCodeChangeReminder($agent, $used_count, $max_limit, $auth_user)));
                 }
 
                 // Iterate through range and find the first unused login

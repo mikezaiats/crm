@@ -235,7 +235,7 @@ return [
         'year' => 'year',
         'address' => 'address',
         'citizenship_id' => 'citizenship',
-        'payment_gateway_id' => 'payment gateway id',
+        'payment_gateway_id' => 'payment method id',
         'account_number' => 'account number',
         'current_password' => 'current password',
         'new_password' => 'new password',

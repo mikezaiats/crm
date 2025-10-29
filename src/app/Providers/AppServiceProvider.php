@@ -19,8 +19,6 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    private $countryId;
-
     public static function getRefererUrl($request)
     {
         $referrer = $request->old('referrer');
@@ -64,13 +62,6 @@ class AppServiceProvider extends ServiceProvider
             Model::preventLazyLoading();
             Model::preventSilentlyDiscardingAttributes();
             Model::preventsAccessingMissingAttributes();
-        }
-
-        $this->countryId = 0;
-        $location = location();
-
-        if (isset($location) && array_key_exists('id', $location)) {
-            $this->countryId = $location['id'];
         }
 
         Mail::extend('smtp_api', function (array $config = []) {
@@ -168,8 +159,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $ingot_forms = [];
 
-        $currentAffiliate = site_current();
-        $currentAffiliateId = $currentAffiliate->id ?? null;
+        $currentAffiliateId = site_current()->id ?? null;
+        $countryId = auth()->user()?->country_id ?? null;
         $lang = locale();
 
         if ($currentAffiliateId) {
@@ -198,21 +189,21 @@ class AppServiceProvider extends ServiceProvider
                 'client-referral-agreement-ae',
             ];
 
-            $cacheKey = "legal_forms_aff_{$currentAffiliateId}_country_{$this->countryId}_lang_{$lang}";
+            $cacheKey = "legal_forms_aff_{$currentAffiliateId}_country_{$countryId}_lang_{$lang}";
 
             $cache = new CacheHelper();
 
             $ingot_forms = $cache->remember(
                 key: $cacheKey,
-                callback: function () use ($form_keys, $currentAffiliateId) {
+                callback: function () use ($form_keys, $currentAffiliateId, $countryId) {
                     return AccountForm::query()
                         ->translated()
                         ->whereIn('key', $form_keys)
                         ->where(function (Builder $query) use ($currentAffiliateId) {
                             $query->whereJsonContains('websites', ['all'])->orWhereJsonContains('websites', (string) $currentAffiliateId);
                         })
-                        ->where(function (Builder $query) {
-                            return $query->whereJsonContains('countries', ['all'])->orWhereJsonContains('countries', (string) $this->countryId);
+                        ->where(function (Builder $query) use ($countryId) {
+                            return $query->whereJsonContains('countries', ['all'])->orWhereJsonContains('countries', (string) $countryId);
                         })
                         ->get()
                         ->pluck('file', 'key')

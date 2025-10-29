@@ -11,13 +11,12 @@ class MarketAnalysisController extends Controller
         $user = auth()->user();
         $is_dark = $user->getUserThemeMode() === 'dark';
         $entity = $user->application->affiliate_website_id;
-        $lang = $user->language->abbreviation ?? 'en';
 
         $no_crypto = !$user->canAny(['access-global-regulation', 'access-employee-account']);
 
-        $technical_views = $this->generateTradingCentralToken($user, $lang, $is_dark, 'av_ideas', $no_crypto);
+        $technical_views = $this->generateTradingCentralToken($is_dark, 'av_ideas', $no_crypto);
 
-        $economic_calendar = $this->generateTradingCentralToken($user, $lang, $is_dark, 'economic_calendar');
+        $economic_calendar = $this->generateTradingCentralToken($is_dark, 'economic_calendar');
 
         return view('templates.crm.members.client-market-analysis', compact(
             'is_dark',
@@ -26,8 +25,11 @@ class MarketAnalysisController extends Controller
         ));
     }
 
-    private function generateTradingCentralToken($user, $lang, $is_dark, $page, $no_crypto = false)
+    public function generateTradingCentralToken($is_dark, $page, $no_crypto = false)
     {
+        $user = auth()->user();
+        $lang = $user->language->abbreviation ?? 'en';
+
         $trading_central_config = config('services.trading_central');
         $key = $trading_central_config['api_key'];
         $base_url = $trading_central_config['base_url'];

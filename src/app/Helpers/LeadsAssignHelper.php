@@ -12,7 +12,6 @@ use App\Models\Referral;
 use App\Models\Role;
 use App\Models\User;
 use Throwable;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 class LeadsAssignHelper
@@ -36,19 +35,8 @@ class LeadsAssignHelper
         $app_type_id = $app->app_type_id;
         $lead_source = $app->referral_id;
 
-        Log::channel('assign')->info('Start assignAcquisition, Data:', [
-            'app_id' => $user->application_id,
-            'referral_value' => $referral_value,
-            'client_county' => $client_county,
-            'client_citizenship' => $client_citizenship,
-            'app_type_id' => $app_type_id,
-            'user' => $user->id,
-        ]);
-
         // decrypt referral value
         $referral_data = IngotHelper::detectReferralSource($referral_value, request()->get('source'));
-
-        Log::channel('assign')->info('Fetch data from IngotHelper:', $referral_data ?? 'no data found!');
 
         // flag the campaign lead as registered user
         $lead = CampaignLead::query();
@@ -74,8 +62,6 @@ class LeadsAssignHelper
             }
         }
 
-        Log::channel('assign')->info('Checking CampaignLead Data:', (array) $lead ?? 'no data found!');
-
         // if the lead has parent_app_id
         if ($referral_data && array_key_exists('parent_app_id', $referral_data)) {
             $referral_type = $referral_data['referral_type'];
@@ -94,15 +80,9 @@ class LeadsAssignHelper
                     ->withAggregate('role', 'name')
                     ->first();
 
-                Log::channel('assign')->info('referral_data detected has parent:', (array) $referral);
-
                 // check if the referral role is sales then assign the lead to the parent of the agent.
                 if (in_array($referral?->role?->name, Role::$account_manager_roles)) {
                     $closer_app_id = $parent_app_id;
-
-                    Log::channel('assign')->info('Closer is account manager', [
-                        'closer_app_id' => $closer_app_id,
-                    ]);
                 } elseif (in_array($referral?->role?->name, Role::$client_roles)) {
                     // check if the client has a rule for round-robin
                     $referral_data = AppRelationCountryAssign::autoAssignUserByCountry(
@@ -116,27 +96,14 @@ class LeadsAssignHelper
                         $lead_source
                     );
 
-                    Log::channel('assign')->info('Referral is client', [
-                        'autoAssignUserByCountry results' => $referral_data,
-                    ]);
-
                     if ($referral_data && array_key_exists('parent_app_id', $referral_data)) {
                         $closer_app_id = $referral_data['parent_app_id'] ?? null;
                         $parent_app_id = $referral_data['referral_app_id'] ?? null;
-
-                        Log::channel('assign')->info('autoAssignUserByCountry has parent_app_id', [
-                            'closer_app_id' => $closer_app_id,
-                            'parent_app_id' => $parent_app_id,
-                        ]);
                     } else {
                         $referral_closer_role = $referral?->application?->appRelation?->closerApplication?->mainUser?->role?->name;
                         // if the closer of the parent  one of these (sales manager, sales, telesales, acquisition) , assign the lead to him
                         if (in_array($referral_closer_role, Role::$account_manager_roles)) {
                             $closer_app_id = $referral->application->appRelation->closer_app_id;
-
-                            Log::channel('assign')->info('Closer is account manager', [
-                                'closer_app_id' => $closer_app_id,
-                            ]);
                         }
                     }
                 }
@@ -161,14 +128,6 @@ class LeadsAssignHelper
 
             if ($sales_app) {
                 $closer_app_id = $sales_app_id;
-
-                Log::channel('assign')->info('Assign has sales force session', [
-                    'closer_app_id' => $closer_app_id,
-                ]);
-            } else {
-                Log::channel('assign')->info('Assign has sales force session but not exists', [
-                    'sales_app_id' => $sales_app_id,
-                ]);
             }
         }
 
@@ -178,10 +137,6 @@ class LeadsAssignHelper
             if (!is_null($lead)) {
                 $closer_app_id = $lead->account_manager ?? null;
                 $parent_app_id = null;
-
-                Log::channel('assign')->info('Lead not assigned, trying to get account manager from leads', [
-                    'closer_app_id' => $closer_app_id,
-                ]);
             }
 
             // there no no account manager matched with the rules
@@ -196,18 +151,11 @@ class LeadsAssignHelper
                     $lang,
                     $lead_source
                 );
-
-                Log::channel('assign')->info('trying to get closer again', (array) $referral_data);
             }
 
             if ($referral_data && array_key_exists('parent_app_id', $referral_data)) {
                 $closer_app_id = $referral_data['parent_app_id'];
                 $parent_app_id ??= $referral_data['referral_app_id'];
-
-                Log::channel('assign')->info('autoAssignUserByCountry has parent_app_id', [
-                    'closer_app_id' => $closer_app_id,
-                    'parent_app_id' => $parent_app_id,
-                ]);
             }
         }
 
@@ -222,12 +170,6 @@ class LeadsAssignHelper
                 'closer_app_id' => $closer_app_id ?? null,
                 'parent_app_id' => $parent_app_id ?? null,
                 'comment' => 'First time assigned to acquisition'
-            ]);
-
-            Log::channel('assign')->info('AppRelation created/updated', [
-                'app_id' => $user->application_id,
-                'closer_app_id' => $closer_app_id,
-                'parent_app_id' => $parent_app_id,
             ]);
         }
     }

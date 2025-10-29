@@ -76,7 +76,7 @@ class FinancialInformationRequest extends FormRequest
             $country_id = $this->get('cellulant_country_id');
         }
 
-        // app payment gateways validation
+        // app payment methods validation
         $rules += [
             'slugname' => 'required',
             'payment_gateway_id' => ['required', 'numeric', 'exists:payment_gateways,id,deleted_at,NULL'],

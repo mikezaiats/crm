@@ -197,8 +197,7 @@ class DynamicEmailContentController extends Controller
                 return $fakerWord;
             }, $subject);
 
-            dispatch(new MailingJob($userEmail, (new Mailable())->subject('Test ' . $convertedSubject)->html($content)))
-                ->onQueue(config('queue.connections.database.queue_notify'));
+            dispatch(new MailingJob($userEmail, (new Mailable())->subject('Test ' . $convertedSubject)->html($content)));
 
             return [
                 'message' => 'Test email sent successfully',

@@ -42,12 +42,12 @@ class UserPaymentRequest extends FormRequest
             return $rules;
         }
 
-        # payment gateway config exceptions
+        # payment method config exceptions
         $paymentGatewayException = $paymentGateway->getPaymentGatewayException();
         $minDepositCondition = $paymentGatewayException['min_deposit'] ? 'min:' . $paymentGatewayException['min_deposit'] : 'min:1';
         $maxDepositCondition = $paymentGatewayException['max_deposit'] ? 'max:' . $paymentGatewayException['max_deposit'] : '';
 
-        # payment gateway currencies
+        # payment method currencies
         $currencyIds = json_decode($paymentGateway->currencies, true);
         $currency_codes = Currency::query()->whereIn('id', $currencyIds)->pluck('code')->toArray();
 

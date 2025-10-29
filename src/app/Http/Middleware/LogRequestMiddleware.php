@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class LogRequestMiddleware
@@ -25,17 +24,6 @@ class LogRequestMiddleware
         $request->headers->set('x-request-id', $requestId);
 
         $requestHeaders = collect($header)->only(['user-agent', 'authorization', 'host', 'x-device-id', 'x-device-type'])?->toArray();
-
-        Log::channel('api')->info("Request ID {$requestId}", [
-            'requestPathInfo', $request->getPathInfo(),
-            'requestMethod' => $request->getMethod(),
-            'requestBody' => $request->getContent(),
-            'requestHeaders' => $requestHeaders,
-            'requestQuery' => $request->query(),
-            'requestParams' => $request->all(),
-            'requestIpAddress' => remote_ip_address(),
-            'requestAppId' => auth()->user() ? auth()->user()->application_id : null,
-        ]);
 
         return $next($request);
     }
@@ -62,7 +50,5 @@ class LogRequestMiddleware
         if (!$request->is('*/lookup')) {
             $responseData['responseBody'] = json_decode($response->getContent(), true);
         }
-
-        Log::channel('api')->error("Response ID {$requestId}", $responseData);
     }
 }

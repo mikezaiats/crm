@@ -25,6 +25,11 @@ class NewAgeCryptoPay
         'usdt_tron' => 'USDT_TRON',
     ];
 
+    private array $networkMapping = [
+        'erc20/usdt' => 'USDT (ERC20)',
+        'usdt_tron' => 'USDT (TRC20)',
+    ];
+
     /* For Deposit */
     protected $deposit_base_url;
 
@@ -78,7 +83,7 @@ class NewAgeCryptoPay
 
             return collect(self::$availableCryptocurrencies)->map(fn ($value, $key) => [
                 'value' => $key,
-                'name' => $value,
+                'name' => $this->networkMapping[$key] ?? $value,
                 'icon' => $icons[$value] ?? null,
             ])->toArray();
         } catch (Exception $e) {
@@ -300,7 +305,7 @@ class NewAgeCryptoPay
             ErrorLog::query()->create([
                 'user_id' => auth()->user()?->id,
                 'application_id' => auth()->user()?->application_id,
-                'table_name' => 'Payment Gateways > New Age Crypto',
+                'table_name' => 'Payment Methods > New Age Crypto',
                 'error' => $e->getMessage(),
                 'ip_address' => ip_address(),
                 'request' => json_encode([

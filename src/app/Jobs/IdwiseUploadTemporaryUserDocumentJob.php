@@ -4,7 +4,6 @@ namespace App\Jobs;
 
 use Throwable;
 use Illuminate\Bus\Queueable;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 use App\Models\TemporaryUserDocument;
 use Illuminate\Queue\SerializesModels;
@@ -63,16 +62,10 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
         if (!$username || !$password || !$flowId || !$baseUrl) {
             $this->fail("Missing IDWise configuration for entity code: $entityCode");
 
-            Log::channel('idwise_api')->error("Missing IDWise configuration for entity code: $entityCode");
-
             return;
         }
 
-        Log::channel('idwise_api')->info("Starting document upload for user {$this->user->application_id} with " . $userDocuments->count() . ' documents.');
-
         if ($userDocuments->isEmpty()) {
-            Log::channel('idwise_api')->warning("No user documents found for user {$this->user->application_id}");
-
             return;
         }
 
@@ -95,11 +88,7 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
 
         $journeyId = $journeyStartResponse->json('journey_summary.journey_id');
 
-        Log::channel('idwise_api')->info("Started journey {$journeyId} for user {$this->user->application_id}");
-
         if (!$journeyId) {
-            Log::channel('idwise_api')->error("Failed to start journey for user {$this->user->application_id}: " . $journeyStartResponse->body());
-
             $this->fail("Failed to start journey for user {$this->user->id}: " . $journeyStartResponse->body());
         }
 
@@ -168,8 +157,6 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
                 $response = $request->post("$baseUrl/v2/process-journey-step");
 
                 if ($response->failed()) {
-                    Log::channel('idwise_api')->error("Failed to process journey step for application {$this->user->application_id}: " . $response->body());
-
                     continue;
                 }
 
@@ -181,8 +168,6 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
                 Storage::delete($pathsToDelete);
             } catch (Throwable $e) {
                 $this->fail($e->getMessage());
-
-                Log::channel('idwise_api')->error("Exception during document upload for user {$this->user->application_id}: " . $e->getMessage());
             }
         }
 
@@ -198,12 +183,8 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
             ]);
 
         if ($journeyCompleteResponse->failed()) {
-            Log::channel('idwise_api')->error("Failed to complete journey for application {$this->user->application_id}: " . $journeyCompleteResponse->body());
-
             return;
         }
-
-        Log::channel('idwise_api')->info("Journey complete response for user {$this->user->application_id}: " . $journeyCompleteResponse->body());
     }
 
     private function resizeImageIfNeeded(string $imageData, string $mime, string $filename): array
@@ -220,8 +201,6 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
                 'filename' => $filename,
             ];
         }
-
-        Log::channel('idwise_api')->info("Image size ({$currentSize} bytes) exceeds 4MB limit. Resizing for user {$this->user->application_id}");
 
         try {
             $image = Image::make($imageData);
@@ -298,8 +277,6 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
                 'filename' => $filename,
             ];
         } catch (Throwable $e) {
-            Log::channel('idwise_api')->error("Failed to resize image for user {$this->user->application_id}: " . $e->getMessage());
-
             // Return original image data if resizing fails
             return [
                 'data' => $imageData,

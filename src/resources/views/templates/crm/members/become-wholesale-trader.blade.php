@@ -151,6 +151,7 @@
                             <ul class="no-list">
                                 <li>{!! __('content.having_the_required_knowledge') !!} </li>
                                 <li>{!! __('content.have_previously_traded_leveraged') !!} </li>
+                                <li>{!! __('content.traded_cfds') !!} </li>
                             </ul>
                             @if(!$hide_sophisticated)
                                 <div class="form-actions mt-2">

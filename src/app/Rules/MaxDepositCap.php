@@ -51,7 +51,7 @@ class MaxDepositCap implements Rule
             $from_currency = request()->currency;
             if ($from_currency) {
                 if (is_numeric($from_currency)) {
-                    $from_currency = Currency::query()->where('id', $from_currency)->pluck('code')->first();
+                    $from_currency = Currency::query()->where('id', $from_currency)->value('code');
                 }
 
                 // get exchange rate

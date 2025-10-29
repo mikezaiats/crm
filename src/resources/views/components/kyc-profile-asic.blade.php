@@ -1,5 +1,4 @@
-<form class="form-horizontal" wire:submit.prevent="" autocomplete="off" autocomplete="chrome-off"
-    enctype='multipart/form-data'>
+<form class="form-horizontal" wire:submit.prevent="" autocomplete="off" autocomplete="chrome-off" enctype='multipart/form-data'>
     <div>
         <div class="form-body">
             {{ csrf_field() }}
@@ -246,13 +245,13 @@
                             <div class="alert alert-danger alert-icon-left mb-0" role="alert">
                                 <span class="alert-icon"><i class="la la-exclamation-circle text-danger"></i></span>
                                 <p class="mb-0">
-                                    {{ __('content.based_on_your_selection') }}
+                                    {!! __('content.based_on_your_selection_kyc') !!}
                                 </p>
                             </div>
                         </div>
                     </div>
                 @else
-                    @if ($passed_user_eligibility || !$is_user || $today_triles)
+                    @if ($passed_user_eligibility || !$is_user || $today_trials)
                         @if (!$pass && $is_user)
                             <div class="form-group row">
                                 <div class="col-md-9 offset-md-3">
@@ -289,7 +288,11 @@
                                 </label>
                                 <div class="col-md-9">
                                     <p class="font-weight-bold">{{ $question['question'] }}</p>
-                                    @foreach ($question['answer'] as $a_id => $answer)
+                                    @php
+                                        $sorted_kyc_answers = collect($question['answer'])->sortBy('sort_order');
+                                    @endphp
+
+                                    @foreach ($sorted_kyc_answers as $a_id => $answer)
                                         <div class="custom-control custom-radio text-justify">
                                             <input @if ($is_user && ($passed_user_eligibility || $user->can('approved-account'))) disabled @endif
                                                 id="ans_{{ $a_id }}" value="{{ $a_id }}"
@@ -302,7 +305,7 @@
                                                     {{ $answer['question_answer'] ?? '-' }}
                                                 @endif
 
-                                                @if (is_local_env() || auth()->user()->isAdmin())
+                                                @if (is_local_env() && isset($answer['correct']))
                                                     @if ($answer['correct'])
                                                         <span
                                                             class="badge badge-pill badge-success ml-1 ml-1 xx-small">{{ __('content.correct') }}</span>
@@ -313,6 +316,13 @@
                                                 @endif
                                             </label>
                                         </div>
+                                            @if (in_array($a_id, $shouldBeTextAnswers))
+                                                <input type="text"
+                                                    class="form-control mt-1 @error('user_eligibility_text_answers.' . $q_id) is-invalid @enderror"
+                                                    wire:model.lazy="user_eligibility_text_answers.{{ $q_id }}"
+                                                    placeholder="{{ __('content.enter_your_answer') }}"
+                                                    name="user_eligibility_text_answers[{{ $q_id }}]">
+                                            @endif
                                     @endforeach
                                     @if ($errors->has('user_eligibility_answers.' . $q_id))
                                         <span class="help-block">
@@ -326,10 +336,11 @@
                         <div class="form-group row">
                             <div class="col-md-9 offset-md-3">
                                 <div class="alert alert-danger alert-icon-left mb-0" role="alert">
-                                    <span class="alert-icon"><i
-                                            class="la la-exclamation-circle text-danger"></i></span>
-                                    <p class="mb-0">
-                                        {!! __('content.client_eligibility_failed_message', ['url' => asset_local('/pdf/cfd-trading-knowledge.pdf')]) !!}
+                                    <span class="alert-icon"><i class="la la-exclamation-circle text-danger"></i></span>
+                                      <p class="mb-0">
+                                        {!! __('content.client_eligibility_failed_message', [
+                                            'url' => asset('storage/account-forms/' . $cfd_trading_knowledge)
+                                        ]) !!}
                                     </p>
                                 </div>
                             </div>
@@ -356,26 +367,37 @@
                         </div>
                     </div>
 
+                    @if ($multiSteps)
+                        <div class="form-group row">
+                            <div class="col-md-9 offset-md-3">
+                                <div class="alert alert-secondary alert-icon-left mb-0" role="alert">
+                                    <span class="alert-icon"><i class="la la-exclamation-circle text-secondary"></i></span>
+                                    <p class="mb-0">
+                                        {!! __('content.explanation_tmd') !!}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
                     @if ($errorMessage)
                         <div class="form-group row">
                             <div class="col-md-9 offset-md-3">
                                 <div class="alert alert-danger alert-icon-left mb-0" role="alert">
-                                    <span class="alert-icon"><i
-                                            class="la la-exclamation-circle text-danger"></i></span>
+                                    <span class="alert-icon"><i class="la la-exclamation-circle text-danger"></i></span>
                                     <p class="mb-0">
-                                        {{ __('content.based_on_your_selection') }}
+                                        {!! __('content.based_on_your_selection_tmd') !!}
                                     </p>
                                 </div>
                             </div>
                         </div>
                     @else
-                        @if ($passed_user_eligibility || !$is_user || $today_triles)
+                        @if ($passed_user_eligibility || !$is_user || $today_trials)
                             @if (!$pass && $is_user)
                                 <div class="form-group row">
                                     <div class="col-md-9 offset-md-3">
                                         <div class="alert alert-danger alert-icon-left mb-0" role="alert">
-                                            <span class="alert-icon"><i
-                                                    class="la la-exclamation-circle text-danger"></i></span>
+                                            <span class="alert-icon"><i class="la la-exclamation-circle text-danger"></i></span>
                                             <p class="mb-0">
                                                 {{ __('content.failed_eligibility_test') }}
                                             </p>
@@ -406,17 +428,20 @@
                                     </label>
                                     <div class="col-md-9">
                                         <p class="font-weight-bold">{{ $question['question'] }}</p>
-                                        @foreach ($question['answer'] as $a_id => $answer)
+                                        @php
+                                            $sorted_new_answers = collect($question['answer'])->sortBy('sort_order');
+                                        @endphp
+
+                                        @foreach ($sorted_new_answers as $a_id => $answer)
                                             <div class="custom-control custom-radio text-justify">
-                                                <input @if (
-                                                    ($is_user && ($passed_user_eligibility_new || $user->can('approved-account'))) ||
+                                                <input @if (($is_user && ($passed_user_eligibility_new || $user->can('approved-account'))) ||
                                                         (!empty($disabledQuestions[$q_id]) && $a_id != $user_eligibility_answers_new[$q_id])) disabled @endif
                                                     id="ans_{{ $a_id }}" value="{{ $a_id }}"
                                                     type="radio" class="custom-control-input"
                                                     wire:model.lazy="user_eligibility_answers_new.{{ $q_id }}" />
                                                 <label class="custom-control-label" for="ans_{{ $a_id }}">
                                                     {{ $answer['question_answer'] }}
-                                                    @if (is_local_env())
+                                                    @if (is_local_env() && isset($answer['correct']))
                                                         @if ($answer['correct'])
                                                             <span
                                                                 class="badge badge-pill badge-success ml-1 ml-1 xx-small">{{ __('content.correct') }}</span>
@@ -428,6 +453,7 @@
                                                 </label>
                                             </div>
                                         @endforeach
+                                        
                                         @if ($errors->has('user_eligibility_answers_new.' . $q_id))
                                             <span class="help-block">
                                                 <strong>{{ $errors->first('user_eligibility_answers_new.' . $q_id) }}</strong>
@@ -436,18 +462,6 @@
                                     </div>
                                 </div>
                             @endforeach
-                        @else
-                            <div class="form-group row">
-                                <div class="col-md-9 offset-md-3">
-                                    <div class="alert alert-danger alert-icon-left mb-0" role="alert">
-                                        <span class="alert-icon"><i
-                                                class="la la-exclamation-circle text-danger"></i></span>
-                                        <p class="mb-0">
-                                            {!! __('content.client_eligibility_failed_message', ['url' => asset_local('/pdf/cfd-trading-knowledge.pdf')]) !!}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
                         @endif
                     @endif
                 </div>
@@ -484,7 +498,7 @@
                             </div>
                         </div>
                     @else
-                        @if ($passed_user_eligibility || !$is_user || $today_triles)
+                        @if ($passed_user_eligibility || !$is_user || $today_trials)
                             @if (!$pass && $is_user)
                                 <div class="form-group row">
                                     <div class="col-md-9 offset-md-3">
@@ -521,7 +535,10 @@
                                     </label>
                                     <div class="col-md-9">
                                         <p class="font-weight-bold">{{ $question['question'] }}</p>
-                                        @foreach ($question['answer'] as $a_id => $answer)
+                                        @php
+                                            $sorted_risk_answers = collect($question['answer'])->sortBy('sort_order');
+                                        @endphp
+                                        @foreach ($sorted_risk_answers as $a_id => $answer)
                                             <div class="custom-control custom-radio text-justify">
                                                 <input @if ($is_user && ($passed_user_eligibility_risk || $user->can('approved-account'))) disabled @endif
                                                     id="ans_{{ $a_id }}" value="{{ $a_id }}"
@@ -531,7 +548,7 @@
                                                     for="ans_{{ $a_id }}">{{ $answer['question_answer'] }}</label>
 
                                             </div>
-                                            @if ($answer['is_text'] && in_array($q_id, $shouldBeTextAnswersRisk))
+                                            @if (in_array($a_id, $shouldBeTextAnswersRisk))
                                                 <input type="text"
                                                     class="form-control mt-1 @error('user_eligibility_answers_risk.' . $q_id) is-invalid @enderror"
                                                     wire:model.lazy="user_eligibility_text_answers_risk.{{ $q_id }}"
@@ -547,18 +564,6 @@
                                     </div>
                                 </div>
                             @endforeach
-                        @else
-                            <div class="form-group row">
-                                <div class="col-md-9 offset-md-3">
-                                    <div class="alert alert-danger alert-icon-left mb-0" role="alert">
-                                        <span class="alert-icon"><i
-                                                class="la la-exclamation-circle text-danger"></i></span>
-                                        <p class="mb-0">
-                                            {!! __('content.client_eligibility_failed_message', ['url' => asset_local('/pdf/cfd-trading-knowledge.pdf')]) !!}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
                         @endif
                     @endif
                 </div>
@@ -575,8 +580,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.employment_information') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.employment_information') }}</label>
                         </div>
                     </div>
 
@@ -723,7 +727,7 @@
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
                             <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.politically_exposed_people') }}</label>
+                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.regulatory_declarations') }}</label>
                         </div>
                     </div>
 
@@ -1443,102 +1447,102 @@
                                 </div>
 
                                 @if ($loop->last)
-                        </div>
-            @endif
-            @endforeach
-        </div>
-    </div>
-    </div>
-    @endif
-
-    @if ($form == 'contact_method' || !$multiSteps)
-        <div id='contact_method' class="setup-content">
-            <div class="form-group row">
-                @if ($multiSteps)
-                    <div class="col-3 label-control">
-                        <img class="img-fluid white-filter"
-                            src="{{ asset_local('templates/crm/default/imgs/client_eligibility.png') }}"
-                            alt="{{ __('content.contact_method') }}">
-                    </div>
-                @endif
-                <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                    <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.contact_method') }}</label>
-                </div>
-            </div>
-
-            <div class="form-group row">
-                <label class="col-md-9 offset-md-3 font-weight-bold "
-                    for="contact_method">{{ __('content.what_contact_method') }}
-                </label>
-                <div class="col-md-9 offset-md-3">
-                    <div class="custom-control custom-checkbox custom-control">
-                        <input class="custom-control-input @error('contact_method') is-invalid @enderror"
-                            type="checkbox" wire:model.lazy="contact_method" id="contact_method_phone"
-                            value="phone_call">
-                        <label class="custom-control-label"
-                            for="contact_method_phone">{{ __('content.phone_call') }}</label>
-                    </div>
-
-                    <div class="custom-control custom-checkbox custom-control">
-                        <input class="custom-control-input @error('contact_method') is-invalid @enderror"
-                            type="checkbox" wire:model.lazy="contact_method" id="contact_method_text_messages"
-                            value="text_messages">
-                        <label class="custom-control-label"
-                            for="contact_method_text_messages">{{ __('content.text_messages') }}</label>
-                    </div>
-
-                    <div class="custom-control custom-checkbox custom-control">
-                        <input class="custom-control-input @error('contact_method') is-invalid @enderror"
-                            type="checkbox" wire:model.lazy="contact_method"
-                            id="contact_method_contact_when_have_question" value="contact_when_have_question">
-                        <label class="custom-control-label"
-                            for="contact_method_contact_when_have_question">{{ __('content.contact_when_have_question') }}</label>
-                    </div>
-                    @error('contact_method')
-                        <div class="help-block">{{ $message }}</div>
-                    @enderror
-                </div>
-            </div>
-
-            @if ($multiSteps)
-                <div class="form-group row">
-                    <div class="col-md-9 offset-md-3">
-                        <div class="alert alert-danger alert-icon-left mb-0" role="alert">
-                            <span class="alert-icon"><i class="la la-exclamation-circle text-danger"></i></span>
-                            <p class="mb-0">
-                                {{ __('content.contact_agreement') }}
-                            </p>
+                                    </div>
+                                @endif
+                            @endforeach
                         </div>
                     </div>
                 </div>
             @endif
-        </div>
-    @endif
 
-    @if (!$errorMessage)
-        <div class="form-group row mt-3">
-            @if ($currentStep != 0 && $multiSteps)
-                <div class="col-xl-3 offset-lg-3 col-lg-5 col-6">
-                    <x-button color="danger" outlined class="btn lg:btn-md lg-mb-0 mb-1" wire:click="back">
-                        {{ __('content.back') }}
-                    </x-button>
+            @if ($form == 'contact_method' || !$multiSteps)
+                <div id='contact_method' class="setup-content">
+                    <div class="form-group row">
+                        @if ($multiSteps)
+                            <div class="col-3 label-control">
+                                <img class="img-fluid white-filter"
+                                    src="{{ asset_local('templates/crm/default/imgs/client_eligibility.png') }}"
+                                    alt="{{ __('content.contact_method') }}">
+                            </div>
+                        @endif
+                        <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.contact_method') }}</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-md-9 offset-md-3 font-weight-bold "
+                            for="contact_method">{{ __('content.what_contact_method') }}
+                        </label>
+                        <div class="col-md-9 offset-md-3">
+                            <div class="custom-control custom-checkbox custom-control">
+                                <input class="custom-control-input @error('contact_method') is-invalid @enderror"
+                                    type="checkbox" wire:model.lazy="contact_method" id="contact_method_phone"
+                                    value="phone_call">
+                                <label class="custom-control-label"
+                                    for="contact_method_phone">{{ __('content.phone_call') }}</label>
+                            </div>
+
+                            <div class="custom-control custom-checkbox custom-control">
+                                <input class="custom-control-input @error('contact_method') is-invalid @enderror"
+                                    type="checkbox" wire:model.lazy="contact_method" id="contact_method_text_messages"
+                                    value="text_messages">
+                                <label class="custom-control-label"
+                                    for="contact_method_text_messages">{{ __('content.text_messages') }}</label>
+                            </div>
+
+                            <div class="custom-control custom-checkbox custom-control">
+                                <input class="custom-control-input @error('contact_method') is-invalid @enderror"
+                                    type="checkbox" wire:model.lazy="contact_method"
+                                    id="contact_method_contact_when_have_question" value="contact_when_have_question">
+                                <label class="custom-control-label"
+                                    for="contact_method_contact_when_have_question">{{ __('content.contact_when_have_question') }}</label>
+                            </div>
+                            @error('contact_method')
+                                <div class="help-block">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+
+                    @if ($multiSteps)
+                        <div class="form-group row">
+                            <div class="col-md-9 offset-md-3">
+                                <div class="alert alert-secondary alert-icon-left mb-0" role="alert">
+                                    <span class="alert-icon"><i class="la la-exclamation-circle text-secondary"></i></span>
+                                    <p class="mb-0">
+                                        {{ __('content.contact_agreement') }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
                 </div>
             @endif
 
-            <div
-                @if ($currentStep == 0) class="offset-6 col-6 text-right" @else class="col-xl-3 offset-xl-3 col-lg-4 col-6 text-right" @endif>
-                @if ($currentStep == $numberOfSteps - 1 || !$multiSteps)
-                    <x-button class="btn lg:btn-lg" wire:click="submit">
-                        {{ __('content.submit') }}
-                    </x-button>
-                @else
-                    <x-button class="btn lg:btn-lg" wire:click="next">
-                        {{ __('content.next') }}
-                    </x-button>
-                @endif
-            </div>
+            @if (!$errorMessage)
+                <div class="form-group row mt-3">
+                    @if ($currentStep != 0 && $multiSteps)
+                        <div class="col-xl-3 offset-lg-3 col-lg-5 col-6">
+                            <x-button color="danger" outlined class="btn lg:btn-md lg-mb-0 mb-1" wire:click="back">
+                                {{ __('content.back') }}
+                            </x-button>
+                        </div>
+                    @endif
+
+                    <div
+                        @if ($currentStep == 0) class="offset-6 col-6 text-right" @else class="col-xl-3 offset-xl-3 col-lg-4 col-6 text-right" @endif>
+                        @if ($currentStep == $numberOfSteps - 1 || !$multiSteps)
+                            <x-button class="btn lg:btn-lg" wire:click="submit">
+                                {{ __('content.submit') }}
+                            </x-button>
+                        @else
+                            <x-button class="btn lg:btn-lg" wire:click="next">
+                                {{ __('content.next') }}
+                            </x-button>
+                        @endif
+                    </div>
+                </div>
+            @endif
         </div>
-    @endif
-    </div>
     </div>
 </form>

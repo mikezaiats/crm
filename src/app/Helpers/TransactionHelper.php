@@ -144,7 +144,7 @@ class TransactionHelper
                             $verification = AppPaymentGateway::query()->where('id', $tempFundsObj->app_payment_id)->first();
                             if (!$verification || !$verification->verified) {
                                 $executionType = 0;
-                                $extraComment[] = 'The payment gateway is not verified';
+                                $extraComment[] = 'The payment method is not verified';
                             }
                         } else {
                             $executionType = 0;
@@ -162,7 +162,7 @@ class TransactionHelper
                     $extraComment[] = 'Failed to calculate the received amount and exchange rate';
                 }
 
-                // add the payment gateway if not added
+                // add the payment method if not added
                 if ($extraData && !in_array($paymentGateway->slug, PaymentGateway::$ignored_store_fe_on_execute)) {
                     $extraData['application_id'] = $applicationId;
                     $extraData['payment_gateway_id'] = $paymentGatewayId;
@@ -330,7 +330,7 @@ class TransactionHelper
                 $tempFundsObj->status = '-1';
                 $tempFundsObj->rec_amount = '0';
 
-                // add the payment gateway if not added
+                // add the payment method if not added
                 if ($extraData && !in_array($paymentGateway->slug, PaymentGateway::$ignored_store_fe_on_execute)) {
                     $extraData['application_id'] = $applicationId;
                     $extraData['payment_gateway_id'] = $paymentGatewayId;

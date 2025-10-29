@@ -33,7 +33,7 @@ class AppPaymentBankExport implements FromQuery, WithMapping, WithHeadings, Shou
         return [
             'ID Application',
             'Username',
-            'Payment Gateway',
+            'Payment Method',
             'Account Number',
             'IBAN',
             'Bank Name',

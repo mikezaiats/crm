@@ -41,11 +41,26 @@ class AsicAnswerController extends Controller
             return $asicAnswers;
         }
 
-        $asicAnswers = $asicAnswers->with(['asicQuestion'])->latest('id')->paginate();
+        $asicAnswers = $asicAnswers->with(['asicQuestion'])
+                ->orderBy('sort_order')
+                ->latest('id')
+                ->paginate();
 
         $types = AsicQuestion::$questionTypes;
 
         return view('templates.crm.admin.asic_answer.index', compact('asicAnswers', 'request', 'types'));
+    }
+
+    public function updateSortOrder(Request $request)
+    {
+        $i = 1;
+        foreach ($request->order as $o) {
+            AsicAnswer::query()->where('id', $o)->update([
+                'sort_order' => $i++,
+            ]);
+        }
+
+        return redirect()->back();
     }
 
     public function create()

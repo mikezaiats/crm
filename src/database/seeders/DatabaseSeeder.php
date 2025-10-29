@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PermissionsTableSeeder::class,
             EditDotEnvSeeder::class,
+            RemoveExtraSiteConfigSeeder::class,
         ]);
     }
 }

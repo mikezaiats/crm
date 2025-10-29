@@ -183,7 +183,7 @@ class GateToPay
 
         $responseBody = $response->json();
 
-        if (!$responseBody['isSuccess']) {
+        if (!array_key_exists('isSuccess', $responseBody) || !$responseBody['isSuccess']) {
             return [
                 'success' => false,
                 'message' => $responseBody['message'] ?? null,

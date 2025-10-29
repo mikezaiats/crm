@@ -371,10 +371,10 @@ class KycProfileAfrica extends Component
 
         $this->totalStep = count($this->forms) - 1;
 
-        $this->fetech();
+        $this->fetch();
     }
 
-    public function fetech()
+    public function fetch()
     {
         // fetch data based on step
         if ($this->currentStep == $this->last_step_fetched || !$this->multiSteps) {
@@ -493,7 +493,7 @@ class KycProfileAfrica extends Component
         if ($this->currentStep < $this->numberOfSteps) {
             $this->currentStep++;
             $this->form = $this->forms[$this->currentStep];
-            $this->fetech();
+            $this->fetch();
         }
     }
 

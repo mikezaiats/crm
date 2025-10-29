@@ -33,7 +33,7 @@ class ChildTransactionExport implements FromQuery, WithMapping, WithHeadings, Sh
         return [
             'User',
             'Transaction Type',
-            'Payment Gateway',
+            'Payment Method',
             'Amount',
             'Date',
         ];

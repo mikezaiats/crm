@@ -1,0 +1,56 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-conf
+  namespace: ingot
+
+data:
+  betaportal.conf: |
+    server {
+        listen 80;
+        server_name betaportal-dev.ingotbrokers.com;
+        return 301 https://$host$request_uri;
+    }
+    
+    # HTTPS Server Block
+    server {
+        listen 443 ssl http2;
+        server_name betaportal-dev.ingotbrokers.com;
+    
+        root /var/www/html/public;
+        index index.php;
+    
+        # SSL Certificates
+        ssl_certificate     /etc/ssl/ingotbrokers_com/tls.crt;
+        ssl_certificate_key /etc/ssl/ingotbrokers_com/tls.key;
+        # ssl_trusted_certificate /etc/ssl/ingotbrokers_com/__ingotbrokers_com.ca-bundle;
+    
+        # Security Headers
+        add_header Access-Control-Allow-Origin "*" always;
+        add_header Server "S1" always;
+        add_header Strict-Transport-Security "max-age=15552000; includeSubDomains" always;
+    
+        # Logging
+        #access_log /var/log/nginx/access_betaportal_ingotbrokers_com.log;
+        #error_log  /var/log/nginx/error_betaportal_ingotbrokers_com.log;
+    
+        # PHP Handling
+        location ~ \.php$ {
+            include fastcgi_params;
+            fastcgi_pass unix:/var/run/php/php-fpm.sock;  # Adjust PHP version/socket as needed
+            fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+            fastcgi_param PATH_INFO $fastcgi_path_info;
+            fastcgi_index index.php;
+        }
+    
+        # Serve static files directly
+        location / {
+            try_files $uri $uri/ /index.php?$query_string;
+        }
+    
+        # Deny access to .ht* files (just in case)
+        location ~ /\.ht {
+            deny all;
+        }
+    }

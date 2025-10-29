@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Models\Scopes\UserScopes;
 
 use App\Enums\UserPreferencesKeysEnum;
-use App\Helpers\LocationHelper;
 use App\Helpers\TranslationHelper;
 use App\Notifications\MemberResetPassword;
 use App\Traits\ActivityLog;
@@ -230,9 +229,9 @@ class User extends Authenticatable
     {
         $time_zone = null;
         if ($last_ip = $this->latestLogin?->ip_address) {
-            $geo_location = LocationHelper::get($last_ip);
+            $geo_location = geo_location($last_ip);
             if ($geo_location && isset($geo_location->time_zone)) {
-                $time_zone = $geo_location->time_zone?->name ?? null;
+                $time_zone = $geo_location?->time_zone?->name ?? null;
             }
         }
 

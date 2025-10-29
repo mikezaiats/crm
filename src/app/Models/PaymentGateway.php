@@ -171,7 +171,7 @@ class PaymentGateway extends TranslationModel
             $payment_gateway->paymentGatewayExceptions()->delete();
             $payment_gateway->paymentGatewayConfigs()->delete();
 
-            // set alternative_payment_gateway_id to null in parents if it is the same as deleted payment gateway in alternativePaymentGatewayParents relation
+            // set alternative_payment_gateway_id to null in parents if it is the same as deleted payment method in alternativePaymentGatewayParents relation
             $payment_gateway->alternativePaymentGatewayParents()->each(function ($parent) use ($payment_gateway) {
                 if ($parent->alternative_payment_gateway_id == $payment_gateway->id) {
                     $parent->alternative_payment_gateway_id = null;
@@ -203,9 +203,9 @@ class PaymentGateway extends TranslationModel
             if ($user) {
                 $countryId = $user->country_id;
             } else {
-                $location = location();
-                if (isset($location) && array_key_exists('id', $location)) {
-                    $countryId = $location['id'];
+                $location = geo_location();
+                if ($location && isset($location->id)) {
+                    $countryId = $location->id;
                 }
             }
 
@@ -230,9 +230,9 @@ class PaymentGateway extends TranslationModel
             if ($user) {
                 $countryId = $user->country_id;
             } else {
-                $location = location();
-                if (isset($location) && array_key_exists('id', $location)) {
-                    $countryId = $location['id'];
+                $location = geo_location();
+                if ($location && isset($location->id)) {
+                    $countryId = $location->id;
                 }
             }
 
@@ -315,9 +315,9 @@ class PaymentGateway extends TranslationModel
         }
 
         if (!$country_id) {
-            $location = location();
-            if ($location && array_key_exists('id', location())) {
-                $country_id = $location['id'];
+            $location = geo_location();
+            if ($location && isset($location->id)) {
+                $country_id = $location->id;
             }
         }
 

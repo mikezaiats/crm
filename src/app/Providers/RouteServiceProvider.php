@@ -35,6 +35,8 @@ class RouteServiceProvider extends ServiceProvider
     {
         $this->configureRateLimiting();
 
+        $this->mapHealthRoutes();
+
         $this->mapApiRoutes();
 
         $this->mapMobileRoutes();
@@ -48,32 +50,10 @@ class RouteServiceProvider extends ServiceProvider
         $this->mapWebhooksRoutes();
     }
 
-    protected function mapPortalRoutes()
+    protected function mapHealthRoutes()
     {
-        Route::middleware(['web', 'auth', 'password.expiry', 'localeSessionRedirect', 'localizationRedirect', 'localeViewPath'])
-            ->namespace($this->namespace)
-            ->group(base_path('routes/portal.php'));
-    }
-
-    protected function mapWebsitesRoutes()
-    {
-        Route::middleware(['web', 'localeSessionRedirect', 'localizationRedirect', 'localeViewPath'])
-            ->namespace($this->namespace)
-            ->group(base_path('routes/web.php'));
-    }
-
-    protected function mapAuthRoutes()
-    {
-        Route::middleware(['web', 'localeSessionRedirect', 'localizationRedirect', 'localeViewPath' , 'setUtmDataToCookie'])
-            ->namespace($this->namespace)
-            ->group(base_path('routes/auth.php'));
-    }
-
-    protected function mapWebhooksRoutes()
-    {
-        Route::middleware('web')
-            ->namespace($this->namespace)
-            ->group(base_path('routes/webhooks.php'));
+        Route::namespace($this->namespace)
+            ->group(base_path('routes/health.php'));
     }
 
     protected function mapApiRoutes()
@@ -90,6 +70,34 @@ class RouteServiceProvider extends ServiceProvider
             ->prefix('api')
             ->namespace($this->namespace)
             ->group(base_path('routes/mobile.php'));
+    }
+
+    protected function mapWebsitesRoutes()
+    {
+        Route::middleware(['web', 'localeSessionRedirect', 'localizationRedirect', 'localeViewPath'])
+            ->namespace($this->namespace)
+            ->group(base_path('routes/web.php'));
+    }
+
+    protected function mapAuthRoutes()
+    {
+        Route::middleware(['web', 'localeSessionRedirect', 'localizationRedirect', 'localeViewPath' , 'setUtmDataToCookie'])
+            ->namespace($this->namespace)
+            ->group(base_path('routes/auth.php'));
+    }
+
+    protected function mapPortalRoutes()
+    {
+        Route::middleware(['web', 'auth', 'password.expiry', 'localeSessionRedirect', 'localizationRedirect', 'localeViewPath'])
+            ->namespace($this->namespace)
+            ->group(base_path('routes/portal.php'));
+    }
+
+    protected function mapWebhooksRoutes()
+    {
+        Route::middleware(['web'])
+            ->namespace($this->namespace)
+            ->group(base_path('routes/webhooks.php'));
     }
 
     protected function configureRateLimiting()

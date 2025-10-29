@@ -130,10 +130,10 @@
             </div>
         </div>
 
-        <div class="form-group row {{ $errors->has('citizinship') ? 'is-invalid' : '' }} ">
+        <div class="form-group row {{ $errors->has('citizenship') ? 'is-invalid' : '' }} ">
             <label class="col-md-3 label-control " for="citizenship_id">{{ __('content.citizenship') }}</label>
             <div class="col-md-9 col-12">
-                <select class="form-control selectpicker" wire:model.lazy="citizinship" name="citizenship_id"
+                <select class="form-control selectpicker" wire:model.lazy="citizenship" name="citizenship_id"
                     data-live-search="true" data-live-search-placeholder="{{ __('content.citizenship') }}"
                     title="{{ __('content.citizenship') }}">
                     <option value=''>{{ __('content.citizenship') }}</option>
@@ -141,9 +141,9 @@
                         <option value="{{ $natId }}"> {{ $natName }} </option>
                     @endforeach
                 </select>
-                @if ($errors->has('citizinship'))
+                @if ($errors->has('citizenship'))
                     <span class="help-block">
-                        <strong>{!! $errors->first('citizinship') !!}</strong>
+                        <strong>{!! $errors->first('citizenship') !!}</strong>
                     </span>
                 @endif
             </div>

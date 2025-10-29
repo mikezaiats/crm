@@ -417,57 +417,6 @@ if (!function_exists('http_host_name')) {
     }
 }
 
-if (!function_exists('ip_address')) {
-    function ip_address()
-    {
-        $ip_address = request()->ip();
-
-        if (is_local_env() && in_array($ip_address, ['127.0.0.1', '::1'])) {
-            $geoLocation = config('location.default_data');
-            if (array_key_exists('ip', $geoLocation)) {
-                $ip_address = $geoLocation['ip'];
-            }
-        }
-
-        if (str_contains($ip_address, ',')) {
-            $ip_address = explode(',', $ip_address)[0];
-        }
-
-        return trim((string) $ip_address) ?? null;
-    }
-}
-
-if (!function_exists('server_ip_address')) {
-    function server_ip_address()
-    {
-        return request()->server->get('SERVER_ADDR') ?? null;
-    }
-}
-
-if (!function_exists('remote_ip_address')) {
-    function remote_ip_address(): string|false
-    {
-        $server = request()->server;
-
-        $ipWithPort = $server?->get('HTTP_X_FORWARDED_FOR') ?? $server?->get('REMOTE_ADDR');
-
-        // Testing override - remove or comment out in production
-        // $ipWithPort = "12.241.36.155, 172.68.195.236";
-
-        if (!empty($ipWithPort)) {
-            // Take the first IP if there are multiple forwarded IPs
-            $ipAddress = explode(',', (string) $ipWithPort)[0];
-
-            // Remove any port number if present (e.g., "192.168.1.1:8080")
-            $ipAddress = strtok($ipAddress, ':');
-
-            return trim($ipAddress);
-        }
-
-        return false;
-    }
-}
-
 if (!function_exists('is_json')) {
     function is_json($string)
     {
@@ -497,80 +446,6 @@ if (!function_exists('implode_recursive')) {
         }
 
         return $string;
-    }
-}
-
-if (!function_exists('geoLocation')) {
-    function geoLocation($ip_address = null)
-    {
-        if (!$ip_address) {
-            $ip_address = ip_address();
-        }
-
-        return LocationHelper::get($ip_address);
-    }
-}
-
-if (!function_exists('location')) {
-    function location($ip_address = null)
-    {
-        $result = [];
-
-        if (!$ip_address) {
-            $ip_address = ip_address();
-        }
-
-        if (is_local_env()) {
-            $geo = (object) config('location.default_data');
-        } else {
-            $geo = geoLocation($ip_address);
-        }
-
-        if ($geo && isset($geo->country_code2)) {
-            $geoCacheKey = 'geo_location_' . strtolower($geo->country_code2);
-
-            $result = Cache::remember($geoCacheKey, 60 * 60 * 24, function () use ($geo) {
-                return Country::query()->where('country_code', $geo->country_code2)->first()?->toArray() ?? [];
-            });
-
-            $timezone = $geo->time_zone;
-            if (is_array($timezone)) {
-                $timezone = (object) $timezone;
-            }
-
-            $result += [
-                'ip' => $geo->ip,
-                'continent_code' => $geo->continent_code ?? null,
-                'continent_name' => $geo->continent_name ?? null,
-                'country_code3' => $geo->country_code3 ?? null,
-                'country_name' => $geo->country_name,
-                'country_capital' => $geo->country_capital,
-                'state_prov' => $geo->state_prov,
-                'district' => $geo->district,
-                'city_name' => $geo->city,
-                'zip_code' => $geo->zipcode,
-                'latitude' => $geo->latitude,
-                'longitude' => $geo->longitude,
-                'is_eu' => $geo->is_eu,
-                'calling_code' => $geo->calling_code,
-                'country_tld' => $geo->country_tld,
-                'languages' => $geo->languages,
-                'country_flag' => $geo->country_flag,
-                'geoname_id' => $geo->geoname_id,
-                'isp_name' => $geo->isp,
-                'isp_organization' => $geo->organization,
-                'connection_type' => $geo->connection_type,
-                'asn' => $geo->asn,
-                'currency_code' => $geo->currency->code ?? null,
-                'currency_name' => $geo->currency->name ?? null,
-                'time_zone' => $timezone?->name ?? null,
-                'time_zone_current_time' => $timezone?->current_time ?? null,
-                'time_zone_current_time_unix' => $timezone?->current_time_unix ?? null,
-                'time_zone_dst_savings' => $timezone?->dst_savings ?? null,
-            ];
-        }
-
-        return $result;
     }
 }
 
@@ -951,5 +826,74 @@ if (!function_exists('generate_convrs_url')) {
         ]));
 
         return 'https://app.conv.rs/ol/?' . $query;
+    }
+}
+
+if (!function_exists('ip_address')) {
+    function ip_address()
+    {
+        $ip_address = request()->ip();
+
+        if (str_contains($ip_address, ',')) {
+            $ip_address = explode(',', $ip_address)[0];
+        }
+
+        return trim((string) $ip_address) ?? null;
+    }
+}
+
+if (!function_exists('server_ip_address')) {
+    function server_ip_address()
+    {
+        return request()->server->get('SERVER_ADDR') ?? null;
+    }
+}
+
+if (!function_exists('remote_ip_address')) {
+    function remote_ip_address(): string|false
+    {
+        $server = request()->server;
+
+        $ipWithPort = $server?->get('HTTP_X_FORWARDED_FOR') ?? $server?->get('REMOTE_ADDR');
+
+        // Testing override - remove or comment out in production
+        // $ipWithPort = "12.241.36.155, 172.68.195.236";
+
+        if (!empty($ipWithPort)) {
+            // Take the first IP if there are multiple forwarded IPs
+            $ipAddress = explode(',', (string) $ipWithPort)[0];
+
+            // Remove any port number if present (e.g., "192.168.1.1:8080")
+            $ipAddress = strtok($ipAddress, ':');
+
+            return trim($ipAddress);
+        }
+
+        return false;
+    }
+}
+
+if (!function_exists('geo_location')) {
+    function geo_location($ip_address = null)
+    {
+        if (!$ip_address) {
+            $ip_address = ip_address();
+        }
+
+        $location = LocationHelper::get($ip_address);
+
+        if ($location && isset($location->country_code2)) {
+            $geoCacheKey = 'geo_country_' . strtolower($location->country_code2);
+            $country = Cache::remember($geoCacheKey, now()->addDay(), function () use ($location) {
+                return (object) Country::query()
+                    ->where('country_code', $location->country_code2)
+                    ->first(['id', 'timezone_id', 'country_code', 'nationality'])
+                    ?->toArray();
+            });
+
+            $location = append_attributes($country, $location);
+        }
+
+        return  $location;
     }
 }

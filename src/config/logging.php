@@ -1,8 +1,11 @@
 <?php
 
+use App\Logging\GelfFormatter;
 use Monolog\Handler\NullHandler;
+use Monolog\Handler\SocketHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
+use Monolog\Processor\WebProcessor;
 
 return [
 
@@ -40,20 +43,34 @@ return [
     |
     | Available Drivers: "single", "daily", "slack", "syslog",
     |                    "errorlog", "monolog",
-    |                    "custom", "stack", "sentry
+    |                    "custom", "stack", "graylog
     |
      */
 
     'channels' => [
+        'graylog' => [
+            'driver' => 'monolog',
+            'handler' => SocketHandler::class,
+            'with' => [
+                'connectionString' => sprintf(
+                    '%s://%s:%s',
+                    env('GRAYLOG_PROTOCOL', 'tcp'),
+                    env('GRAYLOG_HOST', '127.0.0.1'),
+                    env('GRAYLOG_PORT', 12201)
+                ),
+                'timeout' => 2,
+                'persistent' => false,
+            ],
+            'formatter' => GelfFormatter::class,
+            'processors' => [
+                WebProcessor::class,
+            ],
+        ],
+
         'stack' => [
             'driver' => 'stack',
             'channels' => ['single'],
             'ignore_exceptions' => false,
-        ],
-
-        'sentry' => [
-            'driver' => 'sentry',
-            'level' => env('LOG_LEVEL', 'debug'),
         ],
 
         'single' => [
@@ -128,54 +145,6 @@ return [
         'metatrader' => [
             'driver' => 'daily',
             'path' => storage_path('logs/metatrader/log.log'),
-            'level' => env('LOG_LEVEL', 'debug'),
-            'days' => 7,
-            'permission' => '0755',
-        ],
-
-        'handler' => [
-            'driver' => 'daily',
-            'path' => storage_path('logs/handler/log.log'),
-            'level' => env('LOG_LEVEL', 'debug'),
-            'days' => 7,
-            'permission' => '0755',
-        ],
-
-        'access' => [
-            'driver' => 'daily',
-            'path' => storage_path('logs/access/log.log'),
-            'level' => env('LOG_LEVEL', 'debug'),
-            'days' => 7,
-            'permission' => '0755',
-        ],
-
-        'api' => [
-            'driver' => 'daily',
-            'path' => storage_path('logs/api/log.log'),
-            'level' => env('LOG_LEVEL', 'debug'),
-            'days' => 7,
-            'permission' => '0755',
-        ],
-
-        'payments' => [
-            'driver' => 'daily',
-            'path' => storage_path('logs/payments/log.log'),
-            'level' => env('LOG_LEVEL', 'debug'),
-            'days' => 7,
-            'permission' => '0755',
-        ],
-
-        'assign' => [
-            'driver' => 'daily',
-            'path' => storage_path('logs/assign/log.log'),
-            'level' => env('LOG_LEVEL', 'debug'),
-            'days' => 7,
-            'permission' => '0755',
-        ],
-
-        'idwise_api' => [
-            'driver' => 'daily',
-            'path' => storage_path('logs/idwise_api/log.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => 7,
             'permission' => '0755',

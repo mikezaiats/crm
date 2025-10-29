@@ -2,42 +2,43 @@
 
 namespace App\Http\Controllers\Admin;
 
-use Exception;
-use App\Models\Role;
-use App\Models\User;
+use App\Enums\TransactionEnum;
+use App\Exports\InternalTransferHistoryExport;
+use App\Exports\TransactionExport;
+use App\Helpers\ArrayPaginationHelper;
+use App\Helpers\ExchangeRateHelper;
+use App\Http\Controllers\Controller;
+use App\Jobs\ExportDataToExcelJob;
+use App\Models\Application;
 use App\Models\Comment;
-use App\Models\MtGroup;
 use App\Models\Currency;
 use App\Models\ErrorLog;
 use App\Models\FlagType;
-use App\Models\MtAccount;
-use App\Models\Application;
-use App\Models\Transaction;
-use Illuminate\Http\Request;
-use App\Enums\TransactionEnum;
-use App\Models\PaymentGateway;
-use App\Models\TradingPlatform;
-use App\Models\TransactionType;
 use App\Models\HiddenTransaction;
+use App\Models\MtAccount;
+use App\Models\MtGroup;
 use App\Models\MtGroupAllocation;
-use App\Models\SiteBankingDetail;
-use App\Exports\TransactionExport;
-use App\Jobs\ExportDataToExcelJob;
-use Illuminate\Support\Facades\DB;
-use App\Helpers\ExchangeRateHelper;
-use App\Models\MTSync\Real\MT5Deal;
-use App\Http\Controllers\Controller;
 use App\Models\MTSync\Real\MT4Trade;
-use App\Helpers\ArrayPaginationHelper;
+use App\Models\MTSync\Real\MT5Deal;
+use App\Models\PageView;
+use App\Models\PaymentGateway;
+use App\Models\Role;
+use App\Models\SiteBankingDetail;
+use App\Models\TradingPlatform;
+use App\Models\Transaction;
 use App\Models\TransactionAttachement;
-use Illuminate\Support\Facades\Validator;
-use App\Exports\InternalTransferHistoryExport;
-use App\Repositories\Interfaces\RoleRepositoryInterface;
+use App\Models\TransactionType;
+use App\Models\User;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 use App\Repositories\Interfaces\PaymentGatewayRepositoryInterface;
-use App\Repositories\Interfaces\TransactionTypeRepositoryInterface;
 use App\Repositories\Interfaces\RegulationEntityRepositoryInterface;
+use App\Repositories\Interfaces\RoleRepositoryInterface;
 use App\Repositories\Interfaces\SiteBankingDetailRepositoryInterface;
+use App\Repositories\Interfaces\TransactionTypeRepositoryInterface;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class TransactionController extends Controller
 {
@@ -360,8 +361,11 @@ class TransactionController extends Controller
             'transactionLogs.role',
             'application.appWallet',
             'application.affiliateWebsite.regulationEntity',
-            'user'
+            'user',
+            'viewers.user.role',
         ])->findOrFail($id);
+
+        PageView::createView($transaction);
 
         $auth_user = $this->user;
 
@@ -392,7 +396,8 @@ class TransactionController extends Controller
             ->activeAccount()
             ->whereHas('application', function ($a) {
                 $a->userApplications();
-            })->where(function ($m) use ($transaction) {
+            })
+            ->where(function ($m) use ($transaction) {
                 $m->where('application_id', $transaction->application_id);
 
                 $agent_app_id = $transaction->application->isBelongsToAgentApp();
@@ -405,7 +410,8 @@ class TransactionController extends Controller
                 if ($transaction->rec_mt_account_id) {
                     $m->orWhere('id', $transaction->rec_mt_account_id);
                 }
-            })->whereHas('mtGroup', function ($g) {
+            })
+            ->whereHas('mtGroup', function ($g) {
                 $g->whereIn('account_type', MtGroup::TRANSACTIONAL_ACCOUNT_TYPES);
             })
             ->pluck('login', 'id')
@@ -454,7 +460,8 @@ class TransactionController extends Controller
             $is_approved_trans = true;
         }
 
-        $transaction_logs = $transaction->transactionLogs()->with([
+        $transaction_logs = $transaction->transactionLogs()
+        ->with([
             'paymentGateway:id,name',
             'reqCurrency:id,code',
             'recCurrency',
@@ -462,7 +469,9 @@ class TransactionController extends Controller
             'role:id,display_name',
             'trashedSenderMtAccount:id,login',
             'trashedRecMtAccount:id,login',
-        ])->orderBy('id', 'Desc')->get();
+        ])
+        ->orderBy('id', 'Desc')
+        ->get();
 
         $comments = $transaction->comments()->with(['commenter', 'commentLog']);
         if (in_array(auth()->user()?->role?->name, Comment::$following_roles)) {
@@ -478,6 +487,8 @@ class TransactionController extends Controller
                 'id' => $app_wallet->id,
             ];
         }
+
+        $viewers = $transaction->viewers->sortByDesc('id');
 
         $flag_types = null;
         if (in_array($transaction->status, ['1', '-1'])) {
@@ -508,6 +519,7 @@ class TransactionController extends Controller
         }
 
         $slug = $transaction->paymentGateway?->slug ?? '';
+
         $site_banking_accounts = SiteBankingDetail::query()
             ->when($transaction->application->affiliate_website_id, function ($query, $websiteId) {
                 $query->whereJsonContains('websites', (string) $websiteId);
@@ -548,7 +560,8 @@ class TransactionController extends Controller
             'is_approved_trans',
             'flag_types',
             'user_app_payments',
-            'site_banking_accounts'
+            'site_banking_accounts',
+            'viewers'
         ));
     }
 

@@ -22,7 +22,7 @@ return new class() extends Migration {
         $output->writeln('Moving '. implode(', ', (array) $slugs));
 
         $app_payment_gateways = AppPaymentGateway::query()->whereIn('payment_gateway_id', $payment_gateways)->get();
-        $output->writeln('Moving '. count($app_payment_gateways) .' app payment gateways with there transations , transation logs and temporary funds');
+        $output->writeln('Moving '. count($app_payment_gateways) .' app payment methods with there transations , transation logs and temporary funds');
 
         DB::beginTransaction();
 
@@ -41,7 +41,7 @@ return new class() extends Migration {
             AppPaymentGateway::query()->whereIn('payment_gateway_id', $payment_gateways)->delete();
 
             DB::commit();
-            $output->writeln('Finshed Moving App payment gateways to App payment banks');
+            $output->writeln('Finshed Moving App payment methods to App payment banks');
         } catch (\Throwable$e) {
             DB::rollback();
             Log::error(['file' => 'migration 2022_11_01_080632_move_cellulant_thunderx_instant_to_app_payment_banks_table', 'message' => $e->getMessage()]);

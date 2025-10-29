@@ -207,7 +207,7 @@
                             </a>
                         @endcan
 
-                        <a data-action="expand">
+                        <a data-action="expand" class="p-0">
                             <i class="las la-expand ml-05"></i>
                         </a>
                     </div>

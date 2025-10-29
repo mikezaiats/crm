@@ -330,7 +330,7 @@ class OrderManagementController extends Controller
         if (!$check_app_auth || $order->status != '0') {
             abort(403);
         }
-        // initialize variables
+
         $userExtra = $allowed_departments = $user_documents = $message = $viewed_by_compliance = $already_exists = null;
         $ib_offer = $countries = $agent_account = $trading_poa = $profit_tranfer = null;
         $new_data = $old_data = $app_payment_banks = $app_payment_gateways = $users_info = $is_documents = [];
@@ -2022,7 +2022,7 @@ class OrderManagementController extends Controller
                     $payment_gateway = PaymentGateway::query()->find($payment_gateway_id);
 
                     if (!$payment_gateway) {
-                        $request->session()->flash('fail', 'Payment gateway not found');
+                        $request->session()->flash('fail', 'Payment method not found');
 
                         return redirect()->route('manage-orders.index');
                     }

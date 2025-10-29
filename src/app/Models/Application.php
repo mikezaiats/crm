@@ -43,6 +43,7 @@ use App\Models\Cellxpert\Registration as CellxpertRegistration;
 use App\Repositories\Interfaces\UserPreferenceRepositoryInterface;
 use Staudenmeir\LaravelAdjacencyList\Eloquent\HasGraphRelationships;
 use Illuminate\Support\Arr;
+use App\Models\Cellxpert\Account as CellxpertAccount;
 
 class Application extends Model implements RecipientInterface, CommentInterface
 {
@@ -602,6 +603,12 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
         $userPhone = convert_to_e164_with_hyphen($appData['phone'], $appData['post_code']);
 
+        $location = geo_location();
+        if ($location && isset($location->time_zone)) {
+            $time_zone_name = $location->time_zone->name;
+            $timezone_id = Timezone::query()->where('name', $time_zone_name)->value('id');
+        }
+
         // preparing user data and add
         $userObj = User::query()->create([
             'email' => $appData['email'],
@@ -615,6 +622,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
             'pref_lang' => $pref_lang ?? null,
             'phone' => $userPhone,
             'birthdate' => $appData['birthdate'] ?? null,
+            'timezone_id' => $timezone_id ?? null,
         ]);
 
         // add to history
@@ -635,19 +643,17 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
         // preparing company data and add
         if (in_array($appType, AppType::$corporateAppTypes)) {
-            Company::query()->create([
+            $application->company()->create([
                 'company_name' => $appData['company_name'],
                 'company_type' => $appData['company_type'],
                 'company_type_id' => $appData['company_type_id'],
                 'country_id' => $appData['country_of_registration'] ?? $appData['country'],
-                'application_id' => $application->id,
             ]);
         }
 
         // add wallet if exists
         if ($appData && array_key_exists('wallet_currency', $appData) && !is_null($appData['wallet_currency'])) {
-            AppWallet::query()->create([
-                'application_id' => $application->id,
+            $application->appWallet()->create([
                 'currency_id' => $appData['wallet_currency'],
                 'balance' => '00.00',
             ]);
@@ -660,15 +666,13 @@ class Application extends Model implements RecipientInterface, CommentInterface
                 || array_key_exists('group_ids', $referralData))
         ) {
             if (array_key_exists('app_offer_scenario_group_id', $referralData) && $referralData['app_offer_scenario_group_id']) {
-                AppAvailableOffer::query()->create([
-                    'application_id' => $application->id,
+                $application->appAvailableOffer()->create([
                     'app_offer_scenario_group_id' => $referralData['app_offer_scenario_group_id'],
                 ]);
             }
 
             if (array_key_exists('app_offer_id', $referralData) && $referralData['app_offer_id']) {
-                AppAvailableOffer::query()->create([
-                    'application_id' => $application->id,
+                $application->appAvailableOffer()->create([
                     'app_offer_id' => $referralData['app_offer_id'],
                 ]);
             }
@@ -706,11 +710,10 @@ class Application extends Model implements RecipientInterface, CommentInterface
         }
 
         if ($appData && array_key_exists('group_ids', $appData) && !blank($appData['group_ids'])) {
-
             if (is_array($appData['group_ids'])) {
                 $custom_group_ids = $appData['group_ids'];
             } else {
-                $custom_group_ids = explode(',', (string)$appData['group_ids']);
+                $custom_group_ids = explode(',', (string) $appData['group_ids']);
             }
 
             $referralGroups = MtGroup::query()->whereIn('id', (array) $custom_group_ids)->pluck('id')->toArray();
@@ -963,6 +966,8 @@ class Application extends Model implements RecipientInterface, CommentInterface
                             'mt_group_id' => $mtGroup->id,
                             'send_reports' => $receive_mt_confirmation,
                         ]);
+
+                        CellxpertAccount::createMtAccount($newRealAccount);
 
                         // if jsc client create wallet, want to create wallet account on same real account server
                         if ($userObj->can('access-jsc-regulation') && !$userObj->application->appMtWallet) {
@@ -1758,7 +1763,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
     // if the payment not allow to withdraw, bank transfer will appear
     public function withdrawPaymentMethodIds()
     {
-        // get payment gateways that the client make an approved deposit
+        // get payment methods that the client make an approved deposit
         $sourceIds = $this->transaction()
             ->whereHas('transactionType', function ($t) {
                 $t->keys(['deposit']);

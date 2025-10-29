@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portal
+  namespace: ingot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: portal
+  template:
+    metadata:
+      labels:
+        app: portal
+    spec:
+      containers:
+        - name: php
+          image: 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal:0.1.1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 9000
+          envFrom:
+            - configMapRef:
+                name: portal-config
+            - secretRef:
+                name: portal-secrets
+          volumeMounts:
+            - name: config-volume
+              mountPath: /etc/portal/config
+            - name: secret-volume
+              mountPath: /etc/portal/secrets
+              readOnly: true
+            - name: php-socket
+              mountPath: /var/run/php              
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "100m"
+            limits:
+              memory: "4Gi"
+              cpu: "3000m"
+        - name: nginx
+          image: 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal-nginx:0.1.1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 443
+              name: https
+            - containerPort: 80
+              name: http
+          volumeMounts:
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d/portal.conf
+              subPath: betaportal.conf
+              readOnly: true
+            - name: ingotbrokers-cert
+              mountPath: /etc/ssl/ingotbrokers_com/
+            - name: php-socket
+              mountPath: /var/run/php              
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "100m"
+            limits:
+              memory: "4Gi"
+              cpu: "3000m"              
+      volumes:
+        - name: ingotbrokers-cert
+          secret:
+            secretName: cert-ingotbrokers.com
+        - name: nginx-conf
+          configMap:
+            name: nginx-conf
+        - name: config-volume
+          configMap:
+            name: portal-config
+        - name: secret-volume
+          secret:
+            secretName: portal-secrets
+        - name: php-socket
+          emptyDir: {}

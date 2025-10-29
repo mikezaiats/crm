@@ -57,7 +57,8 @@ return [
     ],
 
     'ip_geolocation' => [
-        'api_key' => env('IP_GEOLOCATION_API_KEY')
+        'api_key' => env('IP_GEOLOCATION_API_KEY'),
+        'base_url' => env('IP_GEOLOCATION_BASE_URL')
     ],
 
     'chainalysis' => [

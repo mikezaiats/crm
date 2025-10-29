@@ -2,64 +2,53 @@
 
 namespace App\Helpers;
 
-use App\Models\ErrorLog;
-use Exception;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Throwable;
 
 class LocationHelper
 {
     /**
-     * Get the location data based on a given IP address
-     * https://app.ipgeolocation.io/
+     * Get location details for a given IP address.
      *
-     * @param [string] $ip
-     * @return mixed
+     * @param  string|null  $ip
+     * @return object|null
      */
-    public static function get($ip)
+    public static function get($ip = null)
     {
         try {
-            $ip = trim($ip);
-
-            if (Cache::has('last_login_timezone-'.$ip)) {
-                $result = Cache::get('last_login_timezone-'.$ip);
-            } else {
-                $apiKey = config('services.ip_geolocation.api_key');
-                $url = 'https://api.ipgeolocation.io/ipgeo?apiKey='.$apiKey.'&ip='.$ip;
-                $cURL = curl_init();
-
-                if (is_local_env()) {
-                    curl_setopt($cURL, CURLOPT_SSL_VERIFYPEER, !is_local_env());
-                }
-
-                curl_setopt($cURL, CURLOPT_URL, $url);
-                curl_setopt($cURL, CURLOPT_HTTPGET, true);
-                curl_setopt($cURL, CURLOPT_RETURNTRANSFER, true);
-                curl_setopt($cURL, CURLOPT_HTTPHEADER, [
-                    'Content-Type: application/json',
-                    'Accept: application/json',
-                ]);
-
-                $result = curl_exec($cURL);
-
-                curl_close($cURL);
-
-                $result = json_decode($result ?? []);
-
-                // Cache 3 hours
-                Cache::put('last_login_timezone-'.$ip, $result, 86400);
+            $ip = trim($ip) ?: ip_address();
+            if (!filter_var($ip, FILTER_VALIDATE_IP)) {
+                return;
             }
 
-            return $result;
-        } catch (Exception $e) {
-            ErrorLog::query()->create([
-                'user_id' => auth()?->user()?->id ?? null,
-                'application_id' => auth()?->user()?->application_id ?? null,
-                'table_name' => 'LocationHelper > get',
-                'error' => $e->getMessage() ?? null,
-                'ip_address' => ip_address(),
-            ]);
-        }
+            $config = config('services.ip_geolocation');
+            if (!$config || empty($config['api_key']) || empty($config['base_url'])) {
+                return;
+            }
 
-        return '';
+            $cacheKey = "geoip:{$ip}";
+
+            return Cache::remember($cacheKey, now()->addWeek(), function () use ($ip, $config) {
+                $response = Http::acceptJson()
+                    ->timeout(5)
+                    ->retry(2, 200)
+                    ->when(app()->isLocal(), fn ($client) => $client->withoutVerifying())
+                    ->get($config['base_url'], [
+                        'token' => $config['api_key'],
+                        'ip' => $ip,
+                    ]);
+
+                if (!$response->ok()) {
+                    return;
+                }
+
+                $data = $response->json();
+
+                return json_decode(json_encode($data));
+            });
+        } catch (Throwable $e) {
+            return;
+        }
     }
 }

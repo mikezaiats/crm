@@ -2,15 +2,23 @@
 @section('content')
 
     <div class="row">
-        <div class="col-xl-9 col-lg-8 col-md-12">
+        <div class="col-xl-3 col-lg-3 col-12 order-2 order-lg-1">
+            @if ($viewers)
+                @include('templates.crm.partials.page-viewers', ['type' => class_basename($transaction)])
+            @endif
+
+            <x-client-summary :applicationId="$transaction->application_id" />
+
+            @if(auth()->user()?->can('view-duplicate_application_report'))
+                <x-similar-applications :applicationId="$transaction->application_id" />
+            @endif
+        </div>
+
+        <div class="col-xl-6 col-lg-6 col-12 order-1 order-lg-2">
             <div class="card">
                 <div class="card-header">
                     <h4 class="card-title">
-                        @isset($readonly)
-                            {{ __('content.show_transaction') }}
-                        @else
-                            {{ __('content.update_transaction') }}
-                        @endisset
+                        {{ __('content.transaction_details') }}
                     </h4>
                 </div>
                 <div class="card-content">
@@ -451,6 +459,9 @@
             <div class="card">
                 <div class="card-header">
                     <h4 class="card-title">{{ __('content.transaction_log') }}</h4>
+                    <div class="heading-elements">
+                        <a data-action="expand" class="p-0"><i class="las la-expand ml-05"></i></a>
+                    </div>
                 </div>
                 <div class="card-content collapse show">
                     <div class="card-body">
@@ -521,6 +532,14 @@
                                                 </td>
                                                 <td>{{ $log->updated_at }}</td>
                                             </tr>
+                                            @if(!empty($log->comment))
+                                                <tr>
+                                                    <td colspan="11" class="wrap-spaces">
+                                                        {{ __('content.comment') }}:
+                                                        {{ $log->comment ?? '-' }} 
+                                                    </td>
+                                                </tr>
+                                            @endif
                                         @endforeach
                                     @else
                                         <tr>
@@ -535,68 +554,24 @@
             </div>
         </div>
 
-        <div class="col-xl-3 col-lg-4 col-12">
-            <div class="card statistics-card">
-                <div class="card-content">
-                    <div class="card-body pb-1">
-                        <h4 class="mb-2">
-                            @if (!empty($wallet_details))
-                                <b>{{ __('content.wallet_balance') }}</b>
-                                <span
-                                    class="small">{{ number_format($wallet_details['balance'], 4) }}{{ $wallet_details['currency'] }}</span>
-                            @else
-                                <b>{{ __('content.quick_actions') }}</b>
-                            @endif
-                        </h4>
-                        <div>
-                            <ul class="list-inline mb-0">
-                                @can('view-manage_application')
-                                    <li class="action-icon-3 bg-info rounded text-center">
-                                        <a target="_blank"
-                                            href="{{ route('manage-applications.show', $transaction->application_id) }}"
-                                            class="h-100 d-flex" data-placement="top" data-title="tooltip"
-                                            title="{{ __('content.user_profile') }}">
-                                            <i class="las la-user-alt la-2x align-self-center w-100 text-white"></i>
-                                        </a>
-                                    </li>
-                                    <li class="action-icon-3 bg-success rounded text-center">
-                                        <a target="_blank"
-                                            href="{{ route('manage-applications.show', [$transaction->application_id, 'trading-accounts']) }}"
-                                            class="h-100 d-flex" data-placement="top" data-title="tooltip"
-                                            title="{{ __('content.metatrader_accounts') }}">
-                                            <span class="las la-desktop la-2x  align-self-center w-100 text-white"></span>
-                                        </a>
-                                    </li>
-                                    <li class="action-icon-3 bg-secondary rounded text-center">
-                                        <a target="_blank"
-                                            href="{{ route('manage-applications.show', [$transaction->application_id, 'financial']) }}"
-                                            class="h-100 d-flex" data-placement="top" data-title="tooltip"
-                                            title="{{ __('content.financial_information') }}">
-                                            <span
-                                                class="las la-comment-dollar la-2x align-self-center w-100 text-white"></span>
-                                        </a>
-                                    </li>
-                                    <li class="action-icon-3 bg-dark rounded text-center">
-                                        <a href="{{ route('wallet-summary', $transaction->application_id) }}"
-                                            class="h-100 d-flex" data-placement="top" data-title="tooltip"
-                                            title="{{ __('content.transactions_summary') }}">
-                                            <i class="las la-file-invoice-dollar la-2x align-self-center w-100 text-white"></i>
-                                        </a>
-                                    </li>
-                                @endcan
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="col-xl-3 col-lg-4 col-12 order-3 order-lg-3">
+            @can('view-manage_application')
+                @include('templates.crm.partials.quick-actions', ['application' => $transaction->application])
+            @endcan
+ 
+            @can('view-fraud_dashboard')
+                <x-user-fraud-score :applicationId="$transaction->application_id" :showFlags=true />
+            @endcan
 
-            @include('templates.crm.partials.comments', ['is_approved_trans' => $is_approved_trans])
+            @can('view-check_list')
+                <x-check-list :transaction="$transaction" />
+            @endcan
 
-            @if(in_array($transaction::$statuses[$transaction->status], ['rejected','approved']))
-                @if (isset($flag_types) && auth()->user()?->can('view-flag_type'))
-                   @include('templates.crm.partials.flag-type')
-                @endif
+            @if (isset($flag_types) && auth()->user()?->can('view-flag_type'))
+                @include('templates.crm.partials.flag-type')
             @endif
+
+            @include('templates.crm.partials.comments')
         </div>
     </div>
 

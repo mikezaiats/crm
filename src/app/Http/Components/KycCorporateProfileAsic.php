@@ -2,38 +2,40 @@
 
 namespace App\Http\Components;
 
-use App\Repositories\Interfaces\CountryRepositoryInterface;
-use Exception;
+use App\Jobs\UpdateMtAccountInfoJob;
+use App\Libraries\ServicesApi\Sumsub\Sumsub;
+use App\Mail\ChangePasswordNofityCS;
+use App\Models\AccountForm;
+use App\Models\Application;
+use App\Models\AppType;
+use App\Models\AsicAnswer;
+use App\Models\AsicQuestion;
+use App\Models\CompanyHoldersOwners;
+use App\Models\CompanyHoldersOwnersDocument;
+use App\Models\CompanyType;
+use App\Models\Country;
+use App\Models\Gender;
 use App\Models\Role;
 use App\Models\User;
-use App\Models\Gender;
-use App\Models\AppType;
-use App\Models\Country;
-use Livewire\Component;
-use App\Models\UserExtra;
-use App\Models\AsicAnswer;
-use App\Rules\UniquePhone;
-use App\Models\Application;
-use App\Models\CompanyType;
-use App\Models\AsicQuestion;
 use App\Models\UserDocument;
-use App\Rules\StrongPassword;
-use App\Rules\UnsignedInteger;
-use Illuminate\Validation\Rule;
-use App\Jobs\UpdateMtAccountInfoJob;
-use App\Mail\ChangePasswordNofityCS;
-use App\Models\CompanyHoldersOwners;
 use App\Models\UserEligibilityTrial;
-use Illuminate\Support\Facades\Mail;
-use App\Traits\WithCustomFileUploads;
+use App\Models\UserExtra;
+use App\Repositories\Interfaces\CountryRepositoryInterface;
 use App\Rules\AcceptedRegulationCountry;
+use App\Rules\StrongPassword;
+use App\Rules\UniquePhone;
+use App\Rules\UnsignedInteger;
 use App\Traits\RedirectsImpersonationUser;
-use App\Libraries\ServicesApi\Sumsub\Sumsub;
-use App\Models\CompanyHoldersOwnersDocument;
+use App\Traits\WithCustomFileUploads;
+use Carbon\Carbon;
+use Exception;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
+use Livewire\Component;
 
 /*
-Account type: Corporate && Agent
-Entities: Asic
+    Account type: Corporate && Agent
+    Entities: Asic
 */
 class KycCorporateProfileAsic extends Component
 {
@@ -48,9 +50,9 @@ class KycCorporateProfileAsic extends Component
 
     public $company;
 
-    public $company_types;
-
     public $app_strength;
+
+    public $company_types = [];
 
     public $company_holders_owners = [];
 
@@ -80,7 +82,7 @@ class KycCorporateProfileAsic extends Component
 
     public $is_user;
 
-    public $today_triles;
+    public $today_trials;
 
     // user variables
     public $password = '';
@@ -95,7 +97,7 @@ class KycCorporateProfileAsic extends Component
 
     public $country;
 
-    public $citizinship;
+    public $citizenship;
 
     public $address;
 
@@ -121,7 +123,7 @@ class KycCorporateProfileAsic extends Component
 
     public $affiliate_additional_info;
 
-    // company varabiles
+    // company variables
     public $company_name;
 
     public $company_type;
@@ -137,6 +139,8 @@ class KycCorporateProfileAsic extends Component
     public $company_country;
 
     public $company_address;
+
+    public $cfd_trading_knowledge;
 
     public $company_post_code;
 
@@ -403,7 +407,7 @@ class KycCorporateProfileAsic extends Component
 
         if ($this->holder->user_id) {
             $this->currentStep = 0;
-            $this->fetech($this->currentStep);
+            $this->fetch($this->currentStep);
             $this->dispatchBrowserEvent('scroolTo', 'personal_information');
         } else {
             $this->new_holder_name = $this->holder->name;
@@ -477,7 +481,7 @@ class KycCorporateProfileAsic extends Component
         $this->validate($this->stepRules($form));
     }
 
-    public function fetech($step)
+    public function fetch($step)
     {
         $this->form = str_replace('_', '-', $this->tabs[$step]);
 
@@ -485,6 +489,7 @@ class KycCorporateProfileAsic extends Component
             'userExtra',
             'companyHolder'
         ]);
+
         $userExtra = $this->user->userExtra;
         $this->user_extra_id = $userExtra ? $userExtra->id : null;
 
@@ -496,7 +501,7 @@ class KycCorporateProfileAsic extends Component
             $this->gender_id = $user->gender_id;
             $this->birthdate = $user->birthdate;
             $this->country = $user->country_id;
-            $this->citizinship = $user->citizenship_id;
+            $this->citizenship = $user->citizenship_id;
             $this->address = $user->address;
             $this->city = $user->city;
 
@@ -576,63 +581,78 @@ class KycCorporateProfileAsic extends Component
         }
 
         if ($this->form == 'client-eligibility' || (!$this->multiSteps && in_array('client_eligibility', $this->tabs))) {
-            $this->user_trial = UserEligibilityTrial::query()
-                ->where('application_id', $this->user->application_id)
-                ->where('type', UserEligibilityTrial::ELIGIBILITY_ASSESSMENT_TEST)
-                ->first();
-
-            if (!$this->user_trial) {
-                $this->user_trial = UserEligibilityTrial::query()->create([
-                    'application_id' => $this->user->application_id,
-                    'count' => 0,
-                    'type' => UserEligibilityTrial::ELIGIBILITY_ASSESSMENT_TEST,
-                ]);
-            }
-            $this->today_triles = ($this->user_trial && $this->user_trial?->count <= 2) || date('Y-m-d') > date('Y-m-d', strtotime($this->user_trial?->updated_at . ' +1 day'));
-
             $this->passed_user_eligibility = $this->app_strength['strength_data']['client_eligibility'] ?? [];
 
+            $questionsType = AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST;
+            $trialType = UserEligibilityTrial::ELIGIBILITY_ASSESSMENT_TEST;
+
             $this->eligibility_question = $this->user->application->userEligibility()
-                ->whereHas('asicQuestion', function ($query) {
-                    $query->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST);
+                ->whereHas('asicQuestion', function ($query) use ($questionsType) {
+                    $query->where('type', $questionsType);
                 })
-                ->with(['asicQuestion' => function ($query) {
-                    $query->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST)->with('asicAnswer');
+                ->with(['asicQuestion' => function ($query) use ($questionsType) {
+                    $query->where('type', $questionsType)
+                    ->with(['asicAnswer' => function ($subQuery) {
+                        $subQuery->orderBy('sort_order');
+                    }]);
                 }])
                 ->withAggregate('asicQuestion', 'sort_order')
                 ->orderBy('asic_question_sort_order')
                 ->get();
 
             if ($this->eligibility_question->count() == 0) {
+                $questionsType = AsicQuestion::KYC;
+                $trialType = UserEligibilityTrial::KYC;
                 $this->eligibility_question = $this->user->application->userEligibility()
-                    ->whereHas('asicQuestion', function ($query) {
-                        $query->where('type', AsicQuestion::KYC);
+                    ->whereHas('asicQuestion', function ($query) use ($questionsType) {
+                        $query->where('type', $questionsType);
                     })
-                    ->with(['asicQuestion' => function ($query) {
-                        $query->where('type', AsicQuestion::KYC)->with('asicAnswer');
+                    ->with(['asicQuestion' => function ($query) use ($questionsType) {
+                        $query->where('type', $questionsType)
+                        ->with(['asicAnswer' => function ($subQuery) {
+                            $subQuery->orderBy('sort_order');
+                        }]);
                     }])
                     ->withAggregate('asicQuestion', 'sort_order')
                     ->orderBy('asic_question_sort_order')
                     ->get();
-
-                $this->user_trial = UserEligibilityTrial::query()
-                    ->where('application_id', $this->user->application_id)
-                    ->where('type', UserEligibilityTrial::KYC)
-                    ->first();
             }
 
             if ($this->eligibility_question->count() == 0) {
+                $questionsType = AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD;
+                $trialType = UserEligibilityTrial::ELIGIBILITY_ASSESSMENT_TEST;
                 $this->eligibility_question = $this->user->application->userEligibility()
-                    ->whereHas('asicQuestion', function ($query) {
-                        $query->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD);
+                    ->whereHas('asicQuestion', function ($query) use ($questionsType) {
+                        $query->where('type', $questionsType);
                     })
-                    ->with(['asicQuestion' => function ($query) {
-                        $query->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD)
-                        ->with('asicAnswer');
+                    ->with(['asicQuestion' => function ($query) use ($questionsType) {
+                        $query->where('type', $questionsType)
+                        ->with(['asicAnswer' => function ($subQuery) {
+                            $subQuery->orderBy('sort_order');
+                        }]);
                     }])
                     ->withAggregate('asicQuestion', 'sort_order')
                     ->orderBy('asic_question_sort_order')
                     ->get();
+            }
+
+            $this->user_trial = UserEligibilityTrial::query()
+                ->firstOrCreate([
+                    'application_id' => $this->user->application_id,
+                    'type' => $trialType,
+                ], [
+                    'count' => 0,
+                ]);
+
+            if ($this->user_trial?->count >= 3 && $this->multiSteps) {
+                $this->pass = false;
+                $this->errorMessage = true;
+            } else {
+                if ($this->user_trial?->count == 2 && now() <= Carbon::parse($this->user_trial?->updated_at)->addDay()->setTimezone(config('app.timezone'))) {
+                    $this->today_trials = false;
+                } else {
+                    $this->today_trials = true;
+                }
             }
 
             $this->user_eligibility_answers = $this->eligibility_question
@@ -644,14 +664,21 @@ class KycCorporateProfileAsic extends Component
 
             foreach ($this->eligibility_question as $question) {
                 foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
+                    $translated_answers = $translated_question->getTranslatedAsicAnswer(session('locale'));
+                    if ($translated_answers->isEmpty()) {
+                        continue;
+                    }
+
                     $this->user_eligibility[$question->asic_question_id]['question'] = $translated_question->question;
                     $this->user_eligibility[$question->asic_question_id]['note'] = $translated_question->note;
                     $this->user_eligibility[$question->asic_question_id]['sort_order'] = $translated_question->sort_order ?? $question->asic_question_sort_order ?? 0;
-                    foreach ($translated_question->getTranslatedAsicAnswer(session('locale')) as $answer) {
+
+                    foreach ($translated_answers as $answer) {
                         $this->user_eligibility[$question->asic_question_id]['answer'][$answer->id] =
                             [
                                 'question_answer' => $answer->question_answer,
                                 'correct' => $answer->correct,
+                                'sort_order' => $answer->sort_order ?? 0,
                             ];
                     }
                 }
@@ -666,7 +693,10 @@ class KycCorporateProfileAsic extends Component
                     $query->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION_CORPORATE);
                 })
                 ->with(['asicQuestion' => function ($query) {
-                    $query->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION_CORPORATE)->with('asicAnswer');
+                    $query->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION_CORPORATE)
+                    ->with(['asicAnswer' => function ($subQuery) {
+                        $subQuery->orderBy('sort_order');
+                    }]);
                 }])
                 ->withAggregate('asicQuestion', 'sort_order')
                 ->orderBy('asic_question_sort_order')
@@ -681,14 +711,21 @@ class KycCorporateProfileAsic extends Component
 
             foreach ($this->target_market_determination_question as $question) {
                 foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
+                    $translated_answers = $translated_question->getTranslatedAsicAnswer(session('locale'));
+                    if ($translated_answers->isEmpty()) {
+                        continue;
+                    }
+
                     $this->user_eligibility_new[$question->asic_question_id]['question'] = $translated_question->question;
                     $this->user_eligibility_new[$question->asic_question_id]['note'] = $translated_question->note;
                     $this->user_eligibility_new[$question->asic_question_id]['sort_order'] = $translated_question->sort_order ?? $question->asic_question_sort_order ?? 0;
-                    foreach ($translated_question->getTranslatedAsicAnswer(session('locale')) as $answer) {
+
+                    foreach ($translated_answers as $answer) {
                         $this->user_eligibility_new[$question->asic_question_id]['answer'][$answer->id] =
                             [
                                 'question_answer' => $answer->question_answer,
                                 'correct' => $answer->correct,
+                                'sort_order' => $answer->sort_order ?? 0,
                             ];
                     }
                 }
@@ -703,7 +740,10 @@ class KycCorporateProfileAsic extends Component
                     $query->where('type', AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK_CORPORATE);
                 })
                 ->with(['asicQuestion' => function ($query) {
-                    $query->where('type', AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK_CORPORATE)->with('asicAnswer');
+                    $query->where('type', AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK_CORPORATE)
+                    ->with(['asicAnswer' => function ($subQuery) {
+                        $subQuery->orderBy('sort_order');
+                    }]);
                 }])
                 ->withAggregate('asicQuestion', 'sort_order')
                 ->orderBy('asic_question_sort_order')
@@ -718,15 +758,28 @@ class KycCorporateProfileAsic extends Component
 
             foreach ($this->questionnaire_for_client_risk as $question) {
                 if (!blank($question->answer_text)) {
-                    $this->shouldBeTextAnswersRisk[] = $question->asic_question_id;
+                    $this->shouldBeTextAnswersRisk[] = $question->asic_answer_id;
                     $this->user_eligibility_text_answers_risk[$question->asic_question_id] = $question->answer_text;
                 }
+
                 foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
+                    $translated_answers = $translated_question->getTranslatedAsicAnswer(session('locale'));
+                    if ($translated_answers->isEmpty()) {
+                        // continue;
+                    }
+
                     $this->user_eligibility_risk[$question->asic_question_id]['question'] = $translated_question->question;
                     $this->user_eligibility_risk[$question->asic_question_id]['note'] = $translated_question->note;
                     $this->user_eligibility_risk[$question->asic_question_id]['sort_order'] = $translated_question->sort_order ?? $question->asic_question_sort_order ?? 0;
-                    foreach ($translated_question->getTranslatedAsicAnswer(session('locale')) as $answer) {
-                        $this->user_eligibility_risk[$question->asic_question_id]['answer'][$answer->id] = $answer->toArray();
+
+                    foreach ($translated_answers as $answer) {
+                        $this->user_eligibility_risk[$question->asic_question_id]['answer'][$answer->id] =
+                            [
+                                'question_answer' => $answer->question_answer,
+                                'correct' => $answer->correct,
+                                'sort_order' => $answer->sort_order ?? 0,
+                                'is_text' => $answer->is_text,
+                            ];
                     }
                 }
             }
@@ -736,6 +789,7 @@ class KycCorporateProfileAsic extends Component
             $company_details = $this->user->application->company()->first();
             $this->company_types = CompanyType::getCompanyTypes();
             $this->company_type_other_id = $this->company_types->where('key', 'other')->value('id');
+
             $this->company_name = $company_details->company_name;
             $this->company_type = $company_details->company_type;
             $this->company_type_id = $company_details->company_type_id;
@@ -757,22 +811,20 @@ class KycCorporateProfileAsic extends Component
             $this->company_holders_owners = $company->companyHoldersOwners()->with('user')->get();
         }
 
-        if ($userExtra) {
-            if ($this->form == 'term-and-conditions' || (!$this->multiSteps && in_array('term_and_conditions', $this->tabs))) {
-                $this->trading_on_behalf = $userExtra->trading_on_behalf;
-                $this->show_beneficiary_name = $userExtra->trading_on_behalf ? true : false;
-                $this->real_beneficiary_name = $userExtra->real_beneficiary_name;
-                $this->show_political_position_name = $userExtra->politically_person == '1' ? true : false;
-                $this->show_political_position_confirm = isset($userExtra->politically_person) && $userExtra->politically_person == '0' ? true : false;
-                $this->politically_person = $userExtra->politically_person;
-                $this->political_position = $userExtra->political_position;
-                $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at;
+        if ($userExtra && ($this->form == 'term-and-conditions' || (!$this->multiSteps && in_array('term_and_conditions', $this->tabs)))) {
+            $this->trading_on_behalf = $userExtra->trading_on_behalf;
+            $this->show_beneficiary_name = $userExtra->trading_on_behalf ? true : false;
+            $this->real_beneficiary_name = $userExtra->real_beneficiary_name;
+            $this->show_political_position_name = $userExtra->politically_person == '1' ? true : false;
+            $this->show_political_position_confirm = isset($userExtra->politically_person) && $userExtra->politically_person == '0' ? true : false;
+            $this->politically_person = $userExtra->politically_person;
+            $this->political_position = $userExtra->political_position;
+            $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at;
 
-                if ($userExtra->politically_person == '0') {
-                    $this->politically_exposed_confirm = '1';
-                } else {
-                    $this->politically_exposed_confirm = false;
-                }
+            if ($userExtra->politically_person == '0') {
+                $this->politically_exposed_confirm = '1';
+            } else {
+                $this->politically_exposed_confirm = false;
             }
         }
     }
@@ -780,6 +832,7 @@ class KycCorporateProfileAsic extends Component
     public function submit()
     {
         $this->store();
+
         // check if user or admin upload all document
         $required_documents = [
             'id_card_1',
@@ -886,7 +939,7 @@ class KycCorporateProfileAsic extends Component
         if ($this->currentStep < $this->totalStep) {
             $this->currentStep++;
             $this->form = $this->tabs[$this->currentStep];
-            $this->fetech($this->currentStep);
+            $this->fetch($this->currentStep);
         }
     }
 
@@ -894,7 +947,7 @@ class KycCorporateProfileAsic extends Component
     {
         if ($this->currentStep > 0) {
             $this->currentStep--;
-            $this->fetech($this->currentStep);
+            $this->fetch($this->currentStep);
         }
     }
 
@@ -912,7 +965,7 @@ class KycCorporateProfileAsic extends Component
             $user->birthdate = $this->birthdate;
             $user->phone = implode('-', [$this->post_code, $this->phone_number]);
             $user->country_id = $this->country;
-            $user->citizenship_id = $this->citizinship;
+            $user->citizenship_id = $this->citizenship;
             $user->address = $this->address;
             $user->city = $this->city;
 
@@ -1129,16 +1182,14 @@ class KycCorporateProfileAsic extends Component
                 $required_correct_answers = ceil(count($this->eligibility_question) / 2);
                 $correct_answers_count = 0;
                 foreach ($this->user_eligibility_answers as $question_id => $answer_id) {
-                    if ($questions_answers[$question_id][$answer_id] == 1) {
+                    if (data_get($questions_answers, $question_id . '.' . $answer_id) == 1) {
                         $correct_answers_count++;
                     }
                 }
 
                 if ($this->user_eligibility_answers && $correct_answers_count < $required_correct_answers) {
                     if ($this->is_user) {
-                        $user_trial = UserEligibilityTrial::query()->where('application_id', $this->user->application_id)->where('type', UserEligibilityTrial::KYC)->first();
-                        $user_trial->count = $user_trial->count + 1;
-                        $user_trial->save();
+                        $this->user_trial?->increment('count');
                     }
 
                     $random_questions = AsicQuestion::query()->where('type', AsicQuestion::KYC)->inRandomOrder()->take(5)->pluck('id')->toArray();
@@ -1149,7 +1200,18 @@ class KycCorporateProfileAsic extends Component
                         $eligibility->save();
                     }
 
-                    $this->today_triles = ($this->user_trial && $this->user_trial?->count <= 2) || date('Y-m-d') > date('Y-m-d', strtotime($this->user_trial?->updated_at . ' +1 day'));
+                    $this->today_trials = ($this->user_trial && $this->user_trial?->count <= 2) || now() > Carbon::parse($this->user_trial?->updated_at)->addDay()->setTimezone(config('app.timezone'));
+
+                    if ($this->user_trial?->count >= 3 && $this->multiSteps) {
+                        $this->pass = false;
+                        $this->errorMessage = true;
+                    } else {
+                        if ($this->user_trial?->count == 2 && now() <= Carbon::parse($this->user_trial?->updated_at)->addDay()->setTimezone(config('app.timezone'))) {
+                            $this->today_trials = false;
+                        } else {
+                            $this->today_trials = true;
+                        }
+                    }
 
                     $this->user_eligibility = [];
                     $this->user_eligibility_answers = [];
@@ -1158,7 +1220,12 @@ class KycCorporateProfileAsic extends Component
                         foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
                             $this->user_eligibility[$question->asic_question_id]['question'] = $translated_question->question;
                             foreach ($translated_question->getTranslatedAsicAnswer(session('locale')) as $answer) {
-                                $this->user_eligibility[$question->asic_question_id]['answer'][$answer->id] = $answer->question_answer;
+                                $this->user_eligibility[$question->asic_question_id]['answer'][$answer->id] =
+                                [
+                                    'question_answer' => $answer->question_answer,
+                                    'correct' => $answer->correct,
+                                    'sort_order' => $answer->sort_order ?? 0,
+                                ];
                             }
                         }
                     }
@@ -1186,19 +1253,105 @@ class KycCorporateProfileAsic extends Component
 
                     $this->pass = 1;
                 }
-            } else {
+            }
+
+            if ($eligibility->asicQuestion->type == AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD) {
                 $required_correct_answers = 6;
                 $correct_answers_count = 0;
                 foreach ($this->user_eligibility_answers as $question_id => $answer_id) {
-                    if ($questions_answers[$question_id][$answer_id] == 1) {
+                    if (data_get($questions_answers, $question_id . '.' . $answer_id) == 1) {
                         $correct_answers_count++;
                     }
                 }
 
                 if ($this->user_eligibility_answers && $correct_answers_count < $required_correct_answers) {
                     if ($this->user_trial) {
-                        $this->user_trial->count = $this->user_trial->count + 1;
-                        $this->user_trial->save();
+                        $this->user_trial?->increment('count');
+                    }
+
+                    $random_questions = AsicQuestion::query()
+                            ->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD)
+                            ->inRandomOrder()
+                            ->take(8)
+                            ->pluck('id')
+                            ->toArray();
+
+                    $i = 0;
+                    foreach ($this->eligibility_question as &$eligibility) {
+                        $eligibility->asic_answer_id = null;
+                        $eligibility->asic_question_id = $random_questions[$i++];
+                        $eligibility->save();
+                    }
+
+                    // reject only if user faild to answer
+                    if ($this->is_user && $this->user_trial?->count >= 3) {
+                        $this->user->application->approved = '-1';
+                        $this->user->application->completed = '0';
+                        $this->user->application->save();
+
+                        $this->pass = false;
+                        $this->errorMessage = true;
+                    }
+
+                    $this->today_trials = ($this->user_trial && $this->user_trial?->count <= 2) || now() > Carbon::parse($this->user_trial?->updated_at)->addDay()->setTimezone(config('app.timezone'));
+
+                    if ($this->user_trial?->count >= 3 && $this->multiSteps) {
+                        $this->pass = false;
+                        $this->errorMessage = true;
+                    } else {
+                        if ($this->user_trial?->count == 2 && now() <= Carbon::parse($this->user_trial?->updated_at)->addDay()->setTimezone(config('app.timezone'))) {
+                            $this->today_trials = false;
+                        } else {
+                            $this->today_trials = true;
+                        }
+                    }
+
+                    $this->user_eligibility = [];
+                    $this->user_eligibility_answers = [];
+
+                    foreach ($this->eligibility_question as $question) {
+                        foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
+                            $this->user_eligibility[$question->asic_question_id]['question'] = $translated_question->question;
+                            foreach ($translated_question->getTranslatedAsicAnswer(session('locale')) as $answer) {
+                                $this->user_eligibility[$question->asic_question_id]['answer'][$answer->id] =
+                                [
+                                    'question_answer' => $answer->question_answer,
+                                    'correct' => $answer->correct,
+                                    'sort_order' => $answer->sort_order ?? 0,
+                                ];
+                            }
+                        }
+                    }
+
+                    Application::updateApplicationStrength('client_eligibility', $this->user, '0');
+
+                    Application::query()->where('id', $this->user->application_id)->update(['completed' => '0']);
+
+                    $this->pass = false;
+                } else {
+                    foreach ($this->eligibility_question as &$question) {
+                        if (isset($this->user_eligibility_answers[$question->asic_question_id])) {
+                            $question->asic_answer_id = $this->user_eligibility_answers[$question->asic_question_id];
+                            $question->save();
+                        }
+                    }
+                    Application::updateApplicationStrength('client_eligibility', $this->user);
+                    $this->pass = 1;
+                }
+            }
+
+            if ($eligibility->asicQuestion->type == AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST) {
+                $required_correct_answers = 6;
+                $correct_answers_count = 0;
+                foreach ($this->user_eligibility_answers as $question_id => $answer_id) {
+                    if (data_get($questions_answers, $question_id . '.' . $answer_id) == 1) {
+                        $correct_answers_count++;
+                    }
+                }
+
+                if ($this->user_eligibility_answers && $correct_answers_count < $required_correct_answers) {
+                    if ($this->user_trial) {
+                        $this->user_trial?->increment('count');
                     }
 
                     $random_questions = AsicQuestion::query()
@@ -1225,10 +1378,17 @@ class KycCorporateProfileAsic extends Component
                         $this->errorMessage = true;
                     }
 
-                    if ($this->user_trial?->count == 2 && date('Y-m-d') <= date('Y-m-d', strtotime($this->user_trial?->updated_at . ' +1 day'))) {
-                        $this->today_triles = false;
+                    $this->today_trials = ($this->user_trial && $this->user_trial?->count <= 2) || now() > Carbon::parse($this->user_trial?->updated_at)->addDay()->setTimezone(config('app.timezone'));
+
+                    if ($this->user_trial?->count >= 3 && $this->multiSteps) {
+                        $this->pass = false;
+                        $this->errorMessage = true;
                     } else {
-                        $this->today_triles = true;
+                        if ($this->user_trial?->count == 2 && now() <= Carbon::parse($this->user_trial?->updated_at)->addDay()->setTimezone(config('app.timezone'))) {
+                            $this->today_trials = false;
+                        } else {
+                            $this->today_trials = true;
+                        }
                     }
 
                     $this->user_eligibility = [];
@@ -1238,7 +1398,12 @@ class KycCorporateProfileAsic extends Component
                         foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
                             $this->user_eligibility[$question->asic_question_id]['question'] = $translated_question->question;
                             foreach ($translated_question->getTranslatedAsicAnswer(session('locale')) as $answer) {
-                                $this->user_eligibility[$question->asic_question_id]['answer'][$answer->id] = $answer->question_answer;
+                                $this->user_eligibility[$question->asic_question_id]['answer'][$answer->id] =
+                                [
+                                    'question_answer' => $answer->question_answer,
+                                    'correct' => $answer->correct,
+                                    'sort_order' => $answer->sort_order ?? 0,
+                                ];
                             }
                         }
                     }
@@ -1272,7 +1437,7 @@ class KycCorporateProfileAsic extends Component
             $required_correct_answers = ceil(count($this->target_market_determination_question));
             $correct_answers_count = 0;
             foreach ($this->user_eligibility_answers_new as $question_id => $answer_id) {
-                if ($questions_answers[$question_id][$answer_id] == 1) {
+                if (data_get($questions_answers, $question_id . '.' . $answer_id) == 1) {
                     $correct_answers_count++;
                 }
             }
@@ -1419,7 +1584,9 @@ class KycCorporateProfileAsic extends Component
         }
 
         $this->multiSteps = $multiSteps;
+
         $this->is_user = auth()->user()?->can('access-user-account');
+
         $this->app_strength = Application::getApplicationStrength($this->user);
 
         $this->countries = resolve(CountryRepositoryInterface::class)->getAllActiveCountriesPluckNameAndId(
@@ -1431,6 +1598,19 @@ class KycCorporateProfileAsic extends Component
         );
 
         $this->genders = Gender::getGenders()->toArray();
+
+        $this->cfd_trading_knowledge = AccountForm::getTranslatedContent(AccountForm::getData(new AccountForm(), [
+            'where_in_arr' => [
+                'key' => [
+                    'cfd-trading-knowledge-corporate',
+                ],
+            ],
+            'where_json_contains' => [
+                'countries' => [
+                    'all', $user->country_id
+                ]
+            ],
+        ]), session('locale'))->pluck('file', 'name')->first();
 
         $this->tabs = array_filter(array_keys(array_reverse($this->app_strength['strength_data'] ?? [])), function ($value) {
             return $value != 'ib_offer';
@@ -1517,7 +1697,7 @@ class KycCorporateProfileAsic extends Component
 
         $this->totalStep = count($this->tabs) - 1;
 
-        $this->fetech($this->currentStep);
+        $this->fetch($this->currentStep);
     }
 
     public function render()
@@ -1651,15 +1831,21 @@ class KycCorporateProfileAsic extends Component
     public function updatedUserEligibilityAnswersRisk($value)
     {
         $answer = AsicAnswer::query()->where('id', $value)->first();
+
+        if (!$answer) {
+            return;
+        }
+
+        $questionId = $answer->asic_question_id;
+        foreach ($this->shouldBeTextAnswersRisk as $key => $aId) {
+            $prevAnswer = AsicAnswer::find($aId);
+            if ($prevAnswer && $prevAnswer->asic_question_id == $questionId) {
+                unset($this->shouldBeTextAnswersRisk[$key], $this->user_eligibility_text_answers_risk[$questionId]);
+            }
+        }
+
         if ($answer->is_text) {
-            if (!in_array($answer->asic_question_id, $this->shouldBeTextAnswersRisk)) {
-                $this->shouldBeTextAnswersRisk[] = $answer->asic_question_id;
-            }
-        } else {
-            $key = array_search($answer->asic_question_id, $this->shouldBeTextAnswers);
-            if ($key !== false) {
-                unset($this->shouldBeTextAnswersRisk[$key], $this->user_eligibility_text_answers_risk[$answer->asic_question_id]);
-            }
+            $this->shouldBeTextAnswersRisk[] = $answer->id;
         }
     }
 
@@ -1689,7 +1875,7 @@ class KycCorporateProfileAsic extends Component
                     'exists:countries,id,deleted_at,NULL',
                     new AcceptedRegulationCountry(application: $this->user->application),
                 ],
-                'citizinship' => [
+                'citizenship' => [
                     'nullable',
                     'numeric',
                     'exists:countries,id,deleted_at,NULL',

@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
+use App\Models\Cellxpert\Account as CellxpertAccount;
 
 class TradingAccount extends Component
 {
@@ -182,19 +183,17 @@ class TradingAccount extends Component
 
         $this->countries = Country::getCountries()->pluck('name', 'id')->toArray();
 
-        $location = location();
+        $location = geo_location();
+        if ($location && isset($location->id)) {
+            $countryId = $location->id;
 
-        if ($location && array_key_exists('id', $location)) {
-            $countryId = $location['id'];
-            if (array_key_exists($countryId, $this->countries)) {
+            if (isset($this->countries[$countryId])) {
                 $this->country = $countryId;
-                $this->post_code = $location['phone_code'];
-                $this->iso_country_code = $location['iso_country_code'];
+                $this->post_code = $location->calling_code ?? null;
+                $this->iso_country_code = $location->country_code ?? null;
             }
 
-            if (in_array($countryId, $this->taxCountries)) {
-                $this->taxApplied = true;
-            }
+            $this->taxApplied = in_array($countryId, $this->taxCountries ?? [], true);
         }
     }
 
@@ -250,12 +249,14 @@ class TradingAccount extends Component
                 $mt_account_no = $mt_account['data']['login'];
 
                 // add a new account
-                MtAccount::insertNewMtAccount($group_obj->account_type, [
+                $new_account = MtAccount::insertNewMtAccount($group_obj->account_type, [
                     'login' => $mt_account_no,
                     'application_id' => $user->application_id,
                     'mt_group_id' => $this->group,
                     'send_reports' => 1,
                 ]);
+
+                CellxpertAccount::createMtAccount($new_account);
 
                 if ($mt_account['data']) {
                     Session::put('mt_account', $mt_account['data']);

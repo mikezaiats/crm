@@ -2,18 +2,19 @@
 
 namespace App\Jobs;
 
-use App\Models\Role;
-use App\Models\Currency;
+use App\Helpers\ExchangeRateHelper;
 use App\Models\Application;
+use App\Models\Comment;
+use App\Models\Currency;
+use App\Models\MTSync\Real\MTRealAccount;
+use App\Models\Role;
 use App\Models\Transaction;
 use Illuminate\Bus\Queueable;
-use App\Helpers\ExchangeRateHelper;
 use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
-use Illuminate\Queue\SerializesModels;
-use Illuminate\Queue\InteractsWithQueue;
-use App\Models\MTSync\Real\MTRealAccount;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
 
 class HedgingAutomaticWithdrawJob implements ShouldQueue, ShouldDispatchAfterCommit
 {
@@ -34,7 +35,9 @@ class HedgingAutomaticWithdrawJob implements ShouldQueue, ShouldDispatchAfterCom
     public function __construct($request, $transaction, $isCashAccount = false)
     {
         $this->request = $request;
+
         $this->transaction = $transaction;
+
         $this->isCashAccount = $isCashAccount;
     }
 
@@ -58,11 +61,11 @@ class HedgingAutomaticWithdrawJob implements ShouldQueue, ShouldDispatchAfterCom
         // The account exhibits suspicious trading behavior, which will be marked with a red flag by the Hedging team.
         $userFlag = $user->application->latestFlag;
         if ($userFlag) {
-            return ;
+            return;
         }
 
         if (array_key_exists('currency', $request)) {
-            $currency_code = Currency::query()->where('id', $request['currency'])->pluck('code')->first();
+            $currency_code = Currency::query()->where('id', $request['currency'])->value('code');
             $net_amount_ex = ExchangeRateHelper::getExchangeRate([
                 'transfer_amount' => $amount,
                 'from_currency' => $currency_code,
@@ -70,7 +73,7 @@ class HedgingAutomaticWithdrawJob implements ShouldQueue, ShouldDispatchAfterCom
             ]);
 
             if ($net_amount_ex['status'] != 'success') {
-                return ;
+                return;
             }
 
             $amount = $net_amount_ex['data']['net_amount'];
@@ -78,28 +81,27 @@ class HedgingAutomaticWithdrawJob implements ShouldQueue, ShouldDispatchAfterCom
 
         // The client requests to withdraw more than 25,000 USD
         if ($amount > 25000) {
-            return ;
+            return;
         }
 
-        //client's third withdrawal within the last 24 hours
+        // client's third withdrawal within the last 24 hours
         $userWithdrawTransactions = Transaction::clientLastTransactions($user->application_id, 1, $transactionType);
         if ($userWithdrawTransactions->count() >= 3) {
-            return ;
+            return;
         }
 
         // The agent commission exceeds 1,000 USD
         if (!$isCashAccount) {
             $appType = Application::isAppType('agent', $user);
             if ($appType && $amount > 1000) {
-                return ;
+                return;
             }
         }
 
         // The client's seventh withdrawal within the last 7 working days
         $userWithdrawTransactions = Transaction::clientLastTransactions($user->application_id, 7, $transactionType);
-
         if ($userWithdrawTransactions->count() >= 7) {
-            return ;
+            return;
         }
 
         // If the client profit 20% from the total portal deposits
@@ -107,17 +109,27 @@ class HedgingAutomaticWithdrawJob implements ShouldQueue, ShouldDispatchAfterCom
         $totalDeposits = Transaction::totalDeposits($user->application_id);
 
         if ($totalProfit > ($totalDeposits * 0.2)) {
-            return ;
+            return;
         }
 
         // If the client profit more than 10,000 USD for all accounts
         if ($totalProfit > 10000) {
-            return ;
+            return;
         }
 
         // move the transaction to the jr-payment-analyst
         $role_id = Role::query()->where('name', 'jr-payment-analyst')->value('id');
 
-        $transaction->update(['role_id' => $role_id]);
+        $transaction->update([
+            'role_id' => $role_id,
+        ]);
+
+        Comment::query()->create([
+            'comment' => 'Hedging Automation: Transaction moved automatically to jr-payment-analyst',
+            'model_id' => $transaction->id,
+            'model_type' => Transaction::class,
+            'admin_user_id' => $user->id,
+            'action_type' => Comment::ACTION_TYPE_COMMENT,
+        ]);
     }
 }

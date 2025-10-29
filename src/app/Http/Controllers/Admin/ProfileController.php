@@ -357,7 +357,7 @@ class ProfileController extends Controller
         $user->save();
 
         try {
-            Mail::to($user->email)->send(new ChangePasswordNotifyClient($user));
+            Mail::to($user->getRawOriginal('email'))->send(new ChangePasswordNotifyClient($user));
         } catch (Throwable $e) {
         }
 

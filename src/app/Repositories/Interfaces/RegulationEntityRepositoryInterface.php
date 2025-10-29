@@ -7,7 +7,7 @@ use Illuminate\Support\Collection;
 interface RegulationEntityRepositoryInterface
 {
     /**
-     * Get all active payment gateways .
+     * Get all active payment methods .
      *
      * @return array
      */

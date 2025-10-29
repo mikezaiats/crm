@@ -19,7 +19,7 @@ use App\Models\WhitelabelTradingPlatform;
 
 class TransactionService
 {
-    public static function mtDeposit($mt_account_id, $amount, $comment = 'Deposit')
+    public static function mtDeposit($mt_account_id, $amount, $comment = 'Deposit', $type = MTEnDealAction::DEAL_BALANCE)
     {
         $lock = Cache::lock(('mt_deposit_' . $mt_account_id . '_' . $amount), 15);
 
@@ -31,7 +31,8 @@ class TransactionService
         }
 
         $account_details = MtAccount::query()
-            ->where('id', $mt_account_id)->with([
+            ->where('id', $mt_account_id)
+            ->with([
                 'mtGroup.tradingPlatform:id,name',
             ])
             ->first();
@@ -48,7 +49,7 @@ class TransactionService
         $array_data = [
             'login' => $account_login,
             'amount' => $amount,
-            'type' => MTEnDealAction::DEAL_BALANCE,
+            'type' => $type,
             'comment' => $comment,
             'group' => $account_details->mtGroup,
         ];

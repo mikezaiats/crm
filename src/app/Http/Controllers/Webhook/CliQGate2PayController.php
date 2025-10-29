@@ -28,7 +28,7 @@ class CliQGate2PayController extends Controller
         if (!$paymentGateway) {
             return response()->json([
                 'isSuccess' => false,
-                'errors' => 'Payment gateway not found',
+                'errors' => 'Payment method not found',
             ]);
         }
 

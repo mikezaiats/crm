@@ -73,8 +73,8 @@ class FasaPayController extends Controller
             ],
         ]);
 
-        // Retrieve data returned in payment gateway callback
-        // Varies per payment gateway
+        // Retrieve data returned in payment method callback
+        // Varies per payment method
         $fp_paidto = $request->get('fp_paidto');
         $fp_paidby = $request->get('fp_paidby');
         $fp_amnt = $request->get('fp_amnt');
@@ -104,7 +104,7 @@ class FasaPayController extends Controller
 
             /**
              * Validate callback authenticity.
-             * Most payment gateways provide a method of verifying that a callback originated from them. In the case of our example here, this is achieved by
+             * Most payment methods provide a method of verifying that a callback originated from them. In the case of our example here, this is achieved by
              * way of a shared secret which is used to build and compare a hash.
              */
             $dataArr = [];

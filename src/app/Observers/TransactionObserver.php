@@ -31,11 +31,11 @@ class TransactionObserver
                 'sender_mt_account_id' => $transaction->sender_mt_account_id,
                 'rec_mt_account_id' => $transaction->rec_mt_account_id,
                 'app_wallet_id' => $transaction->app_wallet_id,
-                'executed_by' => $transaction->executed_by ?? null,
-                'proceed_by' => $transaction->proceed_by ?? null,
                 'extra_transaction_id' => $transaction->extra_transaction_id,
                 'usd_amount' => $transaction->usd_amount,
                 'site_bank_id' => $transaction->site_bank_id,
+                'executed_by' => (auth()->user()?->id ?? $transaction->executed_by) ?? null,
+                'proceed_by' => $transaction->proceed_by ?? null,
             ]);
         }
 

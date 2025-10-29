@@ -2,26 +2,26 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Models\Role;
-use App\Models\User;
+use App\Helpers\ExchangeRateHelper;
+use App\Http\Controllers\Controller;
+use App\Models\Application;
+use App\Models\AppPaymentGateway;
+use App\Models\DisableApplicationFeature;
+use App\Models\DisableApplicationFeatureType;
 use App\Models\FlagType;
 use App\Models\MtAccount;
-use App\Models\Application;
+use App\Models\PaymentGateway;
+use App\Models\PaymentMethodWebhookLog;
+use App\Models\Role;
+use App\Models\SuspendedApplication;
 use App\Models\Transaction;
+use App\Models\TransactionHashAttempt;
+use App\Models\TransactionType;
+use App\Models\User;
 use App\Models\UserLoginLog;
 use App\Services\TransactionService;
 use Illuminate\Http\Request;
-use App\Models\PaymentGateway;
-use App\Models\TransactionType;
-use App\Models\AppPaymentGateway;
-use App\Helpers\ExchangeRateHelper;
-use App\Http\Controllers\Controller;
-use App\Models\SuspendedApplication;
-use App\Models\TransactionHashAttempt;
-use App\Models\PaymentMethodWebhookLog;
-use App\Models\DisableApplicationFeature;
 use Illuminate\Support\Facades\Validator;
-use App\Models\DisableApplicationFeatureType;
 
 class FraudManagementController extends Controller
 {
@@ -535,8 +535,9 @@ class FraudManagementController extends Controller
                     if ($webhook->response
                     && array_key_exists('request', $webhook->response)
                     && array_key_exists('device_ipAddress', $webhook->response['request'])) {
-                        $geoLocation = geoLocation($webhook->response['request']['device_ipAddress']);
-                        $creditCardUsed->issuerCountry = $geoLocation->country_code2 ?? '-';
+                        $ipAddress = $webhook->response['request']['device_ipAddress'];
+                        $location = geo_location($ipAddress);
+                        $creditCardUsed->issuerCountry = $location?->country_code ?? '-';
                     } else {
                         $creditCardUsed->issuerCountry = '-';
                     }
@@ -653,18 +654,18 @@ class FraudManagementController extends Controller
                 continue;
             }
 
-            $geoLocation = geoLocation($ipAddress);
+            $location = geo_location($ipAddress);
 
             // Ensure geoLocation has the required properties and avoid duplicate entries
-            if ($geoLocation &&
-                property_exists($geoLocation, 'country_name') &&
-                property_exists($geoLocation, 'latitude') &&
-                property_exists($geoLocation, 'longitude') &&
-                !array_key_exists($geoLocation->country_code2, $locationData)
+            if ($location &&
+                property_exists($location, 'country_name') &&
+                property_exists($location, 'latitude') &&
+                property_exists($location, 'longitude') &&
+                !array_key_exists($location->country_code, $locationData)
             ) {
-                $locationData[$geoLocation->country_code2] = [
-                    'latLng' => [$geoLocation->latitude, $geoLocation->longitude],
-                    'name' => $geoLocation->country_name,
+                $locationData[$location->country_code] = [
+                    'latLng' => [$location->latitude, $location->longitude],
+                    'name' => $location->country_name,
                 ];
             }
         }

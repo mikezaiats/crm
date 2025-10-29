@@ -732,9 +732,9 @@ class IngotApiController extends Controller
         $domain = $request->query('domain');
         $countryId = 0;
         $ingot_forms = [];
-        $location = location();
-        if (isset($location) && array_key_exists('id', $location)) {
-            $countryId = $location['id'];
+        $location = geo_location();
+        if ($location && isset($location->id)) {
+            $countryId = $location->id;
         }
 
         if ($domain) {
@@ -1136,21 +1136,6 @@ class IngotApiController extends Controller
     public function getProductCategoryExamples(Request $request)
     {
         $data = ProductCategory::$category_examples;
-
-        $response = [
-            'success' => true,
-            'message' => 'success',
-            'data' => $data,
-        ];
-
-        return response()->json($response);
-    }
-
-    public function getLocation(Request $request)
-    {
-        $ip_address = $request->query('ip_address') ?? null;
-
-        $data = location($ip_address);
 
         $response = [
             'success' => true,

@@ -33,7 +33,7 @@ class AppPaymentGatewayExport implements FromQuery, WithMapping, WithHeadings, S
         return [
             'ID Application',
             'Username',
-            'Payment Gateway',
+            'Payment Method',
             'Account Number',
             'Created At',
         ];

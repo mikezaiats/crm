@@ -39,7 +39,7 @@ $models_config = [
         'table' => 'app_payment_gateways',
         'controller' => 'AppPaymentGateway',
         'url' => 'app-payment-gateways',
-        'description' => 'client financial information that required a payment gateway details but not a banking details',
+        'description' => 'client financial information that required a payment method details but not a banking details',
         'has_crud' => true,
         'other_permissions' => [
             'export' => [
@@ -314,7 +314,7 @@ $models_config = [
         'table' => 'payment_gateways',
         'controller' => 'PaymentGateway',
         'url' => 'payment-gateways',
-        'description' => 'available payment gateways allowed for deposits and withdrawals',
+        'description' => 'available payment methods allowed for deposits and withdrawals',
         'has_crud' => true,
         'other_permissions' => [
             'export' => [
@@ -1662,7 +1662,7 @@ $models_config = [
         'table' => 'payment_gateway_exceptions',
         'controller' => 'PaymentGatewayException',
         'url' => 'payment-gateway-exceptions',
-        'description' => 'payment gateway fee exceptions based on country and payment method',
+        'description' => 'payment method fee exceptions based on country and payment method',
         'has_crud' => true,
         'other_permissions' => [
             'export' => [
@@ -1748,7 +1748,7 @@ $models_config = [
         'table' => 'payment_gateway_configs',
         'controller' => 'PaymentGatewayConfig',
         'url' => 'payment-gateway-config',
-        'description' => 'payment gateway integration credentials',
+        'description' => 'payment method integration credentials',
         'has_crud' => true,
         'other_permissions' => [
             'export' => [
@@ -1929,7 +1929,7 @@ $models_config = [
         'table' => 'flag_pers',
         'controller' => 'FlagPer',
         'url' => 'flag-per',
-        'description' => 'flag a payment gateway based on the country and entity',
+        'description' => 'flag a payment method based on the country and entity',
         'has_crud' => true,
     ],
     121 => [
@@ -2685,7 +2685,7 @@ $models_config = [
         'table' => 'log',
         'controller' => 'PaymentMethodWebhookLog',
         'url' => 'payment-method-webhook-logs',
-        'description' => 'payment method webhook logs for the payment methods that shows the response of every payment gateway ex: paypal, stripe, skrill etc.',
+        'description' => 'payment method webhook logs for the payment methods that shows the response of every payment method ex: paypal, stripe, skrill etc.',
         'has_crud' => false,
         'actions' => ['view'],
     ],
@@ -3584,6 +3584,24 @@ $models_config = [
         'has_crud' => false,
         'actions' => ['create', 'view'],
     ],
+    238 => [
+        'permission' => 'payment_gateway_withdrawal_limit',
+        'table' => 'payment_gateway_withdrawal_limits',
+        'controller' => 'PaymentGatewayWithdrawalLimit',
+        'url' => 'payment-gateway-withdrawal-limits',
+        'description' => 'configure withdrawal transaction limits by amount or count for payment gateways',
+        'has_crud' => true,
+        'other_permissions' => [],
+    ],
+    239 => [
+        'permission' => 'client_validity_check',
+        'table' => 'client_validity_checks',
+        'controller' => 'ClientValidityCheck',
+        'url' => 'client-validity-checks',
+        'description' => 'client validity checks for the clients to check if the client is valid or not based on the kyc and aml checks.',
+        'has_crud' => false,
+        'actions' => ['create', 'view'],
+    ],
 
     ####################
 
@@ -3765,7 +3783,7 @@ $models_config = [
         'table' => 'reports',
         'controller' => 'PaymentRequest',
         'url' => 'payment-gateway-equities',
-        'description' => 'payment gateway report to expect equity for each payment gateway depends on the clients transactions',
+        'description' => 'payment method report to expect equity for each payment method depends on the clients transactions',
         'has_crud' => false,
         'other_permissions' => [
             'export' => [
@@ -4298,6 +4316,7 @@ return [
         'potential_leads' => [
             'list' => [
                 'expo_onboarding' => $models_config[237],
+                'client_validity_checks' => $models_config[239],
                 'campaign_leads' => $models_config[102],
                 'university_leads' => $models_config[92],
                 'webinar_leads' => $models_config[315],

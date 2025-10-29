@@ -172,6 +172,7 @@ Route::group([
     Route::get('/flagtype-history/{id}', 'FlagTypeController@showFlagtypetHistory')->name('show-flagtype-history');
     Route::get('/seminar/{id}/users/{export?}', 'SeminarController@seminarUsers')->name('seminar-users');
     Route::post('/sort-asic-questions', 'AsicQuestionController@updateSortOrder')->name('sortAsicQuestions.sort');
+    Route::post('/sort-asic-answers', 'AsicAnswerController@updateSortOrder')->name('sortAsicAnswers.sort');
 
     Route::group(['middleware' => ['can:access-security-preferences']], function () {
         Route::get('/security-preferences', 'ProfileController@profileSecurityPreferences')->name('security-preferences');
