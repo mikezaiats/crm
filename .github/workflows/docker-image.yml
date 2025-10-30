@@ -20,7 +20,7 @@ jobs:
       id: versioning
       with:
         releaseType: patch   # or minor / major
-        incrementPerCommit: true
+        incrementPerCommit: false
         github_token: ${{ secrets.GITHUB_TOKEN }}
     - name: Show version
       run: echo "Next version is ${{ steps.versioning.outputs.version }}"        
