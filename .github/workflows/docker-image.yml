@@ -25,7 +25,7 @@ jobs:
     # - name: Show version
     #   run: echo "Next version is ${{ steps.versioning.outputs.version }}"
     - name: Bump version and push tag
-      uses: anothrNick/github-tag-action@v1\
+      uses: anothrNick/github-tag-action@v1
       id: tag
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} 
