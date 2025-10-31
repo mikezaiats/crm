@@ -25,7 +25,7 @@ jobs:
           github_token: ${{ secrets.WH_GITBOT_TOKEN }}
           version: ${{ github.event.inputs.version }}
           branch: main
-          values_file: portal/${{ github.event.inputs.env }}/values.yaml
+          values_file: portal/${{ github.event.inputs.environment }}/values.yaml
           version_key: image.tags
           commit_message: "set version to ${{ github.event.inputs.version }} for portal ${{ github.event.inputs.environment }}"
 
