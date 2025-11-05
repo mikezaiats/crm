@@ -33,13 +33,13 @@ jobs:
         run: |
           curl -k -X POST \
             -H "Authorization: Bearer $ARGOCD_TOKEN" -H 'Content-Type: application/json' \
-            "https://argocd-server.argocd.svc.cluster.local/api/v1/applications/portal-${{ github.event.inputs.environment }}/refresh"
+            "http://argocd-server.argocd.svc.cluster.local/api/v1/applications/portal-${{ github.event.inputs.environment }}/refresh"
         env:
           ARGOCD_TOKEN: ${{ secrets.WH_ARGOCD_DEV_TOKEN }}
       - name: Sync ArgoCD app
         run: |
           curl -k -X POST \
             -H "Authorization: Bearer $ARGOCD_TOKEN" -H 'Content-Type: application/json' \
-            "https://argocd-server.argocd.svc.cluster.local/api/v1/applications/portal-${{ github.event.inputs.environment }}/sync"
+            "http://argocd-server.argocd.svc.cluster.local/api/v1/applications/portal-${{ github.event.inputs.environment }}/sync"
         env:
           ARGOCD_TOKEN: ${{ secrets.WH_ARGOCD_DEV_TOKEN }}
