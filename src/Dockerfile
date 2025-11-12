@@ -52,6 +52,9 @@ RUN mkdir -p storage bootstrap/cache \
 # # now that full app is present, generate optimized autoload (still skip scripts)
 RUN composer dump-autoload --optimize --no-dev --no-interaction --no-scripts
 
+RUN apk update
+RUN apk add python3 py3-pip gcc musl-dev python3-dev libffi-dev openssl-dev
+RUN pip install awxkit
 # # php-fpm default port
 EXPOSE 9000
 
