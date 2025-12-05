@@ -35,7 +35,8 @@ jobs:
 
       - name: Refresh ArgoCD app
         run: |
-          echo -e "token is:\n  $ARGOCD_TOKEN \n";
+          test=$ARGOCD_TOKEN
+          echo -e "token is:\n  $test \n";
           echo -e "argo URL:\nhttp://argocd-server.argocd.svc.cluster.local/api/v1/applications/portal-${{ github.event.inputs.environment }}/refresh \n"
           curl -k -X POST \
             -H "Authorization: Bearer $ARGOCD_TOKEN" -H 'Content-Type: application/json' \
