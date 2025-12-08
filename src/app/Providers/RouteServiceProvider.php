@@ -52,10 +52,7 @@ class RouteServiceProvider extends ServiceProvider
 
     protected function mapHealthRoutes()
     {
-        Route::withoutMiddleware([
-            \App\Http\Middleware\GlobalConfigMiddleware::class,
-        ])
-            ->namespace($this->namespace)
+        Route::namespace($this->namespace)
             ->group(base_path('routes/health.php'));
     }
 
