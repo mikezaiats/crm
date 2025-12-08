@@ -47,6 +47,7 @@ jobs:
         run: |
           curl -k -X POST \
             -H "Authorization: Bearer $ARGOCD_TOKEN" -H 'Content-Type: application/json' \
-            "http://argocd-server.argocd.svc.cluster.local/api/v1/applications/portal-${{ github.event.inputs.environment }}/sync"
+            "http://argocd-server.argocd.svc.cluster.local/api/v1/applications/portal-${{ github.event.inputs.environment }}/sync"; sleep 300
+            
         env:
           ARGOCD_TOKEN: ${{ steps.token.outputs.argo_tkn }} 
