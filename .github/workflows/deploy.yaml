@@ -17,11 +17,11 @@ on:
 jobs:
   update-version:
     #runs-on: wh-dev-runner
-    runs-on: ${{ env.ENVIRONMENT == 'prod' && 'prod-arc-runner-set' || 'dev' }}
+    runs-on: ${{ inputs.environment == 'prod' && 'prod-arc-runner-set' || 'wh-dev-runner' }}
     steps:
       - name: Choose secret
         id: token
-        run: echo "argo_tkn=${{ inputs.env == 'prod' && secrets.WH_ARGOCD_PROD_TOKEN || secrets.WH_ARGOCD_DEV_TOKEN }}" >> $GITHUB_OUTPUT
+        run: echo "argo_tkn=${{ inputs.environment == 'prod' && secrets.WH_ARGOCD_PROD_TOKEN || secrets.WH_ARGOCD_DEV_TOKEN }}" >> $GITHUB_OUTPUT
 
       - name: change php-version
         uses: ti/github-actions-update-helm-values@v1.0.0
