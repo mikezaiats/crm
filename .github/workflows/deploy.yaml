@@ -16,7 +16,8 @@ on:
 
 jobs:
   update-version:
-    runs-on: wh-dev-runner
+    #runs-on: wh-dev-runner
+    runs-on: ${{ env.ENVIRONMENT == 'prod' && 'prod-arc-runner-set' || 'dev' }}
     steps:
       - name: Choose secret
         id: token
