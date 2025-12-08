@@ -15,6 +15,10 @@ class GlobalConfigMiddleware
      */
     public function handle($request, Closure $next)
     {
+        if ($request->is('health/*')) {
+            return $next($request);
+        }
+        
         config([
             'global_config' => array_merge(site_config()),
             'global_trans_config' => array_merge(trans_config())
