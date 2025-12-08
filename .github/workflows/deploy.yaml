@@ -22,6 +22,8 @@ jobs:
       - name: Choose secret
         id: token
         run: echo "argo_tkn=${{ inputs.environment == 'prod' && secrets.WH_ARGOCD_PROD_TOKEN || secrets.WH_ARGOCD_DEV_TOKEN }}" >> $GITHUB_OUTPUT
+      - name: debug
+        run: whoami; docker ps; env
 
       - name: change php-version
         uses: ti/github-actions-update-helm-values@v1.0.0
