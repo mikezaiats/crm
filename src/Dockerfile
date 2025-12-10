@@ -4,11 +4,11 @@ FROM php:8.4-fpm-alpine AS php-base
 # install system dependencies and PHP extensions for Laravel
 RUN apk add --no-cache \
         unzip icu-dev oniguruma-dev libzip-dev libpng-dev freetype-dev libjpeg-turbo-dev \
-        autoconf g++ make hiredis-dev \
-    && pecl install redis \
-    && docker-php-ext-enable redis \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) pdo_mysql intl mbstring zip gd opcache bcmath sockets
+        autoconf g++ make hiredis-dev  linux-headers libbpf-dev
+RUN pecl install redis 
+RUN docker-php-ext-enable redis 
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg 
+RUN docker-php-ext-install  pdo_mysql intl mbstring zip gd opcache bcmath sockets
 
 # working dir + ensure www-data exists with UID/GID 1000
 WORKDIR /var/www/html/
@@ -18,8 +18,8 @@ WORKDIR /var/www/html/
 FROM php-base AS vendor-builder
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
-ADD  https://getcomposer.org/installer  installer 
-RUN  php installer --install-dir=/usr/local/bin --filename=composer
+ADD https://getcomposer.org/installer  installer 
+RUN php installer --install-dir=/usr/local/bin --filename=composer
 
 # copy composer files first for cache efficiency
 COPY composer.json composer.lock* ./
