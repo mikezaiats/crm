@@ -1,5 +1,5 @@
 # ---------- base with PHP extensions ----------
-FROM php:8.1-fpm-alpine AS php-base
+FROM php:8.4-fpm-alpine AS php-base
 
 # install system dependencies and PHP extensions for Laravel
 RUN apk add --no-cache \
