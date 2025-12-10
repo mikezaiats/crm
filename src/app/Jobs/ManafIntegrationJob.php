@@ -4,8 +4,10 @@ namespace App\Jobs;
 
 use App\Libraries\Manaf\ErrorCodes;
 use App\Models\ErrorLog;
+use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
@@ -18,12 +20,6 @@ class ManafIntegrationJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
-    /**
-     * @param $class
-     * @param $object
-     * @param $method
-     * @param $determine_by_method
-     */
     public function __construct(
         protected $class,
         protected $object,
@@ -40,7 +36,7 @@ class ManafIntegrationJob implements ShouldQueue
     {
         $manaf_class = new $this->class();
 
-        if ($this->object instanceof \Illuminate\Database\Eloquent\Model) {
+        if ($this->object instanceof Model) {
             $this->object->refresh();
         }
 
@@ -53,11 +49,11 @@ class ManafIntegrationJob implements ShouldQueue
             if (array_key_exists('success', $response)
                 && array_key_exists('code', $response)
                 && !in_array($response['code'], [0, 15, 9, 10])) {
-                ErrorLog::query()->create([
+                $errorLog = ErrorLog::query()->create([
                     'user_id' => request()->user()->id ?? null,
                     'application_id' => request()->user()->application_id ?? null,
                     'table_name' => 'Manaf',
-                    'error' => ErrorCodes::getMessage($response['code']) . ' ( class: ' . $this->class . ' => method: ' . $this->method . ' )',
+                    'error' => ErrorCodes::getMessage($response['code']).' ( class: '.$this->class.' => method: '.$this->method.' )',
                     'debug' => json_encode([
                         'response' => $response,
                         'params' => $params,
@@ -65,6 +61,10 @@ class ManafIntegrationJob implements ShouldQueue
                     'request' => request() ? json_encode(request()->all()) : null,
                     'ip_address' => ip_address(),
                 ]);
+
+                $this->fail(
+                    new Exception('Manaf Integration Error Log ID: ' . $errorLog->id)
+                );
             }
         }
     }

@@ -6,9 +6,8 @@ use Exception;
 use App\Models\User;
 use App\Models\Country;
 use App\Models\ErrorLog;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
-use App\Exports\TicketExport;
 use App\Models\RegulationEntity;
 use App\Http\Controllers\Controller;
 use App\Models\ContactRequestSubject;
@@ -94,11 +93,14 @@ class TicketReportController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                TicketExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'tickets',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Ticket Report'
             );
 

@@ -272,6 +272,7 @@ class UserPaymentController extends Controller
             }
 
             $deposit_wallet_address = $deposit_response['order_address'];
+            $deposit_wallet_tag = $deposit_response['order_tag'] ?? null;
 
             $request->session()->put('deposit_order_new_age_crypto', [
                 'order_id' => $transactionId,
@@ -286,6 +287,7 @@ class UserPaymentController extends Controller
                 'config' => $payment_config,
                 'nonce' => $deposit_response['nonce'],
                 'timestamp' => $deposit_response['timestamp'],
+                'deposit_wallet_tag' => $deposit_wallet_tag,
             ]);
 
             TemporaryFund::query()->firstOrCreate([
@@ -303,7 +305,8 @@ class UserPaymentController extends Controller
                 'extra_data' => [
                     'nonce' => $deposit_response['nonce'],
                     'timestamp' => $deposit_response['timestamp'],
-                    'account_number' => $deposit_response['order_address']
+                    'account_number' => $deposit_response['order_address'],
+                    'disclaimer_name' => $request->has('disclaimer_name'),
                 ]
             ]);
 
@@ -4411,6 +4414,7 @@ class UserPaymentController extends Controller
             $from_currency = $deposit_order['from_currency'];
             $to_amount = $deposit_order['to_amount'];
             $to_currency = $deposit_order['to_currency'];
+            $deposit_wallet_tag = $deposit_order['deposit_wallet_tag'] ?? null;
 
             return view('templates.crm.members.deposit-new-age-crypto-place-order', compact(
                 'deposit_wallet_address',
@@ -4421,6 +4425,7 @@ class UserPaymentController extends Controller
                 'to_currency',
                 'payment_gateway',
                 'crypto_end_time',
+                'deposit_wallet_tag',
             ));
         }
 

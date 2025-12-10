@@ -319,6 +319,40 @@
                         </div>
                     </div>
 
+                    <div class="form-group row @error('incentive') has-error @enderror">
+                        <label class="col-md-3 label-control">
+                            {{ __('content.incentive') }}
+                        </label>
+                        <div class="col-md-9">
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input {{ $readonly ?? '' }}
+                                       @checked(old('incentive') == '1')
+                                       value="1"
+                                       type="radio"
+                                       class="custom-control-input"
+                                       id="incentive_yes"
+                                       name="incentive">
+                                <label class="custom-control-label" for="incentive_yes">{{ __('content.yes') }}</label>
+                            </div>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input {{ $readonly ?? '' }}
+                                       @checked(old('incentive') == '0')
+                                       value="0"
+                                       type="radio"
+                                       class="custom-control-input"
+                                       id="incentive_no"
+                                       name="incentive">
+                                <label class="custom-control-label" for="incentive_no">{{ __('content.no') }}</label>
+                            </div>
+
+                            @error ('incentive')
+                            <span class="help-block">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                            @enderror
+                        </div>
+                    </div>
+
                     <div class="real-group-container" style="display:none">
                         @if (count($groupAllocations) > 0)
                             <div class="form-group row {{ $errors->has('mt_group_allocation_id') ? ' has-error' : '' }}">

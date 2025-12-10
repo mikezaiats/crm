@@ -142,9 +142,6 @@ Route::group([
     'namespace' => 'Admin',
     'prefix' => $current_locale . '',
 ], function () {
-    Route::get('/ip-health-check', 'GeneralController@ip');
-    Route::get('/end-session', 'GeneralController@endSession')->name('end-session');
-
     Route::get('/dashboard', 'DashboardController@dashboard')->name('dashboard');
     Route::get('/login-log', 'DashboardController@loginLog')->name('login-log');
     Route::get('/profile-information', 'ProfileController@profileInformation', )->name('profile-information');
@@ -286,6 +283,8 @@ Route::group([
     Route::put('/store-bank-withdraw', 'UserTransactionController@storeBankWithdraw')->name('store-bank-withdraw');
     Route::put('/store-zain-cash-iraq-withdraw', 'UserTransactionController@storeZainCashIraqWithdraw')->name('store-zain-iraq-withdraw');
     Route::put('/store-transfer-fund', 'UserTransactionController@storeTransferFund')->name('store-transfer-fund');
+    Route::put('/store-wmd-kuwait-withdraw', 'UserTransactionController@storeWmdKuwaitWithdraw')->name('store-wmd-kuwait-withdraw');
+    Route::put('/store-link-transfer-kuwait-withdraw', 'UserTransactionController@storeLinkTransferKuwaitWithdraw')->name('store-link-transfer-kuwait-withdraw');
     Route::get('/40-min-guarantee', 'DashboardController@minForGuarantee')->name('40-min-guarantee')->middleware(['can:access-application-verification-bonus']);
     Route::group([
         'prefix' => 'resources',
@@ -398,6 +397,7 @@ Route::group([
     });
 
     Route::post('/verify-financial-information', 'UserTransactionController@verifyFinancialInformation')->name('verify-financial-information');
-    Route::post('/step-tow-submit', 'ProfileController@storeIndividualStepTowRegistration')->name('step-tow-submit');
+    Route::post('/step-two-submit', 'ProfileController@storeStepTowRegistration')->name('step-two-submit');
     Route::post('/change-stop-out-level', 'HandelInternalEventsController@storeChangeStopOutLevel')->name('change-stop-out-level');
+    Route::get('/social-media', 'SocialMedialLinksController@index')->name('social-media')->middleware(['can:access-social-media-links']);
 });

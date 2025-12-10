@@ -60,7 +60,6 @@
         <div class="card-header">
             <h4 class="card-title">{{ __('content.errors_log') }}</h4>
             <div class="heading-elements">
-
                 @can('export-error_log')
                     <a class="btn btn-warning text-white @if (count($errors) == '0') disabled @endif"
                         data-title="tooltip" data-original-title="{{ __('content.export_limit_note') }}"
@@ -86,7 +85,7 @@
                         <thead>
                             <tr>
                                 <th>#</th>
-                                <th>{{ __('content.name') }}</th>
+                                <th>{{ __('content.username') }}</th>
                                 <th>{{ __('content.model') }}</th>
                                 <th>{{ __('content.error') }}</th>
                                 <th>{{ __('content.ip_address') }}</th>
@@ -113,7 +112,11 @@
                                             @endif
                                         </td>
                                         <td>{{ $error->table_name ?? '-' }}</td>
-                                        <td>{{ Str::substr($error->error, 0, 50) }}...</td>
+                                        <td>
+                                            <a class="border-dashed" target="_blank" href="{{ route('error-logs.show', $error->id) }}">
+                                                {{ Str::limit($error->error, 100) }}
+                                            </a>
+                                        </td>
                                         <td>{{ $error->ip_address }}</td>
                                         <td>
                                             <div class="status badge @if ($error::$statuses[$error->status] == 'Pending') badge-outline-warning

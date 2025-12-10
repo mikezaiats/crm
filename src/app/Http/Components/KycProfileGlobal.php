@@ -121,7 +121,6 @@ class KycProfileGlobal extends Component
 
     public $affiliate_additional_info;
 
-    // company varabiles
     public $company_name;
 
     public $company_type;
@@ -293,13 +292,13 @@ class KycProfileGlobal extends Component
         $this->new_holder_documents_container = [];
         $this->new_holder_documents = [];
 
-        $this->dispatchBrowserEvent('openModal');
+        $this->dispatch('openModal');
     }
 
     public function deleteToggle($id)
     {
         $this->holder_id = $id;
-        $this->dispatchBrowserEvent('openDeleteModal');
+        $this->dispatch('openDeleteModal');
     }
 
     public function addHolder()
@@ -351,7 +350,7 @@ class KycProfileGlobal extends Component
         Application::updateApplicationStrength('company_holders', $this->user);
 
         $this->company_holders_owners[] = $user_holder;
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
     }
 
     public function editHolder($id)
@@ -363,7 +362,7 @@ class KycProfileGlobal extends Component
         if ($this->holder->user_id) {
             $this->currentStep = 0;
             $this->getData($this->currentStep);
-            $this->dispatchBrowserEvent('scroolTo', 'personal_information');
+            $this->dispatch('scroolTo', 'personal_information');
         } else {
             $this->new_holder_name = $this->holder->name;
             $this->new_holder_email = $this->holder->email;
@@ -376,7 +375,7 @@ class KycProfileGlobal extends Component
             $this->new_holder_address = $this->holder->address;
             $this->new_holder_percentage_shareholding = $this->holder->percentage_shareholding;
             $this->new_holder_documents_container = $this->holder->userDocument->pluck('path', 'type')->toArray();
-            $this->dispatchBrowserEvent('openModal');
+            $this->dispatch('openModal');
         }
     }
 
@@ -417,7 +416,7 @@ class KycProfileGlobal extends Component
         }
 
         $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with('userDocument')->get();
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
     }
 
     public function deleteHolder()
@@ -429,7 +428,7 @@ class KycProfileGlobal extends Component
             return $value->id != $this->holder_id;
         });
 
-        $this->dispatchBrowserEvent('closeDeleteModal');
+        $this->dispatch('closeDeleteModal');
     }
 
     public function validation($tab)
@@ -470,7 +469,7 @@ class KycProfileGlobal extends Component
             }
 
             $this->shareholding_percentage = $user->companyHolder->percentage_shareholding ?? '';
-            $this->user_as_holder = $user->companyHolder ? 1 : null;
+            $this->user_as_holder = $user->companyHolder ? true : false;
 
             try {
                 $this->completed_profile = $this->app_strength['strength_data']['profile_information'][$this->user->id] == 1 ?? false;
@@ -501,7 +500,10 @@ class KycProfileGlobal extends Component
             $source_of_fund = SourceOfFundQuestion::getTranslatedContent(SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), session('locale'));
             foreach ($source_of_fund as $question) {
                 $question->answers = $question->getTranslatedAnswers(session('locale'))->toArray();
-                $this->source_of_fund_questions[] = $question->toArray();
+                $questionExists = collect($this->source_of_fund_questions)->firstWhere('id', $question->id);
+                if (!$questionExists) {
+                    $this->source_of_fund_questions[] = $question->toArray();
+                }
             }
 
             $user_answers = UserSourceOfFundAnswer::with(['sourceOfFundQuestion'])->where('user_id', $this->user->id)->get()->groupBy('source_of_fund_question_id');
@@ -575,10 +577,10 @@ class KycProfileGlobal extends Component
                 $this->political_position = $userExtra->political_position;
                 $this->id_card_number = $userExtra->document_number;
                 $this->place_of_issue = $userExtra->place_of_issue;
-                $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at;
+                $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? true : false;
 
                 if ($userExtra->politically_person == '0') {
-                    $this->politically_exposed_confirm = '1';
+                    $this->politically_exposed_confirm = true;
                 } else {
                     $this->politically_exposed_confirm = false;
                 }
@@ -597,7 +599,7 @@ class KycProfileGlobal extends Component
 
         if (auth()->user()?->can('access-user-account')) {
             if (has_mobile_token()) {
-                $this->dispatchBrowserEvent('onboardingCompleted');
+                $this->dispatch('onboardingCompleted');
 
                 session()->flash('info', trans('content.updated_successfully'));
 
@@ -898,7 +900,7 @@ class KycProfileGlobal extends Component
             $userExtra->political_position = $this->political_position;
             $userExtra->citizenship_confirmed_at = $this->citizenship_confirmed_at ? now() : null;
             if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }
@@ -1012,7 +1014,7 @@ class KycProfileGlobal extends Component
 
     public function render()
     {
-        $this->dispatchBrowserEvent('DocumentReady');
+        $this->dispatch('DocumentReady');
 
         return view('components.kyc-profile-global');
     }
@@ -1138,8 +1140,13 @@ class KycProfileGlobal extends Component
                     new UniquePhone($userPhone, $this->user->id),
                 ],
                 'gender_id' => 'nullable|exists:genders,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps),
-                // user Address
-                'birthdate' => 'required|date|date_format:Y-m-d|before:-18 years',
+                'birthdate' => [
+                    'nullable',
+                    'date',
+                    'date_format:Y-m-d',
+                    'before:-18 years',
+                    Rule::requiredIf($this->multiSteps),
+                ],
                 'country' => [
                     'required',
                     'numeric',
@@ -1250,13 +1257,13 @@ class KycProfileGlobal extends Component
                     $rules['seych-source-of-income']['source_of_fund_multi_answers.' . $question['id']] .= 'exists:source_of_fund_answers,id,deleted_at,NULL';
                 } else {
                     $variable_name = 'source_of_fund_answers.' . ($question['has_answer'] ? 'source_of_fund_answer_id-' : 'answer_text-') . $question['id'];
-                    $roule_text = $question['is_required'] ? 'required' : 'nullable';
+                    $rules_text = $question['is_required'] ? 'required' : 'nullable';
                     if ($question['has_answer']) {
-                        $roule_text .= '|exists:source_of_fund_answers,id,deleted_at,NULL';
+                        $rules_text .= '|exists:source_of_fund_answers,id,deleted_at,NULL';
                     } else {
-                        $roule_text .= $question['type'] == 'text' ? '|string|max:191' : '|numeric|min:1';
+                        $rules_text .= $question['type'] == 'text' ? '|string|max:191' : '|numeric|min:1';
                     }
-                    $rules['seych-source-of-income'][$variable_name] = $roule_text;
+                    $rules['seych-source-of-income'][$variable_name] = $rules_text;
                 }
             }
         }

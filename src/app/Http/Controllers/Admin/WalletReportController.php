@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\AppWalletsExport;
 use App\Helpers\IngotHelper;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\Application;
 use App\Models\AppWallet;
 use App\Models\DailyAppWallet;
@@ -215,11 +214,14 @@ class WalletReportController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                AppWalletsExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'app_wallets',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Wallet Transactions Report'
             );
 

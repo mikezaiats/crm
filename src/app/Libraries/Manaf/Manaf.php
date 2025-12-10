@@ -166,4 +166,15 @@ class Manaf
 
         return (new Fluent($walletAccountNumber))?->accountNumber;
     }
+
+    protected function formatAmountValue(string|float|int|null $amount, string $currency = 'USD'): float
+    {
+        if (is_null($amount) || $amount === '') {
+            return 0.0;
+        }
+
+        $amount = floatval($amount);
+
+        return floatval(number_format($amount, 1, '.', ''));
+    }
 }

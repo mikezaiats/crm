@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\MarketReportExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Jobs\SendMarketReportEmailJob;
 use App\Models\AffiliateWebsite;
 use App\Models\AppType;
@@ -187,11 +186,14 @@ class MarketReportController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                MarketReportExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'market_reports',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Market Reports',
             );
 

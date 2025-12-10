@@ -221,7 +221,9 @@ enum OrderEnum
                     'rejectal_role' => [
                         'hedging',
                     ],
-                    'notification' => [],
+                    'notification' => [
+                        'hedging'
+                    ],
                 ],
                 'stop_out_level_five_percent' => [
                     'assign_to_role' => 'partnership-product',
@@ -720,7 +722,9 @@ enum OrderEnum
                     'rejectal_role' => [
                         'hedging',
                     ],
-                    'notification' => [],
+                    'notification' => [
+                        'hedging'
+                    ],
                 ],
                 'stop_out_level_five_percent' => [
                     'assign_to_role' => 'partnership-product',
@@ -1218,7 +1222,9 @@ enum OrderEnum
                     'rejectal_role' => [
                         'hedging',
                     ],
-                    'notification' => [],
+                    'notification' => [
+                        'hedging'
+                    ],
                 ],
                 'stop_out_level_five_percent' => [
                     'assign_to_role' => 'partnership-product',
@@ -1717,7 +1723,9 @@ enum OrderEnum
                     'rejectal_role' => [
                         'hedging',
                     ],
-                    'notification' => [],
+                    'notification' => [
+                        'hedging'
+                    ],
                 ],
                 'stop_out_level_five_percent' => [
                     'assign_to_role' => 'partnership-product',
@@ -2174,7 +2182,9 @@ enum OrderEnum
                     'rejectal_role' => [
                         'hedging',
                     ],
-                    'notification' => [],
+                    'notification' => [
+                        'hedging'
+                    ],
                 ],
                 'stop_out_level_five_percent' => [
                     'assign_to_role' => 'partnership-product',

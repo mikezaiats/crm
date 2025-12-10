@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\AccountFormVersionStatus;
 use App\Helpers\CacheHelper;
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\AccountForm;
 use App\Models\AccountFormCategory;
 use App\Models\AffiliateWebsite;
@@ -207,6 +208,7 @@ class AccountFormController extends Controller
         }
 
         $old_file = $accountForms->file;
+
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $accountForms->file = file_upload('/storage/account-forms', $file);
@@ -231,7 +233,7 @@ class AccountFormController extends Controller
             );
 
             $createdVersion = $accountForms->versions()->create([
-                'new_file' => file_upload('/storage/account-forms', $file),
+                'new_file' => $accountForms->file,
                 'old_file' => $old_file,
                 'changes_description' => $request->get('changes_description'),
                 'language' => $request->get('locale'),
@@ -253,6 +255,17 @@ class AccountFormController extends Controller
     public function export(Request $request)
     {
         try {
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'account_forms',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Legal Forms'
+            );
+
             session()->flash('info', __('content.export_send_by_mail'));
         } catch (Exception $e) {
             session()->flash('info', __('content.request_failed'));

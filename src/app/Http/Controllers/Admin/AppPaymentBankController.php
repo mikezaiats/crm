@@ -13,9 +13,8 @@ use App\Payments\Cellulant;
 use Illuminate\Http\Request;
 use App\Models\AppPaymentBank;
 use App\Models\PaymentGateway;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Http\Controllers\Controller;
-use App\Exports\AppPaymentBankExport;
 use App\Providers\AppServiceProvider;
 use Illuminate\Support\Facades\Mail;
 use App\Http\Requests\FinancialInformationRequest;
@@ -92,11 +91,14 @@ class AppPaymentBankController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                AppPaymentBankExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'app_payment_banks',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'App Payment Banks',
             );
 
@@ -252,7 +254,11 @@ class AppPaymentBankController extends Controller
 
     public function update(FinancialInformationRequest $request, $id)
     {
-        $app_payment_bank = AppPaymentBank::query()->with('paymentGateway')->findOrFail($id);
+        $app_payment_bank = AppPaymentBank::query()->with([
+            'paymentGateway',
+            'application.affiliateWebsite:id,name'
+        ])->findOrFail($id);
+
         $payment_gateway = PaymentGateway::findOrFail($request->get('payment_gateway_id'));
 
         abort_if(!Application::isMyApplication($app_payment_bank->application_id), 403);
@@ -260,7 +266,8 @@ class AppPaymentBankController extends Controller
         $validated_data = $request->validated();
 
         $app_payment_bank->payment_gateway_id = $validated_data['payment_gateway_id'];
-        $application = Application::find($app_payment_bank->application_id);
+
+        $application = $app_payment_bank->application;
 
         if (array_key_exists('bank_name_select', $validated_data) && !is_null($validated_data['bank_name_select'])) {
             $validated_data['bank_name'] = $validated_data['bank_name_select'];
@@ -313,7 +320,7 @@ class AppPaymentBankController extends Controller
         } else {
             $extraData = [
                 'data' => $validated_data,
-                'old_data' => $app_payment_bank->withoutRelations()->toArray(),
+                'old_data' => $app_payment_bank->getRawOriginal(),
                 'payment_type' => $app_payment_bank->paymentGateway->slug,
                 'table_name' => (new AppPaymentBank())->getTable(),
                 'application_id' => $app_payment_bank->application_id,

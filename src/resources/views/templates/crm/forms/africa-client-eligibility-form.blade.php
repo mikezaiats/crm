@@ -4,7 +4,7 @@
         <div class="form-group row">
             @if($multiSteps)
                 <div class="col-3 label-control">
-                    <img class="img-fluid white-filter" src="{{ asset_local('templates/crm/default/imgs/client_eligibility.png') }}" alt="{{ __('content.client_eligibility') }}">
+                    <img class="img-fluid white-filter icon3" src="{{ asset_local('templates/crm/default/imgs/client_eligibility.png') }}" alt="{{ __('content.client_eligibility') }}">
                 </div>
             @endif
             <div class="col-9 @if(!$multiSteps)offset-md-3 @endif align-self-center">
@@ -21,13 +21,13 @@
 
                         <div class="custom-control custom-radio custom-control-inline">
                             <input id="yes_{{$question->id}}" class="custom-control-input" type="radio" name="user_eligibility_answers.{{ $question->id }}"
-                                value="1"  wire:model.lazy="user_eligibility_answers.{{ $question->id }}" />
+                                value="1"  wire:model.blur="user_eligibility_answers.{{ $question->id }}" />
                             <label class="custom-control-label" for="yes_{{$question->id}}">{{ __('content.yes') }}</label>
                         </div>
 
                         <div class="custom-control custom-radio custom-control-inline">
                             <input id="no_{{$question->id}}" class="custom-control-input" type="radio" name="user_eligibility_answers.{{ $question->id }}"
-                                value="0"  wire:model.lazy="user_eligibility_answers.{{ $question->id }}" />
+                                value="0"  wire:model.blur="user_eligibility_answers.{{ $question->id }}" />
                             <label class="custom-control-label" for="no_{{$question->id}}">{{ __('content.no') }}</label>
 
                         </div>

@@ -3,7 +3,7 @@
 
     <div class="row">
         <div class="col-xl-3 col-lg-3 col-12 order-2 order-lg-1">
-            @if ($viewers)
+            @if (isset($viewers))
                 @include('templates.crm.partials.page-viewers', ['type' => class_basename($order)])
             @endif
 
@@ -1787,6 +1787,36 @@
                                 @endif
                             @endif
 
+                            @if (in_array($order->orderType->key, ['become_wholesale']) 
+                                && !empty($order->extra_data['dynamic_leverage_terms_whole_doc'])
+                                && $order->extra_data['dynamic_leverage_terms_whole_doc'] === true
+                            )
+                                <div class="form-group row">
+                                    <label for="symbol" class="col-sm-3 label-control">
+                                        {{ __('content.dynamic_leverage_terms_whole_doc') }}
+                                    </label>
+                                    <div class="col-md-9">
+                                        <input disabled type="text" name="symbol" class="form-control"
+                                            placeholder="{{ __('content.dynamic_leverage_terms_whole_doc') }}" value="{{ __('content.yes') }}"/>
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if (in_array($order->orderType->key, ['become_sophisticated']) 
+                                && !empty($order->extra_data['dynamic_leverage_terms_soph_doc'])
+                                && $order->extra_data['dynamic_leverage_terms_soph_doc'] === true
+                            )
+                                <div class="form-group row">
+                                    <label for="symbol" class="col-sm-3 label-control">
+                                        {{ __('content.dynamic_leverage_terms_soph_doc') }}
+                                    </label>
+                                    <div class="col-md-9">
+                                        <input disabled type="text" name="symbol" class="form-control"
+                                            placeholder="{{ __('content.dynamic_leverage_terms_soph_doc') }}" value="{{ __('content.yes') }}"/>
+                                    </div>
+                                </div>
+                            @endif
+
                             @if (in_array($order->orderType->key, ['become_sophisticated']))
                                 <div class="form-group row">
                                     <div class="offset-md-3 col-md-9">
@@ -2294,17 +2324,14 @@
                                                         @elseif($log::$statuses[$log->status] == 'rejected')
                                                             badge-outline-danger @endif">
                                                     {{ __('content.' . $log::$statuses[$log->status]) }}
+
+                                                    @if (!empty($log->comment))
+                                                        <i class="las la-question" data-title="tooltip" data-placement="top" title="{{ rip_tags($log->comment) }}"></i>
+                                                    @endif
                                                 </div>
                                             </td>
-                                            <td>{{ $log->created_at }}</td>
+                                            <td>{{ $log->created_at ?? '-' }}</td>
                                         </tr>
-                                        @if (!empty($log->comment))
-                                            <tr>
-                                                <td colspan="5" class="wrap-spaces">{{ __('content.comment') }}:
-                                                    {{ $log->comment ?? '-' }} 
-                                                </td>
-                                            </tr>
-                                        @endif
                                     @endforeach
                                 @else
                                     <tr>

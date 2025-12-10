@@ -14,6 +14,7 @@ use App\Models\AppOffer;
 use App\Models\Currency;
 use App\Models\ErrorLog;
 use App\Models\FlagType;
+use App\Models\PageView;
 use App\Models\Referral;
 use App\Models\AppWallet;
 use App\Models\Promotion;
@@ -41,8 +42,7 @@ use Illuminate\Validation\Rule;
 use App\Models\AffiliateWebsite;
 use App\Models\AppClassification;
 use App\Models\OpportunityOption;
-use App\Exports\ApplicationExport;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Libraries\Manaf\Customers;
 use App\Models\ArchivedApplication;
 use App\Models\DisabledApplication;
@@ -174,6 +174,14 @@ class ApplicationManagementController extends Controller
 
         if ($request->has('has_more_5_trading')) {
             $applications->hasMoreThanFiveAccounts();
+        }
+
+        if ($request->has('has_mt4_account')) {
+            $applications->hasMt4Accounts();
+        }
+
+        if ($request->has('has_mt5_account')) {
+            $applications->hasMt5Accounts();
         }
 
         $app_types_selected = $request->get('app_type');
@@ -355,6 +363,10 @@ class ApplicationManagementController extends Controller
 
         if ($request->has('doesnt_sign_docs')) {
             $applications->doesntSignLegalDocs();
+        }
+
+        if ($request->has('signed_pips_and_power_terms')) {
+            $applications->signedPipsAndPowerTerms();
         }
 
         if ($request->has('device_token')) {
@@ -845,12 +857,15 @@ class ApplicationManagementController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                ApplicationExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName: 'User Applications',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'applications',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'User Applications'
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
@@ -1264,7 +1279,10 @@ class ApplicationManagementController extends Controller
             'suspendedApplication',
             'cellxpertApplication',
             'appType',
+            'viewers.user.role',
         ])->findOrFail($id);
+
+        PageView::createView($application);
 
         if (!$this->user->can('edit-manage_application') || !$application->canBeEditable()) {
             $readonly = 'disabled';
@@ -1306,6 +1324,8 @@ class ApplicationManagementController extends Controller
         $application_strength = Application::getAppProfileStrength($application);
 
         $view_data['application_strength'] = $application_strength;
+
+        $view_data['viewers'] = $application->viewers->sortByDesc('id');
 
         if ($user->can('save-contact-reminder-manage_application')) {
             $view_data['contact_app_ids'] = ContactReminder::query()
@@ -1350,26 +1370,28 @@ class ApplicationManagementController extends Controller
                     'appRelation.parentApplication.referralLinksConfig',
                 ]);
 
-                $mt_accounts = $application->mtAccount()
-                ->with([
+                $mt_accounts = $application->mtAccount()->with([
                     'mtGroup.tradingPlatform:id,name',
                     'mtGroup.currency:id,code',
                     'mtGroup.tradingServer:id,display_name',
-                    'metaTraderRealAccount',
-                    'metaTraderDemoAccount',
                 ])->get();
+
+                rescue(function () use ($mt_accounts) {
+                    $mt_accounts->load([
+                        'metaTraderRealAccount',
+                        'metaTraderDemoAccount',
+                    ]);
+                }, report: true);
 
                 $view_data['user_accounts'] = $mt_accounts;
 
-                $view_data['trashed_mt_accounts'] = $application->trashedMtAccounts()
-                ->with([
+                $view_data['trashed_mt_accounts'] = $application->trashedMtAccounts()->with([
                     'mtGroup.tradingPlatform:id,name',
                     'mtGroup.currency:id,code',
                     'mtGroup.tradingServer:id,display_name',
                 ])->get();
 
-                $view_data['available_groups'] = $application->appAvailableGroups()
-                ->with([
+                $view_data['available_groups'] = $application->appAvailableGroups()->with([
                     'mtGroup' => function ($g) {
                         $g->with(['tradingPlatform'])->withTrashed();
                     }
@@ -1387,8 +1409,7 @@ class ApplicationManagementController extends Controller
                     $mt_accounts = $parent_app->mtAccount()->pluck('id');
                     $view_data['agent_groups'] = true;
                     $view_data['available_groups'] = MtGroupShared::query()->whereIn('mt_account_id', $mt_accounts)->get();
-                    $view_data['agent_mt_accounts'] = $parent_app->mtAccount()->activeAccount()
-                    ->whereHas('mtGroup', function ($query) {
+                    $view_data['agent_mt_accounts'] = $parent_app->mtAccount()->activeAccount()->whereHas('mtGroup', function ($query) {
                         $query->where('account_type', 'agent');
                     })->get();
                 }
@@ -1575,17 +1596,27 @@ class ApplicationManagementController extends Controller
 
         $view_data['walletes'] = PaymentGateway::$walletes;
 
-        // get application signed legal documents urls
+        // get application signed legal documents urls grouped by date
         try {
             $dirPath = 'storage/signed-legal-forms/' . $application->id;
             $raw_files = Storage::files($dirPath);
 
-            $files = [];
+            $groupedFiles = [];
             foreach ($raw_files as $file) {
-                $files[] = asset($file);
+                $lastModified = Storage::lastModified($file);
+                $dateKey = date('Y-m-d', $lastModified);
+                $fileName = pathinfo($file, PATHINFO_FILENAME);
+
+                $groupedFiles[$dateKey]['date'] = date('Y-m-d', $lastModified);
+                $groupedFiles[$dateKey]['docs'][] = [
+                    'url' => asset($file),
+                    'name' => $fileName,
+                    'time' => date('h:i A', $lastModified),
+                ];
             }
 
-            $view_data['signed_docs'] = $files;
+            krsort($groupedFiles);
+            $view_data['signed_docs'] = $groupedFiles;
         } catch (Throwable $e) {
             $view_data['signed_docs'] = [];
         }
@@ -2462,7 +2493,7 @@ class ApplicationManagementController extends Controller
 
     private function insertClientEligibility($application)
     {
-        //add Eligibility Assessment Test
+        // add Eligibility Assessment Test
         $user_questions = AsicQuestion::query()
                 ->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST)
                 ->inRandomOrder()
@@ -2489,7 +2520,7 @@ class ApplicationManagementController extends Controller
         }
         UserEligibility::insert($insert_rows);
 
-        //add Target Market Determination
+        // add Target Market Determination
         $userQuestions = AsicQuestion::query()->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION)->pluck('id')->toArray();
         $questionRows = [];
         foreach ($userQuestions as $userQuestion) {
@@ -2502,7 +2533,7 @@ class ApplicationManagementController extends Controller
         }
         UserEligibility::insert($questionRows);
 
-        //add Questionnaire for Client Risk
+        // add Questionnaire for Client Risk
         $userQuestions = AsicQuestion::query()->where('type', AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK)->pluck('id')->toArray();
         $questionRows = [];
         foreach ($userQuestions as $userQuestion) {
@@ -2518,7 +2549,7 @@ class ApplicationManagementController extends Controller
 
     private function insertClientEligibilityCyprus($application)
     {
-        //TRADING_EXPERIENCE
+        // TRADING_EXPERIENCE
         $userQuestions = AsicQuestion::query()->where('type', AsicQuestion::TRADING_EXPERIENCE)->pluck('id')->toArray();
         $questionRows = [];
         foreach ($userQuestions as $userQuestion) {
@@ -2531,7 +2562,7 @@ class ApplicationManagementController extends Controller
         }
         UserEligibility::insert($questionRows);
 
-        //INVESTMENT_KNOWLEDGE
+        // INVESTMENT_KNOWLEDGE
         $userQuestions = AsicQuestion::query()->where('type', AsicQuestion::INVESTMENT_KNOWLEDGE)->pluck('id')->toArray();
         $questionRows = [];
         foreach ($userQuestions as $userQuestion) {
@@ -2544,7 +2575,7 @@ class ApplicationManagementController extends Controller
         }
         UserEligibility::insert($questionRows);
 
-        //ABILITY_TO_BEAR_LOSSES
+        // ABILITY_TO_BEAR_LOSSES
         $userQuestions = AsicQuestion::query()->where('type', AsicQuestion::ABILITY_TO_BEAR_LOSSES)->pluck('id')->toArray();
         $questionRows = [];
         foreach ($userQuestions as $userQuestion) {

@@ -4,10 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\MetaTrader4Enum;
 use App\Enums\MetaTrader5Enum;
-use App\Exports\ClosePositionExport;
 use App\Helpers\IngotHelper;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\Application;
 use App\Models\ClassificationOption;
 use App\Models\Country;
@@ -17,6 +16,7 @@ use App\Models\MTSync\Real\MT4Trade;
 use App\Models\MTSync\Real\MT5Deal;
 use App\Models\TradingPlatform;
 use App\Models\WatchList;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
 
@@ -49,28 +49,19 @@ class ClosedPositionReportController extends Controller
     {
         $user = $this->user;
         $application_id = $user->application_id;
+
         $mt_login_arr = $mt_positions_obj = $mt_positions_list = [];
-        $platform = null;
+        $platform = $start_date = $end_date = null;
 
         $actions = $this->actions;
 
         $reasons = $this->reasons;
 
-        $watch_lists = WatchList::query()->where('user_id', $user->id)->pluck('name', 'id')->toArray();
-
-        $countries = Country::query()->pluck('name', 'id')->toArray();
-
         $trading_platforms = TradingPlatform::query()->pluck('name', 'id')->toArray();
 
+        $login_selected = $request->get('login');
         $trading_platform_selected = $request->get('trading_platform');
 
-        $login_selected = $request->get('login');
-
-        $classifications = ClassificationOption::getActiveClassificationOptions();
-
-        $account_managers = Application::getActiveAccountManagersArray();
-
-        // check the there is a filteted data
         if (($trading_platform_selected && array_key_exists($trading_platform_selected, $trading_platforms)) || $login_selected) {
             $mt_accounts_list = MtAccount::query();
 
@@ -113,28 +104,22 @@ class ClosedPositionReportController extends Controller
 
             $country_selected = $request->get('country');
             if (!empty($country_selected)) {
-                $mt_accounts_list->whereHas('application', function ($a) use ($country_selected) {
-                    $a->whereHas('user', function ($u) use ($country_selected) {
-                        $u->whereHas('country', function ($c) use ($country_selected) {
-                            $c->where('id', $country_selected);
-                        });
-                    });
+                $mt_accounts_list->whereHas('application.user.country', function ($c) use ($country_selected) {
+                    $c->where('id', $country_selected);
                 });
             }
 
             $city_selected = $request->get('city');
             if (!empty($city_selected)) {
-                $mt_accounts_list->whereHas('application', function ($a) use ($city_selected) {
-                    $a->whereHas('user', function ($u) use ($city_selected) {
-                        $u->where('city', 'like', '%' . $city_selected . '%');
-                    });
+                $mt_accounts_list->whereHas('application.user', function ($u) use ($city_selected) {
+                    $u->where('city', 'like', '%' . $city_selected . '%');
                 });
             }
 
             if ($request->has('account_type')) {
                 $client_type = $request->get('account_type');
                 $mt_accounts_list->whereHas('application', function ($m) use ($client_type) {
-                    $m->AppClassification($client_type);
+                    $m->appClassification($client_type);
                 });
             }
 
@@ -143,15 +128,20 @@ class ClosedPositionReportController extends Controller
                 $mt_accounts_list->whereHas('watchListMtAccounts', function ($m) use ($watch_list_selected) {
                     $m->whereHas('watchList', function ($w) {
                         $w->where('user_id', $this->user->id);
-                    })->where('watch_list_id', $watch_list_selected);
+                    })
+                    ->where('watch_list_id', $watch_list_selected);
                 });
             }
 
             $from_date_selected = $request->get('from_date');
-            $startDate = $from_date_selected ? $from_date_selected . ' 00:00:00' : '1970-01-01 00:00:00';
+            if ($from_date_selected && is_valid_date($from_date_selected)) {
+                $start_date = Carbon::parse($from_date_selected)->startOfDay();
+            }
 
             $to_date_selected = $request->get('to_date');
-            $endDate = $to_date_selected ?? date('Y-m-d') . ' 23:59:59';
+            if ($to_date_selected && is_valid_date($to_date_selected)) {
+                $end_date = Carbon::parse($to_date_selected)->endOfDay();
+            }
 
             $action_selected = $request->get('action');
 
@@ -162,9 +152,32 @@ class ClosedPositionReportController extends Controller
                 $symbol_selected = explode(', ', $symbol_selected);
             }
 
+            $mt_accounts_list = $mt_accounts_list->pluck('login')->toArray();
+
             if ($trading_platform_selected == '1') {
                 $platform = 'mt4';
                 $mt_positions_obj = MT4Trade::query()
+                    ->when($start_date, function ($query) use ($start_date) {
+                        $query->whereDate('close_time', '>=', $start_date);
+                    })
+                    ->when($end_date, function ($query) use ($end_date) {
+                        $query->whereDate('close_time', '<=', $end_date);
+                    })
+                    ->when($symbol_selected, function ($query) use ($symbol_selected) {
+                        $query->whereIn('symbol', $symbol_selected);
+                    })
+                    ->when($action_selected, function ($query) use ($actions, $platform, $action_selected) {
+                        $flipped_action = array_flip($actions[$platform]);
+                        if (array_key_exists($action_selected, $flipped_action)) {
+                            $query->where('action', $flipped_action[$action_selected]);
+                        }
+                    })
+                    ->when($number_of_lots_selected, function ($query) use ($number_of_lots_selected) {
+                        $query->where('volume', '>=', $number_of_lots_selected);
+                    })
+                    ->whereDate('close_time', '>', MetaTrader4Enum::OPENED_TRADE_DATE)
+                    ->whereIntegerInRaw('login', $mt_accounts_list)
+                    ->whereIn('action', array_keys($this->actions[$platform]))
                     ->with([
                         'account.mtAccount.mtGroup.tradingPlatform:id,name',
                         'account.mtAccount.mtGroup.currency:id,code',
@@ -172,22 +185,7 @@ class ClosedPositionReportController extends Controller
                         'account.mtAccount.application.appRelation.followerApplication.mainUser',
                         'account.mtAccount.application.appRelation.closerApplication.mainUser',
                     ])
-                    ->whereDate('close_time', '>=', $startDate)
-                    ->whereDate('close_time', '<=', $endDate)
-                    ->whereDate('close_time', '>', MetaTrader4Enum::OPENED_TRADE_DATE)
-                    ->whereNot('symbol', '')
-                    ->whereIntegerInRaw('login', $mt_accounts_list->pluck('login')->toArray())
-                    ->whereIn('action', array_keys($this->actions[$platform]))
-                    ->when($symbol_selected, function ($query) use ($symbol_selected) {
-                        $query->where('symbol', 'LIKE', $symbol_selected);
-                    })->when($action_selected, function ($query) use ($actions, $platform, $action_selected) {
-                        $fliped_action = array_flip($actions[$platform]);
-                        if (array_key_exists($action_selected, $fliped_action)) {
-                            $query->where('action', $fliped_action[$action_selected]);
-                        }
-                    })->when($number_of_lots_selected, function ($query) use ($platform, $number_of_lots_selected) {
-                        $query->where('volume', '>=', $number_of_lots_selected);
-                    })->select([
+                    ->select([
                         'volume',
                         'login',
                         'ticket',
@@ -202,6 +200,28 @@ class ClosedPositionReportController extends Controller
             } else {
                 $platform = 'mt5';
                 $mt_positions_obj = MT5Deal::query()
+                    ->when($start_date, function ($query) use ($start_date) {
+                        $query->whereDate('time', '>=', $start_date);
+                    })
+                    ->when($end_date, function ($query) use ($end_date) {
+                        $query->whereDate('time', '<=', $end_date);
+                    })
+                    ->when($symbol_selected, function ($query) use ($symbol_selected) {
+                        $query->whereIn('symbol', $symbol_selected);
+                    })
+                    ->when($action_selected, function ($query) use ($actions, $platform, $action_selected) {
+                        $flipped_action = array_flip($actions[$platform]);
+                        if (array_key_exists($action_selected, $flipped_action)) {
+                            $query->where('action', $flipped_action[$action_selected]);
+                        }
+                    })
+                    ->when($number_of_lots_selected, function ($query) use ($number_of_lots_selected) {
+                        $query->where('volume_closed', '>=', $number_of_lots_selected);
+                    })
+                    ->whereIntegerInRaw('login', $mt_accounts_list)
+                    ->where('volume_closed', '>', 0)
+                    ->where('entry', 1)
+                    ->whereIn('action', array_keys($this->actions[$platform]))
                     ->with([
                         'account.mtAccount.mtGroup.tradingPlatform:id,name',
                         'account.mtAccount.mtGroup.currency:id,code',
@@ -209,25 +229,8 @@ class ClosedPositionReportController extends Controller
                         'account.mtAccount.application.appRelation.followerApplication.mainUser',
                         'account.mtAccount.application.appRelation.closerApplication.mainUser',
                     ])
-                    ->whereDate('time', '>=', $startDate)
-                    ->whereDate('time', '<=', $endDate)
-                    ->where('volume_closed', '>', 0)
-                    ->where('entry', 1)
-                    ->whereIntegerInRaw('login', $mt_accounts_list->pluck('login')->toArray())
-                    ->whereIn('action', array_keys($this->actions[$platform]))
-                    ->when($symbol_selected, function ($query) use ($symbol_selected) {
-                        $query->where('symbol', 'LIKE', $symbol_selected);
-                    })
-                    ->when($action_selected, function ($query) use ($actions, $platform, $action_selected) {
-                        $fliped_action = array_flip($actions[$platform]);
-                        if (array_key_exists($action_selected, $fliped_action)) {
-                            $query->where('action', $fliped_action[$action_selected]);
-                        }
-                    })
-                    ->when($number_of_lots_selected, function ($query) use ($platform, $number_of_lots_selected) {
-                        $query->where('volume_closed', '>=', $number_of_lots_selected);
-                    })
                     ->select([
+                        'deal',
                         'volume',
                         'login',
                         'position_id as ticket',
@@ -242,18 +245,20 @@ class ClosedPositionReportController extends Controller
                     ]);
             }
 
-            $mt_positions_list = $mt_positions_obj->latest('id')->paginate();
-
             if ($export) {
-                return [
-                    'data' => $mt_positions_obj,
-                    'login_arr' => $mt_login_arr,
-                    'actions' => $this->actions,
-                    'platform' => $platform,
-                    'reasons' => $this->reasons,
-                ];
+                return $mt_positions_obj->latest('id');
             }
+
+            $mt_positions_list = $mt_positions_obj->latest('id')->paginate();
         }
+
+        $watch_lists = WatchList::query()->where('user_id', $user->id)->pluck('name', 'id')->toArray();
+
+        $countries = Country::query()->pluck('name', 'id')->toArray();
+
+        $classifications = ClassificationOption::getActiveClassificationOptions();
+
+        $account_managers = Application::getActiveAccountManagersArray();
 
         return view('templates.crm.admin.report_analytic.closed_position', compact(
             'request',
@@ -273,13 +278,29 @@ class ClosedPositionReportController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                ClosePositionExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName: 'Closed Positions Report'
-            );
+            $trading_platform_selected = $request->get('trading_platform');
+
+            $query = $this->index(request: $request, export: true);
+
+            if ($trading_platform_selected == '1') {
+                ProcessDataExportJob::dispatch(
+                    exportType: 'mt4_close_positions',
+                    baseQuery: $query->toSql(),
+                    bindings: $query->getBindings(),
+                    filters: $request->all(),
+                    user: auth()->user(),
+                    fileName: 'Closed Positions Report'
+                );
+            } else {
+                ProcessDataExportJob::dispatch(
+                    exportType: 'mt5_close_positions',
+                    baseQuery: $query->toSql(),
+                    bindings: $query->getBindings(),
+                    filters: $request->all(),
+                    user: auth()->user(),
+                    fileName: 'Closed Positions Report'
+                );
+            }
 
             session()->flash('info', __('content.export_send_by_mail'));
         } catch (Exception $e) {

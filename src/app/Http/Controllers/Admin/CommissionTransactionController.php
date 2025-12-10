@@ -8,14 +8,13 @@ use Exception;
 use App\Models\Role;
 use App\Models\ErrorLog;
 use App\Models\Security;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
 use App\Models\TradingPlatform;
 use App\Http\Controllers\Controller;
 use App\Models\CommissionTransaction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Database\Eloquent\Builder;
-use App\Exports\CommissionTransactionsExport;
 
 class CommissionTransactionController extends Controller
 {
@@ -106,12 +105,15 @@ class CommissionTransactionController extends Controller
     public function export(Request $request): RedirectResponse
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                CommissionTransactionsExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Commission Profit',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'commission_transactions',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Commission Profit',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

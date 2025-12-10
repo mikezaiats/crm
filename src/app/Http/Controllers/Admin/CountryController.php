@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\CountryExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Libraries\Manaf\LookupCountries;
 use App\Models\AffiliateWebsite;
 use App\Models\Country;
@@ -176,12 +175,15 @@ class CountryController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                CountryExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Countries',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'countries',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Countries',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

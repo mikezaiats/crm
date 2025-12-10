@@ -169,6 +169,7 @@ class FraudManagementController extends Controller
             ->where('transaction_type_id', $depositTypeId)
             ->whereNotNull('app_payment_id')
             ->first();
+
         if ($cryptoDepositTransactions) {
             $cryptoWithdrawalTransactions = Transaction::query()->where('application_id', $applicationId)
                 ->whereIn('source', $cryptoPaymentGatewayIds)
@@ -252,13 +253,17 @@ class FraudManagementController extends Controller
                     }
                 })
                 ->pluck('response');
-            foreach ($paymentMethodWebhookLogs as $paymentMethodWebhookLog) {
-                if (array_key_exists('request', $paymentMethodWebhookLog)
-                    && array_key_exists('customer_details', $paymentMethodWebhookLog['request'])
-                    && $paymentMethodWebhookLog['request']['customer_details']['country'] != $paymentMethodWebhookLogs[0]['request']['customer_details']['country']) {
-                    $fraudIndicators[7]['effect'] = 1;
 
-                    break;
+            if ($paymentMethodWebhookLogs->isEmpty()) {
+                $firstPaymentMethodWebhookLog = $paymentMethodWebhookLogs[0]['request']['customer_details']['country'] ?? null;
+
+                foreach ($paymentMethodWebhookLogs as $paymentMethodWebhookLog) {
+                    $countryPayment = $paymentMethodWebhookLog['request']['customer_details']['country'] ?? null;
+                    if ($countryPayment && $countryPayment == $firstPaymentMethodWebhookLog) {
+                        $fraudIndicators[7]['effect'] = 1;
+
+                        break;
+                    }
                 }
             }
         }
@@ -272,10 +277,14 @@ class FraudManagementController extends Controller
             ->where('source', $mepsPaymentGatewayId)
             ->whereBetween('created_at', [date('Y-m-d H:i:s', strtotime('-1 hour')), date('Y-m-d H:i:s')])
             ->first();
-        $mtAccounts = MtAccount::query()->with([
-            'metaTraderRealAccount.mt5Positions',
-            'metaTraderRealAccount.mt4Trades',
-        ])->where('application_id', $applicationId)->get();
+
+        $mtAccounts = MtAccount::query()
+            ->with([
+                'metaTraderRealAccount.mt5Positions',
+                'metaTraderRealAccount.mt4Trades',
+            ])
+            ->where('application_id', $applicationId)
+            ->get();
 
         $positionsCountFlag = false;
         foreach ($mtAccounts as $mtAccount) {
@@ -661,9 +670,9 @@ class FraudManagementController extends Controller
                 property_exists($location, 'country_name') &&
                 property_exists($location, 'latitude') &&
                 property_exists($location, 'longitude') &&
-                !array_key_exists($location->country_code, $locationData)
+                !array_key_exists($location->country_code2, $locationData)
             ) {
-                $locationData[$location->country_code] = [
+                $locationData[$location->country_code2] = [
                     'latLng' => [$location->latitude, $location->longitude],
                     'name' => $location->country_name,
                 ];

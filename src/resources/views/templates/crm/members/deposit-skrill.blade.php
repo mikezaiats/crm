@@ -110,7 +110,7 @@
                             <input type="checkbox" value="1" class="custom-control-input font-weight-bold"
                                 name="deposit_confirmation" id="deposit_confirmation"
                                 @if (old('deposit_confirmation')) checked @endif>
-                            <label class="custom-control-label" for="deposit_confirmation">{!! __('content.thirda_party_note') !!}</label>
+                            <label class="custom-control-label" for="deposit_confirmation">{!! __('content.third_party_note') !!}</label>
                         </div>
                         @if ($errors->has('deposit_confirmation'))
                             <span class="help-block">

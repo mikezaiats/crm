@@ -241,12 +241,21 @@ class Customers extends Manaf
 
     private function buildInformationData($object, $user): array
     {
+        $user->refresh();
+
+        $getValueOrDefault = function ($value, $default) {
+            $value = str($value)->squish()->trim()->toString();
+            $default = str($default)->squish()->trim()->toString();
+
+            return !blank($value) ? $value : $default;
+        };
+
         return [
             'accountNumber' => $object->id,
-            'customerNameAr' => $user->userExtra?->arabic_full_name ?? $user->full_name,
-            'shortNameAr' => $user->userExtra?->arabic_full_name ?? $user->full_name,
-            'customerNameEn' => $user->userExtra?->english_full_name ?? $user->full_name,
-            'shortNameEn' => $user->userExtra?->english_full_name ?? $user->full_name,
+            'customerNameAr' => $getValueOrDefault($user->userExtra?->arabic_full_name, $user->full_name),
+            'shortNameAr' => $getValueOrDefault($user->userExtra?->arabic_full_name, $user->full_name),
+            'customerNameEn' => $getValueOrDefault($user->userExtra?->english_full_name, $user->full_name),
+            'shortNameEn' => $getValueOrDefault($user->userExtra?->english_full_name, $user->full_name),
             'nationalNumber' => $user->userExtra?->id_number ?? null,
             'title' => $user->userExtra?->user_title_id ?? 1,
             'nationality' => $user->citizenship_id,

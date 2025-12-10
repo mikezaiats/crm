@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\SeminarLeadsExport;
 use App\Http\Controllers\Controller;
 use App\Imports\SeminarLeadImport;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Mail\SeminarLead;
 use App\Models\Application;
 use App\Models\Country;
@@ -159,12 +158,15 @@ class SeminarLeadController extends Controller
     public function seminarLeadExport(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                SeminarLeadsExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Seminar Leads Data',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'seminar_leads',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Seminar Leads Data',
             );
             session()->flash('info', __('content.export_send_by_mail'));
         } catch (Exception $e) {

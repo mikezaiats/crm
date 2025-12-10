@@ -286,6 +286,7 @@ class MtAccountController extends Controller
         abort_if(!Application::isMyApplication($mt_account->application_id), 403);
 
         $mt_account->hidden = (int) !$mt_account->hidden;
+        $mt_account->disabled_at = $mt_account->hidden ? now() : null;
         $mt_account->save();
 
         $request->session()->flash('success', trans('content.successfully'));

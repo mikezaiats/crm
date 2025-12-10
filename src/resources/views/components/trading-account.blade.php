@@ -28,7 +28,7 @@
             <div class="mb-2">
                 <div class="form-floating">
                     <input type="text" class="form-control @error('email') is-invalid @enderror"
-                        wire:model.lazy="email" wire:key="item-email" placeholder="{{ __('content.email_address') }}">
+                        wire:model.blur="email" wire:key="item-email" placeholder="{{ __('content.email_address') }}">
                     <label for="email">{{ __('content.email_address') }}</label>
                     @error('email')
                         <div class="has-error">{{ $message }}</div>
@@ -43,7 +43,7 @@
                             <div class="form-floating">
                                 <input type="text"
                                     class="form-control rounded @error('first_name') is-invalid @enderror"
-                                    wire:model.lazy="first_name" wire:key="item-first_name"
+                                    wire:model.blur="first_name" wire:key="item-first_name"
                                     placeholder="{{ __('content.first_name') }}">
                                 <label for="first_name">{{ __('content.first_name') }}</label>
                                 @error('first_name')
@@ -55,7 +55,7 @@
                             <div class="form-floating">
                                 <input type="text"
                                     class="form-control rounded @error('last_name') is-invalid @enderror"
-                                    wire:model.lazy="last_name" wire:key="item-last_name"
+                                    wire:model.blur="last_name" wire:key="item-last_name"
                                     placeholder="{{ __('content.last_name') }}">
                                 <label for="last_name">{{ __('content.last_name') }}</label>
                                 @error('last_name')
@@ -70,7 +70,7 @@
                             <div class="form-floating">
                                 <input type="text"
                                     class="form-control rounded @error('post_code') is-invalid @enderror"
-                                    wire:model.lazy="post_code" wire:key="item-post_code"
+                                    wire:model.blur="post_code" wire:key="item-post_code"
                                     placeholder="{{ __('content.post_code') }}">
                                 <label class="text-igray-500 text-base"
                                     for="post_code">{{ __('content.post_code') }}</label>
@@ -82,7 +82,7 @@
                         <div class="col-lg-8 col-md-8 col-12 mb-2 col-md-0">
                             <div class="form-floating">
                                 <input type="tel" class="form-control rounded @error('phone') is-invalid @enderror"
-                                    wire:model.lazy="phone" wire:key="item-phone"
+                                    wire:model.blur="phone" wire:key="item-phone"
                                     placeholder="{{ __('content.phone_number') }}">
                                 <label class="text-igray-500 text-base"
                                     for="phone">{{ __('content.phone_number') }}</label>
@@ -106,7 +106,7 @@
                                 <div class="form-group row">
                                     <label class="col-md-3 label-control"
                                         for="id_card_1">{{ __('content.id_front') }}</label>
-                                    <input type="file" wire:model.lazy="id_card_1"
+                                    <input type="file" wire:model.blur="id_card_1"
                                         class="form-control @error('id_card_1') is-invalid @enderror
                                     block
                                     w-full
@@ -135,7 +135,7 @@
                                 <div class="form-group row">
                                     <label class="col-md-3 label-control"
                                         for="id_card_2">{{ __('content.id_back') }}</label>
-                                    <input type="file" wire:model.lazy="id_card_2"
+                                    <input type="file" wire:model.blur="id_card_2"
                                         class="form-control @error('id_card_2') is-invalid @enderror
                                     block
                                     w-full
@@ -165,7 +165,7 @@
                                 <div class="form-group row">
                                     <label class="col-md-3 label-control"
                                         for="utility_bill">{{ __('content.utility_bill_doc') }}</label>
-                                    <input type="file" wire:model.lazy="utility_bill"
+                                    <input type="file" wire:model.blur="utility_bill"
                                         class="form-control @error('utility_bill') is-invalid @enderror
                                     block
                                     w-full
@@ -195,7 +195,7 @@
                                 <div class="form-group row">
                                     <label class="col-md-3 label-control"
                                         for="others">{{ __('content.additional_document') }}</label>
-                                    <input type="file" wire:model.lazy="others"
+                                    <input type="file" wire:model.blur="others"
                                         class="form-control @error('others') is-invalid @enderror
                                     block
                                     w-full
@@ -229,7 +229,7 @@
             <div class="mb-2">
                 <div class="@error('trading_platform') is-invalid @enderror">
                     <div class="form-floating" wire:ignore>
-                        <select wire:model.lazy="trading_platform" wire:key="item-trading_platform"
+                        <select wire:model.blur="trading_platform" wire:key="item-trading_platform"
                             class="form-select" id="platform-picker">
                             <option value="" selected>{{ __('content.platform') }}</option>
                             @foreach ($platforms as $platform_id => $platform)
@@ -249,7 +249,7 @@
                 <div class="mb-2">
                     <div class="@error('group') is-invalid @enderror">
                         <div class="form-floating">
-                            <select wire:model.lazy="group" wire:key="item-group" class="form-select"
+                            <select wire:model.blur="group" wire:key="item-group" class="form-select"
                                 id="group-picker">
                                 <option value="" selected>{{ __('content.type') }}</option>
                                 @foreach ($groups as $gKey => $gName)

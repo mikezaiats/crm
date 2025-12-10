@@ -72,7 +72,7 @@ class OrangeMoney
                 ],
             ]);
 
-            if (array_key_exists('isSuccess', $responseBody) && $responseBody['isSuccess']) {
+            if (array_key_exists('isSuccess', (array) $responseBody) && $responseBody['isSuccess']) {
                 $this->createTempFund();
             }
         } catch (Exception) {

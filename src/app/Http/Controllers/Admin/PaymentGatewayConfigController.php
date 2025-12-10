@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\PaymentGatewayConfigExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\AffiliateWebsite;
 use App\Models\ErrorLog;
 use App\Models\PaymentGateway;
@@ -172,11 +171,14 @@ class PaymentGatewayConfigController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                PaymentGatewayConfigExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'payment_gateway_configs',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Payment Method Config',
             );
 

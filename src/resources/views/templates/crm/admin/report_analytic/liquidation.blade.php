@@ -153,7 +153,7 @@
                                         @foreach ($mt_liquidation_arr as $account)
                                             @php
                                                 $platform = $account->account?->mtAccount?->mtGroup?->tradingPlatform?->name;
-                                                $action = $actions[$platform][$account['action']];
+                                                $action = $actions[$platform][$account['action']] ?? null;
                                                 $volume = $account['volume'] ?? 0;
                                             @endphp
                                             <tr>

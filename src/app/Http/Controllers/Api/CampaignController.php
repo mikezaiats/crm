@@ -125,10 +125,14 @@ class CampaignController extends Controller
             $webinars = Webinar::getTranslatedContent($webinars, $locale);
 
             // get registered user affiliate website id
-            $affiliate_website_id = AffiliateWebsite::query()->where(function ($query) use ($host) {
+            $affiliate_website = AffiliateWebsite::query()->where(function ($query) use ($host) {
                 $query->where('name', $host)
                     ->orWhereJsonContains('aliases', $host);
-            })->value('id');
+            })->first();
+
+            $affiliate_website_id = $affiliate_website->id;
+
+            $entity_id = $affiliate_website->regulation_entity_id;
 
             // check if user already registered
             $user = User::query()->where('email', $user_email)->first();
@@ -156,11 +160,22 @@ class CampaignController extends Controller
                         'affiliate_website_id' => $affiliate_website_id,
                     ]);
 
-                    # if email not registered before and the guest not assign to account manager than we assign to account manager
+                    // if email not registered before and the guest not assign to account manager than we assign to account manager
                     if (!$user && $guest_id && !$guest->account_manager) {
                         $appRelationCountry = AppRelationCountryAssign::query()
-                            ->whereJsonContains('country_ids', (string) $country_id)
-                            ->orWhereJsonContains('entities', $affiliate_website_id)
+                            ->when($country_id && $entity_id, function ($q) use ($country_id, $entity_id) {
+                                $q->whereJsonContains('country_ids', (string) $country_id)
+                                    ->whereJsonContains('entities', $entity_id);
+                            })
+                            ->when($country_id && !$entity_id, function ($q) use ($country_id) {
+                                $q->whereJsonContains('country_ids', (string) $country_id);
+                            })
+                            ->when($entity_id && !$country_id, function ($q) use ($entity_id) {
+                                $q->whereJsonContains('entities', $entity_id);
+                            })
+                            ->whereNotNull('application_ids')
+                            ->where('application_ids', '!=', '[]')
+                            ->where('application_ids', '!=', '')
                             ->pluck('application_ids')
                             ->first();
 

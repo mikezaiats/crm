@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\ErrorLog;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
 use App\Models\AffiliateWebsite;
 use App\Models\EducationalMaterial;
 use App\Http\Controllers\Controller;
-use App\Exports\EducationalMaterialExport;
 use App\Models\EducationalMaterialCategory;
 use Cviebrock\EloquentSluggable\Services\SlugService;
 use Exception;
@@ -169,12 +168,15 @@ class EducationalMaterialController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                EducationalMaterialExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Educational Material',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'educational_materials',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Educational Material',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

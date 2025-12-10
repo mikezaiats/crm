@@ -26,6 +26,7 @@ trait ActivityLog
         'App\Models\ActionToClientLog',
         'App\Models\AppRelationLog',
         'App\Models\CampaignLead',
+        'App\Models\CampaignLeadTemporary',
         'App\Models\TicketLog',
         'App\Models\ComplaintLog',
         'App\Models\FlagTypeLog',
@@ -39,10 +40,6 @@ trait ActivityLog
                 ->logAll()
                 ->logOnlyDirty()
                 ->dontSubmitEmptyLogs()
-                ->logExcept([
-                    'updated_at',
-                    'delated_at',
-                ])
                 ->useLogName(__CLASS__);
         } else {
             return LogOptions::defaults()->dontSubmitEmptyLogs();

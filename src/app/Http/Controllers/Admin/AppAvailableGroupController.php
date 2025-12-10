@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Jobs\ProcessDataExportJob;
 use Exception;
 use App\Models\MtGroup;
 use App\Models\ErrorLog;
@@ -10,10 +11,8 @@ use App\Models\AppRelation;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Models\AppAvailableGroup;
-use App\Jobs\ExportDataToExcelJob;
 use App\Http\Controllers\Controller;
 use App\Providers\AppServiceProvider;
-use App\Exports\AppAvailableGroupExport;
 
 class AppAvailableGroupController extends Controller
 {
@@ -74,14 +73,16 @@ class AppAvailableGroupController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                AppAvailableGroupExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName: 'App Available Groups',
-            );
+            $query = $this->index(request: $request, export: true);
 
+            ProcessDataExportJob::dispatch(
+                exportType: 'app_available_groups',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'App Available Groups'
+            );
             session()->flash('info', __('content.export_send_by_mail'));
         } catch (Exception $e) {
             session()->flash('info', __('content.request_failed'));

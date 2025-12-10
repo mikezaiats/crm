@@ -13,12 +13,11 @@
             <div class="form-group row {{ $errors->has('amount') ? ' has-error' : '' }}" id="requested-amount">
                 <label class="col-md-3 label-control" for="amount">{{ __('content.you_will_get') }}
                     <i class="la la-question-circle text-info" data-title="tooltip" data-placement="top"
-                        title="{{ __('content.you_will_get_crypto_note') }}"></i>
+                        title="{{ __('content.you_will_get_fund_note') }}"></i>
                 </label>
                 <div class="col-md-9">
                     <div class="input-group">
-                        <input  type="text" class="form-control" name="amount"
-                            placeholder="{{ __('content.amount_in_usd') }}" value="{{ old('amount') }}">
+                        <input  type="text" class="form-control" name="amount" placeholder="{{ __('content.amount_in_usd') }}" value="{{ old('amount') }}">
                         <input type="hidden" name="from_currency" value="USD" />
                         <input type="hidden" name="to_currency" value="USDT" />
                         <div class="input-group-append">
@@ -42,8 +41,7 @@
                 </label>
                 <div class="col-md-9">
                     <div class="input-group">
-                        <input readonly value="0" type="text" class="form-control" name="pay_amount"
-                            placeholder="{{ __('content.amount_in_usdt') }}">
+                        <input readonly value="0" type="text" class="form-control" name="pay_amount" placeholder="{{ __('content.amount_in_usdt') }}">
                         <div class="input-group-append">
                             <span class="input-group-text">
                                 USDT
@@ -117,7 +115,7 @@
                             <input  type="checkbox" value="1"
                                 class="custom-control-input font-weight-bold" name="deposit_confirmation"
                                 id="deposit_confirmation" @if (old('deposit_confirmation')) checked @endif>
-                            <label class="custom-control-label" for="deposit_confirmation">{!! __('content.thirda_party_note') !!}</label>
+                            <label class="custom-control-label" for="deposit_confirmation">{!! __('content.third_party_note') !!}</label>
                         </div>
                         @if ($errors->has('deposit_confirmation'))
                             <span class="help-block">

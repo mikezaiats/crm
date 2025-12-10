@@ -4,9 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Gender;
 use App\Models\ErrorLog;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
-use App\Exports\GenderExport;
 use App\Http\Controllers\Controller;
 use Exception;
 
@@ -111,12 +110,15 @@ class GenderController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                GenderExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Genders',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'genders',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Genders',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

@@ -21,6 +21,7 @@
                     <input type="hidden" name="referrer" value="{{ $referrer }}" />
                     <input type="hidden" name="slugname" class="slugname" value="{{ $app_payment_bank->paymentGateway->name }}">
                     <input type="hidden" name="application_id" value="{{ $app_payment_bank->application_id }}">
+                    <input type="hidden" name="id" value="{{ $app_payment_bank->id }}">
 
                     <div class="form-group row">
                         <label class="col-md-3 label-control" for="user_name">{{ __('content.user_name') }}</label>

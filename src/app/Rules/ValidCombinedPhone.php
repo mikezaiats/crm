@@ -18,6 +18,10 @@ class ValidCombinedPhone implements ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
+        if (is_local_env()) {
+            return;
+        }
+
         $fullPhone = convert_to_e164($this->postCode.$value);
 
         $validator = Validator::make(

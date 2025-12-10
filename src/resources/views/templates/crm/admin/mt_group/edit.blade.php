@@ -345,6 +345,40 @@
                                 </div>
                             </div>
 
+                            <div class="form-group row @error('incentive') has-error @enderror">
+                                <label class="col-md-3 label-control">
+                                    {{ __('content.incentive') }}
+                                </label>
+                                <div class="col-md-9">
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                        <input {{ $readonly ?? '' }}
+                                               @checked(old('incentive', $mtGroup->incentive) == '1')
+                                               value="1"
+                                               type="radio"
+                                               class="custom-control-input"
+                                               id="incentive_yes"
+                                               name="incentive">
+                                    <label class="custom-control-label" for="incentive_yes">{{ __('content.yes') }}</label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                        <input {{ $readonly ?? '' }}
+                                               @checked(old('incentive', $mtGroup->incentive) == '0')
+                                               value="0"
+                                               type="radio"
+                                               class="custom-control-input"
+                                               id="incentive_no"
+                                               name="incentive">
+                                        <label class="custom-control-label" for="incentive_no">{{ __('content.no') }}</label>
+                                    </div>
+
+                                    @error ('incentive')
+                                        <span class="help-block">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </div>
+                            </div>
+
                             <div class="real-group-container" style="display:none">
                                 <div class="form-group row {{ $errors->has('ib_code') ? ' has-error' : '' }}">
                                     <label class="col-md-3 label-control" for="ib_code">

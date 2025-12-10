@@ -68,17 +68,17 @@
 
                                         <div class="d-flex align-items-center mt-1 mt-lg-0">
                                             <div class="d-flex flex-column align-items-center me-1">
-                                                <h5 class="mb-0">{{ $demo->equity ?? '-' }}</h5>
+                                                <h6 class="mb-0">{{ $demo->equity ?? '-' }}</h6>
                                                 <small>{{ __('content.equity') }}</small>
                                             </div>
 
                                             <div class="d-flex flex-column align-items-center me-1 ">
-                                                <h5 class="mb-0">{{ $demo->free_margin ?? '-' }}</h5>
+                                                <h6 class="mb-0">{{ $demo->free_margin ?? '-' }}</h6>
                                                 <small>{{ __('content.free_margin') }}</small>
                                             </div>
 
                                             <div class="d-flex flex-column align-items-center me-1">
-                                                <h5 class="mb-0">{{ $demo->credit ?? '-' }}</h5>
+                                                <h6 class="mb-0">{{ $demo->credit ?? '-' }}</h6>
                                                 <small>{{ __('content.credit') }}</small>
                                             </div>
                                         </div>
@@ -109,9 +109,9 @@
                                         <div class="modal-dialog">
                                             <div class="modal-content">
                                                 <div class="modal-header">
-                                                    <h5 class="modal-title" id="cPasswordModalLabel">
+                                                    <h6 class="modal-title" id="cPasswordModalLabel">
                                                         {{ __('content.download-for-windows-and-mac') }}
-                                                    </h5>
+                                                    </h6>
                                                     <x-button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                                         <span aria-hidden="true">&times;</span>
                                                     </x-button>

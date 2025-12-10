@@ -34,6 +34,8 @@ class MtAccount extends Model
 
     public const MAX_LIMIT_DYNAMIC_LEVERAGE = 500;
 
+    public const MAX_COUNT_DYNAMIC_LEVERAGE_ACCOUNTS = 1;
+
     public const TYPES = [
         'agent' => 'Agent Accounts',
         'real' => 'Real Accounts',
@@ -199,7 +201,7 @@ class MtAccount extends Model
         if ($mtAccount) {
             if ($mtAccount->mtGroup->tradingPlatform->name == 'mt4') {
                 $mt4 = new MetaTrader4();
-                $result = $mt4->getAccountDetails($mtAccount->login, $mtAccount->mtGroup);
+                $result = $mt4->getAccountInformation($mtAccount->login, $mtAccount->mtGroup);
                 $result = json_decode((string) $result, true);
                 if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
                     $free_margin = $result['data']['freemargin'];
@@ -227,7 +229,7 @@ class MtAccount extends Model
         if ($mtAccount) {
             if ($mtAccount->mtGroup->tradingPlatform->name == 'mt4') {
                 $mt4 = new MetaTrader4();
-                $result = $mt4->getAccountDetails($mtAccount->login, $mtAccount->mtGroup);
+                $result = $mt4->getAccountInformation($mtAccount->login, $mtAccount->mtGroup);
                 $result = json_decode((string) $result, true);
                 if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
                     $balance = $result['data']['equity'] ?? 0;
@@ -256,7 +258,7 @@ class MtAccount extends Model
                 if ($mtAccount) {
                     if ($mtAccount->mtGroup->tradingPlatform->name == 'mt4') {
                         $mt4 = new MetaTrader4();
-                        $result = $mt4->getAccountDetails($mtAccount->login, $mtAccount->mtGroup);
+                        $result = $mt4->getAccountInformation($mtAccount->login, $mtAccount->mtGroup);
                         $result = json_decode((string) $result, true);
                         if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
                             $leverage = $result['data']['leverage'];
@@ -871,11 +873,6 @@ class MtAccount extends Model
         return $this->hasMany(MtAccountMarginCall::class);
     }
 
-    public function transactionSenderMtAccount()
-    {
-        return $this->hasOne(Transaction::class, 'sender_mt_account_id');
-    }
-
     public function coveringSymbols()
     {
         return $this->hasOne(CoveringSymbol::class, 'covering_mt_account_id');
@@ -901,14 +898,24 @@ class MtAccount extends Model
         return $this->mtDetails?->last_trade_at;
     }
 
+    public function transactionSenderMtAccount()
+    {
+        return $this->hasMany(Transaction::class, 'sender_mt_account_id');
+    }
+
     public function transactionRecMtAccount()
     {
-        return $this->hasOne(Transaction::class, 'rec_mt_account_id');
+        return $this->hasMany(Transaction::class, 'rec_mt_account_id');
     }
 
     public function transactionLogSenderMtAccount()
     {
-        return $this->hasOne(TransactionLog::class, 'sender_mt_account_id');
+        return $this->hasMany(TransactionLog::class, 'sender_mt_account_id');
+    }
+
+    public function transactionLogRecMtAccount()
+    {
+        return $this->hasMany(TransactionLog::class, 'rec_mt_account_id');
     }
 
     public function tempFundRecMtAccount()
@@ -919,11 +926,6 @@ class MtAccount extends Model
     public function tempFundSenderMtAccount()
     {
         return $this->hasMany(TemporaryFund::class, 'sender_mt_account_id');
-    }
-
-    public function transactionLogRecMtAccount()
-    {
-        return $this->hasOne(TransactionLog::class, 'rec_mt_account_id');
     }
 
     public function mtGroup()
@@ -943,7 +945,7 @@ class MtAccount extends Model
 
     public function ibOffer()
     {
-        return $this->hasOne(IbOffer::class);
+        return $this->hasMany(IbOffer::class);
     }
 
     public function watchListMtAccounts()
@@ -1082,7 +1084,6 @@ class MtAccount extends Model
             $this->loadMissing('mtGroup.tradingPlatform');
 
             $accountLeverage = MtAccount::getMtAvailableLeverage($this) ?? null;
-
             if (!$accountLeverage) {
                 return false;
             }

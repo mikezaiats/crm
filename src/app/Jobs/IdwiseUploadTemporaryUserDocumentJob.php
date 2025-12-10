@@ -2,16 +2,26 @@
 
 namespace App\Jobs;
 
-use Throwable;
-use Illuminate\Bus\Queueable;
-use Illuminate\Support\Facades\Http;
+use App\Integrations\IDWise\DTOs\DocumentAttachment;
+use App\Integrations\IDWise\DTOs\JourneyResult;
+use App\Integrations\IDWise\IDWiseReferenceNumberBuilder;
+use App\Integrations\IDWise\IDWiseService;
+use App\Models\AppType;
+use App\Models\Company;
+use App\Models\CompanyAuthorizedIndividual;
+use App\Models\CompanyAuthorizedSignatory;
+use App\Models\CompanyHoldersOwners;
+use App\Models\CompanyManager;
 use App\Models\TemporaryUserDocument;
+use App\Models\User;
+use App\Services\MediaService;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Bus\Dispatchable;
-use Intervention\Image\Facades\Image;
 
 class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
 {
@@ -20,269 +30,327 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
-    private $user;
+    private const SUPPORTED_MIME_TYPES = ['image/png', 'image/jpeg'];
 
-    /**
-     * Create a new job instance.
-     */
-    public function __construct($user)
-    {
-        $this->user = $user;
+    private const DOCUMENT_STORAGE_PATH = 'storage/temp-user-documents/';
+
+    private const BACK_IMAGE_FIELD_TYPES = [
+        'id_card_2',
+        'back_of_the_proof_of_identification_holders',
+        'back_of_the_proof_of_identification',
+    ];
+
+    private const IDWISE_MAX_IMAGE_SIZE_BYTES = 4 * 1024 * 1024;
+
+    private const IDWISE_MIN_IMAGE_WIDTH = 1280;
+
+    private const IDWISE_MIN_IMAGE_HEIGHT = 720;
+
+    private const IDWISE_COMPRESSION_QUALITIES = [75, 70, 65, 60];
+
+    private const API_THROTTLE_DELAY_SECONDS = 3;
+
+    public function __construct(
+        private User $user,
+    ) {
+        $this->onQueue(config('queue.connections.database.queue_third_party'));
     }
 
-    /**
-     * Execute the job.
-     */
     public function handle(): void
     {
-        $config = config('idwise');
+        if ($this->isCorporateApplication()) {
+            $this->handleCorporateDocuments();
+        } else {
+            $this->handleIndividualDocuments();
+        }
+    }
 
-        $entityCode = match ($this->user->application->affiliateWebsite->iso) {
+    private function handleCorporateDocuments(): void
+    {
+        $company = $this->user->application->company;
+        $modelsToProcess = $this->getCorporateModelsToProcess($company);
+
+        foreach ($modelsToProcess as $modelData) {
+            foreach ($modelData['ids'] as $modelId) {
+                $this->processModelDocuments($modelData['model'], $modelId);
+            }
+        }
+    }
+
+    private function handleIndividualDocuments(): void
+    {
+        $this->processModelDocuments(User::class, $this->user->id);
+    }
+
+    private function processModelDocuments(string $modelClass, int $modelId): void
+    {
+        $documents = $this->fetchTemporaryDocuments($modelClass, $modelId);
+
+        if ($documents->isEmpty()) {
+            return;
+        }
+
+        $this->uploadDocumentsToIdwise($documents, $modelClass, $modelId);
+    }
+
+    private function uploadDocumentsToIdwise(Collection $documents, string $modelClass, int $modelId): void
+    {
+        $entityCode = $this->getEntityCode();
+        $flowId = $this->determineFlowId($documents, $entityCode);
+        if (!$flowId) {
+            $this->fail("Missing IDWise flow ID configuration for entity code: {$entityCode}");
+
+            return;
+        }
+
+        $referenceNumber = IDWiseReferenceNumberBuilder::build($modelClass, $modelId);
+        $documentsByStep = $this->groupDocumentsByStep($documents);
+        $preparedData = $this->prepareDocumentsForUpload($documentsByStep);
+
+        if (empty($preparedData['documents'])) {
+            return;
+        }
+
+        $result = $this->executeJourneyUpload($referenceNumber, $preparedData['documents'], $flowId);
+
+        if (!$result) {
+            $this->fail("Failed to complete journey for {$modelClass} {$referenceNumber}");
+
+            return;
+        }
+
+        $this->cleanupUploadedDocuments($preparedData['toDelete']);
+    }
+
+    private function prepareDocumentsForUpload(Collection $documentsByStep): array
+    {
+        $preparedDocuments = [];
+        $documentsToDelete = [];
+        $pathsToDelete = [];
+
+        foreach ($documentsByStep as $stepId => $docs) {
+            foreach ($docs as $doc) {
+                $processedDocument = $this->processDocument($doc);
+
+                if (!$processedDocument) {
+                    continue;
+                }
+
+                $preparedDocuments[$stepId][] = $processedDocument;
+                $documentsToDelete[] = $doc;
+                $pathsToDelete[] = $processedDocument->path;
+
+                sleep(self::API_THROTTLE_DELAY_SECONDS);
+            }
+        }
+
+        return [
+            'documents' => $preparedDocuments,
+            'toDelete' => [
+                'models' => $documentsToDelete,
+                'paths' => $pathsToDelete,
+            ],
+        ];
+    }
+
+    private function processDocument(TemporaryUserDocument $document): ?DocumentAttachment
+    {
+        $imagePath = $this->buildDocumentPath($document->path);
+
+        if (!Storage::exists($imagePath)) {
+            return null;
+        }
+
+        $imageData = Storage::get($imagePath);
+        $mimeType = Storage::mimeType($imagePath);
+
+        if (!$this->isSupportedMimeType($mimeType)) {
+            return null;
+        }
+
+        $filename = pathinfo($imagePath, PATHINFO_BASENAME);
+        $processedImage = $this->resizeDocumentImage($imageData, $mimeType, $filename);
+        $fieldName = $this->determineFieldName($document->documentType->key);
+
+        return DocumentAttachment::create(
+            fieldName: $fieldName,
+            data: $processedImage['data'],
+            filename: $processedImage['filename'],
+            mime: $processedImage['mime'],
+            path: $imagePath
+        );
+    }
+
+    private function buildDocumentPath(string $path): string
+    {
+        return self::DOCUMENT_STORAGE_PATH.$path;
+    }
+
+    private function resizeDocumentImage(string $imageData, string $mimeType, string $filename): array
+    {
+        return resolve(MediaService::class)->resizeImage(
+            imageData: $imageData,
+            mimeType: $mimeType,
+            filename: $filename,
+            maxSizeBytes: self::IDWISE_MAX_IMAGE_SIZE_BYTES,
+            minWidth: self::IDWISE_MIN_IMAGE_WIDTH,
+            minHeight: self::IDWISE_MIN_IMAGE_HEIGHT,
+            compressionQualities: self::IDWISE_COMPRESSION_QUALITIES
+        );
+    }
+
+    private function executeJourneyUpload(string $referenceNumber, array $preparedDocuments, string $flowId): ?JourneyResult
+    {
+        $entityCode = $this->getEntityCode();
+
+        return resolve(IDWiseService::class)
+            ->setCredentials($entityCode)
+            ->uploadDocumentsJourney($flowId, $referenceNumber, $preparedDocuments);
+    }
+
+    private function cleanupUploadedDocuments(array $toDelete): void
+    {
+        foreach ($toDelete['models'] as $document) {
+            $document->delete();
+        }
+
+        Storage::delete($toDelete['paths']);
+    }
+
+    private function fetchTemporaryDocuments(string $modelClass, int $modelId): Collection
+    {
+        return TemporaryUserDocument::query()
+            ->where('documentable_id', $modelId)
+            ->where('documentable_type', $modelClass)
+            ->with(['documentType'])
+            ->get();
+    }
+
+    private function getCorporateModelsToProcess(Company $company): array
+    {
+        return [
+            'user' => [
+                'model' => User::class,
+                'ids' => [$this->user->id],
+            ],
+            'holders' => [
+                'model' => CompanyHoldersOwners::class,
+                'ids' => $company->companyHoldersOwners()->pluck('id')->toArray(),
+            ],
+            'managers' => [
+                'model' => CompanyManager::class,
+                'ids' => $company->companyManagers()->pluck('id')->toArray(),
+            ],
+            'signatories' => [
+                'model' => CompanyAuthorizedSignatory::class,
+                'ids' => $company->companySignatories()->pluck('id')->toArray(),
+            ],
+            'individuals' => [
+                'model' => CompanyAuthorizedIndividual::class,
+                'ids' => $company->companyIndividuals()->pluck('id')->toArray(),
+            ],
+        ];
+    }
+
+    private function getEntityCode(): string
+    {
+        return match ($this->user->application->affiliateWebsite->iso) {
             'au' => 'asic',
             default => $this->user->application->affiliateWebsite->iso,
         };
-
-        $userDocuments = TemporaryUserDocument::query()
-            ->where('user_id', $this->user->id)
-            ->with(['user', 'documentType:id,key'])
-            ->get();
-
-        $username = $config[$entityCode . '_username'] ?? null;
-        $password = $config[$entityCode . '_password'] ?? null;
-
-        // _id_only_journey_id for ID only max front and back (2 documents)
-        // if more than 2 documents, use _id_utility_journey_id for ID + Utility bill + others
-        $flowId = $config[$entityCode . '_id_only_journey_id'] ?? null;
-        if ($userDocuments->count() > 2) {
-            $flowId = $config[$entityCode . '_id_utility_journey_id'] ?? null;
-        }
-
-        $baseUrl = $config['base_url'];
-
-        if (!$username || !$password || !$flowId || !$baseUrl) {
-            $this->fail("Missing IDWise configuration for entity code: $entityCode");
-
-            return;
-        }
-
-        if ($userDocuments->isEmpty()) {
-            return;
-        }
-
-        $journeyStartResponse = Http::asJson()
-            ->acceptJson()
-            ->withBasicAuth($username, $password)
-            ->when(is_local_env(), function ($http) {
-                return $http->withoutVerifying();
-            })
-            ->post("$baseUrl/v2/start-journey", [
-                'flow_id' => $flowId,
-                'reference_no' => (string) $this->user->application_id,
-            ]);
-
-        if ($journeyStartResponse->failed()) {
-            $this->fail($journeyStartResponse->body());
-
-            return;
-        }
-
-        $journeyId = $journeyStartResponse->json('journey_summary.journey_id');
-
-        if (!$journeyId) {
-            $this->fail("Failed to start journey for user {$this->user->id}: " . $journeyStartResponse->body());
-        }
-
-        // Group documents by step
-        $documentsByStep = $userDocuments->groupBy(function ($doc) {
-            static $othersCount = 0;
-
-            return match ($doc->documentType->key) {
-                'id_card_1', 'id_card_2' => '10',
-                'utility_bill' => '20',
-                default => ++$othersCount === 1 ? '30' : '40',
-            };
-        });
-
-        foreach ($documentsByStep as $stepId => $docs) {
-            try {
-                $request = Http::acceptJson()
-                    ->withBasicAuth($username, $password)
-                        ->when(is_local_env(), function ($http) {
-                            return $http->withoutVerifying();
-                        })
-                    ->attach('journey_id', $journeyId)
-                    ->attach('step_id', $stepId);
-
-                $docsToDelete = [];
-                $pathsToDelete = [];
-
-                foreach ($docs as $doc) {
-                    $imgPath = 'storage/temp-user-documents/' . $doc->path;
-
-                    if (!Storage::exists($imgPath)) {
-                        continue;
-                    }
-
-                    $imageData = Storage::get($imgPath);
-                    $mime = Storage::mimeType($imgPath);
-                    $filename = pathinfo($imgPath, PATHINFO_BASENAME);
-
-                    if (!in_array($mime, ['image/png', 'image/jpeg'])) {
-                        continue;
-                    }
-
-                    // Check image size and resize if necessary (IDWise max: 4MB)
-                    $result = $this->resizeImageIfNeeded($imageData, $mime, $filename);
-
-                    // Use different field names for id_card documents
-                    $fieldName = match ($doc->documentType->key) {
-                        'id_card_2' => 'image2',
-                        default => 'image',
-                    };
-
-                    $request->attach($fieldName, $result['data'], $result['filename'], [
-                        'Content-Type' => $result['mime'],
-                    ]);
-
-                    $docsToDelete[] = $doc;
-                    $pathsToDelete[] = $imgPath;
-
-                    sleep(3); // Pause to avoid overwhelming the API
-                }
-
-                if (empty($docsToDelete)) {
-                    continue;
-                }
-
-                $response = $request->post("$baseUrl/v2/process-journey-step");
-
-                if ($response->failed()) {
-                    continue;
-                }
-
-                // Delete documents and files only after successful upload
-                foreach ($docsToDelete as $doc) {
-                    $doc->delete();
-                }
-
-                Storage::delete($pathsToDelete);
-            } catch (Throwable $e) {
-                $this->fail($e->getMessage());
-            }
-        }
-
-        // Step 3: Complete Journey
-        $journeyCompleteResponse = Http::asJson()
-            ->acceptJson()
-            ->withBasicAuth($username, $password)
-            ->when(is_local_env(), function ($http) {
-                return $http->withoutVerifying();
-            })
-            ->post("$baseUrl/v2/complete-journey", [
-                'journey_id' => $journeyId,
-            ]);
-
-        if ($journeyCompleteResponse->failed()) {
-            return;
-        }
     }
 
-    private function resizeImageIfNeeded(string $imageData, string $mime, string $filename): array
+    private function isCorporateApplication(): bool
     {
-        // Use 4MB as limit to account for multipart form encoding overhead
-        $maxSizeBytes = 4 * 1024 * 1024; // 4 MB in bytes
-        $currentSize = strlen($imageData);
+        return $this->user->application->appType->name === AppType::CORPORATE;
+    }
 
-        // If image is within the limit, return as-is
-        if ($currentSize <= $maxSizeBytes) {
-            return [
-                'data' => $imageData,
-                'mime' => $mime,
-                'filename' => $filename,
-            ];
-        }
+    private function isSupportedMimeType(string $mimeType): bool
+    {
+        return in_array($mimeType, self::SUPPORTED_MIME_TYPES, true);
+    }
 
-        try {
-            $image = Image::make($imageData);
+    private function determineFieldName(string $documentTypeKey): string
+    {
+        return in_array($documentTypeKey, self::BACK_IMAGE_FIELD_TYPES, true)
+            ? 'image2'
+            : 'image';
+    }
 
-            // Get original dimensions
-            $originalWidth = $image->width();
-            $originalHeight = $image->height();
+    private function groupDocumentsByStep(Collection $documents): Collection
+    {
+        static $othersCount = 0;
 
-            // Calculate the reduction ratio needed based on file size
-            $reductionRatio = sqrt($maxSizeBytes / $currentSize);
+        $appType = strtolower($this->user->application->appType->name ?? '');
+        $entity = strtolower($this->user->application?->affiliateWebsite?->iso);
+        $stepMapping = $this->getStepMapping();
 
-            // Calculate target dimensions
-            $targetWidth = (int) ($originalWidth * $reductionRatio);
-            $targetHeight = (int) ($originalHeight * $reductionRatio);
+        return $documents->groupBy(function ($doc) use (&$othersCount, $appType, $entity, $stepMapping) {
+            $documentKey = $doc->documentType->key ?? null;
+            $entitySteps = $stepMapping[$appType][$entity] ?? [];
 
-            // Ensure minimum dimensions (1,280x720 per IDWise requirements)
-            $minWidth = 1280;
-            $minHeight = 720;
-
-            if ($targetWidth < $minWidth || $targetHeight < $minHeight) {
-                // Calculate which dimension is the limiting factor
-                $widthRatio = $minWidth / $targetWidth;
-                $heightRatio = $minHeight / $targetHeight;
-                $limitingRatio = max($widthRatio, $heightRatio);
-
-                $targetWidth = (int) ($targetWidth * $limitingRatio);
-                $targetHeight = (int) ($targetHeight * $limitingRatio);
-            }
-
-            // Resize image
-            $image->resize($targetWidth, $targetHeight, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            });
-
-            // Try different quality levels to get under the size limit
-            $qualities = [75, 70, 65, 60];
-            $resizedData = null;
-
-            foreach ($qualities as $quality) {
-                // Always encode as JPEG for better compression
-                $testData = (string) $image->encode('jpg', $quality);
-                $testSize = strlen($testData);
-
-                if ($testSize <= $maxSizeBytes) {
-                    $resizedData = $testData;
-
-                    break;
+            foreach ($entitySteps as $stepId => $documentKeys) {
+                if (in_array($documentKey, $documentKeys, true)) {
+                    return $stepId;
                 }
             }
 
-            // If still too large, reduce dimensions further
-            if ($resizedData === null) {
-                $targetWidth = (int) ($targetWidth * 0.8);
-                $targetHeight = (int) ($targetHeight * 0.8);
+            return ++$othersCount === 1 ? '30' : '40';
+        });
+    }
 
-                $image = Image::make($imageData);
-                $image->resize($targetWidth, $targetHeight, function ($constraint) {
-                    $constraint->aspectRatio();
-                    $constraint->upsize();
-                });
+    private function getStepMapping(): array
+    {
+        return [
+            'individual' => [
+                'global' => [
+                    '10' => ['id_card_1', 'id_card_2'],
+                    '20' => ['utility_bill', 'utility_bills'],
+                ],
+                'au' => [
+                    '10' => ['id_card_1', 'id_card_2'],
+                    '20' => ['utility_bill', 'utility_bills'],
+                ],
+                'jo' => [
+                    '10' => ['id_card_1', 'id_card_2'],
+                    '20' => ['utility_bill', 'utility_bills'],
+                ],
+                'africa' => [
+                    '10' => ['id_card_1', 'id_card_2'],
+                    '20' => ['utility_bill', 'utility_bills'],
+                ],
+                'cyprus' => [
+                    '10' => ['id_card_1', 'id_card_2'],
+                    '20' => ['utility_bill', 'utility_bills'],
+                ],
+            ],
+            'corporate' => [
+                'jo' => [
+                    '10' => ['id_card_1', 'id_card_2', 'passport', 'back_of_the_proof_of_identification', 'back_of_the_proof_of_identification_holders'],
+                    '20' => ['utility_bill', 'utility_bills'],
+                ],
+                'global' => [
+                    '10' => ['id_card_1', 'id_card_2', 'passport', 'back_of_the_proof_of_identification', 'back_of_the_proof_of_identification_holders'],
+                    '20' => ['utility_bill', 'utility_bills'],
+                ],
+                'africa' => [
+                    '10' => ['id_card_1', 'id_card_2', 'passport', 'back_of_the_proof_of_identification', 'back_of_the_proof_of_identification_holders'],
+                    '20' => ['utility_bill', 'utility_bills'],
+                ],
+            ],
+        ];
+    }
 
-                $resizedData = (string) $image->encode('jpg', 70);
-            }
-
-            // Update filename extension to .jpg since we always convert to JPEG
-            if (!str_ends_with(strtolower($filename), '.jpg') && !str_ends_with(strtolower($filename), '.jpeg')) {
-                $filename = preg_replace('/\.[^.]+$/', '.jpg', $filename);
-            }
-
-            return [
-                'data' => $resizedData,
-                'mime' => 'image/jpeg',
-                'filename' => $filename,
-            ];
-        } catch (Throwable $e) {
-            // Return original image data if resizing fails
-            return [
-                'data' => $imageData,
-                'mime' => $mime,
-                'filename' => $filename,
-            ];
+    private function determineFlowId(Collection $documents, string $entityCode): ?string
+    {
+        if ($this->isCorporateApplication()) {
+            return config("idwise.{$entityCode}_corporate_journey_id");
         }
+
+        $journeyType = $documents->count() > 2
+            ? 'id_utility'
+            : 'id_only';
+
+        return config("idwise.{$entityCode}_{$journeyType}_journey_id");
     }
 }

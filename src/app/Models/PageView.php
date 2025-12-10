@@ -39,7 +39,8 @@ class PageView extends Model
 
         if ($class->viewers->isEmpty()
             || $class->viewers->last()->user_id != $user->id
-            || $class->viewers->last()->created_at->diffInMinutes(now()) > 1) {
+            || $class->viewers->last()->created_at->diffInMinutes(now()) > 2) {
+            // record once each 2 mins
             PageView::query()->create([
                 'viewable_id' => $class->id,
                 'viewable_type' => get_class($class),

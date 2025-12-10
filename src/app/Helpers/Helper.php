@@ -84,6 +84,8 @@ if (!function_exists('asset_local')) {
 if (!function_exists('file_upload')) {
     function file_upload(string $pathPrefix, UploadedFile $file): ?string
     {
+        $pathPrefix = trim($pathPrefix, '/');
+
         /**
          * @param $file
          * @param $pathPrefix
@@ -895,5 +897,38 @@ if (!function_exists('geo_location')) {
         }
 
         return  $location;
+    }
+}
+if (!function_exists('normalize_string')) {
+    function normalize_string($string): string
+    {
+        // 1. Normalize unicode characters (turn Cyrillic lookalikes → Latin)
+        $email = Normalizer::normalize($string, Normalizer::FORM_C);
+
+        // 2. Replace common lookalike characters manually
+        $lookalikes = [
+            'а' => 'a', // Cyrillic small a
+            'А' => 'A', // Cyrillic capital A
+            'е' => 'e', // Cyrillic small e
+            'Е' => 'E', // Cyrillic capital E
+            'о' => 'o', // Cyrillic small o
+            'О' => 'O', // Cyrillic capital O
+            'р' => 'p', // Cyrillic small p
+            'Р' => 'P', // Cyrillic capital P
+            'с' => 's', // Cyrillic small s
+            'С' => 'S', // Cyrillic capital S
+            'у' => 'y', // Cyrillic small u
+            'У' => 'Y', // Cyrillic capital Y
+            'х' => 'x', // Cyrillic small x
+            'Х' => 'X', // Cyrillic capital X
+        ];
+
+        $email = strtr($email, $lookalikes);
+
+        // 3. Remove invisible unicode characters (zero-width)
+        $email = preg_replace('/[\x{200B}-\x{200D}\x{FEFF}]/u', '', $email);
+
+        // Trim spaces
+        return trim($email);
     }
 }

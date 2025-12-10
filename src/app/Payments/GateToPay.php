@@ -276,7 +276,7 @@ class GateToPay
 
         return $user->application?->appPaymentGateway()?->whereHas('paymentGateway', function ($g) {
             $g->where('slug', 'gate-to-pay');
-        })->pluck('account_number')->first() ?? 'N' .$user->application_id;
+        })->pluck('account_number')->first() ?? ('N' .$user->application_id);
     }
 
     /**

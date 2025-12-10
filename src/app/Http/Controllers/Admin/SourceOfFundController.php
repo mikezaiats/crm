@@ -4,13 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\ErrorLog;
 use Illuminate\Support\Str;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
 use App\Models\AffiliateWebsite;
 use App\Models\SourceOfFundAnswer;
 use App\Http\Controllers\Controller;
 use App\Models\SourceOfFundQuestion;
-use App\Exports\SourceOfFundQuestionExport;
 use Exception;
 
 class SourceOfFundController extends Controller
@@ -205,12 +204,15 @@ class SourceOfFundController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                SourceOfFundQuestionExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Source Of Fund Questions',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'source_of_fund_questions',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Source Of Fund Questions',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

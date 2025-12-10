@@ -35,7 +35,7 @@ class AuthServiceProvider extends ServiceProvider
     public function boot()
     {
         # DEFINE APPLICATION AND USER POLICY / BUSINESS PROCESS
-        Gate::define('step-tow-completed', 'App\Policies\UserPolicy@step_tow_completed');
+        Gate::define('complete-step-two-form', 'App\Policies\UserPolicy@complete_second_step_form');
         Gate::define('change-stop-out-level', 'App\Policies\UserPolicy@change_stop_out_level');
         Gate::define('approved-account', 'App\Policies\UserPolicy@approved_account');
         Gate::define('completed-account', 'App\Policies\UserPolicy@completed_account');
@@ -88,7 +88,6 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('mobile-semi-approved', 'App\Policies\UserPolicy@mobile_deposit_semi_approved');
         Gate::define('auth-withdrawal-restriction', 'App\Policies\UserPolicy@auth_withdrawal_restriction');
         Gate::define('auth-withdraw-after-profile-update-restriction', 'App\Policies\UserPolicy@auth_withdraw_profile_update_restriction');
-        Gate::define('auth-ipay-withdraw-limit', 'App\Policies\UserPolicy@auth_ipay_withdraw_limit');
         Gate::define('auth-withdrawal', 'App\Policies\UserPolicy@auth_withdrawal');
         Gate::define('auth-open-trading-account', 'App\Policies\UserPolicy@auth_open_trading_account');
         Gate::define('auth-open-demo-account', 'App\Policies\UserPolicy@auth_open_demo_account');
@@ -122,6 +121,7 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('access-application-verification-bonus', 'App\Policies\UserPolicy@access_application_verification_bonus');
         Gate::define('access-crm-market-report', 'App\Policies\UserPolicy@access_crm_market_report');
         Gate::define('access-offers', 'App\Policies\UserPolicy@access_offers');
+        Gate::define('access-social-media-links', 'App\Policies\UserPolicy@access_social_media_links');
         Gate::define('edit-offer-scenario', 'App\Policies\UserPolicy@edit_offer_scenario');
         Gate::define('ready-offer', 'App\Policies\UserPolicy@ready_offer');
         Gate::define('withdraw-payment', 'App\Policies\UserPolicy@withdraw_payment');
@@ -156,6 +156,5 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('is-account-manager', 'App\Policies\UserPolicy@is_account_manager');
         Gate::define('show-whatsapp-icon-for-client', 'App\Policies\UserPolicy@show_whatsapp_icon_for_client');
         Gate::define('show-whatsapp-icon-for-account-manager', 'App\Policies\UserPolicy@show_whatsapp_icon_for_account_manager');
-        Gate::define('display-expo-dubai-modal', 'App\Policies\UserPolicy@display_expo_dubai_modal');
     }
 }

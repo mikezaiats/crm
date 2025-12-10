@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\PaymentRequestExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\ErrorLog;
 use App\Models\PaymentGateway;
 use Exception;
@@ -41,12 +40,15 @@ class PaymentRequestController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                PaymentRequestExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Payment Request'
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'payment_requests',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Payment Request'
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

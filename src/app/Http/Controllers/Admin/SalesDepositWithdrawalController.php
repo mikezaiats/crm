@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\SalesDepositWithdrawalExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\Application;
 use App\Models\ErrorLog;
 use App\Models\Role;
@@ -77,12 +76,15 @@ class SalesDepositWithdrawalController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                SalesDepositWithdrawalExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Sales Deposit Withdrawal Report',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'sales_deposit_withdrawals',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Sales Deposit Withdrawal Report',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\SeminarUserExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\AffiliateWebsite;
 use App\Models\Country;
 use App\Models\ErrorLog;
@@ -222,13 +221,15 @@ class SeminarController extends Controller
     public function export(Request $request, $seminar_id)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                SeminarUserExport::class,
-                get_class($this),
-                'seminarUsers',
-                $request->all(),
-                action_parameters:['id' => $seminar_id],
-                fileName:'Seminar Users Data',
+            $query = $this->seminarUsers(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'seminar_users',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: array_merge($request->all(), ['id' => $seminar_id]),
+                user: auth()->user(),
+                fileName: 'Seminar Users Data',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

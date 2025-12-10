@@ -4,6 +4,7 @@ namespace App\Logging;
 
 use Monolog\Formatter\NormalizerFormatter;
 use Monolog\LogRecord;
+use Throwable;
 
 class GelfFormatter extends NormalizerFormatter
 {
@@ -35,7 +36,16 @@ class GelfFormatter extends NormalizerFormatter
         // If exception exists, move it to full_message (keep it simple)
         if (isset($context['exception'])) {
             $ex = $context['exception'];
-            $gelf['full_message'] = is_string($ex) ? $ex : (string) $ex;
+
+            if ($ex instanceof Throwable) {
+                $gelf['full_message'] = $ex->getMessage() . "\n" . $ex->getTraceAsString();
+            } elseif (is_array($ex)) {
+                $gelf['full_message'] = json_encode($ex, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+            } elseif (is_string($ex)) {
+                $gelf['full_message'] = $ex;
+            } else {
+                $gelf['full_message'] = (string) print_r($ex, true);
+            }
 
             unset($context['exception']);
         }

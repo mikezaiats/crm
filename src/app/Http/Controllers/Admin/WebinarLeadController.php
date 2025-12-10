@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\WebinarLeadExport;
 use App\Http\Controllers\Controller;
 use App\Imports\WebinarLeadImport;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Mail\WebinarLead;
 use App\Models\Application;
 use App\Models\ErrorLog;
@@ -158,11 +157,14 @@ class WebinarLeadController extends Controller
     public function webinarLeadExport(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                WebinarLeadExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'webinar_leads',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Webinar Leads'
             );
 

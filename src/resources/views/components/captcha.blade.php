@@ -7,7 +7,7 @@
 	@if($captchaType == 'numeric')
 		<div class="@error($inputName) is-invalid @enderror">
 			<div class="mb-2">
-				<img alt="captcha" src="{!! $cpatchaImg !!}" />
+				<img alt="captcha" src="{!! $captchaImg !!}" />
 
 				<a class="ml-1 text-info" wire:click="refreshCaptcha">
 					<i class="la la-lg la-refresh"
@@ -29,7 +29,7 @@
 			<div class="form-floating">
 				<input type="text"
 					   id="{{ $inputName }}"
-					   wire:model.lazy="{{ $inputName }}"
+					   wire:model.blur="{{ $inputName }}"
 					   class="form-control @error($inputName) is-invalid @enderror"
 					   placeholder="{{ __('content.enter_captcha') }}"
 				/>
@@ -44,7 +44,7 @@
 	@else
 		<div>
 			<div wire:ignore
-				 x-data="{state: $wire.entangle('{{ $inputName }}').defer}"
+				 x-data="{state: $wire.entangle('{{ $inputName }}')}"
 				 x-ref="turnstile"
 				 data-sitekey="{{ config('cloudflare.site_key') }}"
 				 data-input-name="{{ $inputName }}"

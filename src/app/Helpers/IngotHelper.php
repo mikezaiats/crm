@@ -2,25 +2,34 @@
 
 namespace App\Helpers;
 
-use App\Models\MtAccount;
-use App\Models\Role;
-use App\Models\User;
-use App\Models\MtGroup;
-use App\Models\AppOffer;
-use App\Models\Referral;
-use App\Models\Application;
-use App\Models\CampaignLead;
-use App\Models\MtGroupShared;
-use App\Models\TrackAffiliateLink;
-use App\Models\Cellxpert\Affiliate;
 use App\Models\AffiliateLinkKeyword;
+use App\Models\Application;
+use App\Models\AppOffer;
 use App\Models\AppOfferScenarioGroup;
-use Illuminate\Support\Facades\Cookie;
+use App\Models\AppType;
+use App\Models\CampaignLead;
+use App\Models\Cellxpert\Affiliate;
 use App\Models\Cellxpert\Registration as CellxpertRegistration;
+use App\Models\MtAccount;
+use App\Models\MtGroup;
+use App\Models\MtGroupShared;
+use App\Models\Referral;
+use App\Models\Role;
+use App\Models\TrackAffiliateLink;
+use App\Models\User;
 use Exception;
+use Illuminate\Support\Facades\Cookie;
 
 class IngotHelper
 {
+    public static function isAppTypeEnabled($app_type)
+    {
+        return AppType::query()
+            ->where('name', $app_type)
+            ->whereJsonContains('websites', (string) site_current()?->id)
+            ->exists();
+    }
+
     public static function generateRegistrationUrl($app_type, $token = null)
     {
         $queryParams = request()->query();

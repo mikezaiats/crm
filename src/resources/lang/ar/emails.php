@@ -750,4 +750,10 @@ return [
     'complete_offer_expo_order_step_6' => 'Track your commissions and performance.',
     'complete_offer_expo_order_step_7' => 'We are excited to have you join us during Expo Dubai, and we are committed to ensuring you receive the highest level of support and service throughout your journey.',
     'complete_offer_expo_order_step_8' => 'Thank you for choosing INGOT Brokers as your trusted partner.',
+    'risk_warning_disclosure_subject' => 'Risk Disclosure Acknowledgment',
+    'risk_warning_step_1' => 'Thank you for choosing to trade with <b>INGOT Brokers.</b>',
+    'risk_warning_step_2' => 'We would like to bring to your attention a procedure concerning clients of advanced years, particularly those who may not fully comprehend the risks and potential losses associated with online trading. While we acknowledge your completion of the training sessions provided by our education department and or practice on the demo account, we view this as a precaution to ensure your thorough understanding and consent.',
+    'risk_warning_step_3' => 'For regulatory and compliance reasons, we confirm that you have consented to your understanding of the risks associated with online trading along with the terms and conditions.',
+    'risk_warning_step_4' => 'Should you have any questions or concerns, please do not hesitate to contact our customer service team. We appreciate your understanding and cooperation in this matter.',
+    'jsc_acknowledgement_1' => 'We would like to reiterate our disclaimer that the English version of the legal documents set is provided by way of curtesy. In the event of any discrepancies, the Arabic version shall prevail.',
 ];

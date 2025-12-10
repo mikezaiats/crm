@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\ErrorLog;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\ContactRequestSubject;
-use App\Exports\ContactRequestSubjectExport;
 use Exception;
 
 class ContactRequestSubjectController extends Controller
@@ -122,12 +121,15 @@ class ContactRequestSubjectController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                ContactRequestSubjectExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Contact Request Subjects',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'contact_request_subjects',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Contact Request Subjects',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

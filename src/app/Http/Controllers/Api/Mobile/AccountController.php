@@ -299,7 +299,7 @@ class AccountController extends Controller
                 'tradingPlatform' => strtoupper(optional($account->mtGroup->tradingPlatform)->name),
                 'tradeServerName' => optional($account->mtGroup->tradingServer?->tradingPlatform)->name,
                 'tradeServerId' => optional($account->mtGroup->tradingServer)->id,
-                'isActive' => !$account->hidden,
+                'isActive' => !$account->hidden && !$account->disabled_at,
                 'accountType' => $accountType,
                 'mtGroup' => $account->mtGroup->name,
                 'mtGroupId' => $account->mtGroup->id,
@@ -469,7 +469,7 @@ class AccountController extends Controller
 
                         if ($trading_platform == 'mt4') {
                             $mt4 = new MetaTrader4();
-                            $info = $mt4->getAccountDetails($account->login, $account->mtGroup);
+                            $info = $mt4->getAccountInformation($account->login, $account->mtGroup);
                         } elseif ($trading_platform == 'mt5') {
                             $mt5 = new MetaTrader5();
                             $info = $mt5->getAccountInformation($account->login, $account->mtGroup);

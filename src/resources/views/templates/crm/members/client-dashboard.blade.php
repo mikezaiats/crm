@@ -5,8 +5,7 @@
         $can_open_demo_account = auth()->user()?->can('auth-open-demo-account');
     @endphp
 
-    @if (!$user->can('approved-account') &&
-            $user->application->appType->name == $user->application->appType::AGENT_CORPORATE)
+    @if (!$user->can('approved-account') && $user->application->appType->name == $user->application->appType::AGENT_CORPORATE)
         <div class="alert alert-secondary alert-icon-left alert-arrow-left alert-dismissible" role="alert">
             <span class="alert-icon"><i class="la la-bell"></i></span>
             @include('templates.crm.partials.complete-profile')
@@ -44,7 +43,7 @@
             }
         @endphp
 
-        @isset($app_strength)
+        @if(isset($app_strength) && is_array($app_strength) && count($app_strength) > 0)
             <div class="col-xl-{{ $col_count }} col-lg-12 col-md-12 col-12">
                 <div class="card border min-height-300">
                     <div class="card-content vertical-align">
@@ -95,6 +94,12 @@
                                                     </a>
                                                 @elsecan ('rejected-account')
                                                     {{ __('content.account_rejected_message') }}
+
+                                                    @if($reject_comment)
+                                                        <i class="las la-info-circle" data-title="tooltip" data-placement="top"
+                                                            title="{{ $reject_comment }}">
+                                                        </i>
+                                                    @endif
                                                 @endcan
                                             </span>
                                         </div>
@@ -118,7 +123,7 @@
                     </div>
                 </div>
             </div>
-        @endisset
+        @endif
 
         @if (count($promotions_sliders) > 0)
             <div class="col-xl-{{ $col_count }} col-lg-12 col-md-12 col-12">

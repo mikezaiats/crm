@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use Exception;
+use Throwable;
 use App\Models\Order;
 use App\Models\Comment;
 use App\Models\MtGroup;
@@ -13,7 +13,6 @@ use App\Models\MtAccount;
 use App\Enums\MtGroupEnum;
 use Illuminate\Http\Request;
 use App\Models\TradingServer;
-use App\Exports\MtGroupExport;
 use App\Models\TradingPlatform;
 use Illuminate\Validation\Rule;
 use App\Models\GroupTagCategory;
@@ -21,7 +20,7 @@ use App\Models\OfferAccountType;
 use App\Models\RegulationEntity;
 use App\Jobs\TRActionHandleGroup;
 use App\Models\MtGroupAllocation;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Support\Collection;
 use App\Http\Controllers\Controller;
 use App\Enums\MtGroupAllowLeverageOptions;
@@ -211,6 +210,10 @@ class MtGroupController extends Controller
         if ($request->has('has_group_type')) {
             $groupType = $request->get('has_group_type');
             $mtGroup->whereNotNull('mt_group_spec_id');
+        }
+
+        if ($request->has('incentive')) {
+            $mtGroup->incentive($request->get('incentive'));
         }
 
         $mtGroup->with([
@@ -415,6 +418,10 @@ class MtGroupController extends Controller
             'allow_change_leverage' => ['required' , 'integer' , Rule::enum(MtGroupAllowLeverageOptions::class)],
             'allow_leverage_on_reg' => 'required|boolean',
             'enabled_for' => ['required', 'integer', 'in:' . implode(',', (array) array_keys(MtGroup::$enabled_for))],
+            'incentive' => [
+                'required',
+                'boolean',
+            ],
             'cashback' => [
                 'nullable',
                 'boolean',
@@ -487,6 +494,7 @@ class MtGroupController extends Controller
         $groupData['allow_leverage_on_reg'] = $mtGroup['allow_leverage_on_reg'];
         $groupData['allow_swap_free_request'] = $mtGroup['allow_swap_free_request'] ?? '0';
         $groupData['enabled_for'] = $mtGroup['enabled_for'];
+
         $groupData['cashback'] = $mtGroup['cashback'] ?? '0';
         $groupData['first_free_trader'] = $mtGroup['first_free_trader'] ?? 0;
         $groupData['zero_risk_free_cutoff_date'] = $mtGroup['zero_risk_free_cutoff_date'] ?? null;
@@ -504,6 +512,7 @@ class MtGroupController extends Controller
         $groupData['limit_account_count'] = $mtGroup['limit_account_count'] ?? '0';
         $groupData['status'] = $mtGroup['status'];
         $groupData['classification'] = $mtGroup['classification'];
+        $groupData['incentive'] = $mtGroup['incentive'];
 
         $mtGroup = MtGroup::query()->create($groupData);
 
@@ -688,6 +697,10 @@ class MtGroupController extends Controller
             'allow_swap_free_request' => ['nullable', 'boolean', Rule::requiredIf(!in_array($request->account_type, ['demo']))],
             'allow_leverage_on_reg' => 'required|boolean',
             'enabled_for' => ['required', 'integer', 'in:' . implode(',', (array) array_keys(MtGroup::$enabled_for))],
+            'incentive' => [
+                'required',
+                'boolean',
+            ],
             'cashback' => [
                 'nullable',
                 'boolean',
@@ -795,6 +808,7 @@ class MtGroupController extends Controller
         $mtGroup->limit_account_count = $request->get('limit_account_count') ?? '0';
         $mtGroup->status = $request->get('status');
         $mtGroup->classification = $request->get('classification') ?? null;
+        $mtGroup->incentive = $request->get('incentive') ? true : false;
 
         // handle traction groups in their database
         if ($mtGroup->getOriginal('report_to_traction') != $mtGroup->report_to_traction) {
@@ -844,16 +858,19 @@ class MtGroupController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                MtGroupExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName: 'MetaTrader Groups',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'mt_groups',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'MetaTrader Groups'
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
             ErrorLog::query()->create([

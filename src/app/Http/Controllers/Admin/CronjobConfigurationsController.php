@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\CronjobConfigurationExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\CronjobConfiguration;
 use App\Models\ErrorLog;
 use Exception;
@@ -117,12 +116,15 @@ class CronjobConfigurationsController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                CronjobConfigurationExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Cronjob Configurations'
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'cronjob_configurations',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Cronjob Configurations'
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

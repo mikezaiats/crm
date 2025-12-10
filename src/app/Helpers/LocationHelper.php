@@ -27,7 +27,7 @@ class LocationHelper
                 return;
             }
 
-            $cacheKey = "geoip:{$ip}";
+            $cacheKey = "geo_location_{$ip}";
 
             return Cache::remember($cacheKey, now()->addWeek(), function () use ($ip, $config) {
                 $response = Http::acceptJson()

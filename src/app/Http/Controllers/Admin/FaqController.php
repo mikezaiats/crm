@@ -5,9 +5,8 @@ namespace App\Http\Controllers\Admin;
 use Exception;
 use App\Models\Faq;
 use App\Models\ErrorLog;
-use App\Exports\FaqSheetsExport;
 use App\Models\FaqCategory;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
 use App\Models\AffiliateWebsite;
 use App\Http\Controllers\Controller;
@@ -152,12 +151,15 @@ class FaqController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                FaqSheetsExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Faqs'
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'faq_sheets',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Faqs'
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

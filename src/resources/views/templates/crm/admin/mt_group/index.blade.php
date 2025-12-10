@@ -317,6 +317,30 @@
                                            for="default_on_register_0">{{ __('content.no') }}</label>
                                 </div>
                             </div>
+                            
+                            <div>
+                                <h6 class="card-title font-weight-bold mt-2 mb-1 text-uppercase text-secondary">
+                                    {{ __('content.incentive') }}
+                                </h6>
+                                <div class="custom-control-inline custom-radio custom-control">
+                                    <input type="radio" value="" class="custom-control-input" id="incentive_" name="incentive"
+                                        @if (empty($request->incentive)) checked @endif>
+                                    <label class="custom-control-label text-capitalize"
+                                        for="incentive_">{{ __('content.all') }}</label>
+                                </div>
+                                <div class="custom-control-inline custom-radio custom-control">
+                                    <input type="radio" value="1" class="custom-control-input" id="incentive_1" name="incentive"
+                                        @if ($request->incentive == '1') checked @endif>
+                                    <label class="custom-control-label text-capitalize"
+                                        for="incentive_1">{{ __('content.yes') }}</label>
+                                </div>
+                                <div class="custom-control-inline custom-radio custom-control">
+                                    <input type="radio" value="0" class="custom-control-input" id="incentive_0" name="incentive"
+                                        @if ($request->incentive == '0') checked @endif>
+                                    <label class="custom-control-label text-capitalize"
+                                        for="incentive_0">{{ __('content.no') }}</label>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="col-xl-3 col-lg-3 col-md-6 mb-1">
@@ -562,6 +586,7 @@
                                 <th>{{ __('content.group_type') }}</th>
                                 <th>{{ __('content.covering_login') }}</th>
                                 <th>{{ __('content.enabled_for') }}</th>
+                                <th>{{ __('content.incentive') }}</th>
                                 <th>{{ __('content.first_free_trader') }}</th>
                                 <th>{{ __('content.first_free_cod') }}</th>
                                 <th>{{ __('content.sync') }}</th>
@@ -653,6 +678,7 @@
                                         </td>
                                         <td>{{ $group->covering_login ?? '-' }}</td>
                                         <td>{{ $group->enabled_for ? __('content.'.$group::$enabled_for[$group->enabled_for]) : '-' }}</td>
+                                        <td>{{ $group->incentive ? __('content.yes') : __('content.no') }}</td>
                                         <td>{{ $group->first_free_trader ? __('content.yes') : __('content.no') }}</td>
                                         <td>{{ $group->zero_risk_free_cutoff_date ?? '-' }}</td>
                                         <td class="{{ $group->sync_accounts ? 'text-success' : 'text-warning' }}">
@@ -693,7 +719,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="28">{{ __('content.no_data_available') }}</td>
+                                    <td colspan="29">{{ __('content.no_data_available') }}</td>
                                 </tr>
                             @endif
                         </tbody>

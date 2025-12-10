@@ -4,8 +4,6 @@ namespace App\Http\Components;
 
 use App\Models\AppType;
 use App\Models\Country;
-use App\Models\Currency;
-use App\Models\AppWallet;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 use App\Rules\ValidEmail;
 use App\Rules\UniquePhone;
@@ -54,25 +52,13 @@ class AuthRegisterPartnership extends CountrySelect2Component
 
     public $password;
 
-    public $wallet_currency;
-
-    public $confirm2;
-
-    public $isSiteWalletable;
-
     public $token;
-
-    public $taxCountries;
-
-    public $taxApplied;
 
     public $countries;
 
     public $citizenship;
 
     public $citizenships;
-
-    public $currencies;
 
     public $app_type;
 
@@ -113,8 +99,6 @@ class AuthRegisterPartnership extends CountrySelect2Component
     public $country_of_registration;
 
     public $countries_of_registrations;
-
-    public $confirm1;
 
     public $group_ids;
 
@@ -157,9 +141,6 @@ class AuthRegisterPartnership extends CountrySelect2Component
             ],
             'password' => ['required', 'min:8', new StrongPassword()],
             'birthdate' => 'required|date|date_format:Y-m-d|before:-18 years',
-            'wallet_currency' => 'nullable|exists:currencies,id,deleted_at,NULL|' . Rule::requiredIf(function () {
-                return $this->isSiteWalletable;
-            }),
             'referral' => 'nullable|integer|exists:referrals,id,deleted_at,NULL',
             'referral_value' => 'nullable|string|max:191',
             'referral_value_id' => 'nullable|string|max:191',
@@ -178,9 +159,6 @@ class AuthRegisterPartnership extends CountrySelect2Component
             'country_of_registration' => 'nullable|exists:countries,id,deleted_at,NULL|' . Rule::requiredIf($this->app_type == AppType::AGENT_CORPORATE),
             # confirmation
             'receive_email_and_sms' => 'nullable|boolean',
-            'confirm2' => 'nullable|' . Rule::requiredIf(function () {
-                return $this->taxApplied;
-            }),
             'cxd' => 'nullable|string',
             'group_ids' => 'nullable',
         ];
@@ -252,14 +230,6 @@ class AuthRegisterPartnership extends CountrySelect2Component
             Cookie::queue('reg_referral', $this->token, 0);
         }
 
-        $isSiteWalletable = AppWallet::isSiteWalletable();
-        if ($isSiteWalletable) {
-            $this->isSiteWalletable = true;
-            $this->currencies = Currency::getWalletableCurrenciesBasedWebsite();
-        }
-
-        $this->taxCountries = Country::query()->whereIn('country_code', Country::$tax_countries)->pluck('id')->toArray();
-
         $this->countries = resolve(CountryRepositoryInterface::class)->getAllActiveCountriesPluckNameAndId();
 
         $this->citizenships = resolve(CountryRepositoryInterface::class)->getAllActiveCitizenshipsPluckNameAndId();
@@ -273,15 +243,6 @@ class AuthRegisterPartnership extends CountrySelect2Component
                 $this->post_code = $location->calling_code ?? null;
                 $this->iso_country_code = $location->country_code ?? null;
             }
-
-            $this->taxApplied = in_array($countryId, $this->taxCountries ?? [], true);
-        }
-
-        if (!empty($this->currencies) && !empty($this->iso_country_code)) {
-            $currency = $this->currencies->where('code', '=', $this->iso_country_code);
-            $this->wallet_currency = !$currency->isEmpty()
-            ? $currency->first()->id
-            : $this->currencies->where('code', '=', 'USD')->first()?->id;
         }
     }
 
@@ -311,12 +272,6 @@ class AuthRegisterPartnership extends CountrySelect2Component
 
     public function updatedCountry($selectedCountry)
     {
-        if (in_array($selectedCountry, $this->taxCountries)) {
-            $this->taxApplied = true;
-        } else {
-            $this->taxApplied = false;
-        }
-
         $this->post_code = Country::query()->where('id', $selectedCountry)->pluck('phone_code')->first();
     }
 

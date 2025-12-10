@@ -7,13 +7,10 @@
                 {{ method_field('PUT') }}
                 {{ csrf_field() }}
 
-                <div class="form-group row {{ $errors->has('login') ? ' has-error' : '' }}">
+                <div class="form-group row">
                     <label class="col-md-3 label-control" for="login">{{ __('content.mt_login') }}</label>
                     <div class="col-md-6">
                         <input readonly class="form-control" name="login" id="login" value="{{ $mt_account->login }}" />
-                        @if ($errors->has('login'))
-                            <span class="help-block"><strong>{{ $errors->first('login') }}</strong></span>
-                        @endif
                     </div>
                 </div>
 
@@ -25,9 +22,7 @@
                             title="{{ __('content.leverage') }}">
                             <option value=''>{{ __('content.leverage') }}</option>
                             @foreach ($leverages as $l)
-                                <option value="{{ $l }}"
-                                        @selected(old('leverage') == $l)
-                                        @if ($current_leverage == $l) disabled @endif>
+                                <option value="{{ $l }}" @selected(old('leverage') == $l)  @if ($current_leverage == $l) disabled @endif>
                                     1:{{ $l }}
                                 </option>
                             @endforeach
@@ -49,10 +44,7 @@
                                 @php
                                     $leverage_ackn = null;
 									if (in_array('leverage-acknowledgement', $leverage_terms)) {
-										$leverage_ackn = asset(
-											'storage/account-forms/' .
-												$leverage_terms['leverage-acknowledgement'],
-										);
+										$leverage_ackn = asset('storage/account-forms/' . $leverage_terms['leverage-acknowledgement']);
 									}
                                 @endphp
 
@@ -62,8 +54,8 @@
                             </div>
                             @if ($errors->has('terms2'))
                                 <span class="help-block">
-                                        <strong>{{ $errors->first('terms2') }}</strong>
-                                    </span>
+                                    <strong>{{ $errors->first('terms2') }}</strong>
+                                </span>
                             @endif
                         </div>
                     </div>

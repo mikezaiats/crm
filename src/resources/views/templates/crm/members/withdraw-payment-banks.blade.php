@@ -4,22 +4,17 @@
         @session("show_{$payment_gateway->slug}_otp")
         @else
             <div class="spacer"></div>
-            <x-button text prependIcon="las la-plus"
-                      href="{{ route('financial-information', [
-                'type' => 'withdraw-fund',
-                'gateway' => $payment_gateway->slug,
-            ]) }}"
-                      class="font-weight-bold">
-                {{ __('content.add') }}
-                {{ __('content.account_number') }}
+            <x-button text prependIcon="las la-plus" href="{{ route('financial-information', [ 'type' => 'withdraw-fund', 'gateway' => $payment_gateway->slug, ]) }}" 
+                class="font-weight-bold"> {{ __('content.add') }} {{ __('content.account_number') }} 
             </x-button>
         @endsession
     </div>
-    <form id="bank-withdraw" class="form-horizontal" enctype="multipart/form-data" action="{{ route('store-bank-withdraw') }}" method="POST">
+    <form id="bank-withdraw" class="form-horizontal has-live-exg-rate" action="{{ route('store-bank-withdraw') }}" method="POST">
         <div class="form-body">
             <div @session("show_{$payment_gateway->slug}_otp")  class="d-none" @endsession>
                 @method('PUT')
                 @csrf
+                <input type="hidden" id="gateway_slug" value="{{ $payment_gateway->slug }}">
 
                 <div class="form-group row {{ $errors->has('account_id') ? ' has-error' : '' }}">
                     <label class="col-md-3 label-control" for="account_id">{{ __('content.account_number') }}</label>
@@ -62,7 +57,7 @@
                     <div class="col-md-6 col-6 {{ $errors->has('amount') ? ' has-error' : '' }}">
                         <input {{ $readonly ?? '' }} type="{{ $payment_gateway->slug == 'help2pay' ? 'number' : 'text' }}"
                             @if ($payment_gateway->slug == 'help2pay') pattern="^[\d]+$" @endif class="form-control" name="amount"
-                            placeholder="{{ __('content.amount') }}" value="{{ old('amount') }}">
+                            placeholder="{{ __('content.amount') }}" value="{{ old('amount') }}" id="amount">
                         @if ($errors->has('amount'))
                             <span class="help-block">
                                 <strong>{{ $errors->first('amount') }}</strong>
@@ -71,12 +66,12 @@
                     </div>
 
                     <div class="col-md-3 col-6 {{ $errors->has('currency') ? ' has-error' : '' }}">
-                        <select {{ $readonly ?? '' }} name="currency" class="form-control selectpicker" data-live-search="true"
+                        <select {{ $readonly ?? '' }} id="currency" name="currency" class="form-control selectpicker" data-live-search="true"
                             data-live-search-placeholder="{{ __('content.currency') }}" title="{{ __('content.currency') }}">
                             <option value="">{{ __('content.currency') }}</option>
                             @foreach ($currencies as $currency)
                                 <option @if (old('currency') == $currency->id) {{ 'selected' }} @endif
-                                    value="{{ $currency->id }}">{{ $currency->code }}</option>
+                                    value="{{ $currency->id }}" data-code="{{ $currency->code }}">{{ $currency->code }}</option>
                             @endforeach
                         </select>
                         @if ($errors->has('currency'))
@@ -86,6 +81,21 @@
                         @endif
                     </div>
                 </div>
+
+                @if (isset($has_amount_in_currency) && $has_amount_in_currency)
+                    <div class="form-group row">
+                        <label class="col-md-3 label-control" for="pay_amount">{{ __('content.amount_in_currency', ['currency' => 'KWD']) }}</label>
+                        <div class="col-md-9">
+                            <input type="hidden" name="to_currency" value="KWD"/>
+                            <div class="input-group">
+                                <input readonly value="0" type="text" class="form-control" name="pay_amount" placeholder="{{ __('content.amount_in_currency', ['currency' => 'KWD']) }}">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">KWD</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
 
                 @if ($mt_real_accounts)
                     <div class="form-group row {{ $errors->has('mt_account') ? ' has-error' : '' }}">
@@ -135,7 +145,7 @@
                                 <input {{ $readonly ?? '' }} type="checkbox" value="1"
                                     class="custom-control-input font-weight-bold" name="deposit_confirmation"
                                     id="deposit_confirmation" @if (old('deposit_confirmation')) checked @endif>
-                                <label class="custom-control-label" for="deposit_confirmation">{!! __('content.thirda_party_note') !!}</label>
+                                <label class="custom-control-label" for="deposit_confirmation">{!! __('content.third_party_note') !!}</label>
                             </div>
                             @if ($errors->has('deposit_confirmation'))
                                 <span class="help-block">
@@ -148,7 +158,7 @@
             </div>
 
             @session("show_{$payment_gateway->slug}_otp")
-            <x-otp-input/>
+                <x-otp-input/>
             @endsession
         </div>
 

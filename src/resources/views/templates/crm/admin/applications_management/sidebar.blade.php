@@ -22,7 +22,6 @@
     </div>
 @endif
 
-
 @if(!empty($wallet_details))
     <div class="card statistics-card">
         <div class="card-content">
@@ -55,10 +54,10 @@
     $reg_country_timezone = $application->mainUser->currentTimezone();
 @endphp
 @if ($last_login_timezone)
-    <clock-component 
-        time_title="{{__('content.current_time')}}" 
-        last_login_tz_title="{{__('content.last_login_tz_title')}}" 
-        reg_country_tz_title="{{__('content.reg_country_tz_title')}}" 
+    <clock-component
+        time_title="{{__('content.current_time')}}"
+        last_login_tz_title="{{__('content.last_login_tz_title')}}"
+        reg_country_tz_title="{{__('content.reg_country_tz_title')}}"
         last_login_timezone="{{ $last_login_timezone }}"
         reg_country_timezone="{{ $reg_country_timezone }}">
     </clock-component>
@@ -110,7 +109,7 @@
                         </div>
                     @endif
                 @endif
-        
+
                 @if (!in_array($application->appType->name, ['admin', 'employee']))
                     @can('view-transaction')
                         <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
@@ -177,7 +176,7 @@
                             </div>
                         </div>
                     @endif
-           
+
                     @can('view-manage_order')
                         <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
                             <div class="text-center">
@@ -413,24 +412,50 @@
                 {{ __('content.signed_legal_docs') }}
                 @if ($signed_docs && $application->mainUser?->userExtra?->legal_docs_signed_at)
                     <p class="xx-small text-secondary">
-                        {{ __('content.signed_at') }}:
+                        {{ __('content.acknowledged_at') }}:
                         {{ $application->mainUser->userExtra?->legal_docs_signed_at }}
                     </p>
                 @endif
             </h4>
         </div>
         <div class="card-body pt-0">
-            @if($signed_docs)
-                <ul class="list-group list-group-flush">
-                    @foreach ($signed_docs as $index => $doc)
-                        <li class="list-group-item px-0">
-                            <a target="_blank" href='#pdf-viewer-modal' data-asset-url="{{ $doc }}"
-                                data-toggle='modal' class="mb-05 pdf-viewer-modal">
-                                <i class="las la-file-pdf"></i> {{ 'Document ' . ($index + 1) }}
+            @if($signed_docs && count($signed_docs) > 0)
+                @foreach ($signed_docs as $dateKey => $group)
+                    @php $collapseId = 'signed-docs-' . md5($dateKey); @endphp
+                    <div class="card border mb-05">
+                        <div class="card-header bg-light">
+                            <a class="d-flex justify-content-between align-items-center text-dark"
+                                data-toggle="collapse"
+                                href="#{{ $collapseId }}"
+                                role="button"
+                                aria-expanded="false"
+                                aria-controls="{{ $collapseId }}">
+                                <span class="small">
+                                    <i class="las la-calendar"></i> {{ $group['date'] }}
+                                </span>
+                                <span class="badge badge-primary badge-pill">
+                                    {{ trans_choice('content.document_number', count($group['docs'])) }}
+                                </span>
                             </a>
-                        </li>
-                    @endforeach
-                </ul>
+                        </div>
+                        <div id="{{ $collapseId }}" class="collapse">
+                            <ul class="list-group list-group-flush">
+                                @foreach ($group['docs'] as $doc)
+                                    <li class="list-group-item">
+                                        <div class="d-flex align-items-baseline">
+                                            <a target="_blank" href='#pdf-viewer-modal' data-asset-url="{{ $doc['url'] }}" data-toggle='modal' class="pdf-viewer-modal x-small">
+                                                {{ $doc['name'] }}
+                                            </a>
+                                        </div>
+                                        <span class="text-muted xx-small">
+                                            <i class="las la-clock"></i> {{ $doc['time'] }}
+                                        </span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </div>
+                @endforeach
             @else
                 <div class="alert alert-danger mb-0 small" role="alert">
                     <p class="mb-0">

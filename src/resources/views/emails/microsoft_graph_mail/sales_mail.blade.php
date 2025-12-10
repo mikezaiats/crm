@@ -60,7 +60,7 @@
                                             </tbody>
                                         </table>
                                     </td>
-                                    <td style="border-right:1px solid #dc3545;padding: 0px;"></td>
+                                    <td style="border-right:1px solid #b30478;padding: 0px;"></td>
                                     <td style="padding-left:15px;">
                                         <table>
                                             <tbody>

@@ -16,10 +16,9 @@ use App\Helpers\IngotHelper;
 use Illuminate\Http\Request;
 use App\Models\OfferAccountType;
 use App\Models\RegulationEntity;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Http\Controllers\Controller;
 use App\Models\ClassificationOption;
-use App\Exports\MtWalletReportExport;
 use App\Models\MTSync\Real\MTRealAccount;
 
 class MtWalletReportController extends Controller
@@ -255,11 +254,14 @@ class MtWalletReportController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                MtWalletReportExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'mt_wallet_reports',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Mt Wallet Report',
             );
             session()->flash('info', __('content.export_send_by_mail'));

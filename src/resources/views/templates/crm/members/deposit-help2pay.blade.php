@@ -13,7 +13,7 @@
             <div class="form-group row {{ $errors->has('amount') ? ' has-error' : '' }}">
                 <label class="col-md-3 label-control" for="amount">{{ __('content.you_will_get') }}
                     <i class="la la-question-circle text-info" data-title="tooltip" data-placement="top"
-                        title="{{ __('content.you_will_get_crypto_note') }}"></i>
+                        title="{{ __('content.you_will_get_fund_note') }}"></i>
                 </label>
                 <div class="col-md-9 {{ $errors->has('amount') ? ' has-error' : '' }}">
                     <div class="input-group">
@@ -184,7 +184,7 @@
                             <input type="checkbox" value="1" class="custom-control-input font-weight-bold"
                                 name="deposit_confirmation" id="deposit_confirmation"
                                 @if (old('deposit_confirmation')) checked @endif>
-                            <label class="custom-control-label" for="deposit_confirmation">{!! __('content.thirda_party_note') !!}</label>
+                            <label class="custom-control-label" for="deposit_confirmation">{!! __('content.third_party_note') !!}</label>
                         </div>
                         @if ($errors->has('deposit_confirmation'))
                             <span class="help-block">

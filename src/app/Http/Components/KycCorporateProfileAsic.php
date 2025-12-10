@@ -15,6 +15,8 @@ use App\Models\CompanyHoldersOwnersDocument;
 use App\Models\CompanyType;
 use App\Models\Country;
 use App\Models\Gender;
+use App\Models\Order;
+use App\Models\OrderType;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserDocument;
@@ -338,13 +340,13 @@ class KycCorporateProfileAsic extends Component
         $this->new_holder_documents_container = [];
         $this->new_holder_documents = [];
 
-        $this->dispatchBrowserEvent('openModal', 'holder');
+        $this->dispatch('openModal', 'holder');
     }
 
     public function deleteToggle($id)
     {
         $this->holder_id = $id;
-        $this->dispatchBrowserEvent('openDeleteModal');
+        $this->dispatch('openDeleteModal');
     }
 
     public function addHolder()
@@ -396,7 +398,7 @@ class KycCorporateProfileAsic extends Component
         Application::updateApplicationStrength('company_holders', $this->user);
 
         $this->company_holders_owners[] = $user_holder;
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
     }
 
     public function editHolder($id)
@@ -408,7 +410,7 @@ class KycCorporateProfileAsic extends Component
         if ($this->holder->user_id) {
             $this->currentStep = 0;
             $this->fetch($this->currentStep);
-            $this->dispatchBrowserEvent('scroolTo', 'personal_information');
+            $this->dispatch('scroolTo', 'personal_information');
         } else {
             $this->new_holder_name = $this->holder->name;
             $this->new_holder_email = $this->holder->email;
@@ -421,7 +423,7 @@ class KycCorporateProfileAsic extends Component
             $this->new_holder_address = $this->holder->address;
             $this->new_holder_percentage_shareholding = $this->holder->percentage_shareholding;
             $this->new_holder_documents_container = $this->holder->userDocument->pluck('path', 'type')->toArray();
-            $this->dispatchBrowserEvent('openModal', 'holder');
+            $this->dispatch('openModal', 'holder');
         }
     }
 
@@ -462,7 +464,7 @@ class KycCorporateProfileAsic extends Component
         }
 
         $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with('userDocument')->get();
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
     }
 
     public function deleteHolder()
@@ -473,7 +475,7 @@ class KycCorporateProfileAsic extends Component
         $this->company_holders_owners = $this->company_holders_owners->filter(function ($value) {
             return $value->id != $this->holder_id;
         });
-        $this->dispatchBrowserEvent('closeDeleteModal');
+        $this->dispatch('closeDeleteModal');
     }
 
     public function validation($form)
@@ -512,7 +514,7 @@ class KycCorporateProfileAsic extends Component
             }
 
             $this->shareholding_percentage = $user->companyHolder->percentage_shareholding ?? '';
-            $this->user_as_holder = $user->companyHolder ? 1 : null;
+            $this->user_as_holder = $user->companyHolder ? true : false;
 
             $this->completed_profile = $this->app_strength['strength_data']['profile_information'][$this->user->id] == 1 ?? false;
             if ($this->user->can('access-corporate-account')) {
@@ -576,7 +578,7 @@ class KycCorporateProfileAsic extends Component
                 $this->signature = $userExtra->signature;
                 $this->date = $userExtra->date;
                 $this->address_confirm = isset($userExtra->address_confirm) && $userExtra->address_confirm == '1' ? true : false;
-                $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at;
+                $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? true : false;
             }
         }
 
@@ -811,7 +813,7 @@ class KycCorporateProfileAsic extends Component
             $this->company_holders_owners = $company->companyHoldersOwners()->with('user')->get();
         }
 
-        if ($userExtra && ($this->form == 'term-and-conditions' || (!$this->multiSteps && in_array('term_and_conditions', $this->tabs)))) {
+        if ($userExtra && ($this->form == 'terms-and-conditions' || (!$this->multiSteps && in_array('terms_and_conditions', $this->tabs)))) {
             $this->trading_on_behalf = $userExtra->trading_on_behalf;
             $this->show_beneficiary_name = $userExtra->trading_on_behalf ? true : false;
             $this->real_beneficiary_name = $userExtra->real_beneficiary_name;
@@ -819,10 +821,10 @@ class KycCorporateProfileAsic extends Component
             $this->show_political_position_confirm = isset($userExtra->politically_person) && $userExtra->politically_person == '0' ? true : false;
             $this->politically_person = $userExtra->politically_person;
             $this->political_position = $userExtra->political_position;
-            $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at;
+            $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? true : false;
 
             if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }
@@ -873,7 +875,7 @@ class KycCorporateProfileAsic extends Component
 
         if (auth()->user()?->can('access-user-account')) {
             if (has_mobile_token()) {
-                $this->dispatchBrowserEvent('onboardingCompleted');
+                $this->dispatch('onboardingCompleted');
 
                 session()->flash('info', trans('content.updated_successfully'));
 
@@ -1230,7 +1232,19 @@ class KycCorporateProfileAsic extends Component
                         }
                     }
 
-                    Application::updateApplicationStrength('client_eligibility', $this->user, '0');
+                    $hasDataKyc = $this->user->application
+                        ->userEligibility()
+                        ->whereHas('asicQuestion', function ($q) {
+                            $q->where('type', AsicQuestion::KYC);
+                        })
+                        ->where(function ($q) {
+                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                        })
+                        ->exists();
+
+                    if ($hasDataKyc) {
+                        Application::updateApplicationStrength('client_eligibility', $this->user, '0');
+                    }
 
                     Application::query()->where('id', $this->user->application_id)->update(['completed' => '0']);
 
@@ -1249,9 +1263,21 @@ class KycCorporateProfileAsic extends Component
                         $this->user_trial->save();
                     }
 
-                    Application::updateApplicationStrength('client_eligibility', $this->user);
+                    $hasDataKyc = $this->user->application
+                        ->userEligibility()
+                        ->whereHas('asicQuestion', function ($q) {
+                            $q->where('type', AsicQuestion::KYC);
+                        })
+                        ->where(function ($q) {
+                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                        })
+                        ->exists();
 
-                    $this->pass = 1;
+                    if ($hasDataKyc) {
+                        Application::updateApplicationStrength('client_eligibility', $this->user);
+                    }
+
+                    $this->pass = true;
                 }
             }
 
@@ -1283,11 +1309,15 @@ class KycCorporateProfileAsic extends Component
                         $eligibility->save();
                     }
 
-                    // reject only if user faild to answer
+                    // reject only if user failed to answer
                     if ($this->is_user && $this->user_trial?->count >= 3) {
                         $this->user->application->approved = '-1';
                         $this->user->application->completed = '0';
                         $this->user->application->save();
+
+                        $comment = trans('content.reason_client_failed_eligibility');
+
+                        $this->createOrder($comment);
 
                         $this->pass = false;
                         $this->errorMessage = true;
@@ -1323,7 +1353,19 @@ class KycCorporateProfileAsic extends Component
                         }
                     }
 
-                    Application::updateApplicationStrength('client_eligibility', $this->user, '0');
+                    $hasDataTestOld = $this->user->application
+                        ->userEligibility()
+                        ->whereHas('asicQuestion', function ($q) {
+                            $q->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD);
+                        })
+                        ->where(function ($q) {
+                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                        })
+                        ->exists();
+
+                    if ($hasDataTestOld) {
+                        Application::updateApplicationStrength('client_eligibility', $this->user, '0');
+                    }
 
                     Application::query()->where('id', $this->user->application_id)->update(['completed' => '0']);
 
@@ -1335,8 +1377,22 @@ class KycCorporateProfileAsic extends Component
                             $question->save();
                         }
                     }
-                    Application::updateApplicationStrength('client_eligibility', $this->user);
-                    $this->pass = 1;
+
+                    $hasDataTestOld = $this->user->application
+                        ->userEligibility()
+                        ->whereHas('asicQuestion', function ($q) {
+                            $q->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD);
+                        })
+                        ->where(function ($q) {
+                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                        })
+                        ->exists();
+
+                    if ($hasDataTestOld) {
+                        Application::updateApplicationStrength('client_eligibility', $this->user);
+                    }
+
+                    $this->pass = true;
                 }
             }
 
@@ -1368,11 +1424,14 @@ class KycCorporateProfileAsic extends Component
                         $eligibility->save();
                     }
 
-                    // reject only if user faild to answer
+                    // reject only if user failed to answer
                     if ($this->is_user && $this->user_trial?->count >= 3) {
                         $this->user->application->approved = '-1';
                         $this->user->application->completed = '0';
                         $this->user->application->save();
+
+                        $comment = trans('content.reason_client_failed_eligibility');
+                        $this->createOrder($comment);
 
                         $this->pass = false;
                         $this->errorMessage = true;
@@ -1408,7 +1467,19 @@ class KycCorporateProfileAsic extends Component
                         }
                     }
 
-                    Application::updateApplicationStrength('client_eligibility', $this->user, '0');
+                    $hasDataTest = $this->user->application
+                        ->userEligibility()
+                        ->whereHas('asicQuestion', function ($q) {
+                            $q->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST);
+                        })
+                        ->where(function ($q) {
+                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                        })
+                        ->exists();
+
+                    if ($hasDataTest) {
+                        Application::updateApplicationStrength('client_eligibility', $this->user, '0');
+                    }
 
                     Application::query()->where('id', $this->user->application_id)->update(['completed' => '0']);
 
@@ -1420,8 +1491,22 @@ class KycCorporateProfileAsic extends Component
                             $question->save();
                         }
                     }
-                    Application::updateApplicationStrength('client_eligibility', $this->user);
-                    $this->pass = 1;
+
+                    $hasDataTest = $this->user->application
+                        ->userEligibility()
+                        ->whereHas('asicQuestion', function ($q) {
+                            $q->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST);
+                        })
+                        ->where(function ($q) {
+                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                        })
+                        ->exists();
+
+                    if ($hasDataTest) {
+                        Application::updateApplicationStrength('client_eligibility', $this->user);
+                    }
+
+                    $this->pass = true;
                 }
             }
         }
@@ -1455,6 +1540,10 @@ class KycCorporateProfileAsic extends Component
                     $this->user->application->approved = '-1';
                     $this->user->application->completed = '0';
                     $this->user->application->save();
+
+                    $comment = trans('content.reason_failed_target_market_determination');
+
+                    $this->createOrder($comment);
                 }
 
                 $this->pass = false;
@@ -1469,8 +1558,21 @@ class KycCorporateProfileAsic extends Component
                     }
                 }
 
-                Application::updateApplicationStrength('target_market_determination', $this->user);
-                $this->pass = 1;
+                $hasDataTmd = $this->user->application
+                    ->userEligibility()
+                    ->whereHas('asicQuestion', function ($q) {
+                        $q->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION_CORPORATE);
+                    })
+                    ->where(function ($q) {
+                        $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                    })
+                    ->exists();
+
+                if ($hasDataTmd) {
+                    Application::updateApplicationStrength('target_market_determination', $this->user);
+                }
+
+                $this->pass = true;
             }
         }
 
@@ -1492,7 +1594,21 @@ class KycCorporateProfileAsic extends Component
 
             Application::updateApplicationStrength('questionnaire_for_client_risk', $this->user);
 
-            $this->pass = 1;
+            $hasDataRisk = $this->user->application
+                ->userEligibility()
+                ->whereHas('asicQuestion', function ($q) {
+                    $q->where('type', AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK_CORPORATE);
+                })
+                ->where(function ($q) {
+                    $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                })
+                ->exists();
+
+            if ($hasDataRisk) {
+                Application::updateApplicationStrength('questionnaire_for_client_risk', $this->user);
+            }
+
+            $this->pass = true;
         }
 
         if ($this->form == 'company-profile' || ($this->multiSteps == false && in_array('company_profile', $this->tabs))) {
@@ -1531,7 +1647,7 @@ class KycCorporateProfileAsic extends Component
             $this->company_holders_owners = $company->companyHoldersOwners()->with('user')->get();
         }
 
-        if ($this->form == 'term-and-conditions' || (!$this->multiSteps)) {
+        if ($this->form == 'terms-and-conditions' || (!$this->multiSteps)) {
             // update user jscs extra attributes
             $userExtra = UserExtra::firstOrNew(['user_id' => $this->user->id]);
             $userExtra->trading_on_behalf = $this->trading_on_behalf;
@@ -1540,26 +1656,26 @@ class KycCorporateProfileAsic extends Component
             $userExtra->political_position = $this->political_position;
             $userExtra->citizenship_confirmed_at = $this->citizenship_confirmed_at ? now() : null;
             if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }
             $userExtra->save();
 
             if (in_array($this->user->application?->appType->name, Role::$agent_roles)) {
-                if (array_key_exists('term_and_conditions', $this->app_strength['strength_data'])) {
+                if (array_key_exists('terms_and_conditions', $this->app_strength['strength_data'])) {
                     if (isset($userExtra->trading_on_behalf, $userExtra->politically_person, $userExtra->citizenship_confirmed_at)) {
-                        Application::updateApplicationStrength('term_and_conditions', $this->user);
+                        Application::updateApplicationStrength('terms_and_conditions', $this->user);
                     } else {
-                        Application::updateApplicationStrength('term_and_conditions', $this->user, '0');
+                        Application::updateApplicationStrength('terms_and_conditions', $this->user, '0');
                     }
                 }
             } else {
                 if (in_array('terms_and_conditions', $this->app_strength)) {
                     if (isset($userExtra->trading_on_behalf, $userExtra->politically_person, $userExtra->citizenship_confirmed_at)) {
-                        Application::updateApplicationStrength('term_and_conditions', $this->user);
+                        Application::updateApplicationStrength('terms_and_conditions', $this->user);
                     } else {
-                        Application::updateApplicationStrength('term_and_conditions', $this->user, '0');
+                        Application::updateApplicationStrength('terms_and_conditions', $this->user, '0');
                     }
                 }
             }
@@ -1646,15 +1762,15 @@ class KycCorporateProfileAsic extends Component
         }
 
         // push term and conditions to the last step
-        if (in_array('term_and_conditions', $this->tabs)) {
-            unset($this->tabs[array_search('term_and_conditions', $this->tabs)], $this->tabs[array_search('documents-residence-indv', $this->tabs)]);
+        if (in_array('terms_and_conditions', $this->tabs)) {
+            unset($this->tabs[array_search('terms_and_conditions', $this->tabs)], $this->tabs[array_search('documents-residence-indv', $this->tabs)]);
 
             rsort($this->tabs);
 
             if (!in_array($this->user?->userCitizenship?->country_code, $this->ignored_proof_residence_ctes)) {
                 $this->tabs[] = 'documents-residence-indv';
             }
-            $this->tabs[] = 'term_and_conditions';
+            $this->tabs[] = 'terms_and_conditions';
         }
 
         $this->user->loadMissing(['userCitizenship']);
@@ -1667,13 +1783,13 @@ class KycCorporateProfileAsic extends Component
             if ($user->application?->appType->name == 'agent') {
                 $this->tabs = array_merge(array_slice($this->tabs, 0, array_search('documents', $this->tabs)), ['upload-options'], array_slice($this->tabs, array_search('documents', $this->tabs)));
                 unset(
-                    $this->tabs[array_search('term_and_conditions', $this->tabs)],
+                    $this->tabs[array_search('terms_and_conditions', $this->tabs)],
                     $this->tabs[array_search('documents-residence-indv', $this->tabs)],
                     $this->tabs[array_search('documents', $this->tabs)]
                 );
                 sort($this->tabs);
                 $this->tabs[] = 'documents';
-                $this->tabs[] = 'term_and_conditions';
+                $this->tabs[] = 'terms_and_conditions';
             } else {
                 $this->tabs = array_merge(array_slice($this->tabs, 0, array_search('documents', $this->tabs)), ['upload-options'], array_slice($this->tabs, array_search('documents', $this->tabs)));
             }
@@ -1702,7 +1818,7 @@ class KycCorporateProfileAsic extends Component
 
     public function render()
     {
-        $this->dispatchBrowserEvent('DocumentReady');
+        $this->dispatch('DocumentReady');
 
         return view('components.kyc-corporate-profile-asic');
     }
@@ -1725,13 +1841,13 @@ class KycCorporateProfileAsic extends Component
                     if ($tab_exists) {
                         unset($this->tabs[array_search('documents-residence-indv', $this->tabs)]);
                         rsort($this->tabs);
-                        unset($this->tabs[array_search('term_and_conditions', $this->tabs)]);
+                        unset($this->tabs[array_search('terms_and_conditions', $this->tabs)]);
                         rsort($this->tabs);
-                        $this->tabs[] = 'term_and_conditions';
+                        $this->tabs[] = 'terms_and_conditions';
                     }
                 } elseif ($nationality_allowed) {
-                    if (array_search('term_and_conditions', $this->tabs)) {
-                        unset($this->tabs[array_search('term_and_conditions', $this->tabs)]);
+                    if (array_search('terms_and_conditions', $this->tabs)) {
+                        unset($this->tabs[array_search('terms_and_conditions', $this->tabs)]);
                     }
                     rsort($this->tabs);
 
@@ -1743,7 +1859,7 @@ class KycCorporateProfileAsic extends Component
                         rsort($this->tabs);
                         $this->tabs[] = 'documents-residence-indv';
                     }
-                    $this->tabs[] = 'term_and_conditions';
+                    $this->tabs[] = 'terms_and_conditions';
                 }
 
                 $this->totalStep = count($this->tabs) - 1;
@@ -1884,7 +2000,13 @@ class KycCorporateProfileAsic extends Component
                 ],
                 'city' => 'nullable|string|max:191|' . Rule::requiredIf($this->multiSteps),
                 'address' => 'nullable|string|max:191|' . Rule::requiredIf($this->multiSteps),
-                'birthdate' => 'required|date|date_format:Y-m-d|before:-18 years',
+                'birthdate' => [
+                    'nullable',
+                    'date',
+                    'date_format:Y-m-d',
+                    'before:-18 years',
+                    Rule::requiredIf($this->multiSteps),
+                ],
                 //holder details
                 'user_as_holder' => 'nullable',
                 'affiliate_company' => 'nullable|string|max:191',
@@ -1963,7 +2085,7 @@ class KycCorporateProfileAsic extends Component
             'company-holders' => [
                 'company_holders_owners' => ['array', $this->user_as_holder || !$this->multiSteps ? 'min:0' : 'min:1'],
             ],
-            'term-and-conditions' => [
+            'terms-and-conditions' => [
                 'citizenship_confirmed_at' => 'nullable|' . Rule::requiredIf($this->multiSteps),
                 'politically_person' => 'nullable|in:0,1|' . Rule::requiredIf($this->multiSteps),
                 'trading_on_behalf' => 'nullable|in:0,1|' . Rule::requiredIf($this->multiSteps),
@@ -2034,9 +2156,9 @@ class KycCorporateProfileAsic extends Component
             }
         }
 
-        if ($form == 'term-and-conditions' || !$this->multiSteps) {
+        if ($form == 'terms-and-conditions' || !$this->multiSteps) {
             if ($this->politically_person == '0') {
-                $rules['term-and-conditions']['politically_exposed_confirm'] = 'required|in:1';
+                $rules['terms-and-conditions']['politically_exposed_confirm'] = 'required|in:1';
             }
         }
         if (!$this->multiSteps) {
@@ -2053,5 +2175,19 @@ class KycCorporateProfileAsic extends Component
         } else {
             return $rules[$form];
         }
+    }
+
+    private function createOrder($comment)
+    {
+        return Order::query()->create([
+            'order_type_id' => OrderType::query()->where('key', 'application_verification')->value('id'),
+            'user_id' => $this->user->id,
+            'application_id' => $this->user->application_id,
+            'role_id' => $this->user->role_id,
+            'status' => Order::STATUS_REJECTED,
+            'ip_address' => ip_address(),
+            'executed_by' => $this->user->id,
+            'comment' => $comment
+        ]);
     }
 }

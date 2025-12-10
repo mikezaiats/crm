@@ -4,9 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\ErrorLog;
 use App\Models\UserTitle;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
-use App\Exports\UserTitleExport;
 use App\Http\Controllers\Controller;
 use Exception;
 
@@ -101,11 +100,14 @@ class UserTitleController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                UserTitleExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'user_titles',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'User Titles',
             );
 

@@ -11,10 +11,9 @@ use App\Models\Application;
 use App\Models\ComplaintTag;
 use Illuminate\Http\Request;
 use App\Models\ComplaintRate;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Http\Controllers\Controller;
 use App\Models\ComplaintConversations;
-use App\Exports\ComplaintHistoryExport;
 use App\Models\ComplaintConversationAttachment;
 use App\Repositories\Interfaces\ContactRequestSubjectRepositoryInterface;
 use App\Repositories\Interfaces\RegulationEntityRepositoryInterface;
@@ -300,11 +299,14 @@ class ComplaintController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                ComplaintHistoryExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'complaint_histories',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Complaint History'
             );
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Jobs\ProcessDataExportJob;
 use App\Models\User;
 use Exception;
 use App\Models\Role;
@@ -17,7 +18,6 @@ use App\Models\AsicAnswer;
 use App\Helpers\MailHelper;
 use App\Models\AccountForm;
 use App\Models\Application;
-use App\Jobs\ExportDataToExcelJob;
 use App\Models\AsicQuestion;
 use App\Models\UserDocument;
 use Illuminate\Http\Request;
@@ -27,12 +27,10 @@ use Illuminate\Validation\Rule;
 use App\Models\AffiliateWebsite;
 use App\Models\AppParentRelation;
 use App\Mail\ExtraDocumentsUpload;
-use App\Exports\AffiliateUserExport;
 use App\Http\Controllers\Controller;
 use App\Models\AffiliateLinkKeyword;
 use App\Models\UserEligibilityTrial;
 use Illuminate\Support\Facades\Mail;
-use App\Exports\AffiliateAccountExport;
 use Illuminate\Support\Facades\Validator;
 
 class IngoteersClubController extends Controller
@@ -178,16 +176,50 @@ class IngoteersClubController extends Controller
 
         $disabled = '';
 
+        $account_form_keys = [
+            'sophisticated-investor-wholesale-client-acknowledgement',  // both sophisticated and wholesale
+            'wholesale-client-information-disclosure',  // both sophisticated and wholesale
+            'dynamic-leverage-terms-and-conditions',  // both sophisticated and wholesale
+        ];
+
         $wholesale_docs = [
             'accountant_certificate_whole_doc',
             'wholesale_information_whole_doc',
             'wholesale_acknowledgment_whole_doc',
+            'dynamic_leverage_terms_whole_doc',
         ];
 
         $sophisticated_docs = [
             'client_eligibility_soph_doc',
             'wholesale_information_soph_doc',
             'wholesale_acknowledgment_soph_doc',
+            'dynamic_leverage_terms_soph_doc',
+        ];
+
+        $account_form = AccountForm::getTranslatedContent(
+            AccountForm::getData(new AccountForm(), [
+                'where_in_arr' => ['key' => $account_form_keys],
+                'where_json_contains' => [
+                    'countries' => ['all', $this->user->country_id],
+                ],
+                'with_relations' => ['translations'],
+            ]),
+            session('locale')
+        )->pluck('file', 'key')->toArray();
+
+        $doc_key_map = [
+            // No mapping
+            'accountant_certificate_whole_doc' => null,
+            'client_eligibility_soph_doc' => null,
+            // Wholesale Information
+            'wholesale_information_whole_doc' => 'wholesale-client-information-disclosure',
+            'wholesale_information_soph_doc' => 'wholesale-client-information-disclosure',
+            // Acknowledgment
+            'wholesale_acknowledgment_whole_doc' => 'sophisticated-investor-wholesale-client-acknowledgement',
+            'wholesale_acknowledgment_soph_doc' => 'sophisticated-investor-wholesale-client-acknowledgement',
+            // Dynamic leverage terms
+            'dynamic_leverage_terms_whole_doc' => 'dynamic-leverage-terms-and-conditions',
+            'dynamic_leverage_terms_soph_doc' => 'dynamic-leverage-terms-and-conditions',
         ];
 
         $test = $this->user->application->userEligibilityTrial()->where('type', UserEligibilityTrial::WHOLESALE)->first()?->pass;
@@ -195,6 +227,14 @@ class IngoteersClubController extends Controller
         $order = $this->user->application->orders()->whereHas('orderType', function ($o) {
             $o->where('key', 'become_sophisticated');
         })->first();
+
+        $orderCheckWhole = $this->user->application->orders()->whereHas('orderType', function ($o) {
+            $o->where('key', 'become_wholesale');
+        })->value('extra_data');
+
+        $orderCheckSoph = $this->user->application->orders()->whereHas('orderType', function ($o) {
+            $o->where('key', 'become_sophisticated');
+        })->value('extra_data');
 
         if (!$test || ($order && in_array($order->status, ['-1', '-2']) && !$test)) {
             $disabled = 'disabled';
@@ -208,7 +248,11 @@ class IngoteersClubController extends Controller
                 'sophisticated_docs',
                 'disabled',
                 'hide_sophisticated',
-                'hide_wholesale'
+                'hide_wholesale',
+                'doc_key_map',
+                'account_form',
+                'orderCheckWhole',
+                'orderCheckSoph'
             )
         );
     }
@@ -227,6 +271,7 @@ class IngoteersClubController extends Controller
             'accountant_certificate_whole_doc' => 'nullable|max:8192|' . Rule::requiredIf(!array_key_exists('accountant_certificate_whole_doc', $user_documents)),
             'wholesale_information_whole_doc' => 'nullable|max:8192|' . Rule::requiredIf(!array_key_exists('wholesale_information_whole_doc', $user_documents)),
             'wholesale_acknowledgment_whole_doc' => 'nullable|max:8192|' . Rule::requiredIf(!array_key_exists('wholesale_acknowledgment_whole_doc', $user_documents)),
+            'dynamic_leverage_terms_whole_doc' => 'required',
         ]);
 
         foreach ($required_docs as $required_doc) {
@@ -257,6 +302,9 @@ class IngoteersClubController extends Controller
             'status' => Order::STATUS_PENDING,
         ], [
             'role_id' => $role->id,
+            'extra_data' => [
+                'dynamic_leverage_terms_whole_doc' => $request->has('dynamic_leverage_terms_whole_doc') ? true : false
+            ]
         ]);
 
         try {
@@ -288,6 +336,7 @@ class IngoteersClubController extends Controller
         $this->validate($request, [
             'wholesale_information_soph_doc' => 'nullable|max:8192|' . Rule::requiredIf(!array_key_exists('wholesale_information_soph_doc', $user_documents)),
             'wholesale_acknowledgment_soph_doc' => 'nullable|max:8192|' . Rule::requiredIf(!array_key_exists('wholesale_acknowledgment_soph_doc', $user_documents)),
+            'dynamic_leverage_terms_soph_doc' => 'required',
         ]);
 
         foreach ($required_docs as $required_doc => $required_doc_name) {
@@ -322,6 +371,9 @@ class IngoteersClubController extends Controller
                 'status' => Order::STATUS_PENDING,
             ], [
                 'role_id' => $role->id,
+                'extra_data' => [
+                    'dynamic_leverage_terms_soph_doc' => $request->has('dynamic_leverage_terms_soph_doc') ? true : false
+                ]
             ]);
 
             try {
@@ -529,12 +581,15 @@ class IngoteersClubController extends Controller
     public function exportAffiliateUsers(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                AffiliateUserExport::class,
-                get_class($this),
-                'affiliateUsers',
-                $request->all(),
-                fileName:'Affiliate Users'
+            $query = $this->affiliateUsers(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'affiliate_users',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Affiliate Users'
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
@@ -694,12 +749,15 @@ class IngoteersClubController extends Controller
     public function exportAffiliateAccounts(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                AffiliateAccountExport::class,
-                get_class($this),
-                'affiliateAccounts',
-                $request->all(),
-                fileName:'User MetaTrader Accounts'
+            $query = $this->affiliateAccounts(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'affiliate_accounts',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'User MetaTrader Accounts'
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

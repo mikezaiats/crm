@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\CampaignLeadExport;
 use App\Http\Controllers\Controller;
 use App\Imports\CampaignLeadImport;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\Application;
 use App\Models\CampaignLead;
 use App\Models\Country;
@@ -13,6 +12,7 @@ use App\Models\ErrorLog;
 use App\Models\Role;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Maatwebsite\Excel\Facades\Excel;
 
 class CampaignLeadController extends Controller
@@ -187,11 +187,14 @@ class CampaignLeadController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                CampaignLeadExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'campaign_leads',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Campaign Leads',
             );
 
@@ -251,6 +254,11 @@ class CampaignLeadController extends Controller
 
         try {
             $filePath = $request->file('file')->store('imports');
+
+            $cachePrefix = "import_campaign_leads:{$this->user->id}";
+            Cache::forget("{$cachePrefix}:total");
+            Cache::forget("{$cachePrefix}:success");
+            Cache::forget("{$cachePrefix}:failures");
 
             Excel::import(new CampaignLeadImport(auth()->user()), $filePath);
 

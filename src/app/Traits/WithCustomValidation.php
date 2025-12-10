@@ -29,7 +29,7 @@ trait WithCustomValidation
     public function updated(string $propertyName): void
     {
         // List of INGOT office IP addresses
-        $officeIpAddresses = array_keys(UserLoginLog::$ip_address_lookup);
+        $officeIpAddresses = array_keys(UserLoginLog::$local_ip_address_lookup);
 
         $isOtpGloballyEnabled = site_config('has_onboarding_otp') === 'true';
 

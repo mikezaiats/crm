@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use DateTime;
 use Exception;
+use Throwable;
 use Carbon\Carbon;
 use App\Models\Role;
 use App\Models\AppType;
@@ -20,21 +21,16 @@ use App\Enums\MetaTrader4Enum;
 use App\Enums\MetaTrader5Enum;
 use App\Models\TradingPlatform;
 use App\Models\TransactionType;
-use App\Exports\MtAccountExport;
 use App\Models\MtGroupAllocation;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\MTSync\Real\MT4Trade;
 use Illuminate\Support\Facades\Mail;
-use App\Exports\MtAccountOrderExport;
-use App\Exports\MtAccountHistoryExport;
-use App\Exports\MtAccountPositionExport;
+
 use App\Models\MTSync\Demo\MTDemoAccount;
 use App\Models\MTSync\Real\MTRealAccount;
-use App\Exports\MtAccountCommissionExport;
-use App\Exports\MtAccountTransactionExport;
-use App\Exports\MtAccountOrderHistoryExport;
+
 use App\Models\ClassificationOption;
 use App\Repositories\Interfaces\AppTypeRepositoryInterface;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
@@ -64,9 +60,9 @@ class MtAccountManagementController extends Controller
         $has_demo_filter = !$request->has('mt_type') || ($request->has('mt_type') && in_array('demo', $request->get('mt_type')));
 
         $mt_accounts = MtAccount::query()
-        ->whereHas('application', function ($a) {
-            $a->userApplications();
-        });
+            ->whereHas('application', function ($a) {
+                $a->userApplications();
+            });
 
         if ($request->has('app_id')) {
             $mt_accounts->where('application_id', $request->get('app_id'));
@@ -406,12 +402,12 @@ class MtAccountManagementController extends Controller
             'application.mainUser.application.appType',
         ]);
 
-        if (!$export || ($export && $request->has('export_mt_data'))) {
+        rescue(function () use ($mt_accounts) {
             $mt_accounts->with([
                 'metaTraderRealAccount.lastMt5TradedDeal',
                 'metaTraderRealAccount.lastMt4TradedTrade',
             ]);
-        }
+        }, report: true);
 
         if ($has_demo_filter) {
             $mt_accounts->with([
@@ -460,19 +456,19 @@ class MtAccountManagementController extends Controller
 
         $countries = resolve(CountryRepositoryInterface::class)->getAllCountriesPluckNameAndId();
 
-        $citizenships = resolve(CountryRepositoryInterface::class)-> getAllCitizenshipsPluckNameAndId();
+        $citizenships = resolve(CountryRepositoryInterface::class)->getAllCitizenshipsPluckNameAndId();
 
         $regulation_entities = resolve(RegulationEntityRepositoryInterface::class)->getAllActivePluckNameAndId();
 
         $classifications = ClassificationOption::query()->translated()->get()->pluck('display_name', 'id');
 
         $account_manager = Application::getAllAccountManagerApplications()
-        ->select(DB::raw("CONCAT(first_name,' ',last_name) AS name"), 'application_id')
-        ->orderBy('name', 'ASC')
-        ->isCloserOrFollower()
-        ->get()
-        ->pluck('name', 'application_id')
-        ->toArray();
+            ->select(DB::raw("CONCAT(first_name,' ',last_name) AS name"), 'application_id')
+            ->orderBy('name', 'ASC')
+            ->isCloserOrFollower()
+            ->get()
+            ->pluck('name', 'application_id')
+            ->toArray();
 
         $mt_accounts = $mt_accounts->paginate();
 
@@ -498,16 +494,19 @@ class MtAccountManagementController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                MtAccountExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'mt_accounts',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Metatrader Accounts'
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
             ErrorLog::query()->create([
@@ -903,15 +902,14 @@ class MtAccountManagementController extends Controller
         $login = $mt_account->login;
 
         try {
-            ExportDataToExcelJob::dispatch(
-                MtAccountTransactionExport::class,
-                get_class($this),
-                'accountTransactions',
-                $request->all(),
-                action_parameters: [
-                    'login_id' => $login_id,
-                ],
+            $collection = $this->accountTransactions(request: $request, login_id: $login_id, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'mt_account_transactions',
+                filters: array_merge($request->all(), ['login_id' => $login_id]),
+                user: auth()->user(),
                 fileName: 'Transactions for #' . $login,
+                collectionData: $collection,
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
@@ -1007,15 +1005,14 @@ class MtAccountManagementController extends Controller
         $login = $mt_account->login;
 
         try {
-            ExportDataToExcelJob::dispatch(
-                MtAccountPositionExport::class,
-                get_class($this),
-                'accountPositions',
-                $request->all(),
-                action_parameters: [
-                    'login_id' => $login_id,
-                ],
+            $collection = $this->accountPositions(request: $request, login_id: $login_id, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'mt_account_positions',
+                filters: array_merge($request->all(), ['login_id' => $login_id, 'platform' => $collection['platform'] ?? 'mt5']),
+                user: auth()->user(),
                 fileName: 'Positions for #' . $login,
+                collectionData: $collection['data'] ?? $collection,
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
@@ -1084,14 +1081,14 @@ class MtAccountManagementController extends Controller
         abort_if($platform != 'mt5', 404);
 
         try {
-            ExportDataToExcelJob::dispatch(
-                MtAccountOrderExport::class,
-                get_class($this),
-                'accountOrders',
-                $request->all(),
-                action_parameters: [
-                    'login_id' => $login_id,
-                ],
+            $query = $this->accountOrders(request: $request, login_id: $login_id, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'mt_account_orders',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: array_merge($request->all(), ['login_id' => $login_id,]),
+                user: auth()->user(),
                 fileName: 'Orders for #' . $login,
             );
 
@@ -1165,12 +1162,14 @@ class MtAccountManagementController extends Controller
         abort_if($platform != 'mt5', 404);
 
         try {
-            ExportDataToExcelJob::dispatch(
-                MtAccountOrderHistoryExport::class,
-                get_class($this),
-                'accountOrdersHistory',
-                $request->all(),
-                action_parameters: [$login_id],
+            $query = $this->accountOrdersHistory(request: $request, login_id: $login_id, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'mt_account_order_histories',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: array_merge($request->all(), [$login_id]),
+                user: auth()->user(),
                 fileName: 'Order History for #' . $login,
             );
 
@@ -1263,13 +1262,14 @@ class MtAccountManagementController extends Controller
         $login = $mt_account->login;
 
         try {
-            ExportDataToExcelJob::dispatch(
-                MtAccountCommissionExport::class,
-                get_class($this),
-                'accountCommissions',
-                $request->all(),
-                action_parameters: ['login_id' => $login_id],
-                fileName: 'Account Rebates & Commissions for #' . $login
+            $collection = $this->accountCommissions(request: $request, login_id: $login_id, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'mt_account_commissions',
+                filters: array_merge($request->all(), ['login_id' => $login_id]),
+                user: auth()->user(),
+                fileName: 'Account Rebates & Commissions for #' . $login,
+                collectionData: $collection,
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
@@ -1407,15 +1407,14 @@ class MtAccountManagementController extends Controller
         $login = $mt_account->login;
 
         try {
-            ExportDataToExcelJob::dispatch(
-                MtAccountHistoryExport::class,
-                get_class($this),
-                'accountHistory',
-                $request->all(),
-                action_parameters: [
-                    'login_id' => $login_id,
-                ],
+            $collection = $this->accountHistory(request: $request, login_id: $login_id, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'mt_account_histories',
+                filters: array_merge($request->all(), ['login_id' => $login_id, 'platform' => $collection['platform'] ?? 'mt5']),
+                user: auth()->user(),
                 fileName: 'MT Account History for #' . $login,
+                collectionData: $collection['data'] ?? $collection,
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

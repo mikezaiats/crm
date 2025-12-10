@@ -156,12 +156,12 @@
 
                         <div class="form-group row {{ $errors->has('extra_transaction_id') ? ' has-error' : '' }}" id="tx_hash" style="display: none">
                             <label class="label-control col-md-3"
-                                   for="extra_transaction_id">{{__('content.transaction_id')}}</label>
+                                   for="extra_transaction_id">{{__('content.extra_transaction_id')}}</label>
                             <div class="col-md-9">
                                 <input {{ $readonly ?? '' }} type="text" id="extra_transaction_id"
                                        name="extra_transaction_id"
                                        value="{{ old('extra_transaction_id') }}"
-                                       placeholder="{{__('content.transaction_id')}}" class="form-control">
+                                       placeholder="{{__('content.extra_transaction_id')}}" class="form-control">
                                 @error('extra_transaction_id')
                                     <span class="help-block">
                                         <strong>{{ $message }}</strong>

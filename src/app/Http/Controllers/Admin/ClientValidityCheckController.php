@@ -67,12 +67,45 @@ class ClientValidityCheckController extends Controller
                 $q->whereIn('name', AppType::$registrable);
             })
             ->with([
-                'application',
+                'application.archivedApplication',
+                'application.suspendedApplication',
+                'application.disabledApplication',
             ])
             ->first();
 
         if (!$user) {
             $request->session()->flash('failed_msg', trans('content.client_not_found'));
+
+            return back()->withInput();
+        }
+
+        // check if the application is archived
+        if ($user->application->archivedApplication) {
+            $request->session()->flash('failed_msg', trans('content.client_is_archived'));
+
+            return back()->withInput();
+        }
+
+        // check if the application is suspended
+        if ($user->application->suspendedApplication) {
+            $request->session()->flash('failed_msg', trans('content.client_is_suspended'));
+
+            return back()->withInput();
+        }
+
+        // check if the application is disabled
+        if ($user->application->disabledApplication) {
+            $request->session()->flash('failed_msg', trans('content.client_is_disabled'));
+
+            return back()->withInput();
+        }
+
+        // registration date check - must be registered for at least 365 days
+        $registered_date = $user->created_at->toDateString();
+        $date_diff = now()->diffInDays($registered_date);
+
+        if ($date_diff < 365) {
+            $request->session()->flash('failed_msg', trans('content.client_trading_with_another_manager'));
 
             return back()->withInput();
         }

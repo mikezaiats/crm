@@ -4,12 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\ErrorLog;
 use Illuminate\Support\Str;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
 use App\Models\ProductCategory;
 use App\Models\AffiliateWebsite;
 use App\Http\Controllers\Controller;
-use App\Exports\ProductCategoryExport;
 use Exception;
 
 class ProductCategoryController extends Controller
@@ -214,12 +213,15 @@ class ProductCategoryController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                ProductCategoryExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Product Categories',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'product_categories',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Product Categories',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

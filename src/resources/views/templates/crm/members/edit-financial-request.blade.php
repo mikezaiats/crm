@@ -40,6 +40,15 @@
                     </div>
                 @endif
 
+                @if(isset($newData['coin']))
+                    <div class="form-group row {{ $isUpdateOrder ? 'd-none' : '' }}" id="coin">
+                        <label class="col-md-3 label-control" for="coin">{{ __('content.coin') }}</label>
+                        <div class="col-md-9">
+                            <input disabled type="text" class="form-control" name="coin" value="{{ \App\Payments\DeusXPayCrypto::$availableCryptocurrencies[$newData['coin']] ?? $newData['coin'] }}">
+                        </div>
+                    </div>
+                @endif
+
                 <div class="form-group row {{ $isUpdateOrder ? 'd-none' : '' }}">
                     <label class="col-md-3 label-control" for="account_number">{{ $payment_slug}}</label>
                     <div class="col-md-9">

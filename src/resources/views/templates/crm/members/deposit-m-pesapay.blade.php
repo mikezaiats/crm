@@ -11,20 +11,10 @@
             <input type="hidden" name="slug" value="{{ $payment_gateway->slug }}">
             <input type="hidden" name="payment_gateway_id" value="{{ $payment_gateway->id }}">
 
-            <div class="form-group row">
-                <div class="offset-md-3 col-md-9">
-                    <div class="alert alert-danger alert-icon-left alert-arrow-left alert-dismissible mb-0" role="alert">
-                        <span class="alert-icon"><i class="las la-exclamation-triangle text-danger"></i></span>
-                        <p class="mb-0">{!! __('content.m-pesa-deposit-note') !!}</p>
-                    </div>
-                </div>
-            </div>
-
             <div class="form-group row {{ $errors->has('amount') || $errors->has('currency') ? ' has-error' : '' }}">
                 <label class="col-md-3 label-control" for="amount">{{ __('content.amount') }}</label>
                 <div class="col-md-6 col-6 @error('amount') has-error @enderror">
-                    <input type="text" class="form-control" name="amount" placeholder="{{ __('content.amount') }}"
-                        value="{{ old('amount') }}">
+                    <input type="text" class="form-control" name="amount" placeholder="{{ __('content.amount') }}"  value="{{ old('amount') }}">
                     <input type="hidden" name="to_currency" value="USD" />
                     @error('amount')
                         <span class="help-block">
@@ -54,8 +44,7 @@
                 <label class="col-md-3 label-control" for="pay_amount">{{ __('content.amount_in_usd') }}</label>
                 <div class="col-md-9">
                     <div class="input-group">
-                        <input readonly value="0" type="text" class="form-control" name="pay_amount"
-                            placeholder="{{ __('content.amount_in_usd') }}">
+                        <input readonly value="0" type="text" class="form-control" name="pay_amount" placeholder="{{ __('content.amount_in_usd') }}">
                         <div class="input-group-append">
                             <span class="input-group-text">
                                 {{ __('content.usd') }}
@@ -147,7 +136,7 @@
                             <input type="checkbox" value="1" class="custom-control-input font-weight-bold"
                                 name="deposit_confirmation" id="deposit_confirmation"
                                 @if (old('deposit_confirmation')) checked @endif>
-                            <label class="custom-control-label" for="deposit_confirmation">{!! __('content.thirda_party_note') !!}</label>
+                            <label class="custom-control-label" for="deposit_confirmation">{!! __('content.third_party_note') !!}</label>
                         </div>
                         @if ($errors->has('deposit_confirmation'))
                             <span class="help-block">

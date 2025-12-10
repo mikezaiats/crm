@@ -39,8 +39,8 @@ class AccountsTransfer extends Manaf
         return [
             'tradeNumber' => $fromAccount,
             'toTradeNumber' => $toAccount,
-            'fromAccountAmount' => $transaction->req_amount,
-            'toAccountAmount' => $transaction->rec_amount,
+            'fromAccountAmount' => $this->formatAmountValue($transaction->req_amount),
+            'toAccountAmount' => $this->formatAmountValue($transaction->rec_amount),
             'description' => $description,
             'descriptionEn' => "{$transaction->application->mainUser->full_name} - App ID: $transaction->application_id - Internal Transfer - Ref: $transaction->id - Comment: MetaTrader Ticket No: {$transactions_number['withdraw']} - {$transactions_number['deposit']}",
             'nationalNumber' => $transaction->application?->mainUser?->userExtra->id_number ?? null,

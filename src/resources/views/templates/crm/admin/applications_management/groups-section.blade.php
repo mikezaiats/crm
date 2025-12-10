@@ -115,7 +115,7 @@
                         </thead>
                         <tbody>
                             @foreach ($agent_mt_accounts as $acc)
-                                <tr class="{{ $acc->hidden  ? 'bg-secondary ' : '' }} {{ $acc->trashed() ? 'bg-danger text-white' : '' }}">
+                                <tr class="{{ $acc->hidden || $acc->disabled_at ? 'bg-secondary ' : '' }} {{ $acc->trashed() ? 'bg-danger text-white' : '' }}">
                                     <td>{{ $loop->index + 1 }}</td>
                                     <td>{{ $acc->login }}</td>
                                     <td class="text-uppercase">

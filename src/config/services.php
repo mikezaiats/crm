@@ -82,11 +82,6 @@ return [
         'enabled' => env('GETRESPONSE_ENABLED'),
     ],
 
-    'mt4_rest' => [
-        'base_url' => env('MT4_REST_BASE_URL'),
-        'timeout' => env('MT4_REST_TIMEOUT'),
-    ],
-
     'smtp2go' => [
         'base_url' => env('SMTP2GO_BASE_URL'),
         'api_key' => env('SMTP2GO_API_KEY'),

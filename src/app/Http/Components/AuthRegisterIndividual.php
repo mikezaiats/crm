@@ -3,7 +3,6 @@
 namespace App\Http\Components;
 
 use Exception;
-use App\Models\User;
 use App\Models\AppType;
 use App\Models\Country;
 use App\Rules\ValidEmail;
@@ -25,7 +24,6 @@ use Illuminate\Support\Facades\Mail;
 use App\Models\ContactRequestSubject;
 use Illuminate\Support\Facades\Cookie;
 use App\Rules\AcceptedRegulationCountry;
-use Illuminate\Database\Eloquent\Builder;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 
 class AuthRegisterIndividual extends CountrySelect2Component
@@ -286,19 +284,17 @@ class AuthRegisterIndividual extends CountrySelect2Component
             $currentAffiliateId = site_current()?->id;
 
             $this->ingot_forms = AccountForm::query()
-            ->translated()
-            ->whereIn('key', [
-                'unclaimed-assets-policy'
-            ])
-            ->where(function (Builder $query) use ($currentAffiliateId) {
-                $query->whereJsonContains('websites', ['all'])->orWhereJsonContains('websites', (string) $currentAffiliateId);
-            })
-            ->where(function (Builder $query) use ($countryId) {
-                return $query->whereJsonContains('countries', ['all'])->orWhereJsonContains('countries', (string) $countryId);
-            })
-            ->get()
-            ->pluck('file', 'key')
-            ->toArray();
+                ->translated()
+                ->whereIn('key', ['unclaimed-assets-policy'])
+                ->where(function ($query) use ($currentAffiliateId) {
+                    $query->whereJsonContains('websites', ['all'])->orWhereJsonContains('websites', (string) $currentAffiliateId);
+                })
+                ->where(function ($query) use ($countryId) {
+                    return $query->whereJsonContains('countries', ['all'])->orWhereJsonContains('countries', (string) $countryId);
+                })
+                ->get()
+                ->pluck('file', 'key')
+                ->toArray();
         }
     }
 
@@ -359,6 +355,8 @@ class AuthRegisterIndividual extends CountrySelect2Component
         } else {
             $this->register();
         }
+
+        session()->put('skip_change_password', true);
     }
 
     private function register()

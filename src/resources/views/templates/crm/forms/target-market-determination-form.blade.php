@@ -3,7 +3,7 @@
         <div class="form-group row">
             @if($multiSteps)
                 <div class="col-3 label-control">
-                    <img class="img-fluid white-filter" src="{{ asset_local('templates/crm/default/imgs/client_eligibility.png') }}" alt="{{ __('content.client_eligibility') }}">
+                    <img class="img-fluid white-filter icon3" src="{{ asset_local('templates/crm/default/imgs/client_eligibility.png') }}" alt="{{ __('content.client_eligibility') }}">
                 </div>
             @endif
 
@@ -65,10 +65,10 @@
                             @endphp
                             @foreach ($sorted_tmd_answers as $a_id => $answer)
                             <div class="custom-control custom-radio text-justify">
-                                <input @if( $is_user && ( $passed_user_eligibility_new || $user->can('approved-account')))
+                                <input @if($is_user && ($passed_user_eligibility_new || $user->can('approved-account')))
                                 disabled @endif id="ans_{{ $a_id }}" value="{{ $a_id }}" type="radio"
                                 class="custom-control-input"
-                                wire:model.lazy="user_eligibility_answers_new.{{ $q_id }}" />
+                                wire:model.blur="user_eligibility_answers_new.{{ $q_id }}" />
                                 <label class="custom-control-label" for="ans_{{ $a_id }}">
                                     @if(is_scalar($answer))
                                         {{ $answer }}
@@ -76,7 +76,7 @@
                                         {{ $answer['question_answer'] ?? '-' }}
                                     @endif
 
-                                    @if(is_local_env() && isset($answer['correct']))
+                                    @if (isset($answer['correct']) && (auth()->user()->isAdmin() || is_local_env()))
                                         @if($answer['correct'])
                                             <span class="badge badge-pill badge-success ml-1 ml-1 xx-small">{{ __('content.correct') }}</span>
                                         @else

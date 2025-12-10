@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\AgentTransactionExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\Currency;
 use App\Models\ErrorLog;
 use App\Models\MtGroup;
@@ -42,8 +41,7 @@ class AgentTransactionReportController extends Controller
             ->withAggregate('currency', 'code')
             ->withAggregate('tradingPlatform', 'name')
             ->withAggregate('mtGroupAllocation', 'name')
-            ->withAggregate('mtGroupAllocation', 'id')
-            ->with(['mtAccount.metaTraderRealAccount']);
+            ->withAggregate('mtGroupAllocation', 'id');
 
         $exchangeRatesList = [];
 
@@ -84,7 +82,9 @@ class AgentTransactionReportController extends Controller
             return $query;
         }
 
-        $mt_accounts = $query->paginate();
+        $mt_accounts = $query
+            ->with(['mtAccount.metaTraderRealAccount'])
+            ->paginate();
 
         $trading_platforms = TradingPlatform::query()->pluck('name', 'id')->toArray();
 
@@ -105,11 +105,14 @@ class AgentTransactionReportController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                AgentTransactionExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'agent_transactions',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Agent Commission Report',
             );
             session()->flash('info', __('content.export_send_by_mail'));

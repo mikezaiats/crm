@@ -4,20 +4,20 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\MetaTrader4Enum;
 use App\Helpers\IngotHelper;
-use App\Models\MTSync\Real\MT5Position;
-use Exception;
+use App\Http\Controllers\Controller;
+use App\Jobs\ProcessDataExportJob;
+use App\Models\Application;
+use App\Models\ClassificationOption;
 use App\Models\Country;
 use App\Models\ErrorLog;
 use App\Models\MtAccount;
-use App\Models\WatchList;
-use App\Jobs\ExportDataToExcelJob;
-use Illuminate\Http\Request;
-use App\Models\TradingPlatform;
-use App\Exports\OpenPositionExport;
-use App\Http\Controllers\Controller;
-use App\Models\Application;
-use App\Models\ClassificationOption;
 use App\Models\MTSync\Real\MT4Trade as MT4_POSITIONS;
+use App\Models\MTSync\Real\MT5Position;
+use App\Models\TradingPlatform;
+use App\Models\WatchList;
+use Carbon\Carbon;
+use Exception;
+use Illuminate\Http\Request;
 
 class OpenPositionReportController extends Controller
 {
@@ -41,18 +41,18 @@ class OpenPositionReportController extends Controller
     {
         $user = $this->user;
         $application_id = $user->application_id;
+
         $mt_login_arr = $mt_positions_obj = $mt_positions_list = [];
-        $platform = null;
+        $platform = $start_date = $end_date = null;
 
         $actions = $this->actions;
 
-        $trading_platform_selected = $request->get('trading_platform');
-
-        $login_selected = $request->get('login');
-
         $trading_platforms = TradingPlatform::query()->pluck('name', 'id')->toArray();
 
-        // check the there is a filteted data
+        $trading_platform_selected = $request->get('trading_platform');
+        $login_selected = $request->get('login');
+
+        // check the there is a filtered data
         if (($trading_platform_selected && array_key_exists($trading_platform_selected, $trading_platforms)) || $login_selected) {
             $mt_accounts_list = MtAccount::query();
 
@@ -95,28 +95,22 @@ class OpenPositionReportController extends Controller
 
             $country_selected = $request->get('country');
             if (!empty($country_selected)) {
-                $mt_accounts_list->whereHas('application', function ($a) use ($country_selected) {
-                    $a->whereHas('user', function ($u) use ($country_selected) {
-                        $u->whereHas('country', function ($c) use ($country_selected) {
-                            $c->where('id', $country_selected);
-                        });
-                    });
+                $mt_accounts_list->whereHas('application.user.country', function ($c) use ($country_selected) {
+                    $c->where('id', $country_selected);
                 });
             }
 
             if ($request->has('account_type')) {
                 $client_type = $request->get('account_type');
                 $mt_accounts_list->whereHas('application', function ($m) use ($client_type) {
-                    $m->AppClassification($client_type);
+                    $m->appClassification($client_type);
                 });
             }
 
             $city_selected = $request->get('city');
             if (!empty($city_selected)) {
-                $mt_accounts_list->whereHas('application', function ($a) use ($city_selected) {
-                    $a->whereHas('user', function ($u) use ($city_selected) {
-                        $u->where('city', 'like', '%' . $city_selected . '%');
-                    });
+                $mt_accounts_list->whereHas('application.user', function ($u) use ($city_selected) {
+                    $u->where('city', 'like', '%' . $city_selected . '%');
                 });
             }
 
@@ -125,15 +119,20 @@ class OpenPositionReportController extends Controller
                 $mt_accounts_list->whereHas('watchListMtAccounts', function ($m) use ($watch_list_selected) {
                     $m->whereHas('watchList', function ($w) {
                         $w->where('user_id', $this->user->id);
-                    })->where('watch_list_id', $watch_list_selected);
+                    })
+                    ->where('watch_list_id', $watch_list_selected);
                 });
             }
 
             $from_date_selected = $request->get('from_date');
-            $startDate = $from_date_selected ? $from_date_selected . ' 00:00:00' : '1970-01-01 00:00:00';
+            if ($from_date_selected && is_valid_date($from_date_selected)) {
+                $start_date = Carbon::parse($from_date_selected)->startOfDay();
+            }
 
             $to_date_selected = $request->get('to_date');
-            $endDate = $to_date_selected ?? date('Y-m-d') . ' 23:59:59';
+            if ($to_date_selected && is_valid_date($to_date_selected)) {
+                $end_date = Carbon::parse($to_date_selected)->endOfDay();
+            }
 
             $action_selected = $request->get('action');
 
@@ -150,7 +149,8 @@ class OpenPositionReportController extends Controller
                 'application.applicationClassification.classificationOption:id,display_name',
                 'application.appRelation.followerApplication.mainUser',
                 'application.appRelation.closerApplication.mainUser',
-            ])->get();
+            ])
+            ->get();
 
             foreach ($mt_accounts_list as $mt_account) {
                 $mt_login_arr[$mt_account->mtGroup->tradingPlatform->name][$mt_account->login] = [
@@ -176,11 +176,17 @@ class OpenPositionReportController extends Controller
                         'open_price',
                         'profit',
                     ];
+
                     $where_condition['where_arr'] = [
-                        ['open_time', '>=', $startDate],
-                        ['open_time', '<=', $endDate],
                         ['close_time', MetaTrader4Enum::OPENED_TRADE_DATE],
                     ];
+
+                    if ($start_date) {
+                        $where_condition['where_arr'][] = ['open_time', '>=', $start_date];
+                    }
+                    if ($end_date) {
+                        $where_condition['where_arr'][] = ['open_time', '<=', $end_date];
+                    }
 
                     $where_condition['where_in_arr'] = [
                         'login' => $mt_accounts_arr,
@@ -192,10 +198,10 @@ class OpenPositionReportController extends Controller
                     }
 
                     if ($action_selected) {
-                        $fliped_action = array_flip($actions[$platform]);
-                        if (array_key_exists($action_selected, $fliped_action)) {
+                        $flipped_action = array_flip($actions[$platform]);
+                        if (array_key_exists($action_selected, $flipped_action)) {
                             $where_condition['where_arr'][] = [
-                                'action', $fliped_action[$action_selected],
+                                'action', $flipped_action[$action_selected],
                             ];
                         }
                     }
@@ -221,10 +227,14 @@ class OpenPositionReportController extends Controller
                         'open_price as open_price',
                         'profit as profit',
                     ];
-                    $where_condition['where_arr'] = [
-                        ['time_created', '>=', $startDate],
-                        ['time_created', '<=', $endDate],
-                    ];
+
+                    if ($start_date) {
+                        $where_condition['where_arr'][] = ['time_created', '>=', $start_date];
+                    }
+
+                    if ($end_date) {
+                        $where_condition['where_arr'][] = ['time_created', '<=', $end_date];
+                    }
 
                     $where_condition['where_in_arr'] = [
                         'login' => $mt_accounts_arr,
@@ -236,10 +246,10 @@ class OpenPositionReportController extends Controller
                     }
 
                     if ($action_selected) {
-                        $fliped_action = array_flip($actions[$platform]);
-                        if (array_key_exists($action_selected, $fliped_action)) {
+                        $flipped_action = array_flip($actions[$platform]);
+                        if (array_key_exists($action_selected, $flipped_action)) {
                             $where_condition['where_arr'][] = [
-                                'action', $fliped_action[$action_selected],
+                                'action', $flipped_action[$action_selected],
                             ];
                         }
                     }
@@ -296,12 +306,15 @@ class OpenPositionReportController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                OpenPositionExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Open Positions Report'
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'open_positions',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Open Positions Report'
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

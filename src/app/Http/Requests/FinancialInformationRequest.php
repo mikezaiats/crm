@@ -57,6 +57,7 @@ class FinancialInformationRequest extends FormRequest
         if (!$application_id) {
             $application_id = auth()->user()?->application_id;
         }
+
         $application = Application::query()->where('id', $application_id)->with([
             'affiliateWebsite:id,iso'
         ])->first();

@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\LeadWidgetExport;
 use App\Helpers\ArrayPaginationHelper;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\Application;
 use App\Models\AppParentRelation;
 use App\Models\ErrorLog;
@@ -133,12 +132,14 @@ class LeadsWidgetController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                LeadWidgetExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $collection = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'lead_widgets',
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Leads Data',
+                collectionData: $collection,
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

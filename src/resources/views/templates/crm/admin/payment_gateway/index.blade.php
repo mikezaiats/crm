@@ -140,29 +140,32 @@
                                                         href="{{ route('payment-gateways.show', $gateway->id) }}">{{ __('content.show') }}
                                                     </a>
 
-                                                    @can('delete-payment_gateway')
-                                                        <a class="dropdown-item confirmation_dialog"
-                                                            data-url="{{ route('payment-gateways.destroy', $gateway->id) }}"
-                                                            data-method="DELETE">
-                                                            {{ __('content.delete') }}
+                                                    @can('view-payment_gateway_exception')
+                                                        <a class="dropdown-item"
+                                                            href="{{ route('payment-gateway-exceptions.index', ['payment_gateway_id' => $gateway->id]) }}">
+                                                            {{ __('content.show_exceptions') }}
                                                         </a>
                                                     @endcan
 
-                                                    @can('view-payment_gateway_exception')
+                                                    @can('view-payment_gateway_withdrawal_limit')
                                                         <a class="dropdown-item"
-                                                            href="{{ route('payment-gateway-exceptions.index', ['payment_gateway_id' => $gateway->id]) }}"
-                                                            data-placement="top" data-title="tooltip"
-                                                            title="{{ __('content.show_exceptions') }}">
-                                                            {{ __('content.show_exceptions') }}
+                                                            href="{{ route('payment-gateway-withdrawal-limits.index', ['payment_gateway_id' => $gateway->id]) }}">
+                                                            {{ __('content.withdrawal_limits') }}
                                                         </a>
                                                     @endcan
 
                                                     @can('view-payment_gateway_config')
                                                         <a class="dropdown-item"
-                                                            href="{{ route('payment-gateway-config.index', ['payment_gateway_id' => $gateway->id]) }}"
-                                                            data-placement="top" data-title="tooltip"
-                                                            title="{{ __('content.show_config') }}">
+                                                            href="{{ route('payment-gateway-config.index', ['payment_gateway_id' => $gateway->id]) }}">
                                                             {{ __('content.show_config') }}
+                                                        </a>
+                                                    @endcan
+
+                                                    @can('delete-payment_gateway')
+                                                        <a class="dropdown-item confirmation_dialog"
+                                                            data-url="{{ route('payment-gateways.destroy', $gateway->id) }}"
+                                                            data-method="DELETE">
+                                                            {{ __('content.delete') }}
                                                         </a>
                                                     @endcan
                                                 </span>

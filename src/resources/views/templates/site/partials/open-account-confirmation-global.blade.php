@@ -1,14 +1,14 @@
 <div>
-    <input type="hidden" wire:model.lazy="provider_id" wire:key="item-provider_id">
-    <input type="hidden" wire:model.lazy="provider" wire:key="item-provider">
-    <input type="hidden" wire:model.lazy="access_token" wire:key="item-access_token">
-    <input type="hidden" wire:model.lazy="referral" wire:key="item-referral">
-    <input type="hidden" wire:model.lazy="referral_value" wire:key="item-referral_value">
+    <input type="hidden" wire:model.blur="provider_id" wire:key="item-provider_id">
+    <input type="hidden" wire:model.blur="provider" wire:key="item-provider">
+    <input type="hidden" wire:model.blur="access_token" wire:key="item-access_token">
+    <input type="hidden" wire:model.blur="referral" wire:key="item-referral">
+    <input type="hidden" wire:model.blur="referral_value" wire:key="item-referral_value">
 </div>
 
 <div class="mb-1">
     <div class="form-check">
-        <input value="1" type="checkbox" class="form-check-input @error('confirm1') is-invalid @enderror" wire:model.lazy="confirm1" wire:key="item-confirm1" id="confirm1">
+        <input value="1" type="checkbox" class="form-check-input @error('confirm1') is-invalid @enderror" wire:model.blur="confirm1" wire:key="item-confirm1" id="confirm1">
         <label class="form-check-label ms-1 text-sm" for="confirm1">
             {!! __('content.reg_confirm_global_1', ['company_name' => trans_config('company_name')]) !!}
 
@@ -46,7 +46,7 @@
 @if ($taxApplied)
     <div>
         <div class="form-check">
-            <input value="1" type="checkbox" class="form-check-input @error('confirm2') is-invalid @enderror" wire:model.lazy="confirm2" wire:key="item-confirm2" id="confirm2">
+            <input value="1" type="checkbox" class="form-check-input @error('confirm2') is-invalid @enderror" wire:model.blur="confirm2" wire:key="item-confirm2" id="confirm2">
             <label class="form-check-label ms-1 text-sm" for="confirm2">
                 {{ __('content.open_account_checkbox_4') }}
             </label>

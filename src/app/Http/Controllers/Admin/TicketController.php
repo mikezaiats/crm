@@ -11,9 +11,8 @@ use App\Models\TicketTag;
 use App\Models\TicketRate;
 use App\Models\Application;
 use Illuminate\Http\Request;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\TicketConversation;
-use App\Exports\TicketHistoryExport;
 use App\Http\Controllers\Controller;
 use App\Models\TicketConversationAttachment;
 use App\Repositories\Interfaces\TicketTagRepositoryInterface;
@@ -39,10 +38,8 @@ class TicketController extends Controller
 
         $tickets = Ticket::query();
 
-        $tickets->whereHas('user', function ($u) {
-            $u->whereHas('application', function ($a) {
-                $a->userApplications();
-            });
+        $tickets->whereHas('user.application', function ($a) {
+            $a->userApplications();
         });
 
         if ($request->has('number')) {
@@ -58,19 +55,15 @@ class TicketController extends Controller
 
         if ($request->has('country')) {
             $country = $request->get('country');
-            $tickets->whereHas('user', function ($u) use ($country) {
-                $u->whereHas('country', function ($c) use ($country) {
-                    $c->where('name', $country);
-                });
+            $tickets->whereHas('user.country', function ($c) use ($country) {
+                $c->where('name', $country);
             });
         }
 
         if ($request->has('first_reply_by')) {
             $first_reply_by_selected = $request->get('first_reply_by');
-            $tickets->whereHas('firstTicketConversation', function ($u) use ($first_reply_by_selected) {
-                $u->whereHas('user', function ($s) use ($first_reply_by_selected) {
-                    $s->name($first_reply_by_selected);
-                });
+            $tickets->whereHas('firstTicketConversation.user', function ($s) use ($first_reply_by_selected) {
+                $s->name($first_reply_by_selected);
             });
         }
 
@@ -109,37 +102,31 @@ class TicketController extends Controller
         if ($request->has('application_id')) {
             $application_id = $request->get('application_id');
 
-            $tickets->whereHas('user', function ($u) use ($application_id) {
-                $u->whereHas('application', function ($a) use ($application_id) {
-                    $a->identifierId($application_id);
-                });
+            $tickets->whereHas('user.application', function ($a) use ($application_id) {
+                $a->identifierId($application_id);
             });
         }
 
         if ($request->has('regulation_entity')) {
             $regulation_entity_selected = $request->get('regulation_entity');
-            $tickets->whereHas('user', function ($a) use ($regulation_entity_selected) {
-                $a->whereHas('application', function ($e) use ($regulation_entity_selected) {
-                    $e->whereHas('affiliateWebsite', function ($s) use ($regulation_entity_selected) {
-                        $s->whereHas('regulationEntity', function ($r) use ($regulation_entity_selected) {
-                            $r->where('id', $regulation_entity_selected);
-                        });
-                    });
-                });
+            $tickets->whereHas('user.application.affiliateWebsite.regulationEntity', function ($a) use ($regulation_entity_selected) {
+                $a->where('id', $regulation_entity_selected);
             });
         }
 
-        $tickets->latest('id')->with([
-            'user.application.appType',
-            'latestTicketConversation.user.application.appType',
-            'firstAgentTicketConversation.user.application.appType',
-            'ticketLogs',
-            'ticketRate',
-            'userTicketTags',
-            'user.country',
-            'closedBy.user',
-            'ticketConversations',
-        ])->withCount('ticketConversations')
+        $tickets->latest('id')
+            ->with([
+                'user.application.appType',
+                'latestTicketConversation.user.application.appType',
+                'firstAgentTicketConversation.user.application.appType',
+                'ticketLogs',
+                'ticketRate',
+                'userTicketTags',
+                'user.country',
+                'closedBy.user',
+                'ticketConversations',
+            ])
+            ->withCount('ticketConversations')
             ->withAggregate('subject', 'subject')
             ->withAggregate('role', 'display_name')
             ->withAggregate('ticketRate', 'rate');
@@ -304,11 +291,14 @@ class TicketController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                TicketHistoryExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'ticket_histories',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'User Tickets History'
             );
 

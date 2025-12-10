@@ -399,6 +399,7 @@ class TransactionService
         $ticketNumber = null;
 
         $lock = Cache::lock('deposit_w_handler' . $application->id, 15);
+
         if (!$lock->get()) {
             return [
                 'status' => 'failed',
@@ -436,7 +437,7 @@ class TransactionService
                 dispatch(new DepositWalletHandlerJob($transaction, $recMtAccount, $amount));
 
                 // Update transaction with MT account details because we changed the MT receiver
-                $transaction->rec_mt_account_id = ($mtWallet ? $mtWallet->id : ($appWallet ? $appWallet->id : null)) ?? null;
+                $transaction->rec_mt_account_id = ($mtWallet ? $mtWallet->id : null) ?? null;
                 $transaction->save();
 
                 return [

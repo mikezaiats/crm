@@ -17,8 +17,7 @@ return new class() extends Migration {
 
         $answers = AsicAnswer::query()
             ->orderBy('asic_question_id')
-            ->get()
-            ->groupBy('asic_question_id');
+            ->get()->groupBy('asic_question_id');
 
         foreach ($answers as $questionId => $group) {
             $sortOrder = 1;

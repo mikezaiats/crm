@@ -17,22 +17,28 @@ class ImportCampaignLeadsStatusMail extends Mailable
 
     public $errorMessage;
 
+    public $summary; // added for detailed summary
+
     public $lang;
 
     public $source;
 
-    public function __construct($user, $status, $errorMessage = null)
+    public $metadata;
+
+    /**
+     * @param  $status  ('success', 'failed', 'completed')
+     * @param  $errorMessage  string|null
+     * @param  $summary  array|null ['total' => int, 'success' => int, 'fails' => int, 'fail_details' => array]
+     */
+    public function __construct($user, $status, $errorMessage = null, $summary = null)
     {
         $this->user = $user;
-
         $this->status = $status;
-
         $this->errorMessage = $errorMessage;
+        $this->summary = $summary;
 
         $this->lang = $user->language->abbreviation ?? 'en';
-
         $this->source = source_host($user->application->getLeadSource());
-
         $this->metadata = [
             'source' => $this->source,
         ];
@@ -45,6 +51,7 @@ class ImportCampaignLeadsStatusMail extends Mailable
                 'user_name' => $this->user->getUserHolderName(),
                 'status' => $this->status,
                 'error_message' => $this->errorMessage,
+                'summary' => $this->summary,
             ])
             ->subject(__('emails.import_status_subject'));
     }

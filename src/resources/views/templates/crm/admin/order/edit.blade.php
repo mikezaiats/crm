@@ -3,7 +3,7 @@
 
     <div class="row">
         <div class="col-xl-3 col-lg-3 col-12 order-2 order-lg-1">
-            @if ($viewers)
+            @if (isset($viewers))
                 @include('templates.crm.partials.page-viewers', ['type' => class_basename($order)])
             @endif
 
@@ -933,17 +933,14 @@
                                                         @elseif($log::$statuses[$log->status] == 'rejected')
                                                     badge-outline-danger @endif">
                                                     {{ __('content.' . $log::$statuses[$log->status]) }}
+
+                                                    @if (!empty($log->comment))
+                                                        <i class="las la-question" data-title="tooltip" data-placement="top" title="{{ rip_tags($log->comment) }}"></i>
+                                                    @endif
                                                 </div>
                                             </td>
                                             <td>{{ $log->created_at }}</td>
                                         </tr>
-                                        @if (!empty($log->comment))
-                                            <tr>
-                                               <td colspan="5" class="wrap-spaces">{{ __('content.comment') }}:
-                                                    {{ $log->comment ?? '-' }} 
-                                                </td>
-                                            </tr>
-                                        @endif
                                     @endforeach
                                 @else
                                     <tr>

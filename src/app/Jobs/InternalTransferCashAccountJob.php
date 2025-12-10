@@ -182,11 +182,12 @@ class InternalTransferCashAccountJob implements ShouldQueue
             return;
         }
 
-        $this->transaction->comment = 'Fast forwarding execution';
         $this->transaction->rec_amount = $reCAmount;
         $this->transaction->rec_currency = $recCurrency->id;
         $this->transaction->status = Transaction::STATUS_APPROVED;
         $this->transaction->save();
+
+        $this->addComment('Execution is progressing automatically without manual intervention.');
 
         Log::channel('metatrader')->info("Transaction {$transaction->id}: Internal transfer cash account job completed");
     }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\WithdrawalLimitHelper;
+use App\Models\TemporaryFund;
 use App\Payments\DeusXPayCrypto;
 use stdClass;
 use Exception;
@@ -40,7 +42,7 @@ use Illuminate\Validation\Rule;
 use App\Models\AppPaymentGateway;
 use App\Models\SiteBankingDetail;
 use App\Payments\NewAgeCryptoPay;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\MtAgentRestriction;
 use Illuminate\Support\Facades\DB;
 use App\Helpers\ExchangeRateHelper;
@@ -51,10 +53,8 @@ use App\Models\MTSync\Real\MT4Trade;
 use App\Models\PaymentGatewayConfig;
 use Illuminate\Support\Facades\Http;
 use App\Models\CommissionTransaction;
-use App\Exports\UserTransactionExport;
 use App\Helpers\ArrayPaginationHelper;
 use App\Observers\TransactionObserver;
-use App\Exports\ChildTransactionExport;
 use Illuminate\Support\Facades\Session;
 use App\Jobs\HedgingAutomaticWithdrawJob;
 use App\Libraries\Manaf\AccountsTransfer;
@@ -68,6 +68,7 @@ use App\Mail\ChangeFinancialInformationNotifyCS;
 use App\Http\Requests\FinancialInformationRequest;
 use App\Events\PaymentGateway\UserPaymentGatewaySelected;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
+use Illuminate\Support\Number;
 
 class UserTransactionController extends Controller
 {
@@ -95,19 +96,21 @@ class UserTransactionController extends Controller
 
         $withdraw_options = Cellulant::$withdraw_options;
 
-        $referar = request('type');
-
         $payment_gateways = PaymentGateway::getTranslatedContent(PaymentGateway::getData(new PaymentGateway(), [
-            'where_json_contains' => [
+            'where_json_or_contains' => [
                 'countries' => ['all', $user_country_id],
+                'countries_withdraw' => ['all', $user_country_id], // to handle the payment methods that support withdraw only
             ],
             'where_arr' => ['financeable' => 1],
         ]), session('locale'));
 
         # app payment methods with temp app payment methods
-        $app_payment_gateways = $user->application->appPaymentGateway()->whereHas('paymentGateway', function ($p) {
+        $app_payment_gateways = $user->application->appPaymentGateway()
+        ->whereHas('paymentGateway', function ($p) {
             $p->whereNotIn('slug', PaymentGateway::$ignored_fe_list);
-        })->with(['paymentGateway'])->get();
+        })
+        ->with(['paymentGateway'])
+        ->get();
 
         $app_payment_gateways_temp = $user->application->appPaymentGatewayOrder()->get();
         $app_payment_gateways = $app_payment_gateways->merge($app_payment_gateways_temp);
@@ -122,8 +125,11 @@ class UserTransactionController extends Controller
         $app_payment_gateways = $app_payment_gateways->merge($app_payment_banks)->sortByDesc('created_at');
 
         foreach ($payment_gateways as $payment_gateway) {
-            $payment_gateway->payment_currencies = Currency::getTranslatedContent(Currency::query()->whereIn('id', json_decode($payment_gateway->currencies))->orderBy('code')->get(), session('locale'));
+            $req_currency = Currency::query()->whereIn('id', json_decode($payment_gateway->currencies))->orderBy('code')->get();
+            $payment_gateway->payment_currencies = Currency::getTranslatedContent($req_currency, session('locale'));
         }
+
+        $referar = request('type');
 
         return view('templates.crm.members.financial-information', compact(
             'payment_gateways',
@@ -314,9 +320,54 @@ class UserTransactionController extends Controller
         } elseif (in_array($payment_slug, PaymentGateway::$crypto_gateways)) {
             $validated_data['verified'] = false;
 
-            $payment_gateway_id = PaymentGateway::query()->where('slug', $payment_slug)->value('id');
-
             $new_info = AppPaymentGateway::query()->create($validated_data);
+        } elseif ($payment_slug === 'deus-x-pay') {
+            $user = auth()->user();
+            $coin = $validated_data['coin'] ?? null;
+
+            $paymentConfig = PaymentGatewayConfig::getPaymentGatewayConfig(
+                $payment_slug,
+                affiliateName: $user->application->getLeadSource()
+            );
+
+            if (empty($paymentConfig)) {
+                $request->session()->flash('fail', trans('content.payment_gateway_not_configured'));
+
+                return redirect()->back();
+            }
+
+            $deusXPay = resolve(DeusXPayCrypto::class, [
+                'paymentConfig' => $paymentConfig
+            ]);
+
+            $linkedWalletResponse = $deusXPay->createLinkedWallet([
+                'address' => $validated_data['account_number'],
+                'coin' => $coin,
+                'alias' => $user->application->appIdentifierId(),
+            ]);
+
+            if ($linkedWalletResponse->status !== 'success') {
+                if ($linkedWalletResponse->reason == 'invalid_address') {
+                    return redirect()->back()
+                        ->withErrors(['account_number' => trans('content.invalid_wallet_address')])
+                        ->withInput();
+                }
+
+                $errorMessage = $linkedWalletResponse->message ?: trans('content.something_went_wrong');
+
+                return redirect()->back()->with('fail', ucfirst($errorMessage));
+            }
+
+            $new_info = AppPaymentGateway::query()->create([
+                'application_id' => $validated_data['application_id'],
+                'payment_gateway_id' => $validated_data['payment_gateway_id'],
+                'account_number' => $validated_data['account_number'],
+                'verified' => false,
+                'extra_data' => [
+                    'coin' => $coin,
+                    'linked_wallet_id' => $linkedWalletResponse->linked_wallet_id,
+                ],
+            ]);
         } else {
             if ($request->hasFile('qr_code')) {
                 $file = $request->file('qr_code');
@@ -457,7 +508,8 @@ class UserTransactionController extends Controller
                 'application_id',
                 'slugname',
                 'payment_gateway_id',
-                'bank_name_select'
+                'bank_name_select',
+                'withdraw_option'
             ])
             ->toArray();
 
@@ -466,6 +518,30 @@ class UserTransactionController extends Controller
             if (!blank($oldData['extra_data'])) {
                 $oldData += $oldData['extra_data'];
             }
+        }
+
+        if (array_key_exists('country_id', $newData)) {
+            $country = Country::query()->find($newData['country_id']);
+            $newData['country'] = $country ? $country->name : null;
+            unset($newData['country_id']);
+        }
+
+        if (array_key_exists('country_id', $oldData)) {
+            $country = Country::query()->find($oldData['country_id']);
+            $oldData['country'] = $country ? $country->name : null;
+            unset($oldData['country_id']);
+        }
+
+        if (array_key_exists('currency_id', $newData)) {
+            $currency = Currency::query()->find($newData['currency_id']);
+            $newData['currency'] = $currency ? $currency->code : null;
+            unset($newData['currency_id']);
+        }
+
+        if (array_key_exists('currency_id', $oldData)) {
+            $currency = Currency::query()->find($oldData['currency_id']);
+            $oldData['currency'] = $currency ? $currency->code : null;
+            unset($oldData['currency_id']);
         }
 
         return view('templates.crm.members.edit-financial-request', compact(
@@ -514,11 +590,15 @@ class UserTransactionController extends Controller
                         ];
                     }
 
+                    if ($slugname === 'deus-x-pay' && isset($data['extra_data'])) {
+                        $extraData = $data['extra_data'];
+                    }
+
                     $isBank ? AppPaymentBank::query()->updateOrCreate(['id' => $old_id], $data)
                             : AppPaymentGateway::query()->updateOrCreate([
                                 'id' => $old_id
                             ], [
-                                'account_number' => $data['account_number'] ,
+                                'account_number' => $data['account_number'],
                                 'extra_data' => $extraData
                             ]);
                 } else {
@@ -732,12 +812,35 @@ class UserTransactionController extends Controller
             $app_payment_gateways = auth()->user()?->application->appPaymentGateway()->findOrFail($id);
         }
 
-        if ($app_payment_gateways) {
-            $app_payment_gateways->delete();
-            session()->flash('success', trans('content.deleted_successfully'));
-        } else {
+        if (!$app_payment_gateways) {
             session()->flash('fail', trans('content.something_went_wrong'));
+
+            return;
         }
+
+        // Deactivate linked wallet in Deus X Pay
+        $linkedWalletId = $app_payment_gateways->extra_data['linked_wallet_id'] ?? null;
+
+        if ($payment_type === 'deus-x-pay' && $linkedWalletId) {
+            $user = auth()->user();
+            $paymentConfig = PaymentGatewayConfig::getPaymentGatewayConfig(
+                $payment_type,
+                affiliateName: $user->application->getLeadSource()
+            );
+
+            if (!empty($paymentConfig)) {
+                $deusXPay = resolve(DeusXPayCrypto::class, [
+                    'paymentConfig' => $paymentConfig
+                ]);
+
+                $deusXPay->updateLinkedWallet($linkedWalletId, [
+                    'inactive' => true,
+                ]);
+            }
+        }
+
+        $app_payment_gateways->delete();
+        session()->flash('success', trans('content.deleted_successfully'));
     }
 
     public function depositFund(Request $request, $slug = '')
@@ -770,31 +873,9 @@ class UserTransactionController extends Controller
         $payment_gateways = PaymentGateway::getTranslatedContent(PaymentGateway::getData(new PaymentGateway(), $where_statement), session('locale'));
 
         if (empty($slug)) {
-            $deposit_fees = $fees_array = [];
-            $has_crypto_pg = false;
-
-            foreach ($payment_gateways as $method) {
-                $paymentGatewayException = null;
-
-                if (in_array($method->slug, PaymentGateway::$crypto_gateways)) {
-                    $has_crypto_pg = true;
-                }
-
-                $paymentGatewayException = $method->getPaymentGatewayException($user);
-                if ($paymentGatewayException) {
-                    $method->deposit_fees = $paymentGatewayException['deposit_fees'] ?? $method->deposit_fees;
-                    $method->min_deposit = $paymentGatewayException['min_deposit'] ?? $method->min_deposit;
-                    $method->max_deposit = $paymentGatewayException['max_deposit'] ?? $method->max_deposit;
-                }
-
-                $method->deposit_fees *= 100;
-            }
-
             return view('templates.crm.members.deposit-fund', compact(
                 'payment_gateways',
-                'fees_array',
                 'user',
-                'has_crypto_pg',
                 'slug'
             ));
         } else {
@@ -1165,7 +1246,6 @@ class UserTransactionController extends Controller
         $currencies = $withdraw_methods = $mt_real_accounts = [];
 
         $min_withdrawal = $max_withdrawal = 0;
-        $has_crypto_pg = false;
         $disable_submit = false;
 
         $user_country_id = $user->country_id;
@@ -1191,25 +1271,6 @@ class UserTransactionController extends Controller
             $mt_real_accounts = MtAccount::getUserTransactionalAccounts($user);
         }
 
-        foreach ($payment_gateways as $method) {
-            $curr_list = json_decode($method->currencies ?? []);
-
-            $paymentGatewayException = null;
-
-            if (in_array($method->slug, PaymentGateway::$crypto_gateways)) {
-                $has_crypto_pg = true;
-            }
-
-            $paymentGatewayException = $method->getPaymentGatewayException($user);
-            if ($paymentGatewayException) {
-                $method->withdrawal_fees = $paymentGatewayException['withdrawal_fees'] ?? $method->withdrawal_fees;
-                $method->min_withdrawal = $paymentGatewayException['min_withdrawal'] ?? $method->min_withdrawal;
-                $method->max_withdrawal = $paymentGatewayException['max_withdrawal'] ?? $method->max_withdrawal;
-            }
-
-            $method->withdrawal_fees *= 100;
-        }
-
         if (empty($slug)) {
             return view('templates.crm.members.withdraw-fund', compact(
                 'payment_gateways',
@@ -1218,7 +1279,6 @@ class UserTransactionController extends Controller
                 'currencies',
                 'min_withdrawal',
                 'max_withdrawal',
-                'has_crypto_pg',
                 'slug',
                 'mt_real_accounts'
             ));
@@ -1230,6 +1290,25 @@ class UserTransactionController extends Controller
             $payment_gateway = PaymentGateway::getTranslatedContent(PaymentGateway::getData(new PaymentGateway(), $where_statement), session('locale'))->first();
 
             abort_if(!$payment_gateway, 403);
+
+            // payment method limits
+            $limits_array = [];
+            $withdrawLimits = WithdrawalLimitHelper::getUserWithdrawalLimits($payment_gateway->id, $user->id);
+            foreach ($withdrawLimits as $limit) {
+                $limit_data = $limit->limit_type == 'amount'
+                    ? Number::currency($limit->limit_value)
+                    : trans_choice('content.count_number', (int) $limit->limit_value, ['number' => $limit->limit_value]);
+                $limits_array[] = $limit_data . ' ' . $limit->limit_interval;
+            }
+            $payment_gateway->withdrawal_limits = implode(', ', $limits_array) ?? null;
+
+            $paymentGatewayException = $payment_gateway->getPaymentGatewayException($user);
+            if ($paymentGatewayException) {
+                $payment_gateway->withdrawal_fees = $paymentGatewayException['withdrawal_fees'] ?? $payment_gateway->withdrawal_fees;
+                $payment_gateway->min_withdrawal = $paymentGatewayException['min_withdrawal'] ?? $payment_gateway->min_withdrawal;
+                $payment_gateway->max_withdrawal = $paymentGatewayException['max_withdrawal'] ?? $payment_gateway->max_withdrawal;
+            }
+            $payment_gateway->withdrawal_fees *= 100;
 
             // check if has wallet or deposit to mt accounts
             if ($user->cannot('access-app-wallet')) {
@@ -1250,6 +1329,8 @@ class UserTransactionController extends Controller
                 'where_json_contains' => ['countries' => ['all', $user_country_id]],
             ]), session('locale'))->pluck('file', 'name')->first();
 
+            $has_amount_in_currency = in_array($slug, PaymentGateway::$has_amount_in_currency);
+
             if (in_array($slug, PaymentGateway::$exists_in_app_banks)) {
                 $app_payment_banks = $user->application->appPaymentBank()->where('payment_gateway_id', $payment_gateway->id)->get();
 
@@ -1266,13 +1347,14 @@ class UserTransactionController extends Controller
                     'transaction_policy',
                     'payment_gateways',
                     'slug',
-                    'mt_real_accounts'
+                    'mt_real_accounts',
+                    'has_amount_in_currency',
                 ));
             } else {
                 $app_payment_gateways = $user->application->appPaymentGateway()->where('payment_gateway_id', $payment_gateway->id)->get();
 
                 $readonly = '';
-                if ($slug !== 'cheque' && count($app_payment_gateways) == 0) {
+                if (!in_array($slug, ['cheque', 'link-transfer-kuwait', 'wmd-kuwait']) && count($app_payment_gateways) == 0) {
                     $readonly = 'disabled';
                 }
 
@@ -1281,8 +1363,7 @@ class UserTransactionController extends Controller
 
                     try {
                         $gateToPay = new GateToPay();
-                        if (
-                            empty($paymentConfig)
+                        if (empty($paymentConfig)
                             || !array_key_exists('BASE_URL', $paymentConfig)
                             || !array_key_exists('APP_ID', $paymentConfig)
                         ) {
@@ -1327,7 +1408,8 @@ class UserTransactionController extends Controller
                         'transaction_policy',
                         'cards',
                         'slug',
-                        'mt_real_accounts'
+                        'mt_real_accounts',
+                        'has_amount_in_currency',
                     ));
                 } elseif ($slug == 'm-pesapay') {
                     return view('templates.crm.members.withdraw-mpesa-pay', compact(
@@ -1338,7 +1420,8 @@ class UserTransactionController extends Controller
                         'transaction_policy',
                         'payment_gateways',
                         'slug',
-                        'mt_real_accounts'
+                        'mt_real_accounts',
+                        'has_amount_in_currency',
                     ));
                 }
 
@@ -1369,7 +1452,8 @@ class UserTransactionController extends Controller
                         'app_payment_gateways',
                         'payment_gateways',
                         'slug',
-                        'mt_real_accounts'
+                        'mt_real_accounts',
+                        'has_amount_in_currency',
                     ));
                 }
 
@@ -1382,12 +1466,37 @@ class UserTransactionController extends Controller
                     return view('templates.crm.members.withdraw-exchanger', compact(
                         'payment_gateway',
                         'exchangers',
-                        'mt_real_accounts'
+                        'mt_real_accounts',
+                        'has_amount_in_currency',
                     ));
                 }
 
-                if ($slug == 'ipay' && $user->cannot('auth-ipay-withdraw-limit')) {
-                    $disable_submit = true;
+                if ($slug == 'wmd-kuwait') {
+                    return view('templates.crm.members.withdraw-wmd-kuwait', compact(
+                        'readonly',
+                        'transaction_policy',
+                        'payment_gateway',
+                        'user',
+                        'slug',
+                        'currencies',
+                        'payment_gateways',
+                        'mt_real_accounts',
+                        'has_amount_in_currency',
+                    ));
+                }
+
+                if ($slug == 'link-transfer-kuwait') {
+                    return view('templates.crm.members.withdraw-link-transfer-kuwait', compact(
+                        'readonly',
+                        'transaction_policy',
+                        'payment_gateway',
+                        'user',
+                        'slug',
+                        'currencies',
+                        'payment_gateways',
+                        'mt_real_accounts',
+                        'has_amount_in_currency',
+                    ));
                 }
 
                 return view('templates.crm.members.withdraw-payment-gateways', compact(
@@ -1399,7 +1508,8 @@ class UserTransactionController extends Controller
                     'payment_gateways',
                     'slug',
                     'mt_real_accounts',
-                    'disable_submit'
+                    'disable_submit',
+                    'has_amount_in_currency',
                 ));
             }
         }
@@ -1479,6 +1589,17 @@ class UserTransactionController extends Controller
 
         $req_currency_id = $validated['currency'];
         $req_amount = floatval($validated['amount']);
+
+        $limitCheckResult = $this->checkWithdrawalLimitAndLog(
+            $user,
+            $paymentGateway->id,
+            $req_amount,
+            $req_currency_id
+        );
+
+        if ($limitCheckResult !== null) {
+            return $limitCheckResult;
+        }
 
         $sender_mt_account_id = null;
 
@@ -1684,10 +1805,21 @@ class UserTransactionController extends Controller
 
         $this->validate(request(), $rules);
 
-        $paymentConfig = PaymentGatewayConfig::getPaymentGatewayConfig($slug, affiliateName: $user->application->getLeadSource());
-
         $req_currency_id = $request->get('currency');
         $req_amount = $request->get('amount');
+
+        $limitCheckResult = $this->checkWithdrawalLimitAndLog(
+            $user,
+            $payment_gateway->id,
+            $req_amount,
+            $req_currency_id
+        );
+
+        if ($limitCheckResult !== null) {
+            return $limitCheckResult;
+        }
+
+        $paymentConfig = PaymentGatewayConfig::getPaymentGatewayConfig($slug, affiliateName: $user->application->getLeadSource());
         $sender_mt_account_id = null;
 
         if (empty($paymentConfig)
@@ -1940,6 +2072,17 @@ class UserTransactionController extends Controller
         $req_currency_id = $request->get('currency');
         $req_amount = $request->get('amount');
 
+        $limitCheckResult = $this->checkWithdrawalLimitAndLog(
+            $user,
+            $payment_gateway->id,
+            $req_amount,
+            $req_currency_id
+        );
+
+        if ($limitCheckResult !== null) {
+            return $limitCheckResult;
+        }
+
         if (!$paymentConfig
             || !array_key_exists('CLIENT_CODE_B2C', $paymentConfig)
             || !array_key_exists('CLIENT_KEY_B2C', $paymentConfig)
@@ -2085,11 +2228,14 @@ class UserTransactionController extends Controller
 
         // get payment method id
         $account_id = $request->get('account_id');
+
         if ($account_id) {
             $app_payment_gateway = AppPaymentGateway::query()->where([
                 'id' => $account_id,
                 'application_id' => $user->application_id,
-            ])->with(['paymentGateway'])->first();
+            ])
+            ->with(['paymentGateway'])
+            ->first();
 
             if ($app_payment_gateway && $app_payment_gateway->paymentGateway) {
                 $payment_gateway = $app_payment_gateway->paymentGateway;
@@ -2099,11 +2245,6 @@ class UserTransactionController extends Controller
                 $min_withdrawal_condition = $withdrawal['min_withdrawal'] ? '|min:' . $withdrawal['min_withdrawal'] : '|min:1';
                 $max_withdrawal_condition = $withdrawal['max_withdrawal'] ? '|max:' . $withdrawal['max_withdrawal'] : '';
             }
-        }
-
-        // prevent user from making more thant 3 withdrawals using ipay within 24 hours
-        if ($payment_gateway?->slug == 'ipay' && $user->cannot('auth-ipay-withdraw-limit')) {
-            abort(403);
         }
 
         $user_payment_account_ids = $user->application->appPaymentGateway()->pluck('id')->toArray();
@@ -2142,6 +2283,7 @@ class UserTransactionController extends Controller
         if (!empty($min_withdrawal_condition)) {
             $rules['amount'] .= $min_withdrawal_condition;
         }
+
         if (!empty($max_withdrawal_condition)) {
             $rules['amount'] .= $max_withdrawal_condition;
         }
@@ -2151,6 +2293,18 @@ class UserTransactionController extends Controller
         if ($payment_gateway) {
             $req_currency_id = $request->get('currency');
             $req_amount = floatval($request->amount);
+
+            $limitCheckResult = $this->checkWithdrawalLimitAndLog(
+                $user,
+                $payment_gateway_id,
+                $req_amount,
+                $req_currency_id,
+                $account_id
+            );
+
+            if ($limitCheckResult !== null) {
+                return $limitCheckResult;
+            }
 
             $app_payment_gateway = $user->application->appPaymentGateway->where('id', $account_id)->first();
             // get the account balance
@@ -2178,6 +2332,7 @@ class UserTransactionController extends Controller
                     'from_currency' => $to_currency_code,
                     'to_currency' => $from_currency_code,
                 ]);
+
                 if ($net_amount_ex['status'] != 'success') {
                     $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
 
@@ -2214,6 +2369,7 @@ class UserTransactionController extends Controller
                     'from_currency' => $from_currency_code,
                     'to_currency' => $to_currency_code,
                 ]);
+
                 if ($withdraw_balance['status'] != 'success') {
                     $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
 
@@ -2229,8 +2385,10 @@ class UserTransactionController extends Controller
                 // withdraw from mt account
                 $tx_comment = 'To ' . $payment_gateway->name;
                 $transfer_amount = TransactionService::mtWithdraw($sender_mt_account_id, $rec_amount_net, $tx_comment);
+
                 if ($transfer_amount && $transfer_amount['status'] != 'success') {
-                    $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
+                    $message = $transfer_amount['message'] ?? trans('content.cant_process_your_transaction');
+                    $request->session()->flash('fail', $message);
 
                     return redirect()->back();
                 }
@@ -2371,6 +2529,20 @@ class UserTransactionController extends Controller
         $req_currency_id = $request->get('currency');
         $req_amount = floatval($request->amount);
         $account_id = $request->get('account_id');
+
+        if (isset($payment_gateway_id)) {
+            $limitCheckResult = $this->checkWithdrawalLimitAndLog(
+                $user,
+                $payment_gateway_id,
+                $req_amount,
+                $req_currency_id,
+                $account_id
+            );
+
+            if ($limitCheckResult !== null) {
+                return $limitCheckResult;
+            }
+        }
 
         $app_payment_bank = $user->application->appPaymentBank->where('id', $account_id)->first();
 
@@ -2519,6 +2691,442 @@ class UserTransactionController extends Controller
         return redirect(route('success-withdraw', $payment_gateway->slug));
     }
 
+    public function storeWmdKuwaitWithdraw(Request $request)
+    {
+        $user = $this->user;
+
+        $authorization = $this->checkWithAuthorization($user);
+        $payment_gateway = PaymentGateway::query()->where('slug', 'wmd-kuwait')->first();
+
+        if (!$payment_gateway) {
+            $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
+
+            return redirect()->back();
+        }
+
+        if ($authorization !== true) {
+            return $authorization;
+        }
+
+        $sender_mt_account_id = null;
+        $type = $request->get('type');
+
+        $rules = [
+            'type' => ['required', Rule::in(['wmd', 'full_name'])],
+            'amount' => 'required|numeric',
+            'wmd_number' => ['nullable','string', Rule::requiredIf(function () use ($type) {
+                return $type == 'wmd';
+            })],
+            'recipient_full_name' => ['nullable','string', Rule::requiredIf(function () use ($type) {
+                return $type == 'full_name';
+            })],
+            'currency' => 'required|numeric|exists:currencies,id,deleted_at,NULL',
+            'confirmation' => 'required|accepted',
+            'deposit_confirmation' => [
+                'nullable',
+                'boolean',
+                Rule::requiredIf(function () use ($user) {
+                    return $user->cannot('access-asic-domain');
+                }),
+            ],
+        ];
+
+        if ($request->has('mt_account')) {
+            $rules['mt_account'] = ['required'];
+
+            $accounts = MtAccount::getUserTransactionalAccounts($user);
+
+            if ($request->mt_account == 'wallet') {
+                unset($rules['mt_account']);
+
+                return;
+            }
+
+            $rules['mt_account'] = array_merge($rules['mt_account'], [
+                Rule::exists('mt_accounts', 'id')->whereNull('deleted_at'),
+                Rule::in(array_keys($accounts))
+            ]);
+        }
+
+        $withdrawal = $payment_gateway->getPaymentGatewayException($user);
+        $min_withdrawal_condition = $withdrawal['min_withdrawal'] ? '|min:' . $withdrawal['min_withdrawal'] : '|min:1';
+        $max_withdrawal_condition = $withdrawal['max_withdrawal'] ? '|max:' . $withdrawal['max_withdrawal'] : '';
+
+        if (!empty($min_withdrawal_condition)) {
+            $rules['amount'] .= $min_withdrawal_condition;
+        }
+
+        if (!empty($max_withdrawal_condition)) {
+            $rules['amount'] .= $max_withdrawal_condition;
+        }
+
+        $this->validate(request(), $rules);
+
+        $req_currency_id = $request->get('currency');
+        $req_amount = floatval($request->amount);
+
+        $limitCheckResult = $this->checkWithdrawalLimitAndLog(
+            $user,
+            $payment_gateway->id,
+            $req_amount,
+            $req_currency_id
+        );
+
+        if ($limitCheckResult !== null) {
+            return $limitCheckResult;
+        }
+
+        // get the account balance
+        if (!$user->can('access-app-wallet')) {
+            // no app wallet, withdraw from mt wallet or trading account
+            $wallet = $user->application->appMtWallet;
+            if ($wallet) {
+                $sender_mt_account = $user->application->appMtWallet()->with(['mtGroup.currency:id,code'])->first();
+            } else {
+                $sender_mt_account = MtAccount::query()
+                ->where('id', $request->mt_account)
+                ->where('application_id', $user->application_id)
+                ->with(['mtGroup.currency:id,code'])
+                ->first();
+            }
+
+            $to_currency_code = $sender_mt_account->mtGroup->currency->code;
+            $sender_mt_account_id = $sender_mt_account->id;
+
+            $from_currency_code = Currency::query()->where('id', $req_currency_id)->value('code');
+
+            // get the free margin
+            $net_amount_ex = ExchangeRateHelper::getExchangeRate([
+                'transfer_amount' => MtAccount::getMtAvailableMargin($sender_mt_account_id),
+                'from_currency' => $to_currency_code,
+                'to_currency' => $from_currency_code,
+            ]);
+
+            if ($net_amount_ex['status'] != 'success') {
+                $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
+
+                return redirect()->back();
+            }
+
+            $account_balance = $net_amount_ex['data']['net_amount'];
+        } else {
+            $app_wallet = $this->user->application->mainAppWallet;
+            $account_balance = $app_wallet->balance;
+        }
+
+        $account_balance = $this->getTotalBalance($this->user->application, $account_balance);
+        if ($account_balance < $req_amount) {
+            return redirect()->back()->withErrors(['amount' => trans('content.no_enough_amount')])->withInput();
+        }
+
+        $withdrawal_fees = PaymentGateway::getPaymentWithdrawalFees($payment_gateway->id, $user);
+        $total_fees = $req_amount * $withdrawal_fees;
+
+        $ticket_no = null;
+
+        if (!$user->can('access-app-wallet')) {
+            $withdraw_balance = ExchangeRateHelper::getExchangeRate([
+                'transfer_amount' => $req_amount,
+                'from_currency' => $from_currency_code,
+                'to_currency' => $to_currency_code,
+            ]);
+
+            if ($withdraw_balance['status'] != 'success') {
+                $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
+
+                return redirect()->back();
+            }
+
+            $rec_amount_net = $withdraw_balance['data']['net_amount'];
+            $rec_currency_id = $sender_mt_account->mtGroup->currency_id;
+            $exchange_rate = $withdraw_balance['data']['exchange_rate'];
+
+            $rec_amount = $rec_amount_net - ($rec_amount_net * $withdrawal_fees);
+
+            // withdraw from mt account
+            $tx_comment = 'To ' . $payment_gateway->name;
+            $transfer_amount = TransactionService::mtWithdraw($sender_mt_account_id, $rec_amount_net, $tx_comment);
+
+            if ($transfer_amount && $transfer_amount['status'] != 'success') {
+                $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
+
+                return redirect()->back();
+            }
+
+            if (array_key_exists('ticket', $transfer_amount)) {
+                $ticket_no = $transfer_amount['ticket'];
+            }
+        } else {
+            $rec_amount = $req_amount;
+            $rec_currency_id = $app_wallet->currency->id;
+            $exchange_rate = 1;
+
+            $rec_amount = $rec_amount - ($rec_amount * $withdrawal_fees);
+
+            // Transfer from Wallet to MT
+            TransactionService::walletWithdraw($app_wallet, $req_amount);
+        }
+
+        // get role to assign and create a transaction
+        $transaction_type = TransactionType::query()->where('key', 'withdrawal')->first();
+
+        $assignedRole = Role::assigneeBasedWorkflow(
+            category: 'transaction',
+            type: $transaction_type->name,
+            affiliate_website_id: $user->application->affiliate_website_id,
+        );
+
+        $transactionData = [
+            'application_id' => $user->application_id,
+            'account_manager_id' => $user->application?->getAccountManager()?->id,
+            'user_id' => $user->id,
+            'executed_by' => $user->id,
+            'transaction_type_id' => $transaction_type->id,
+            'site_bank_id' => $request->get('site_bank_id') ?? null,
+            'source' => $payment_gateway->id,
+            'status' => Transaction::STATUS_PENDING,
+            'ip_address' => ip_address(),
+            'req_amount' => $req_amount,
+            'req_currency' => $req_currency_id,
+            'rec_amount' => $rec_amount,
+            'rec_currency' => $rec_currency_id,
+            'exchange_rate' => $exchange_rate,
+            'role_id' => $assignedRole->id,
+            'sender_mt_account_id' => $sender_mt_account_id ?? null,
+            'fee' => $total_fees,
+            'extra_details' => [
+                'wmd_number' => request()->wmd_number,
+                'recipient_full_name' => request()->recipient_full_name,
+            ],
+            'comment' => $ticket_no ? "MetaTrader Ticket No: {$ticket_no}" : null,
+        ];
+
+        $transaction = Transaction::query()->create($transactionData);
+
+        dispatch(new HedgingAutomaticWithdrawJob($request->all(), $transaction));
+
+        try {
+            MailHelper::sendTransactionNotification($transaction);
+        } catch (Exception $e) {
+        }
+
+        return redirect(route('success-withdraw', $payment_gateway->slug));
+    }
+
+    public function storeLinkTransferKuwaitWithdraw(Request $request)
+    {
+        $user = $this->user;
+
+        $authorization = $this->checkWithAuthorization($user);
+        $payment_gateway = PaymentGateway::query()->where('slug', 'link-transfer-kuwait')->first();
+
+        if (!$payment_gateway) {
+            $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
+
+            return redirect()->back();
+        }
+
+        if ($authorization !== true) {
+            return $authorization;
+        }
+
+        $sender_mt_account_id = null;
+
+        $rules = [
+            'amount' => 'required|numeric',
+            'personal_payment_link' => ['required' , 'string' , 'url'],
+            'currency' => 'required|numeric|exists:currencies,id,deleted_at,NULL',
+            'confirmation' => 'required|accepted',
+            'deposit_confirmation' => [
+                'nullable',
+                'boolean',
+                Rule::requiredIf(function () use ($user) {
+                    return $user->cannot('access-asic-domain');
+                }),
+            ],
+        ];
+
+        if ($request->has('mt_account')) {
+            $rules['mt_account'] = ['required'];
+
+            $accounts = MtAccount::getUserTransactionalAccounts($user);
+
+            if ($request->mt_account == 'wallet') {
+                unset($rules['mt_account']);
+
+                return;
+            }
+
+            $rules['mt_account'] = array_merge($rules['mt_account'], [
+                Rule::exists('mt_accounts', 'id')->whereNull('deleted_at'),
+                Rule::in(array_keys($accounts))
+            ]);
+        }
+
+        $withdrawal = $payment_gateway->getPaymentGatewayException($user);
+        $min_withdrawal_condition = $withdrawal['min_withdrawal'] ? '|min:' . $withdrawal['min_withdrawal'] : '|min:1';
+        $max_withdrawal_condition = $withdrawal['max_withdrawal'] ? '|max:' . $withdrawal['max_withdrawal'] : '';
+
+        if (!empty($min_withdrawal_condition)) {
+            $rules['amount'] .= $min_withdrawal_condition;
+        }
+
+        if (!empty($max_withdrawal_condition)) {
+            $rules['amount'] .= $max_withdrawal_condition;
+        }
+
+        $this->validate(request(), $rules);
+
+        $req_currency_id = $request->get('currency');
+        $req_amount = floatval($request->amount);
+
+        $limitCheckResult = $this->checkWithdrawalLimitAndLog(
+            $user,
+            $payment_gateway->id,
+            $req_amount,
+            $req_currency_id
+        );
+
+        if ($limitCheckResult !== null) {
+            return $limitCheckResult;
+        }
+
+        // get the account balance
+        if (!$user->can('access-app-wallet')) {
+            // no app wallet, withdraw from mt wallet or trading account
+            $wallet = $user->application->appMtWallet;
+            if ($wallet) {
+                $sender_mt_account = $user->application->appMtWallet()->with(['mtGroup.currency:id,code'])->first();
+            } else {
+                $sender_mt_account = MtAccount::query()
+                    ->where('id', $request->mt_account)
+                    ->where('application_id', $user->application_id)
+                    ->with(['mtGroup.currency:id,code'])
+                    ->first();
+            }
+
+            $to_currency_code = $sender_mt_account->mtGroup->currency->code;
+            $sender_mt_account_id = $sender_mt_account->id;
+
+            $from_currency_code = Currency::query()->where('id', $req_currency_id)->value('code');
+
+            // get the free margin
+            $net_amount_ex = ExchangeRateHelper::getExchangeRate([
+                'transfer_amount' => MtAccount::getMtAvailableMargin($sender_mt_account_id),
+                'from_currency' => $to_currency_code,
+                'to_currency' => $from_currency_code,
+            ]);
+
+            if ($net_amount_ex['status'] != 'success') {
+                $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
+
+                return redirect()->back();
+            }
+
+            $account_balance = $net_amount_ex['data']['net_amount'];
+        } else {
+            $app_wallet = $this->user->application->mainAppWallet;
+            $account_balance = $app_wallet->balance;
+        }
+
+        $account_balance = $this->getTotalBalance($this->user->application, $account_balance);
+        if ($account_balance < $req_amount) {
+            return redirect()->back()->withErrors(['amount' => trans('content.no_enough_amount')])->withInput();
+        }
+
+        $withdrawal_fees = PaymentGateway::getPaymentWithdrawalFees($payment_gateway->id, $user);
+        $total_fees = $req_amount * $withdrawal_fees;
+
+        $ticket_no = null;
+
+        if (!$user->can('access-app-wallet')) {
+            $withdraw_balance = ExchangeRateHelper::getExchangeRate([
+                'transfer_amount' => $req_amount,
+                'from_currency' => $from_currency_code,
+                'to_currency' => $to_currency_code,
+            ]);
+
+            if ($withdraw_balance['status'] != 'success') {
+                $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
+
+                return redirect()->back();
+            }
+
+            $rec_amount_net = $withdraw_balance['data']['net_amount'];
+            $rec_currency_id = $sender_mt_account->mtGroup->currency_id;
+            $exchange_rate = $withdraw_balance['data']['exchange_rate'];
+
+            $rec_amount = $rec_amount_net - ($rec_amount_net * $withdrawal_fees);
+
+            // withdraw from mt account
+            $tx_comment = 'To ' . $payment_gateway->name;
+            $transfer_amount = TransactionService::mtWithdraw($sender_mt_account_id, $rec_amount_net, $tx_comment);
+
+            if ($transfer_amount && $transfer_amount['status'] != 'success') {
+                $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
+
+                return redirect()->back();
+            }
+
+            if (array_key_exists('ticket', $transfer_amount)) {
+                $ticket_no = $transfer_amount['ticket'];
+            }
+        } else {
+            $rec_amount = $req_amount;
+            $rec_currency_id = $app_wallet->currency->id;
+            $exchange_rate = 1;
+
+            $rec_amount = $rec_amount - ($rec_amount * $withdrawal_fees);
+
+            // Transfer from Wallet to MT
+            TransactionService::walletWithdraw($app_wallet, $req_amount);
+        }
+
+        // get role to assign and create a transaction
+        $transaction_type = TransactionType::query()->where('key', 'withdrawal')->first();
+
+        $assignedRole = Role::assigneeBasedWorkflow(
+            category: 'transaction',
+            type: $transaction_type->name,
+            affiliate_website_id: $user->application->affiliate_website_id,
+        );
+
+        $transactionData = [
+            'application_id' => $user->application_id,
+            'account_manager_id' => $user->application?->getAccountManager()?->id,
+            'user_id' => $user->id,
+            'executed_by' => $user->id,
+            'transaction_type_id' => $transaction_type->id,
+            'site_bank_id' => $request->get('site_bank_id') ?? null,
+            'source' => $payment_gateway->id,
+            'status' => Transaction::STATUS_PENDING,
+            'ip_address' => ip_address(),
+            'req_amount' => $req_amount,
+            'req_currency' => $req_currency_id,
+            'rec_amount' => $rec_amount,
+            'rec_currency' => $rec_currency_id,
+            'exchange_rate' => $exchange_rate,
+            'role_id' => $assignedRole->id,
+            'sender_mt_account_id' => $sender_mt_account_id ?? null,
+            'fee' => $total_fees,
+            'extra_details' => [
+                'personal_payment_link' => request()->personal_payment_link,
+            ],
+            'comment' => $ticket_no ? "MetaTrader Ticket No: {$ticket_no}" : null,
+        ];
+
+        $transaction = Transaction::query()->create($transactionData);
+
+        dispatch(new HedgingAutomaticWithdrawJob($request->all(), $transaction));
+
+        try {
+            MailHelper::sendTransactionNotification($transaction);
+        } catch (Exception $e) {
+        }
+
+        return redirect(route('success-withdraw', $payment_gateway->slug));
+    }
+
     public function storeZainCashIraqWithdraw(Request $request)
     {
         $user = $this->user;
@@ -2600,6 +3208,17 @@ class UserTransactionController extends Controller
         $req_currency = Currency::query()->where('code', 'USD')->first();
         $req_currency_id = $req_currency->id;
         $req_amount = $request->get('amount');
+
+        $limitCheckResult = $this->checkWithdrawalLimitAndLog(
+            $user,
+            $payment_gateway->id,
+            $req_amount,
+            $req_currency_id
+        );
+
+        if ($limitCheckResult !== null) {
+            return $limitCheckResult;
+        }
 
         // get the account balance
         if (!$user->can('access-app-wallet')) {
@@ -2868,12 +3487,14 @@ class UserTransactionController extends Controller
             $rules['user_app_id'] .= '|required|integer|in:' . implode(',', (array) $receiver_app_ids);
         }
 
-        $fromMtAccount = MtAccount::query()->where('id', $transfer_from)->with([
+        $fromMtAccount = MtAccount::query()
+        ->where('id', $transfer_from)
+        ->with([
             'mtGroup.tradingPlatform',
         ])->first();
 
         if ($transfer_from != 'wallet') {
-            $account_details = MTRealAccount::getAccountDetails($fromMtAccount);
+            $account_details = MTRealAccount::getAccountInformation($fromMtAccount);
             if ($account_details) {
                 $max_amount = 0;
 
@@ -2972,6 +3593,7 @@ class UserTransactionController extends Controller
                             'from_currency' => $senderWalletCurrency,
                             'to_currency' => $receiverWalletCurrency,
                         ]);
+
                         if ($exchange_details['status'] == 'success') {
                             $net_amount = $exchange_details['data']['net_amount'];
                             $exchangeRate = $exchange_details['data']['exchange_rate'];
@@ -3417,8 +4039,8 @@ class UserTransactionController extends Controller
                 $transfer_currency = $wallet_details['currency'];
             }
         } else {
-            $account_currency = MtAccount::query()->where('id', $transfer_from)->pluck('mt_group_id')->first();
-            $account_currency = MtGroup::query()->where('id', $account_currency)->pluck('currency_id')->first();
+            $account_currency = MtAccount::query()->where('id', $transfer_from)->value('mt_group_id');
+            $account_currency = MtGroup::query()->where('id', $account_currency)->value('currency_id');
             $transfer_currency = Currency::query()->where('id', $account_currency)->value('code');
         }
 
@@ -3487,7 +4109,7 @@ class UserTransactionController extends Controller
         $total_withdrawals = $total_deposits = 0;
         $total_out = $total_in = $pending_withdrawals = $total_commissions = 0;
         $transactions_summary = $transfer_summary = $commissions_summary = new Collection();
-        $expected_balance = $comments = $total_affacted_txs = null;
+        $expected_balance = $comments = $total_affected_txs = null;
         $has_origin_amount = $has_wallet_balance_after_transaction = false;
 
         $application = Application::query()->with([
@@ -3844,7 +4466,7 @@ class UserTransactionController extends Controller
         })->where('status', Transaction::STATUS_APPROVED)->sum('rec_amount');
 
         // calculate expected balance
-        $total_affacted_txs = Transaction::query()
+        $total_affected_txs = Transaction::query()
            ->selectRaw('
                 sum(case when transaction_type_id IN (' . implode(',', (array) $negative_tx_types) . ') then req_amount else 0 end) as total_withdrawals,
                 sum(case when transaction_type_id IN (' . implode(',', (array) $positive_tx_types) . ') then rec_amount else 0 end) as total_deposits
@@ -3854,9 +4476,9 @@ class UserTransactionController extends Controller
            ->where('status', Transaction::STATUS_APPROVED)
            ->first();
 
-        if ($total_affacted_txs) {
-            $total_out = (float) $total_affacted_txs->total_withdrawals;
-            $total_in = (float) $total_affacted_txs->total_deposits;
+        if ($total_affected_txs) {
+            $total_out = (float) $total_affected_txs->total_withdrawals;
+            $total_in = (float) $total_affected_txs->total_deposits;
         }
 
         $total_of_held = $held_amount - $unheld_amount;
@@ -3891,15 +4513,14 @@ class UserTransactionController extends Controller
     public function export(Request $request, $application_id = null)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                UserTransactionExport::class,
-                get_class($this),
-                'accountTransactions',
-                $request->all(),
-                action_parameters: [
-                    'app_id' => $application_id,
-                ],
+            $collection = $this->accountTransactions(request: $request, application_id: $application_id, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'user_transactions',
+                filters: array_merge($request->all(), ['app_id' => $application_id]),
+                user: auth()->user(),
                 fileName: 'User Account Transactions',
+                collectionData: $collection,
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
@@ -4218,11 +4839,14 @@ class UserTransactionController extends Controller
     public function exportChildTransactions(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                ChildTransactionExport::class,
-                get_class($this),
-                'childTransactions',
-                $request->all(),
+            $query = $this->childTransactions(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'child_transactions',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'User Account Transactions'
             );
 
@@ -4448,5 +5072,67 @@ class UserTransactionController extends Controller
         }
 
         return true;
+    }
+
+    private function checkWithdrawalLimitAndLog(
+        User  $user,
+        int   $paymentGatewayId,
+        float $reqAmount,
+        int   $reqCurrencyId,
+        ?int  $accountId = null
+    ): ?object {
+        $limitCheck = WithdrawalLimitHelper::checkWithdrawalLimit(
+            $paymentGatewayId,
+            $user->id,
+            $reqAmount,
+            $reqCurrencyId
+        );
+
+        if (!$limitCheck['allowed']) {
+            if ($limitCheck['error']) {
+                ErrorLog::query()->create([
+                    'user_id' => $user->id,
+                    'application_id' => $user->application_id,
+                    'table_name' => 'withdrawal_limit_check',
+                    'error' => $limitCheck['message'] ?? 'Unknown error during withdrawal limit check',
+                    'ip_address' => ip_address(),
+                    'request' => json_encode([
+                        'payment_gateway_id' => $paymentGatewayId,
+                        'req_amount' => $reqAmount,
+                        'req_currency_id' => $reqCurrencyId,
+                        'account_id' => $accountId,
+                    ]),
+                ]);
+
+                request()->session()->flash('fail', __('content.something_went_wrong'));
+
+                return redirect()->back();
+            }
+
+            TemporaryFund::query()->create([
+                'user_id' => $user->id,
+                'application_id' => $user->application_id,
+                'payment_gateway_id' => $paymentGatewayId,
+                'type' => 'withdrawal',
+                'app_payment_id' => $accountId,
+                'req_amount' => $reqAmount,
+                'req_currency' => $reqCurrencyId,
+                'fund_token' => 'LIMIT_EXCEEDED_' . time(),
+                'ip_address' => ip_address(),
+                'status' => '-1',
+                'comment' => 'Withdrawal limit exceeded: ' . $limitCheck['message'],
+                'extra_data' => [
+                    'limit_check' => $limitCheck,
+                    'reason' => 'withdrawal_limit_exceeded'
+                ]
+            ]);
+
+            // Flash error message based on locale
+            request()->session()->flash('fail', trans('content.withdrawal_limit_exceeded'));
+
+            return redirect()->back();
+        }
+
+        return null;
     }
 }

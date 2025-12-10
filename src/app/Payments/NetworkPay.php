@@ -53,7 +53,7 @@ class NetworkPay
                         'logo' => !is_local_env() ? asset('storage/uploads/' . trans_config('site_dark_logo')) : null,
                     ],
                     'style' => [
-                        'accentColor' => '#dc3545',
+                        'accentColor' => '#BD1C80',
                     ],
                     'cancelUrl' => route('view-failed-deposit'),
                 ],

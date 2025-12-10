@@ -13,9 +13,8 @@ use App\Models\Transaction;
 use App\Helpers\IngotHelper;
 use Illuminate\Http\Request;
 use App\Models\TradingPlatform;
-use App\Exports\RetentionExport;
 use App\Models\AppParentRelation;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
@@ -398,12 +397,15 @@ class RetentionReportController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                RetentionExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Clients Summary Report',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'retentions',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Clients Summary Report',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

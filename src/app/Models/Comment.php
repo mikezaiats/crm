@@ -66,7 +66,8 @@ class Comment extends Model
         'sr-customer-service',
         'sr-payment-analyst',
         'mg-internal-audit',
-        'internal-audit'
+        'internal-audit',
+        'mg-risk-management',
     ];
 
     protected static function boot()

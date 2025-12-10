@@ -5,10 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Models\ErrorLog;
 use App\Models\CompanyType;
 use Illuminate\Support\Str;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
 use App\Models\AffiliateWebsite;
-use App\Exports\CompanyTypeExport;
 use App\Http\Controllers\Controller;
 use App\Libraries\Manaf\LookupCompanyTypes;
 use Exception;
@@ -134,12 +133,15 @@ class CompanyTypeController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                CompanyTypeExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Company Types',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'company_types',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Company Types',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

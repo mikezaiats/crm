@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\WebinarExport;
-use App\Exports\WebinarUserExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Mail\NotifyWebinarDeletion;
 use App\Models\AffiliateWebsite;
 use App\Models\Application;
@@ -366,12 +364,14 @@ class WebinarController extends Controller
     public function webinarUserExport(Request $request, $id)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                WebinarUserExport::class,
-                get_class($this),
-                'webinarUsers',
-                $request->all(),
-                action_parameters: ['id' => $id],
+            $query = $this->webinarUsers(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'webinar_users',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: array_merge($request->all(), ['id' => $id]),
+                user: auth()->user(),
                 fileName: 'webinar users'
             );
 
@@ -492,11 +492,14 @@ class WebinarController extends Controller
     public function webinarExport(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                WebinarExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'webinars',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Webinars',
             );
 

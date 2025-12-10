@@ -433,7 +433,7 @@ body.vertical-layout.vertical-menu-modern.menu-collapsed .main-menu .navigation>
 
 .border-lg-left {
     padding-right: 2.2rem;
-    border-right: 1px solid #dc3545;
+    border-right: 1px solid #b30478;
 }
 
 .mr-05,
@@ -468,6 +468,10 @@ body.vertical-layout.vertical-menu-modern.menu-collapsed .main-menu .navigation>
     direction: rtl;
 }
 
+.border-right-desktop {
+    border-left: 1px solid;
+}
+
 @media (max-width: 1199px) {
     .cover .cover-dark .profile-nav li+li {
         border-right: 0px solid #e2e9e6;
@@ -487,6 +491,12 @@ body.vertical-layout.vertical-menu-modern.menu-collapsed .main-menu .navigation>
 }
 
 @media (max-width: 991px) {
+    .border-right-desktop {
+        border-left: none;
+        border-bottom: 1px solid;
+        padding-bottom: 30px;
+    }
+
     .border-separator>div+div {
         padding-right: 30px;
         border-right: none;

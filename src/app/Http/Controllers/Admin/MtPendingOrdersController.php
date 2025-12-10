@@ -7,12 +7,11 @@ use App\Enums\MetaTrader5Enum;
 use Exception;
 use App\Models\ErrorLog;
 use App\Models\MtAccount;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
 use App\Models\TradingPlatform;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Exports\MtPendingOrdersExport;
 use App\Models\MTSync\Real\MT4Trade;
 use App\Models\MTSync\Real\MT5Order;
 
@@ -140,12 +139,15 @@ class MtPendingOrdersController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                MtPendingOrdersExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'MetaTrader Pending Orders'
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'mt_pending_orders',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'MetaTrader Pending Orders'
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

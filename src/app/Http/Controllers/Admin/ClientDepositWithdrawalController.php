@@ -8,9 +8,8 @@ use App\Models\ErrorLog;
 use App\Models\Application;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Http\Controllers\Controller;
-use App\Exports\ClientsDepositWithdrawalExport;
 
 class ClientDepositWithdrawalController extends Controller
 {
@@ -77,12 +76,15 @@ class ClientDepositWithdrawalController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                ClientsDepositWithdrawalExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Clients Deposit Withdrawal Report',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'clients_deposit_withdrawals',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Clients Deposit Withdrawal Report',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

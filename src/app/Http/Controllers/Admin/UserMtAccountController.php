@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\MtGroupAllowLeverageOptions;
 use App\Helpers\CacheHelper;
 use App\Mail\ApproveUpdateAccountLeverage;
-use App\Repositories\Interfaces\RoleRepositoryInterface;
 use Exception;
 use App\Models\Role;
 use App\Models\Order;
@@ -577,6 +576,9 @@ class UserMtAccountController extends MtAccountManagementController
                     'status' => Order::STATUS_APPROVED,
                     'mt_account_id' => $new_account->id,
                     'executed_by' => auth()->user()?->id,
+                    'extra_data' => [
+                        'leverage' => $leverage,
+                    ],
                 ]);
 
                 // convert the app to individual if it was a demo
@@ -907,6 +909,9 @@ class UserMtAccountController extends MtAccountManagementController
                     'status' => Order::STATUS_APPROVED,
                     'mt_account_id' => $new_account->id,
                     'executed_by' => auth()->user()?->id,
+                    'extra_data' => [
+                        'leverage' => $leverage,
+                    ],
                 ]);
 
                 // get server name
@@ -999,10 +1004,16 @@ class UserMtAccountController extends MtAccountManagementController
                 'mtGroup.tradingPlatform:id,name',
                 'mtGroup.currency',
                 'mtGroup.tradingServer.configs',
-                'metaTraderRealAccount',
+                'metaTraderRealAccount'
             ])
             ->latest('id')
             ->get();
+
+        rescue(function () use ($live_accounts) {
+            $live_accounts->load([
+                'metaTraderRealAccount'
+            ]);
+        }, report: true);
 
         if ($live_accounts->count() > MtAccount::MAX_NUM_ACCOUNTS) {
             foreach ($live_accounts as $mt_account) {
@@ -1033,7 +1044,7 @@ class UserMtAccountController extends MtAccountManagementController
                         }
                     } else {
                         $mt4 = new MetaTrader4();
-                        $info = $mt4->getAccountDetails($mt_account->login, $mt_account->mtGroup);
+                        $info = $mt4->getAccountInformation($mt_account->login, $mt_account->mtGroup);
 
                         $result = json_decode($info, true);
                         if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
@@ -1077,11 +1088,16 @@ class UserMtAccountController extends MtAccountManagementController
             ->with([
                 'mtGroup.tradingPlatform:id,name',
                 'mtGroup.currency',
-                'metaTraderDemoAccount',
                 'mtGroup.tradingServer.configs'
             ])
             ->latest('id')
             ->get();
+
+        rescue(function () use ($demo_accounts) {
+            $demo_accounts->load([
+                'metaTraderDemoAccount'
+            ]);
+        }, report: true);
 
         if ($demo_accounts->count() > MtAccount::MAX_NUM_ACCOUNTS) {
             foreach ($demo_accounts as $mt_account) {
@@ -1110,7 +1126,7 @@ class UserMtAccountController extends MtAccountManagementController
                         }
                     } else {
                         $mt4 = new MetaTrader4();
-                        $info = $mt4->getAccountDetails($mt_account->login, $mt_account->mtGroup);
+                        $info = $mt4->getAccountInformation($mt_account->login, $mt_account->mtGroup);
 
                         $result = json_decode($info, true);
                         if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
@@ -1566,41 +1582,47 @@ class UserMtAccountController extends MtAccountManagementController
         $leverage = $current_leverage = $current_equity = null;
 
         $mt_account = MtAccount::query()
-            ->activeAccount()
+            ->activeAccount()->realAccounts()
             ->where('id', $mt_account_id)
             ->where('application_id', $user->application_id)
-            ->with(['mtGroup', 'mtGroup.tradingPlatform'])
+            ->with(['mtGroup'])
             ->firstOrFail();
 
         abort_if(in_array($mt_account->mtGroup?->account_type, $mt_account->mtGroup::NON_LEVERAGE_ACCOUNT_TYPES) || !$mt_account->mtGroup->allow_change_leverage, 403);
 
         $leverages = (array) $mt_account->mtGroup->leverages;
-        $login = $mt_account->login;
-        $platform = $mt_account->mtGroup->tradingPlatform->name;
-        $server = $mt_account->mtGroup->tradingServer?->name;
-        $maxLeverageAllowed = MtAccount::MAX_LIMIT_DYNAMIC_LEVERAGE;
+        $max_leverage_allowed = MtAccount::MAX_LIMIT_DYNAMIC_LEVERAGE;
+        $max_count_dynamic_leverage_accounts = MtAccount::MAX_COUNT_DYNAMIC_LEVERAGE_ACCOUNTS;
 
         try {
-            $equity = MtAccount::getMtAvailableEquityWithCurrency($mt_account->id);
-            $current_equity = $equity['balance'] ?? null;
             $current_leverage = MtAccount::getMtAvailableLeverage($mt_account) ?? null;
         } catch (Throwable $e) {
         }
 
-        $leverageChangedAccounts = $user->application->mtAccount()
+        // filter and get all accounts which has D. leverage
+        $leverage_changed_accounts = $user->application->mtAccount()
+            ->realAccounts()
             ->activeAccount()
             ->get()
             ->filter(function (MtAccount $account) {
                 return $account->isLeverageChangedToMax();
             });
 
-        // check if one of the accounts his leverage is already changed to max leverage
-        if ($leverageChangedAccounts->where('mt_group_id', $mt_account->mt_group_id)->count() >= 1 &&
-            $leverageChangedAccounts->where('mt_group_id', $mt_account->mt_group_id)->doesntContain('id', $mt_account->id)
-        ) {
-            $leverages = array_filter($leverages, function ($value) use ($maxLeverageAllowed) {
-                return $value <= $maxLeverageAllowed;
+        // get count of accounts in the same group
+        $group_accounts_count = $leverage_changed_accounts
+            ->where('mt_group_id', $mt_account->mt_group_id)
+            ->where('id', '!=', $mt_account->id)
+            ->count();
+
+        if ($group_accounts_count >= $max_count_dynamic_leverage_accounts) {
+            $leverages = array_filter($leverages, function ($value) use ($max_leverage_allowed) {
+                return $value <= $max_leverage_allowed;
             });
+
+            // push current_leverage to $leverages if not exists
+            if (!in_array($current_leverage, $leverages)) {
+                $leverages[] = (string) $current_leverage;
+            }
         }
 
         $leverage_terms = AccountForm::getTranslatedContent(AccountForm::getData(new AccountForm(), [
@@ -1613,6 +1635,7 @@ class UserMtAccountController extends MtAccountManagementController
             'with_relations' => ['translations'],
         ]), session('locale'))->pluck('file', 'key')->all();
 
+        // to display the terms and conditions for dynamic leverage change
         $is_dynamic_leverage = $mt_account->mtGroup->allow_change_leverage == MtGroupAllowLeverageOptions::YES_INSTANT->value;
 
         return view('templates.crm.members.change-leverage', compact(
@@ -1620,7 +1643,6 @@ class UserMtAccountController extends MtAccountManagementController
             'user',
             'leverages',
             'current_leverage',
-            'current_equity',
             'leverage_terms',
             'is_dynamic_leverage'
         ));
@@ -1629,48 +1651,40 @@ class UserMtAccountController extends MtAccountManagementController
     public function storeChangeLeverage(Request $request, $account_id)
     {
         $user = $this->user;
-
         $leverage = $request->get('leverage');
-
-        $maxLeverageAllowed = MtAccount::MAX_LIMIT_DYNAMIC_LEVERAGE;
-
-        $userLocale = $user->language->abbreviation ?? 'en';
-
-        $orderStatus = Order::STATUS_PENDING;
 
         $mt_account = MtAccount::query()
             ->where('id', $account_id)
             ->where('application_id', $user->application_id)
-            ->activeAccount()
+            ->activeAccount()->realAccounts()
             ->with([
                 'mtGroup.tradingPlatform:id,name'
             ])
             ->firstOrFail();
 
-        $mtGroup = $mt_account->mtGroup;
+        abort_if(in_array($mt_account->mtGroup?->account_type, $mt_account->mtGroup::NON_LEVERAGE_ACCOUNT_TYPES) || !$mt_account->mtGroup->allow_change_leverage, 403);
 
-        $shouldChangeInstantly = $mtGroup->allow_change_leverage == MtGroupAllowLeverageOptions::YES_INSTANT->value;
+        $max_leverage_allowed = MtAccount::MAX_LIMIT_DYNAMIC_LEVERAGE;
+        $max_count_dynamic_leverage_accounts = MtAccount::MAX_COUNT_DYNAMIC_LEVERAGE_ACCOUNTS;
 
-        $platformName = strtoupper($mtGroup->tradingPlatform->name);
-
-        $riskRole = resolve(RoleRepositoryInterface::class)->findBy('name', 'hedging');
-
-        // check if the account type is not allowed to change leverage
-        abort_if(in_array($mtGroup?->account_type, $mtGroup::NON_LEVERAGE_ACCOUNT_TYPES) || !$mtGroup->allow_change_leverage, 403);
-
-        // the dynamic leverage change is only allowed for mt5 accounts
-        $leverageChangedAccounts = $user->application->mtAccount()
+        // filter and get all accounts which has D. leverage
+        $leverage_changed_accounts = $user->application->mtAccount()
+            ->realAccounts()
             ->activeAccount()
             ->get()
             ->filter(function (MtAccount $account) {
                 return $account->isLeverageChangedToMax();
             });
 
+        // get count of accounts in the same group
+        $group_accounts_count = $leverage_changed_accounts
+            ->where('mt_group_id', $mt_account->mt_group_id)
+            ->where('id', '!=', $mt_account->id)
+            ->count();
+
         // check if one of the accounts his leverage is already changed to max leverage
-        if ($leverageChangedAccounts->where('mt_group_id', $mt_account->mt_group_id)->count() >= 1 // has already account with max leverage
-            && $leverage > $maxLeverageAllowed // requested leverage is greater than max leverage
-            && $leverageChangedAccounts->where('mt_group_id', $mt_account->mt_group_id)->doesntContain('id', $mt_account->id)) {
-            return back()->with('fail', __('content.limit_to_change_leverage', ['max' => $maxLeverageAllowed]));
+        if ($group_accounts_count >= $max_count_dynamic_leverage_accounts) {
+            return back()->with('fail', __('content.limit_to_change_leverage', ['max' => $max_leverage_allowed]));
         }
 
         $request->validate([
@@ -1689,6 +1703,12 @@ class UserMtAccountController extends MtAccountManagementController
             ],
         ]);
 
+        $shouldChangeInstantly = $mt_account->mtGroup->allow_change_leverage == MtGroupAllowLeverageOptions::YES_INSTANT->value;
+
+        $platformName = strtoupper($mt_account->mtGroup->tradingPlatform->name);
+
+        $orderStatus = Order::STATUS_PENDING;
+
         $metaTrader = match ($platformName) {
             'MT4' => new MetaTrader4(),
             'MT5' => new MetaTrader5(),
@@ -1700,7 +1720,7 @@ class UserMtAccountController extends MtAccountManagementController
                 $response = $metaTrader->updateAccountLeverage([
                     'login' => $mt_account->login,
                     'leverage' => $leverage,
-                ], $mtGroup);
+                ], $mt_account->mtGroup);
 
                 $response = json_decode($response, true);
 
@@ -1727,6 +1747,8 @@ class UserMtAccountController extends MtAccountManagementController
 
         // create a new order
         $orderTypeId = OrderType::query()->where('key', 'update_account_leverage')->value('id');
+        $assignRole = Role::assigneeBasedWorkflow('order', 'update_account_leverage', $user->application->affiliate_website_id);
+        $userLocale = locale();
 
         $orderAttributes = [
             'application_id' => $user->application_id,
@@ -1740,25 +1762,35 @@ class UserMtAccountController extends MtAccountManagementController
             'extra_data' => [
                 'leverage' => $leverage,
             ],
-            'role_id' => $orderStatus === Order::STATUS_APPROVED ? $user->role_id : $riskRole?->id,
+            'role_id' => $orderStatus === Order::STATUS_APPROVED ? $user->role_id : $assignRole?->id,
             'ip_address' => ip_address(),
             'executed_by' => $user->id,
         ];
 
-        try {
-            if ($orderStatus === Order::STATUS_PENDING) {
-                $order = Order::query()->updateOrCreate($orderAttributes, $orderData);
-            } else {
-                $order = Order::query()->create(array_merge($orderAttributes, $orderData));
-            }
+        if ($orderStatus === Order::STATUS_PENDING) {
+            $order = Order::query()->updateOrCreate($orderAttributes, $orderData);
+        } else {
+            $order = Order::query()->create(array_merge($orderAttributes, $orderData));
+        }
 
+        try {
             if ($order->wasRecentlyCreated) {
                 if ($shouldChangeInstantly) {
+                    // notify the client
                     Mail::to($user->email)
                         ->locale($userLocale)
                         ->send(new ApproveUpdateAccountLeverage($order, $userLocale));
-                } elseif ($riskRole?->department_email) {
-                    Mail::to($riskRole?->department_email)->send(new MembersChangeLeverage());
+                } elseif ($assignRole?->department_email) {
+                    // pending order, notify the assigned role
+                    $notify_roles = Role::notificationListBasedWorkflow(
+                        category: 'order',
+                        type: 'update_account_leverage',
+                        affiliate_website_id: $user->application->affiliate_website_id
+                    );
+
+                    if ($notify_roles) {
+                        Mail::to($notify_roles)->send(new MembersChangeLeverage());
+                    }
                 }
             }
         } catch (Throwable $e) {

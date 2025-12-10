@@ -33,6 +33,8 @@ class AppType extends TranslationModel
 
     public const ADMIN = 'admin';
 
+    public const Demo = 'demo';
+
     public static $registrable = [
         'demo',
         'individual',
@@ -49,15 +51,6 @@ class AppType extends TranslationModel
         'individual',
         'corporate',
         'agent',
-    ];
-
-    public static $hasTwoStepRegistration = [
-        'agent',
-        'affiliate',
-        'referral',
-        'hybrid',
-        'agent-corporate',
-        'individual',
     ];
 
     protected $guarded = ['id'];

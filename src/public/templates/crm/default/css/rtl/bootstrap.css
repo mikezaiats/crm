@@ -6915,7 +6915,7 @@ a.close.disabled {
 }
 
 .modal-backdrop.show {
-    opacity: 0.85;
+    opacity: 0.90;
 }
 
 .modal-header {

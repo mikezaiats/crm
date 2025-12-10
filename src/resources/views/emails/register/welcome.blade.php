@@ -23,11 +23,17 @@
         {{ __('emails.welcome_3') }}
     </p>
 
+    @if(isset($legal_notice_acknowledged_at) && $legal_notice_acknowledged_at)
+        <p style='font-family: calibri; line-height: 1.8em; font-size: 14px'>
+            {{ __('emails.jsc_acknowledgement_1') }}
+        </p>
+    @endif
+
     @isset ($password)
         <p style='font-family: calibri; line-height: 1.8em; font-size: 14px; padding-top: 15px;'>
             <b>{{ __('emails.add_new_application_1') }}</b>
         </p>
-        
+
         <p style='font-family: calibri; line-height: 1.8em; font-size: 14px'>
             <b>{{ __('emails.email') }}:</b> {{ $user->email }}
         </p>

@@ -27,17 +27,21 @@
                         </li>
                     @endif
 
-                    @if ($can_access_user_account && !empty($user_wallet_details))
-                        <li class="nav-item d-none d-md-block">
-                            <div class="header-item">
-                                <small class="header-item-title text-secondary">{{ __('content.wallet_balance') }}</small>
-                                <b>{{ number_format($user_wallet_details['balance'], 4) }}</b>
-                            </div>
-                        </li>
+                    @if ($can_access_user_account)
+                        @if ($user_wallet_details && !empty($user_wallet_details))
+                            <li class="nav-item d-none d-md-block">
+                                <div class="header-item">
+                                    <small class="header-item-title text-secondary">{{ __('content.wallet_balance') }}</small>
+                                    <b>{{ number_format($user_wallet_details['balance'], 4) }}</b>
+                                </div>
+                            </li>
+                        @endif
 
                         @if ($has_mt_accounts)
-                            <li class="divider vertical mx-05 d-none d-md-block"></li>
-                            
+                            @if ($user_wallet_details && !empty($user_wallet_details))
+                                <li class="divider vertical mx-05 d-none d-md-block"></li>
+                            @endif
+
                             <li class="nav-item d-none d-md-block">
                                 <div class="header-item">
                                     <small class="header-item-title text-secondary">{{ __('content.mt_balance') }}</small>
@@ -86,8 +90,7 @@
                     @endif
 
                     <li class="nav-item">
-                        <a class="nav-link theme-mode" href="#" data-title="tooltip" data-placement="bottom"
-                            title="{{ __('content.theme_mode') }}">
+                        <a class="nav-link theme-mode" href="#" data-title="tooltip" data-placement="bottom" title="{{ __('content.theme_mode') }}">
                             @if ($theme_mode == 'light')
                                 <i class="lar la-moon mr-0 la-2x"></i>
                             @else
@@ -159,7 +162,7 @@
                             @endif
 
                             <a class="dropdown-item"
-                                href="{{ route('profile-information') }}">{{ __('content.my_account') }}
+                                href="{{ route('profile-information') }}">{{ __('content.profile_information') }}
                             </a>
 
                             <a class="dropdown-item"
@@ -172,29 +175,24 @@
                                 </a>
                             @endcanany
 
-                            <a class="dropdown-item user-image"
-                                href="#">{{ __('content.profile_picture') }}</a>
-                            <form enctype="multipart/form-data" action="{{ route('store-profile-image') }}"
-                                method="POST">
+                            <a class="dropdown-item user-image"  href="#">{{ __('content.profile_picture') }}</a>
+                            <form enctype="multipart/form-data" action="{{ route('store-profile-image') }}" method="POST">
                                 {{ method_field('PUT') }}
                                 {{ csrf_field() }}
-                                <input type="file" class="file form-control d-none profile_pic"
-                                    name="profile_pic">
+                                <input type="file" class="file form-control d-none profile_pic" name="profile_pic">
                             </form>
-
 
                             <div class="dropdown-divider"></div>
 
                             @if ($can_access_user_account && auth()->user()->can('has-cellxpert-app'))
-                                <a class="dropdown-item" target="_blank"
-                                    href="https://affiliates.ingotpartners.com/login/">{{ __('content.partners_portal') }}</a>
+                                <a class="dropdown-item" target="_blank" href="https://affiliates.ingotpartners.com/login/">
+                                    {{ __('content.partners_portal') }}
+                                </a>
                             @endif
 
-                            <a class="dropdown-item" href="{{ route('logout') }}"
-                                onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                            <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                                 {{ __('content.logout') }}
                             </a>
-
                             <form class="d-none" id="logout-form" action="{{ route('logout') }}" method="POST">
                                 @csrf
                             </form>

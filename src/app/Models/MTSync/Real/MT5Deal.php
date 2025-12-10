@@ -288,9 +288,10 @@ class MT5Deal extends Model
         ];
 
         return self::select(
-            DB::raw('SUM(volume) as lots'),
+            DB::raw('ROUND(SUM(volume), 2) as lots'),
             DB::raw($select_part . ' as date')
-        )->whereIn('action', ['0', '1'])
+        )
+        ->whereIn('action', ['0', '1'])
             ->where('entry', 1)
             ->where($where_part)
             ->whereIn('Login', $logins)
@@ -305,12 +306,12 @@ class MT5Deal extends Model
             $logins = (array) $logins;
         }
 
-        return self::select('symbol as SYMBOL', DB::raw('SUM(volume) as TOTAL'), DB::raw('SUM(profit) as PROFIT'))
+        return self::select('symbol', DB::raw('SUM(volume) as total'), DB::raw('SUM(profit) as profit'))
             ->whereIn('login', $logins)
             ->whereIn('action', ['0', '1'])
             ->where('entry', '1')
             ->groupBy('symbol')
-            ->orderBy('TOTAL', 'DESC')
+            ->orderBy('total', 'DESC')
             ->limit($limit)
             ->get();
     }

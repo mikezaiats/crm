@@ -23,16 +23,16 @@
                     </span>
                     </div>
                     <div class="media-body text-wrap">
-                        <p class="text-dark text-bold-600">{{ $record?->commenter?->full_name }}</p>
+                        <p class="text-dark text-bold-600">{{ $record?->commenter?->full_name ?? __('content.system') }}</p>
                         <ul class="list-inline mb-05">
                             <li class="text-muted x-small">{{ $record->updated_at ?? $record->created_at }}</li>
                         </ul>
                         <p class="text-secondary m-0 text-wrap text-break x-small">
                             {{ $record->title }}
                         </p>
-                        <p class="text-secondary m-0 text-wrap text-break x-small">
-                            {{ $record->comment }}
-                        </p>
+                        <div class="text-secondary m-0 text-wrap text-break x-small">
+                            {!! $record->comment !!}
+                        </div>
 
                         @if ($record->attachment)
                             @php

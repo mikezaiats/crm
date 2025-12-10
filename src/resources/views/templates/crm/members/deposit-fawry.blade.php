@@ -1,7 +1,7 @@
 @extends('templates.crm.members.deposit-layout')
 @section('form-content')
 
-    <form id="fawrypay-deposit" class="form-horizontal" action="{{ route('store-fawry-deposit') }}" method="POST">
+    <form id="fawrypay-deposit" class="form-horizontal has-live-exg-rate" action="{{ route('store-fawry-deposit') }}" method="POST">
         <div class="form-body">
 
             {{ csrf_field() }}
@@ -32,21 +32,41 @@
                 <div class="col-md-6 col-6">
                     <input type="text" class="form-control" name="amount" placeholder="{{ __('content.amount') }}" value="{{ old('amount') }}">
                     <span data-error-for="amount" class="help-block text-danger" style="display: none;"></span>
+                    <input type="hidden" name="to_currency" value="USD" /> 
                 </div>
 
                 <!-- Currency-->
                 <div class="col-md-3 col-6">
-                    <select name="currency" class="form-control selectpicker" data-live-search="true"
-                            data-live-search-placeholder="{{ __('content.currency') }}"
-                            title="{{ __('content.currency') }}">
+                    <select name="currency" class="form-control selectpicker" id="currency" data-live-search="true"
+                        data-live-search-placeholder="{{ __('content.currency') }}" title="{{ __('content.currency') }}">
                         <option value="">{{ __('content.currency') }}</option>
                         @foreach ($deposit_currencies as $currency)
-                            <option @if (old('currency') == $currency->id)
-                                        selected
-                                    @endif value="{{ $currency->id }}">{{ $currency->code }}</option>
+                            <option @if (old('currency') == $currency->id) {{ 'selected' }} @endif
+                                value="{{ $currency->id }}" id="{{ $currency->id }}">
+                                {{ $currency->code }}
+                            </option>
                         @endforeach
                     </select>
                     <span data-error-for="currency" class="help-block text-danger" style="display: none;"></span>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <label class="col-md-3 label-control" for="pay_amount">
+                    {{ __('content.amount_in_usd') }}
+                     <i class="la la-question-circle text-info" data-title="tooltip" data-placement="top"
+                        title="{{ __('content.you_will_get_fund_note') }}"></i>
+                </label>
+                <div class="col-md-9">
+                    <div class="input-group">
+                        <input readonly value="0" type="text" class="form-control" name="pay_amount"
+                            placeholder="{{ __('content.amount_in_usd') }}">
+                        <div class="input-group-append">
+                            <span class="input-group-text">
+                                {{ __('content.usd') }}
+                            </span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -123,7 +143,7 @@
                             <input type="checkbox" value="1" class="custom-control-input font-weight-bold"
                                 name="deposit_confirmation" id="deposit_confirmation"
                                 @if (old('deposit_confirmation')) checked @endif>
-                            <label class="custom-control-label" for="deposit_confirmation">{!! __('content.thirda_party_note') !!}</label>
+                            <label class="custom-control-label" for="deposit_confirmation">{!! __('content.third_party_note') !!}</label>
                         </div>
                         @if ($errors->has('deposit_confirmation'))
                             <span class="help-block">

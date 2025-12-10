@@ -88,7 +88,7 @@
                                 </span>
                             </li>
 
-                            @if (is_local_env())
+                            @if (is_local_env() || auth()->user()->isAdmin())
                                 <li class="list-group-item px-0">
                                     <h5 class="card-title mb-0 text-uppercase">{{__('content.causer_id')}}</h5>
                                     <span class="font-small-1 text-muted d-block">
@@ -102,7 +102,19 @@
 
                             @if ($application->cellxpertApplication)
                                 <li class="list-group-item px-0">
-                                    <h5 class="card-title mb-0 text-uppercase">{{__('content.cx_affiliate_id')}}</h5>
+                                    <h5 class="card-title mb-0 text-uppercase">
+                                        {{__('content.cx_affiliate_id')}}
+
+                                        @can('delete-cellxpert_application')
+                                            <a href="#" class='confirmation_dialog text-danger small'
+                                                data-toggle='modal'
+                                                data-method="DELETE"
+                                                title='{{ __('content.disconnect_cellxpert_application') }}'
+                                                data-url="{{ route('cellxpert-applications.destroy', $application->id) }}">
+                                                <i class="las la-times"></i>
+                                            </a>
+                                        @endcan
+                                    </h5>
                                     <span class="font-small-1 text-muted d-block">
                                         {{ $application->cellxpertApplication->created_at }}
                                     </span>
@@ -127,6 +139,10 @@
                     </div>
                 </div>
             </div>
+
+            @if (isset($viewers))
+                @include('templates.crm.partials.page-viewers', ['type' => class_basename($application)])
+            @endif
 
             @if (!in_array($application->appType->name, ['admin', 'employee']))
                 @can('view-fraud_dashboard')

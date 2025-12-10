@@ -22,6 +22,11 @@ class TemporaryFund extends Model
         '-1' => 'Rejected',
     ];
 
+    public static $types = [
+        'deposit',
+        'withdrawal'
+    ];
+
     protected $guarded = ['id'];
 
     protected $perPage = 50;

@@ -6,8 +6,7 @@ use App\Models\ErrorLog;
 use Illuminate\Http\Request;
 use App\Models\BusinessSector;
 use App\Http\Controllers\Controller;
-use App\Exports\BusinessSectorExport;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Libraries\Manaf\LookupSectors;
 use Exception;
 
@@ -126,12 +125,15 @@ class BusinessSectorController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                BusinessSectorExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Business Sectors',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'business_sectors',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Business Sectors',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

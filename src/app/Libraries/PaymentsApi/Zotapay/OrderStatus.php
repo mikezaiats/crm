@@ -89,7 +89,7 @@ class OrderStatus extends AbstractApiClient
             Zotapay::getMerchantSecretKey(),
         ];
 
-        $stringToSign = implode($dataToSign);
+        $stringToSign = implode('', $dataToSign);
 
         $data['signature'] = hash('sha256', $stringToSign);
 

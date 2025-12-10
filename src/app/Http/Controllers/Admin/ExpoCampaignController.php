@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\ExpoCampaignExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\ErrorLog;
 use App\Models\ExpoCampaign;
 use App\Models\ExpoCampaignSlot;
@@ -150,12 +149,15 @@ class ExpoCampaignController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                ExpoCampaignExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'ExpoCampaigns',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'expo_campaigns',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'ExpoCampaigns',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

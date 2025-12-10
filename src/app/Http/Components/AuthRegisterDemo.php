@@ -63,10 +63,6 @@ class AuthRegisterDemo extends CountrySelect2Component
 
     public $token;
 
-    public $taxCountries;
-
-    public $taxApplied;
-
     public $countries;
 
     public $wallet_currency;
@@ -158,9 +154,6 @@ class AuthRegisterDemo extends CountrySelect2Component
             ],
             'password' => ['required', 'min:8', new StrongPassword()],
             'receive_email_and_sms' => 'nullable|boolean',
-            'confirm1' => 'required|accepted',
-            'confirm2' => 'nullable|required_if:country,' . implode(',', (array) $this->taxCountries),
-            'confirm3' => 'nullable||required_if:country,' . implode(',', (array) $this->taxCountries),
             'referral' => 'nullable|integer|exists:referrals,id,deleted_at,NULL',
             'referral_value' => 'nullable|string|max:191',
             'referral_value_id' => 'nullable|string|max:191',
@@ -256,8 +249,6 @@ class AuthRegisterDemo extends CountrySelect2Component
             $this->platforms = TradingPlatform::getData(new TradingPlatform());
         }
 
-        $this->taxCountries = Country::query()->whereIn('country_code', Country::$tax_countries)->pluck('id')->toArray();
-
         $this->countries = resolve(CountryRepositoryInterface::class)->getAllActiveCountriesPluckNameAndId();
 
         $this->citizenships = resolve(CountryRepositoryInterface::class)->getAllActiveCitizenshipsPluckNameAndId();
@@ -271,8 +262,6 @@ class AuthRegisterDemo extends CountrySelect2Component
                 $this->post_code = $location->calling_code ?? null;
                 $this->iso_country_code = $location->country_code ?? null;
             }
-
-            $this->taxApplied = in_array($countryId, $this->taxCountries ?? [], true);
         }
 
         if (!empty($this->currencies) && !empty($this->iso_country_code)) {
@@ -355,12 +344,6 @@ class AuthRegisterDemo extends CountrySelect2Component
 
     public function updatedCountry($selectedCountry)
     {
-        if (in_array($selectedCountry, $this->taxCountries)) {
-            $this->taxApplied = true;
-        } else {
-            $this->taxApplied = false;
-        }
-
         $this->post_code = Country::query()->where('id', $selectedCountry)->pluck('phone_code')->first();
     }
 

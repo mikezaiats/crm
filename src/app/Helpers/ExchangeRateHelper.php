@@ -3,6 +3,8 @@
 namespace App\Helpers;
 
 use App\MetaTrader\MetaTrader5;
+use App\Models\Currency;
+use Illuminate\Support\Arr;
 
 class ExchangeRateHelper
 {
@@ -63,9 +65,43 @@ class ExchangeRateHelper
         $data = json_decode((string) $response, true);
 
         if (isset($data['status']) && $data['status'] === 'success') {
-            return array_first($data['data']);
+            return Arr::first($data['data']);
         }
 
         return;
+    }
+
+    public static function convertToUSD($amount, $currencyId): ?float
+    {
+        // If currency is already USD, return the amount
+        $usdCurrency = Currency::query()->where('code', 'USD')->first();
+
+        if (!$usdCurrency) {
+            return null;
+        }
+
+        if ($currencyId == $usdCurrency->id) {
+            return (float) $amount;
+        }
+
+        // Get currency code
+        $fromCurrency = Currency::query()->find($currencyId);
+
+        if (!$fromCurrency) {
+            return null;
+        }
+
+        // Convert to USD using ExchangeRateHelper
+        $exchangeResult = self::getExchangeRate([
+            'transfer_amount' => $amount,
+            'from_currency' => $fromCurrency->code,
+            'to_currency' => 'USD',
+        ]);
+
+        if ($exchangeResult['status'] !== 'success') {
+            return null;
+        }
+
+        return (float) $exchangeResult['data']['net_amount'];
     }
 }

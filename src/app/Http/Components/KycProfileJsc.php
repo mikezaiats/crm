@@ -382,10 +382,10 @@ class KycProfileJsc extends Component
             $this->electrical_meter_number = $userExtra->electrical_meter_number;
             $this->water_meter_number = $userExtra->water_meter_number;
             $this->place_of_issue = $userExtra->place_of_issue;
-            $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at;
+            $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? true : false;
 
             if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }
@@ -504,7 +504,7 @@ class KycProfileJsc extends Component
 
     public function render()
     {
-        $this->dispatchBrowserEvent('DocumentReady');
+        $this->dispatch('DocumentReady');
 
         return view('components.kyc-profile-jsc');
     }
@@ -531,7 +531,7 @@ class KycProfileJsc extends Component
             'employment_information',
             'source_of_income',
             'proof_of_identity',
-            'term_and_condations',
+            'terms_and_conditions',
         ];
 
         if ($this->id_wise_enabled && $multiSteps) {
@@ -708,7 +708,7 @@ class KycProfileJsc extends Component
         if ($this->expiry_date) {
             $userExtra->expiry_date = $this->expiry_date;
         }
-        if ($this->form == 'term_and_condations' || !$this->multiSteps) {
+        if ($this->form == 'terms_and_conditions' || !$this->multiSteps) {
             $userExtra->trading_on_behalf = $this->trading_on_behalf;
             $userExtra->real_beneficiary_name = $this->real_beneficiary_name;
             $userExtra->politically_person = $this->politically_person;
@@ -938,7 +938,7 @@ class KycProfileJsc extends Component
             }
         }
 
-        if ($this->form == 'term_and_condations' || (!$this->multiSteps)) {
+        if ($this->form == 'terms_and_conditions' || (!$this->multiSteps)) {
             if (isset($userExtra->trading_on_behalf, $userExtra->politically_person, $userExtra->citizenship_confirmed_at)) {
                 Application::updateApplicationStrength('terms_and_conditions', $this->user);
             }
@@ -996,7 +996,7 @@ class KycProfileJsc extends Component
 
             if (in_array(auth()->user()?->role?->name, Role::$client_roles)) {
                 if (has_mobile_token()) {
-                    $this->dispatchBrowserEvent('onboardingCompleted');
+                    $this->dispatch('onboardingCompleted');
 
                     return;
                 }
@@ -1524,7 +1524,7 @@ class KycProfileJsc extends Component
                             && (($this->user->citizenship_id && $this->user?->citizenship_id != $this->joCountryId) || $this->user?->country_id != $this->joCountryId)
                     ),
             ],
-            'term_and_condations' => [
+            'terms_and_conditions' => [
                 'citizenship_confirmed_at' => 'nullable|' . Rule::requiredIf($this->multiSteps),
                 'politically_person' => 'nullable|in:0,1|' . Rule::requiredIf($this->multiSteps),
                 'trading_on_behalf' => 'nullable|in:0,1|' . Rule::requiredIf($this->multiSteps),
@@ -1588,20 +1588,20 @@ class KycProfileJsc extends Component
                     $rules['source_of_income']['source_of_fund_multi_answers.' . $question['id']] .= 'exists:source_of_fund_answers,id,deleted_at,NULL';
                 } else {
                     $variable_name = 'source_of_fund_answers.' . ($question['has_answer'] ? 'source_of_fund_answer_id-' : 'answer_text-') . $question['id'];
-                    $roule_text = $question['is_required'] ? 'required' : 'nullable';
+                    $rules_text = $question['is_required'] ? 'required' : 'nullable';
                     if ($question['has_answer']) {
-                        $roule_text .= '|exists:source_of_fund_answers,id,deleted_at,NULL';
+                        $rules_text .= '|exists:source_of_fund_answers,id,deleted_at,NULL';
                     } else {
-                        $roule_text .= $question['type'] == 'text' ? '|string|max:191' : '|numeric|min:1';
+                        $rules_text .= $question['type'] == 'text' ? '|string|max:191' : '|numeric|min:1';
                     }
-                    $rules['source_of_income'][$variable_name] = $roule_text;
+                    $rules['source_of_income'][$variable_name] = $rules_text;
                 }
             }
         }
 
-        if ($this->form == 'term_and_condations' || !$this->multiSteps) {
+        if ($this->form == 'terms_and_conditions' || !$this->multiSteps) {
             if ($this->politically_person == '0') {
-                $rules['term_and_condations']['politically_exposed_confirm'] = 'required|in:1';
+                $rules['terms_and_conditions']['politically_exposed_confirm'] = 'required|in:1';
             }
         }
 

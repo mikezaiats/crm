@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\ClientRetentionExport;
 use App\Helpers\IngotHelper;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\Application;
 use App\Models\AppType;
 use App\Models\RegulationEntity;
@@ -103,11 +102,14 @@ class ClientRetentionReportController extends Controller
 
     public function export(Request $request)
     {
-        ExportDataToExcelJob::dispatch(
-            ClientRetentionExport::class,
-            get_class($this),
-            'index',
-            $request->all(),
+        $query = $this->index(request: $request, export: true);
+
+        ProcessDataExportJob::dispatch(
+            exportType: 'client_retentions',
+            baseQuery: $query->toSql(),
+            bindings: $query->getBindings(),
+            filters: $request->all(),
+            user: auth()->user(),
             fileName: 'Client Retention'
         );
 

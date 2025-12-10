@@ -53,6 +53,22 @@
     </div>
 </div>
 
+<div class="form-group row {{ $errors->has('coin') ? ' has-error' : '' }} nace-coin" style="display: none">
+    <label class="col-md-3 label-control" for="coin">{{ __('content.coin') }}</label>
+    <div class="col-md-9">
+        <select {{ $readonly ?? '' }} id="coin" name="coin" class="form-control selectpicker" data-live-search="true"
+            data-live-search-placeholder="{{ __('content.coin') }}" title="{{ __('content.coin') }}"
+            data-old="{{ old('coin') ?? $values['extra_data']['coin'] ?? '' }}">
+            <option value="">{{ __('content.coin') }}</option>
+        </select>
+        @if ($errors->has('coin'))
+            <span class="help-block">
+                <strong>{{ $errors->first('coin') }}</strong>
+            </span>
+        @endif
+    </div>
+</div>
+
 <div class="form-group row {{ $errors->has('account_number') ? ' has-error' : '' }}">
     <label class="col-md-3 label-control" for="account_number">{{__('content.account_number')}}</label>
     <div class="col-md-9">

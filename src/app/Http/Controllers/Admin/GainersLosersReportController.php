@@ -9,10 +9,9 @@ use App\Models\MtGroup;
 use App\Models\Currency;
 use App\Models\ErrorLog;
 use App\Models\MtAccount;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
 use App\Models\TradingPlatform;
-use App\Exports\GainersLosersExport;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Database\Query\Builder;
@@ -165,12 +164,15 @@ class GainersLosersReportController extends Controller
     public function export(Request $request): RedirectResponse
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                GainersLosersExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Gainers & Losers Report'
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'gainers_losers',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Gainers & Losers Report'
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

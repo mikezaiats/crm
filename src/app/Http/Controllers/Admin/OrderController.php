@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\G2pCardRequestExport;
-use App\Exports\OrderExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\Application;
 use App\Models\Comment;
 use App\Models\Country;
@@ -460,23 +458,26 @@ class OrderController extends Controller
     public function export(Request $request)
     {
         try {
-            $exportClass = OrderExport::class;
+            $exportType = 'orders';
 
             if ($request->has('order')) {
                 $order_type_id = $request->get('order');
                 $g2p_card_request_id = OrderType::query()->where('key', 'g2p_card_request')->value('id');
 
                 if ($order_type_id == $g2p_card_request_id) {
-                    $exportClass = G2pCardRequestExport::class;
+                    $exportType = 'g2p_card_requests';
                 }
             }
 
-            ExportDataToExcelJob::dispatch(
-                $exportClass,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName: 'Orders History',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: $exportType,
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Orders History'
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
@@ -505,8 +506,10 @@ class OrderController extends Controller
                 $a->userApplications();
             })->with([
                 'orderType:id,name,key',
-                'application.appType:id,display_name',
-                'role:id,display_name'
+                'application',
+                'role:id,display_name',
+                'executedBy',
+                'mtAccount:id,login',
             ])->latest('id')->paginate();
 
         return view('templates.crm.admin.order.account-orders', compact('orders'));

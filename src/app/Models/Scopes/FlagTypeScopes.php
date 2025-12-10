@@ -31,8 +31,18 @@ trait FlagTypeScopes
             default => $salesRoles,
         };
 
-        return $query->whereHas('commenter.role', function ($q) use ($allowedRoles) {
-            $q->whereIn('name', $allowedRoles);
+        $isAccountManager = in_array($roleName, $salesRoles);
+
+        return $query->where(function ($q) use ($allowedRoles, $isAccountManager) {
+            // Always include flags created by allowed roles
+            $q->whereHas('commenter.role', function ($q) use ($allowedRoles) {
+                $q->whereIn('name', $allowedRoles);
+            });
+
+            // Include system-generated flags (null admin_user_id) for all roles EXCEPT account managers
+            if (!$isAccountManager) {
+                $q->orWhereNull('admin_user_id');
+            }
         });
     }
 

@@ -55,10 +55,9 @@ class CommentController extends Controller
 
         $auth_user = auth()->user();
 
-        try {
-            $new_comment = Comment::query()->create($comment);
-
-            if ($new_comment->wasRecentlyCreated) {
+        $new_comment = Comment::query()->create($comment);
+        if ($new_comment?->wasRecentlyCreated) {
+            try {
                 $notify = $receivers = [];
 
                 $leadSource = null;
@@ -70,8 +69,7 @@ class CommentController extends Controller
                     'App\Models\Ticket',
                     'App\Models\Complaint',
                     'App\Models\PartnershipLead'
-                ])
-                    && $model = $model_type::query()->where('id', $model_id)->first()) {
+                ]) && $model = $model_type::query()->where('id', $model_id)->first()) {
                     if ($model instanceof Ticket || $model instanceof PartnershipLead) {
                         $entity = $model->user->application?->affiliate_website_id;
                         $leadSource = $model->user->application?->getLeadSource();
@@ -95,12 +93,13 @@ class CommentController extends Controller
                     }
                 }
 
-                if ($notify && isset($notify['notification'])) {
+                if ($notify && isset($notify['notification']) && !empty($notify['notification'])) {
                     // get the department workflow
                     $receivers += Role::query()
                         ->whereIn('name', $notify['notification'])
                         ->where(function ($s) use ($entity) {
-                            $s->whereJsonContains('website_ids', (string) $entity)->orWhereJsonContains('website_ids', ['all']);
+                            $s->whereJsonContains('website_ids', (string) $entity)
+                                ->orWhereJsonContains('website_ids', ['all']);
                         })
                         ->distinct()
                         ->whereNotNull('department_email')
@@ -130,7 +129,6 @@ class CommentController extends Controller
                     if ($referer_link) {
                         $source = http_host_name($leadSource) . parse_url($referer_link, PHP_URL_PATH);
                     }
-
                     $new_comment->comment_time = date('Y-m-d h:i A', strtotime($new_comment->created_at));
                     $new_comment->referer_link = $source;
                     $new_comment->source = $leadSource;
@@ -138,16 +136,16 @@ class CommentController extends Controller
 
                     Mail::to($receivers)->locale('en')->send(new NewCommentAdded($new_comment));
                 }
+            } catch (Exception $e) {
+                ErrorLog::query()->create([
+                    'user_id' => $auth_user->id ?? null,
+                    'application_id' => $auth_user->application_id ?? null,
+                    'table_name' => 'Comment',
+                    'error' => $e->getMessage() ?? '-',
+                    'ip_address' => ip_address(),
+                    'request' => json_encode(request()->all()),
+                ]);
             }
-        } catch (Exception $e) {
-            ErrorLog::query()->create([
-                'user_id' => $auth_user->id ?? null,
-                'application_id' => $auth_user->application_id ?? null,
-                'table_name' => 'Comment',
-                'error' => $e->getMessage() ?? '-',
-                'ip_address' => ip_address(),
-                'request' => json_encode(request()->all()),
-            ]);
         }
 
         $request->session()->flash('success', trans('content.added_successfully'));

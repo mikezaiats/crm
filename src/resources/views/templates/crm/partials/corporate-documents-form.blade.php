@@ -1,7 +1,7 @@
 <div class="form-group row">
     @if (isset($multiSteps) && $multiSteps)
         <div class="col-3 label-control">
-            <img class="img-fluid white-filter"
+            <img class="img-fluid white-filter icon3"
                 src="{{ asset_local('templates/crm/default/imgs/corporate_documents.png') }}"
                 alt="{{ __('content.company_documents') }}">
         </div>
@@ -22,7 +22,7 @@
             <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                 x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                 <input type="file" id="certificate_of_incorporation" name="certificate_of_incorporation"
-                    wire:model.lazy="certificate_of_incorporation" class="custom-file-input animated">
+                    wire:model.blur="certificate_of_incorporation" class="custom-file-input animated">
                 @if ($user->can('approved-account') && auth()->user()?->can('access-user-account'))
                     <label class="custom-file-label"
                         for="certificate_of_incorporation">{{ __('content.choose_file') }}</label>
@@ -89,7 +89,7 @@
             <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                 x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                 <input type="file" id="company_operational_document" name="company_operational_document"
-                    wire:model.lazy="company_operational_document" class="custom-file-input animated">
+                    wire:model.blur="company_operational_document" class="custom-file-input animated">
                 @if ($user->can('approved-account') && auth()->user()?->can('access-user-account'))
                     <label class="custom-file-label"
                         for="company_operational_document">{{ __('content.choose_file') }}</label>
@@ -156,7 +156,7 @@
             <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                 x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                 <input type="file" id="company_proof_address" name="company_proof_address"
-                    wire:model.lazy="company_proof_address" class="custom-file-input animated">
+                    wire:model.blur="company_proof_address" class="custom-file-input animated">
                 @if ($user->can('approved-account') && auth()->user()?->can('access-user-account'))
                     <label class="custom-file-label"
                         for="company_proof_address">{{ __('content.choose_file') }}</label>
@@ -225,7 +225,7 @@
                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                     <input type="file" id="company_authorization" name="company_authorization"
-                        wire:model.lazy="company_authorization" class="custom-file-input animated">
+                        wire:model.blur="company_authorization" class="custom-file-input animated">
                     @if ($user->can('approved-account') && auth()->user()?->can('access-user-account'))
                         <label class="custom-file-label"
                             for="company_authorization">{{ __('content.choose_file') }}</label>

@@ -141,7 +141,8 @@ class Transaction extends Model implements CommentInterface
         'mg-dealing',
         'compliance',
         'mg-internal-audit',
-        'internal-audit'
+        'internal-audit',
+        'mg-risk-management',
     ];
 
     public static $execution_roles = [
@@ -436,8 +437,7 @@ class Transaction extends Model implements CommentInterface
             ->whereNull('transactions.deleted_at')
             ->whereNull('applications.deleted_at')
             ->groupBy('follower_app_id', 'users.first_name', 'users.last_name')
-            ->get()
-            ->groupBy('name')->map(function ($items) {
+            ->get()->groupBy('name')->map(function ($items) {
                 return $items->sum('total_deposits');
             })->toArray();
     }
@@ -515,7 +515,7 @@ class Transaction extends Model implements CommentInterface
                     }
                 } else {
                     $mt4 = new MetaTrader4();
-                    $info = $mt4->getAccountDetails($mt_account->login, $mt_account->mtGroup);
+                    $info = $mt4->getAccountInformation($mt_account->login, $mt_account->mtGroup);
                     $result = json_decode($info, true);
                     if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
                         $mt_account->setAttribute('balance', number_format($result['data']['balance'], 2));

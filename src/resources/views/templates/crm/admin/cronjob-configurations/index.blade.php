@@ -70,6 +70,7 @@
                                 <th>#</th>
                                 <th>{{ __('content.name') }}</th>
                                 <th>{{ __('content.cron_signature') }}</th>
+                                <th>{{ __('content.schedule') }}</th>
                                 <th>{{ __('content.description') }}</th>
                                 <th>{{ __('content.is_active') }}</th>
                                 <th>{{ __('content.created_at') }}</th>
@@ -84,6 +85,7 @@
                                     <td>{{ $counter++ }}</td>
                                     <td>{{ $cronjob->name ?? '-' }}</td>
                                     <td>{{ $cronjob->command ?? '-' }}</td>
+                                    <td>{{ $cronjob->schedule ?? '-' }}</td>
                                     <td>{{ $cronjob->description ?? '-' }}</td>
                                     <td>
                                         @if($cronjob->is_active == 1)
@@ -117,7 +119,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8">{{ __('content.no_data_available') }}</td>
+                                    <td colspan="9">{{ __('content.no_data_available') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>

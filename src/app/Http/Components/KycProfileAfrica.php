@@ -2,6 +2,7 @@
 
 namespace App\Http\Components;
 
+use App\Helpers\DocumentHelper;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 use Exception;
 use App\Models\Role;
@@ -23,6 +24,8 @@ use App\Models\Professionalism;
 use Illuminate\Validation\Rule;
 use App\Jobs\UpdateMtAccountInfoJob;
 use App\Mail\ChangePasswordNofityCS;
+use App\Mail\RiskWarningDisclosureNotify;
+use App\Models\AccountForm;
 use App\Models\SourceOfFundQuestion;
 use Illuminate\Support\Facades\Mail;
 use App\Rules\EnglishAlphaNumberDash;
@@ -31,6 +34,7 @@ use App\Models\UserSourceOfFundAnswer;
 use App\Rules\AcceptedRegulationCountry;
 use App\Models\PoliticallyPersonQuestion;
 use App\Traits\RedirectsImpersonationUser;
+use Carbon\Carbon;
 
 /*
 Account type: Individual
@@ -235,6 +239,16 @@ class KycProfileAfrica extends Component
 
     public $id_wise_enabled = false;
 
+    public $age_risk_acknowledged_at;
+
+    public $age_risk_acknowledged_confirmed_at;
+
+    public $client_is_in_advanced_age = false;
+
+    public $send_extra_signed_doc = false;
+
+    public $risk_warning_disclosure_document;
+
     public function updatedDocsUploaded()
     {
         $this->docs_uploaded = true;
@@ -249,6 +263,29 @@ class KycProfileAfrica extends Component
         $this->affiliate_website_id = $user->application->affiliate_website_id;
         $this->app_strength = Application::getApplicationStrength($this->user);
         $this->is_user = auth()->user()?->can('access-user-account');
+
+        $this->risk_warning_disclosure_document = AccountForm::query()
+            ->translated()
+            ->whereIn('key', ['risk-warning-disclosure-2'])
+            ->where(function ($query) {
+                $query->whereJsonContains('websites', ['all'])->orWhereJsonContains('websites', (string) $this->affiliate_website_id);
+            })
+            ->where(function ($query) {
+                return $query->whereJsonContains('countries', ['all'])->orWhereJsonContains('countries', (string) $this->user->country_id);
+            })
+            ->get()
+            ->pluck('file', 'name')
+            ->first();
+
+        if ($user->birthdate) {
+            $age = Carbon::parse($user->birthdate)->age;
+            if ($age >= 50) {
+                $this->client_is_in_advanced_age = true;
+            }
+
+            $this->age_risk_acknowledged_confirmed_at = $user->userExtra?->age_risk_acknowledged_at ?? null;
+            $this->age_risk_acknowledged_at = $user->userExtra?->age_risk_acknowledged_at ? true : false;
+        }
 
         $this->forms = [
             'africa-personal-information',
@@ -335,10 +372,10 @@ class KycProfileAfrica extends Component
             $this->citizenship_confirmed_at = isset($userExtra->citizenship_confirmed_at) ? true : false;
             $this->show_us_citizen_confirm = isset($userExtra->citizenship_confirmed_at) ? true : false;
 
-            $this->us_citizen = isset($userExtra->citizenship_confirmed_at) ? '0' : null;
+            $this->us_citizen = isset($userExtra->citizenship_confirmed_at) ? false : null;
 
             if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }
@@ -476,7 +513,7 @@ class KycProfileAfrica extends Component
                     $this->signature = $userExtra->signature;
                     $this->date = $userExtra->date;
                     $this->address_confirm = isset($userExtra->address_confirm) && $userExtra->address_confirm == '1' ? true : false;
-                    $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at;
+                    $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? true : false;
                 }
             }
 
@@ -507,7 +544,7 @@ class KycProfileAfrica extends Component
 
     public function render()
     {
-        $this->dispatchBrowserEvent('DocumentReady');
+        $this->dispatch('DocumentReady');
 
         return view('components.kyc-profile-africa');
     }
@@ -587,7 +624,6 @@ class KycProfileAfrica extends Component
 
         // update user jscs extra attributes
         $userExtra = UserExtra::firstOrNew(['user_id' => $user->id]);
-
         $userExtra->user_title_id = $this->user_title_id;
         $userExtra->first_name_en = $this->first_name_en;
         $userExtra->second_name_en = $this->second_name_en;
@@ -604,6 +640,7 @@ class KycProfileAfrica extends Component
         $userExtra->business_province_id = !empty($this->business_province_id) ? $this->business_province_id : null;
         $userExtra->business_city = !empty($this->business_city) ? $this->business_city : null;
         $userExtra->employment_source_of_fund = $this->employment_source_of_fund;
+        $userExtra->age_risk_acknowledged_at = $this->client_is_in_advanced_age ? now() : null;
 
         $professionalisms_data = true;
         if ($this->professionalism && !$this->multiSteps) {
@@ -834,10 +871,14 @@ class KycProfileAfrica extends Component
             }
         }
 
-        if ($this->form == 'africa-terms-and-conditions' || (!$this->multiSteps)) {
+        // last step actions
+        if ($this->form == 'africa-terms-and-conditions' || !$this->multiSteps) {
             $userExtra = UserExtra::firstOrNew(['user_id' => $user->id]);
             $userExtra->citizenship_confirmed_at = $this->citizenship_confirmed_at ? now() : null;
             $userExtra->save();
+
+            $this->send_extra_signed_doc = $this->client_is_in_advanced_age && $this->user->application->completed != Application::COMPLETED;
+
             if (isset($userExtra->politically_person, $userExtra->citizenship_confirmed_at)) {
                 Application::updateApplicationStrength('terms_and_conditions', $this->user);
             }
@@ -888,9 +929,32 @@ class KycProfileAfrica extends Component
 
         if (in_array(auth()->user()?->role?->name, Role::$client_roles)) {
             if (has_mobile_token()) {
-                $this->dispatchBrowserEvent('onboardingCompleted');
+                $this->dispatch('onboardingCompleted');
 
                 return;
+            }
+
+            // in case the age of the client is above 50, then he should be confirmed the age_risk_acknowledged_at, then an email will receive to him
+            if ($this->send_extra_signed_doc) {
+                try {
+                    $signedForms = DocumentHelper::getUserSignedForms(
+                        user: $this->user,
+                        websiteId: $this->user?->application?->affiliate_website_id,
+                        locale: locale() ?? 'en',
+                        formKeys: 'risk-warning-disclosure-2',
+                    );
+
+                    if ($signedForms) {
+                        $registrationMailer = new RiskWarningDisclosureNotify(
+                            user: $user,
+                            userLocale: locale() ?? 'en',
+                        );
+
+                        $mailer = DocumentHelper::addPDFAttachments($registrationMailer, $signedForms);
+                        Mail::to($this->email)->locale(locale() ?? 'en')->send($mailer);
+                    }
+                } catch (Throwable $e) {
+                }
             }
 
             return redirect()->route('dashboard');
@@ -1007,6 +1071,22 @@ class KycProfileAfrica extends Component
         }
     }
 
+    public function updatedBirthdate($value)
+    {
+        if ($value) {
+            $age = Carbon::parse($value)->age;
+            if ($age >= 50) {
+                $this->client_is_in_advanced_age = true;
+            } else {
+                $this->client_is_in_advanced_age = false;
+                $this->age_risk_acknowledged_at = null;
+            }
+        } else {
+            $this->client_is_in_advanced_age = false;
+            $this->age_risk_acknowledged_at = null;
+        }
+    }
+
     public function uploadOptions($type = 'scan_qr')
     {
         $this->upload_type = $type;
@@ -1045,7 +1125,18 @@ class KycProfileAfrica extends Component
                     new AcceptedRegulationCountry(application: $this->user->application),
                     Rule::requiredIf($this->multiSteps)
                 ],
-                'birthdate' => 'required|date|date_format:Y-m-d|before:-18 years',
+                'birthdate' => [
+                    'nullable',
+                    'date',
+                    'date_format:Y-m-d',
+                    'before:-18 years',
+                    Rule::requiredIf($this->multiSteps),
+                ],
+                'age_risk_acknowledged_at' => [
+                    'nullable',
+                    'boolean',
+                    Rule::when($this->client_is_in_advanced_age && $this->multiSteps, ['required', 'accepted']),
+                ],
                 'city' => 'nullable|string|max:191|' . Rule::requiredIf($this->multiSteps),
                 'password' => [
                     'nullable',
@@ -1161,13 +1252,13 @@ class KycProfileAfrica extends Component
                     $rules['africa-source-of-income']['source_of_fund_multi_answers.' . $question['id']] .= 'exists:source_of_fund_answers,id,deleted_at,NULL';
                 } else {
                     $variable_name = 'source_of_fund_answers.' . ($question['has_answer'] ? 'source_of_fund_answer_id-' : 'answer_text-') . $question['id'];
-                    $roule_text = $question['is_required'] && $this->multiSteps ? 'required' : 'nullable';
+                    $rules_text = $question['is_required'] && $this->multiSteps ? 'required' : 'nullable';
                     if ($question['has_answer']) {
-                        $roule_text .= '|exists:source_of_fund_answers,id,deleted_at,NULL';
+                        $rules_text .= '|exists:source_of_fund_answers,id,deleted_at,NULL';
                     } else {
-                        $roule_text .= $question['type'] == 'text' ? '|string|max:191' : '|numeric';
+                        $rules_text .= $question['type'] == 'text' ? '|string|max:191' : '|numeric';
                     }
-                    $rules['africa-source-of-income'][$variable_name] = $roule_text;
+                    $rules['africa-source-of-income'][$variable_name] = $rules_text;
                 }
             }
         }
@@ -1187,7 +1278,7 @@ class KycProfileAfrica extends Component
                 $rules['africa-terms-and-conditions']['politically_exposed_confirm'] = 'required|in:1';
             }
 
-            if ($this->us_citizen == '0') {
+            if ($this->us_citizen === false) {
                 $rules['africa-terms-and-conditions']['citizenship_confirmed_at'] = 'required';
             }
         }

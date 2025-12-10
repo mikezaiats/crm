@@ -10,9 +10,8 @@ use Illuminate\Http\Request;
 use App\Models\EmailTagSubType;
 use Illuminate\Validation\Rule;
 use App\Models\AffiliateWebsite;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Http\Controllers\Controller;
-use App\Exports\EmailTagSheetsExport;
 use App\Models\ContactRequestSubject;
 use App\Models\TransactionType;
 use App\Repositories\Interfaces\RoleRepositoryInterface;
@@ -46,7 +45,7 @@ class EmailTagController extends Controller
         }
 
         if ($export) {
-            return $email_tags->translated($language);
+            return $email_tags;
         }
 
         $email_tags = $email_tags->latest('id')->paginate();
@@ -57,12 +56,15 @@ class EmailTagController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                EmailTagSheetsExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Email Tags',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'email_tag_sheets',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Email Tags',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
@@ -237,7 +239,7 @@ class EmailTagController extends Controller
         $type_class = null;
         $type_id = optional($typeObj)->id;
         if ($type_id) {
-            $type_class = get_class($typeObj);
+            $type_class = $typeObj !== null ? get_class($typeObj) : self::class;
         }
 
         $email_tags = EmailTag::query()

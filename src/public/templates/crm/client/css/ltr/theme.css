@@ -374,7 +374,7 @@ nav.navbar.navbar-expand-md.profile-nav {
 
 .border-lg-left {
     padding-left: 2.2rem;
-    border-left: 1px solid #dc3545;
+    border-left: 1px solid #b30478;
 }
 
 .mr-05,
@@ -419,6 +419,10 @@ nav.navbar.navbar-expand-md.profile-nav {
     border-left: 1px solid #212429;
 }
 
+.border-right-desktop {
+    border-right: 1px solid;
+}
+
 @media (max-width: 1199px) {
     .cover .cover-dark .profile-nav li+li {
         border-left: 0px solid #e2e9e6;
@@ -438,6 +442,12 @@ nav.navbar.navbar-expand-md.profile-nav {
 }
 
 @media (max-width: 991px) {
+    .border-right-desktop {
+        border-right: none;
+        border-bottom: 1px solid;
+        padding-bottom: 30px;
+    }
+
     .border-separator>div+div {
         padding-left: 30px;
         border-left: none;

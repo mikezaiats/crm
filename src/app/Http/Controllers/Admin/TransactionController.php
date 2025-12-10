@@ -3,12 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\TransactionEnum;
-use App\Exports\InternalTransferHistoryExport;
-use App\Exports\TransactionExport;
 use App\Helpers\ArrayPaginationHelper;
 use App\Helpers\ExchangeRateHelper;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\Application;
 use App\Models\Comment;
 use App\Models\Currency;
@@ -28,6 +26,7 @@ use App\Models\TradingPlatform;
 use App\Models\Transaction;
 use App\Models\TransactionAttachement;
 use App\Models\TransactionType;
+use Throwable;
 use App\Models\User;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 use App\Repositories\Interfaces\PaymentGatewayRepositoryInterface;
@@ -159,14 +158,14 @@ class TransactionController extends Controller
         if ($request->has('group')) {
             $group_selected = $request->get('group');
             $transactions->whereHas('application.mtAccount.mtGroup', function ($g) use ($group_selected) {
-                $g->whereIn('id', $group_selected);
+                $g->whereIn('id', (array) $group_selected);
             });
         }
 
         if ($request->has('country')) {
             $country_selected = $request->get('country');
             $transactions->whereHas('user.country', function ($c) use ($country_selected) {
-                $c->whereIn('id', $country_selected);
+                $c->whereIn('id', (array) $country_selected);
             });
         }
 
@@ -322,16 +321,19 @@ class TransactionController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                TransactionExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName: 'Transactions History',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'transactions',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Transactions History'
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
             ErrorLog::query()->create([
@@ -628,6 +630,7 @@ class TransactionController extends Controller
             if ($transaction->status != '-3') {
                 TransactionAttachement::query()->where(['transaction_id' => $transaction->id])->delete();
             }
+
             foreach ($receipt_files as $receipt_file) {
                 $directory = $transaction->status == '-3' ? 'attachments' : 'receipts';
                 $file_name = file_upload("/storage/$directory/", $receipt_file);
@@ -784,16 +787,65 @@ class TransactionController extends Controller
         $user = $this->user;
         $application_id = $user->application_id;
 
-        $pAccounts = $transactions = $internalTransfers = [];
-        $from_date = $to_date = null;
+        $startDate = $request->date('from_date') ?? now()->startOfDay();
+        $endDate = $request->date('to_date') ?? now()->endOfDay();
 
-        $mtAccounts = MtAccount::query()->whereHas('application', function ($a) {
-            $a->userApplications();
-        });
+        // Get transactions first (no MtAccount load yet)
+        $transactions = [];
+
+        foreach (['mt4', 'mt5'] as $platform) {
+            $filter = [
+                'select_arr' => [
+                    'login',
+                    $platform === 'mt4' ? 'ticket' : 'deal as ticket',
+                    'profit',
+                    $platform === 'mt4' ? 'open_time' : 'time as open_time',
+                    'comment',
+                ],
+                'where_arr' => [
+                    ['action', $platform === 'mt4' ? '6' : '2'],
+                    [$platform === 'mt4' ? 'open_time' : 'time', '>=', $startDate],
+                    [$platform === 'mt4' ? 'open_time' : 'time', '<=', $endDate],
+                ],
+                'where_like_arr' => [
+                    'comment' => ['from', 'to'],
+                ],
+                'where_not_like_arr' => [
+                    'comment' => ['mam', 'lpclose', 'lpopen', 'fee'],
+                ],
+            ];
+
+            $model = $platform === 'mt4' ? MT4Trade::class : MT5Deal::class;
+
+            try {
+                $transactions[$platform] = $model::getTransactions($filter)
+                    ->get()
+                    ->toArray();
+            } catch (Exception $e) {
+                $transactions[$platform] = [];
+            }
+        }
+
+        // Collect unique logins per platform
+        $loginsByPlatform = [];
+        foreach ($transactions as $platform => $records) {
+            $loginsByPlatform[$platform] = collect($records)->pluck('login')->unique()->values()->toArray();
+        }
+
+        // Load only matching accounts
+        $mtAccountsQuery = MtAccount::query()
+            ->select('id', 'login', 'mt_group_id', 'application_id')
+            ->with([
+                'mtGroup:id,name,currency_id,trading_platform_id,account_type',
+                'mtGroup.tradingPlatform:id,name',
+                'mtGroup.currency:id,code',
+                'application.mainUser',
+            ])
+            ->whereHas('mtGroup', fn ($g) => $g->whereIn('account_type', MtGroup::LIVE_ACCOUNT_TYPES));
 
         $name_selected = $request->get('name');
         if (!empty($name_selected)) {
-            $mtAccounts->whereHas('application', function ($q) use ($name_selected) {
+            $mtAccountsQuery->whereHas('application', function ($q) use ($name_selected) {
                 $q->whereHas('user', function ($u) use ($name_selected) {
                     $u->name($name_selected);
                 })->orWhereHas('company', function ($c) use ($name_selected) {
@@ -804,7 +856,7 @@ class TransactionController extends Controller
 
         $email_selected = $request->get('email');
         if (!empty($email_selected)) {
-            $mtAccounts->whereHas('application', function ($q) use ($email_selected) {
+            $mtAccountsQuery->whereHas('application', function ($q) use ($email_selected) {
                 $q->whereHas('user', function ($u) use ($email_selected) {
                     $u->where('email', 'like', '%' . $email_selected . '%');
                 });
@@ -814,165 +866,91 @@ class TransactionController extends Controller
         $logins_selected = $request->get('mt_accounts');
         if (!empty($logins_selected)) {
             $mt_accounts_selected = array_map('trim', explode(',', $logins_selected));
-            $mtAccounts->whereIn('login', $mt_accounts_selected);
+            $mtAccountsQuery->whereIn('login', $mt_accounts_selected);
         }
 
         $group_selected = $request->get('group');
         if (!empty($group_selected)) {
-            $mtAccounts->whereHas('mtGroup', function ($q) use ($group_selected) {
+            $mtAccountsQuery->whereHas('mtGroup', function ($q) use ($group_selected) {
                 $q->where('name', 'like', '%' . $group_selected . '%');
             });
         }
 
         $platform_selected = $request->get('trading_platform');
         if ($platform_selected) {
-            $mtAccounts->whereHas('mtGroup', function ($g) use ($platform_selected) {
+            $mtAccountsQuery->whereHas('mtGroup', function ($g) use ($platform_selected) {
                 $g->whereHas('tradingPlatform', function ($p) use ($platform_selected) {
                     $p->where('id', $platform_selected);
                 });
             });
         }
 
-        $mtAccounts->whereHas('mtGroup', function ($g) {
-            $g->whereIn('account_type', MtGroup::LIVE_ACCOUNT_TYPES);
+        $mtAccountsQuery->where(function ($q) use ($loginsByPlatform) {
+            $allLogins = collect($loginsByPlatform)->flatten()->unique()->toArray();
+            if ($allLogins) {
+                $q->whereIn('login', $allLogins);
+            }
         });
 
-        $from_date_selected = $request->get('from_date');
-        $startDate = ($from_date_selected ? $from_date_selected : date('Y-m-d')) . ' 00:00:00';
+        $accounts = $mtAccountsQuery->get();
 
-        $to_date_selected = $request->get('to_date');
-        $endDate = ($to_date_selected ? $to_date_selected : date('Y-m-d')) . ' 23:59:59';
-
-        $mtAccounts = $mtAccounts
-            ->with([
-                'mtGroup.tradingPlatform:id,name',
-                'mtGroup.currency:id,code',
-                'application.mainUser'
-            ])
-            ->get();
-
+        // Map accounts for quick lookup
         $pAccounts = [];
-        foreach ($mtAccounts as $account) {
-            $userObj = $account->application->mainUser;
-            $tradingPlatformName = $account->mtGroup->tradingPlatform->name;
+        foreach ($accounts as $account) {
+            $platformName = $account->mtGroup->tradingPlatform->name;
             $login = $account->login;
-            $currencyCode = $account->mtGroup->currency->code;
-            $fullName = trim(($userObj->first_name ?? '') . ' ' . ($userObj->last_name ?? ''));
-
-            $pAccounts[$tradingPlatformName][$login] = [
-                'currency' => $currencyCode,
-                'name' => $fullName,
+            $pAccounts[$platformName][$login] = [
+                'currency' => $account->mtGroup->currency->code,
+                'name' => trim(($account->application->mainUser->first_name ?? '') . ' ' . ($account->application->mainUser->last_name ?? '')),
             ];
         }
 
+        // Combine with transactions (same logic as before)
+        $internalTransfers = [];
         $counter = 0;
-        $transactions = [];
-        foreach ($pAccounts as $platform => $logins) {
-            $filter = [];
-            $mt_logins = array_keys($logins);
 
-            switch (strtoupper($platform)) {
-                case 'MT4':
-                    $filter = [
-                        'select_arr' => [
-                            'login',
-                            'ticket',
-                            'profit',
-                            'open_time',
-                            'comment',
-                        ],
-                        'where_in_arr' => [
-                            'login' => $mt_logins,
-                        ],
-                        'where_arr' => [
-                            ['action', '6'],
-                            ['open_time', '>=', $startDate],
-                            ['open_time', '<=', $endDate],
-                        ],
-                        'where_not_like_arr' => [
-                            'comment' => ['mam', 'lpclose', 'lpopen', 'fee'],
-                        ],
-                        'where_like_arr' => [
-                            'comment' => ['from', 'to'],
-                        ],
-                    ];
-
-                    if ($to_date) {
-                        $filter['where_arr'][] = [
-                            'open_time', '<=', $to_date,
-                        ];
-                    }
-
-                    try {
-                        $transactions[$platform] = MT4Trade::getTransactions($filter)->get()->toArray();
-                    } catch (Exception $e) {
-                    }
-
-                    break;
-
-                case 'MT5':
-                    $filter = [
-                        'select_arr' => [
-                            'login',
-                            'deal as ticket',
-                            'profit',
-                            'time as open_time',
-                            'comment',
-                        ],
-                        'where_in_arr' => [
-                            'login' => $mt_logins,
-                        ],
-                        'where_arr' => [
-                            ['action', '2'],
-                            ['time', '>=', $startDate],
-                            ['time', '<=', $endDate],
-                        ],
-                        'where_not_like_arr' => [
-                            'comment' => ['mam', 'lpclose', 'lpopen', 'fee'],
-                        ],
-                        'where_like_arr' => [
-                            'comment' => ['from', 'to'],
-                        ],
-                    ];
-
-                    try {
-                        $transactions[$platform] = MT5Deal::getTransactions($filter)->get()->toArray();
-                    } catch (Exception $e) {
-                    }
-
-                    break;
+        foreach ($transactions as $platform => $records) {
+            if (empty($records) || empty($pAccounts[$platform])) {
+                continue;
             }
 
-            if ($transactions) {
-                foreach ($transactions[$platform] as $trans) {
-                    $login = $trans['login'];
-                    $currency = $pAccounts[$platform][$login]['currency'];
+            foreach ($records as $trans) {
+                $login = $trans['login'];
 
-                    $internalTransfers[$counter]['login'] = $login;
-                    $internalTransfers[$counter]['platform'] = $platform;
-                    $internalTransfers[$counter]['currency'] = $currency;
-                    $internalTransfers[$counter]['name'] = $pAccounts[$platform][$login]['name'];
-                    $internalTransfers[$counter]['ticket'] = $trans['ticket'];
-                    $internalTransfers[$counter]['comment'] = $trans['comment'];
-                    $internalTransfers[$counter]['profit'] = ($trans['profit']);
-                    $internalTransfers[$counter]['open_time'] = $trans['open_time'];
-                    $counter++;
+                if (!isset($pAccounts[$platform][$login])) {
+                    continue;
                 }
+
+                $accData = $pAccounts[$platform][$login];
+
+                $internalTransfers[$counter] = [
+                    'login' => $login,
+                    'platform' => $platform,
+                    'currency' => $accData['currency'],
+                    'name' => $accData['name'],
+                    'ticket' => $trans['ticket'],
+                    'comment' => $trans['comment'],
+                    'profit' => $trans['profit'],
+                    'open_time' => $trans['open_time'],
+                ];
+                $counter++;
             }
         }
 
+        // Export or paginate
         if ($export) {
             return collect($internalTransfers);
         }
 
         $internalTransfers = ArrayPaginationHelper::paginate($request, $internalTransfers, 'open_time');
 
+        // Trading platforms for filter
         if (in_array($user->role->name, ['agent', 'referral'])) {
-            $trading_platforms = TradingPlatform::query()->whereHas('mtGroups', function ($g) use ($application_id) {
-                $g->whereHas('mtAccount', function ($m) use ($application_id) {
+            $trading_platforms = TradingPlatform::query()
+                ->whereHas('mtGroups.mtAccount', function ($m) use ($application_id) {
                     $m->where('application_id', $application_id);
-                });
-            })->pluck('name', 'id');
+                })
+                ->pluck('name', 'id');
         } else {
             $trading_platforms = TradingPlatform::getData(new TradingPlatform())->pluck('name', 'id');
         }
@@ -987,12 +965,14 @@ class TransactionController extends Controller
     public function exportInternalTransfer(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                InternalTransferHistoryExport::class,
-                get_class($this),
-                'internalTransferHistory',
-                $request->all(),
-                fileName: 'Internal Transfers'
+            $collection = $this->internalTransferHistory(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'internal_transfer_histories',
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Internal Transfers',
+                collectionData: $collection,
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

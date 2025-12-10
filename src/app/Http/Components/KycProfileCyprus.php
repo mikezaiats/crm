@@ -441,7 +441,7 @@ class KycProfileCyprus extends Component
                 $this->id_card_number = $this->user->userExtra?->id_number;
             }
 
-            if ($this->form == 'term_and_conditions' || !$this->multiSteps) {
+            if ($this->form == 'terms_and_conditions' || !$this->multiSteps) {
                 $this->trading_on_behalf = $this->user->userExtra?->trading_on_behalf;
                 $this->show_beneficiary_name = $this->user->userExtra?->trading_on_behalf ? true : false;
                 $this->show_political_position_name = $this->user->userExtra?->politically_person == '1' ? true : false;
@@ -449,9 +449,9 @@ class KycProfileCyprus extends Component
                 $this->real_beneficiary_name = $this->user->userExtra?->real_beneficiary_name;
                 $this->politically_person = $this->user->userExtra?->politically_person;
                 $this->political_position = $this->user->userExtra?->political_position;
-                $this->citizenship_confirmed_at = $this->user->userExtra?->citizenship_confirmed_at ? 1 : 0;
+                $this->citizenship_confirmed_at = $this->user->userExtra?->citizenship_confirmed_at ? true : false;
                 if ($this->user->userExtra?->politically_person == '0') {
-                    $this->politically_exposed_confirm = '1';
+                    $this->politically_exposed_confirm = true;
                 } else {
                     $this->politically_exposed_confirm = false;
                 }
@@ -541,7 +541,7 @@ class KycProfileCyprus extends Component
             'investment_knowledge',
             'ability_to_bear_losses',
             'documents',
-            'term_and_conditions',
+            'terms_and_conditions',
         ];
 
         if ($this->id_wise_enabled && $multiSteps) {
@@ -590,10 +590,10 @@ class KycProfileCyprus extends Component
         $this->has_ssn_tin_number = $user->userExtra?->ssn_tin_number ? true : false;
         $this->ssn_tin_number = $user->userExtra?->ssn_tin_number;
         $this->no_ssn_tin_reason = $user->userExtra?->no_ssn_tin_reason;
-        $this->info_declaration = $user->userExtra?->info_declaration;
-        $this->contact_consent = $user->userExtra?->contact_consent;
-        $this->acknowledgment_of_risk = $user->userExtra?->acknowledgment_of_risk;
-        $this->sustainability_acknowledgment = $user->userExtra?->sustainability_acknowledgment;
+        $this->info_declaration = (bool) $user->userExtra?->info_declaration;
+        $this->contact_consent = (bool) $user->userExtra?->contact_consent;
+        $this->acknowledgment_of_risk = (bool) $user->userExtra?->acknowledgment_of_risk;
+        $this->sustainability_acknowledgment = (bool) $user->userExtra?->sustainability_acknowledgment;
 
         // step 2  users table
         $this->place_of_residence = $user->country_id;
@@ -626,7 +626,7 @@ class KycProfileCyprus extends Component
             $this->user_extra_id = $this->user->userExtra?->id;
         }
 
-        $this->dispatchBrowserEvent('DocumentReady');
+        $this->dispatch('DocumentReady');
 
         return view('components.kyc-profile-cyprus');
     }
@@ -980,7 +980,7 @@ class KycProfileCyprus extends Component
             }
         }
 
-        if ($this->form == 'term_and_conditions' || !$this->multiSteps) {
+        if ($this->form == 'terms_and_conditions' || !$this->multiSteps) {
             $this->user->userExtra->trading_on_behalf = $this->trading_on_behalf;
             $this->user->userExtra->real_beneficiary_name = $this->real_beneficiary_name;
             $this->user->userExtra->politically_person = $this->politically_person;
@@ -988,14 +988,14 @@ class KycProfileCyprus extends Component
             $this->user->userExtra->place_of_issue = $this->place_of_issue;
             $this->user->userExtra->citizenship_confirmed_at = $this->citizenship_confirmed_at ? now() : null;
             if ($this->user->userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }
             $this->user->userExtra->save();
 
             if (isset($this->user->userExtra->trading_on_behalf, $this->user->userExtra->politically_person, $this->user->userExtra->citizenship_confirmed_at)) {
-                Application::updateApplicationStrength('term_and_conditions', $this->user);
+                Application::updateApplicationStrength('terms_and_conditions', $this->user);
             }
         }
     }
@@ -1012,7 +1012,7 @@ class KycProfileCyprus extends Component
 
         if (in_array(auth()->user()?->role?->name, Role::$client_roles)) {
             if (has_mobile_token()) {
-                $this->dispatchBrowserEvent('onboardingCompleted');
+                $this->dispatch('onboardingCompleted');
 
                 return;
             }
@@ -1148,7 +1148,13 @@ class KycProfileCyprus extends Component
                 'post_code' => 'required|numeric',
                 'email' => 'required|max:191|email:rfc,spoof,filter|unique:users,email,' . $this->user->id . ',id,deleted_at,NULL',
                 'gender_id' => 'required|numeric|exists:genders,id,deleted_at,NULL',
-                'birthdate' => 'required|date|date_format:Y-m-d|before:-18 years',
+                'birthdate' => [
+                    'nullable',
+                    'date',
+                    'date_format:Y-m-d',
+                    'before:-18 years',
+                    Rule::requiredIf($this->multiSteps),
+                ],
                 'place_of_residence' => [
                     'required',
                     'numeric',
@@ -1287,7 +1293,7 @@ class KycProfileCyprus extends Component
                             && (($this->user->citizenship_id))
                     ),
             ],
-            'term_and_conditions' => [
+            'terms_and_conditions' => [
                 'citizenship_confirmed_at' => [
                     Rule::when($this->multiSteps, [
                         'required',
@@ -1402,9 +1408,9 @@ class KycProfileCyprus extends Component
             }
         }
 
-        if ($this->form == 'term_and_conditions' || !$this->multiSteps) {
+        if ($this->form == 'terms_and_conditions' || !$this->multiSteps) {
             if ($this->politically_person == '0') {
-                $rules['term_and_conditions']['politically_exposed_confirm'] = 'required|in:1';
+                $rules['terms_and_conditions']['politically_exposed_confirm'] = 'required|in:1';
             }
         }
 

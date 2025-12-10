@@ -180,10 +180,10 @@
                                         <td>
                                             {{ $log->ip_address }}
 
-                                            @if (isset($ip_address_lookup) && array_key_exists($log->ip_address, $ip_address_lookup))
+                                            @if (isset($local_ip_address_lookup) && array_key_exists($log->ip_address, $local_ip_address_lookup))
                                                 <i data-title="tooltip"
                                                     data-placement="top"
-                                                    data-original-title="{{ $ip_address_lookup[$log->ip_address] }}"
+                                                    data-original-title="{{ $local_ip_address_lookup[$log->ip_address] }}"
                                                     class="la la-question-circle ml-sm"></i>
                                             @endif
                                         </td>

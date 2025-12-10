@@ -7,6 +7,7 @@ use App\Models\Scopes\CompanyHoldersOwnersScopes;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CompanyHoldersOwners extends Model
@@ -53,5 +54,10 @@ class CompanyHoldersOwners extends Model
     public function companyHoldersOwnersExtra()
     {
         return $this->hasOne(CompanyHoldersOwnersExtra::class);
+    }
+
+    public function temporaryDocuments(): MorphMany
+    {
+        return $this->morphMany(TemporaryUserDocument::class, 'documentable');
     }
 }

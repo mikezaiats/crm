@@ -499,7 +499,8 @@ class RegisterNewAccountForm extends Component
         $name_front_id = $this->data['front_id']->getClientOriginalName() ?? 'front_id';
 
         TemporaryUserDocument::query()->updateOrCreate([
-            'user_id' => $this->user->id,
+            'documentable_id' => $this->user->id,
+            'documentable_type' => get_class($this->user),
             'type' => 'id_card_1',
         ], [
             'path' => $frontIdPath,
@@ -511,7 +512,8 @@ class RegisterNewAccountForm extends Component
             $name_back_id = $this->data['back_id']->getClientOriginalName() ?? 'back_id';
 
             TemporaryUserDocument::query()->updateOrCreate([
-                'user_id' => $this->user->id,
+                'documentable_id' => $this->user->id,
+                'documentable_type' => get_class($this->user),
                 'type' => 'id_card_2',
             ], [
                 'path' => $backIdPath,
@@ -523,7 +525,8 @@ class RegisterNewAccountForm extends Component
         $name_utility_bill = $this->data['utility_bill']->getClientOriginalName() ?? 'utility_bill';
 
         TemporaryUserDocument::query()->updateOrCreate([
-            'user_id' => $this->user->id,
+            'documentable_id' => $this->user->id,
+            'documentable_type' => get_class($this->user),
             'type' => 'utility_bill',
         ], [
             'path' => $utilityBillPath,
@@ -535,7 +538,8 @@ class RegisterNewAccountForm extends Component
             $name_additional_doc = $this->data['additional_document_one']->getClientOriginalName() ?? 'additional_document_one';
 
             TemporaryUserDocument::query()->updateOrCreate([
-                'user_id' => $this->user->id,
+                'documentable_id' => $this->user->id,
+                'documentable_type' => get_class($this->user),
                 'type' => 'others',
             ], [
                 'path' => $additionalDocPath,
@@ -548,7 +552,8 @@ class RegisterNewAccountForm extends Component
             $name_additional_doc = $this->data['additional_document_two']->getClientOriginalName() ?? 'additional_document_two';
 
             TemporaryUserDocument::query()->updateOrCreate([
-                'user_id' => $this->user->id,
+                'documentable_id' => $this->user->id,
+                'documentable_type' => get_class($this->user),
                 'type' => 'others',
                 'path' => $additionalDocPath,
             ], [

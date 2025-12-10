@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Development;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Log;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
@@ -14,7 +13,6 @@ class DevelopmentController extends Controller
 
     public function test()
     {
-      
     }
 
     public function generateTranslationCSV()

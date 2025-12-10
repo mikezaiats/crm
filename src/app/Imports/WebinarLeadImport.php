@@ -46,8 +46,19 @@ class WebinarLeadImport implements ToModel, WithHeadingRow, WithValidation
 
         if ($affiliate_website_id || $country_id) {
             $appRelationCountry = AppRelationCountryAssign::query()
-                ->whereJsonContains('country_ids', (string) $country_id)
-                ->orWhereJsonContains('entities', $affiliate_website_id)
+                ->when($country_id && $affiliate_website_id, function ($q) use ($country_id, $affiliate_website_id) {
+                    $q->whereJsonContains('country_ids', (string) $country_id)
+                    ->whereJsonContains('entities', $affiliate_website_id);
+                })
+                ->when($country_id && !$affiliate_website_id, function ($q) use ($country_id) {
+                    $q->whereJsonContains('country_ids', (string) $country_id);
+                })
+                ->when($affiliate_website_id && !$country_id, function ($q) use ($affiliate_website_id) {
+                    $q->whereJsonContains('entities', $affiliate_website_id);
+                })
+                ->whereNotNull('application_ids')
+                ->where('application_ids', '!=', '[]')
+                ->where('application_ids', '!=', '')
                 ->pluck('application_ids')
                 ->first();
 

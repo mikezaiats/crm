@@ -1,10 +1,10 @@
 <form wire:submit.prevent="" class="form-horizontal mb-5" autocomplete="chrome-off" >
     <div class="form-body">
-        <div id='term_and_conditions' class="setup-content">
+        <div id='terms_and_conditions' class="setup-content">
                 <div class="form-group row">
                     @if($multiSteps)
                         <div class="col-3 label-control">
-                            <img class="img-fluid white-filter" src="{{ asset_local('templates/crm/default/imgs/terms_and_conditions.png') }}" alt="{{ __('content.terms_and_conditions') }}">
+                            <img class="img-fluid white-filter icon3" src="{{ asset_local('templates/crm/default/imgs/terms_and_conditions.png') }}" alt="{{ __('content.terms_and_conditions') }}">
                         </div>
                     @endif
                     <div class="col-9 @if(!$multiSteps)offset-md-3 @endif align-self-center">
@@ -31,11 +31,11 @@
 
                     <div class="col-md-9 offset-md-3 mb-2">
                         <div class="custom-control custom-radio custom-control-inline">
-                            <input id="trading_on_behalf_yes"  class="custom-control-input @error('trading_on_behalf') is-invalid @enderror" type="radio" wire:model.lazy="trading_on_behalf" value="0"/>
+                            <input id="trading_on_behalf_yes"  class="custom-control-input @error('trading_on_behalf') is-invalid @enderror" type="radio" wire:model.blur="trading_on_behalf" value="0"/>
                             <label class="custom-control-label" for="trading_on_behalf_yes">{{ __('content.yes') }}</label>
                         </div>
                         <div class="custom-control custom-radio custom-control-inline">
-                            <input id="trading_on_behalf_no"  class="custom-control-input @error('trading_on_behalf') is-invalid @enderror" type="radio" wire:model.lazy="trading_on_behalf" value="1" />
+                            <input id="trading_on_behalf_no"  class="custom-control-input @error('trading_on_behalf') is-invalid @enderror" type="radio" wire:model.blur="trading_on_behalf" value="1" />
                             <label class="custom-control-label" for="trading_on_behalf_no">{{ __('content.i_am_trading_on_behalf_of_someone') }}</label>
                         </div>
                         @error('trading_on_behalf') <div class="help-block">{{ __('validation.required') }}</div>@enderror
@@ -45,7 +45,7 @@
                         <div class="col-md-9 offset-md-3">
                             <div class="form-group row px-1">
                                 <input id="real_beneficiary_name" class="form-control @error('real_beneficiary_name') is-invalid @enderror" placeholder="{{ __('content.real_beneficiary_name') }}" type="text"
-                                       wire:model.lazy="real_beneficiary_name" />
+                                       wire:model.blur="real_beneficiary_name" />
                                 @error('real_beneficiary_name') <div class="help-block">{{ __('validation.required') }}</div>@enderror
                             </div>
                         </div>
@@ -59,11 +59,11 @@
 
                     <div class="col-md-9 offset-md-3 mb-2">
                         <div class="custom-control custom-radio custom-control-inline">
-                            <input id="politically_person_yes"  class="custom-control-input @error('politically_person') is-invalid @enderror" type="radio" wire:model.lazy="politically_person" value="1" />
+                            <input id="politically_person_yes"  class="custom-control-input @error('politically_person') is-invalid @enderror" type="radio" wire:model.blur="politically_person" value="1" />
                             <label class="custom-control-label" for="politically_person_yes">{{ __('content.yes') }}</label>
                         </div>
                         <div class="custom-control custom-radio custom-control-inline">
-                            <input id="politically_person_no"  class="custom-control-input @error('politically_person') is-invalid @enderror" type="radio" wire:model.lazy="politically_person" value="0" />
+                            <input id="politically_person_no"  class="custom-control-input @error('politically_person') is-invalid @enderror" type="radio" wire:model.blur="politically_person" value="0" />
                             <label class="custom-control-label" for="politically_person_no">{{ __('content.no') }}</label>
                         </div>
                         @error('politically_person') <div class="help-block">{{ __('validation.required') }}</div>@enderror
@@ -73,7 +73,7 @@
                     @if($show_political_position_name)
                         <div class="col-md-9 offset-md-3">
                             <div class="form-group row px-1">
-                                <input id="political_position" class="form-control @error('political_position') is-invalid @enderror" placeholder="{{ __('content.political_position') }}" type="text" wire:model.lazy="political_position" />
+                                <input id="political_position" class="form-control @error('political_position') is-invalid @enderror" placeholder="{{ __('content.political_position') }}" type="text" wire:model.blur="political_position" />
                                 @error('political_position') <div class="help-block">{{ __('validation.required') }}</div>@enderror
                             </div>
                         </div>
@@ -83,7 +83,7 @@
                         <div class="offset-md-3 col-md-9 mb-2">
                             <div class="custom-control custom-checkbox custom-control-inline @error('politically_exposed_confirm') has-error @enderror">
                                 <input target='#container' id="politically_exposed_confirm" class="custom-control-input" type="checkbox"
-                                       name="politically_exposed_confirm" value="1" wire:model.lazy="politically_exposed_confirm" />
+                                       name="politically_exposed_confirm" value="1" wire:model.blur="politically_exposed_confirm" />
                                 <label class="custom-control-label lh-1-8" for="politically_exposed_confirm">
                                     {!! __('content.politically_exposed_check', ['entity' => trans('content.seychells')]) !!}
                                 </label>
@@ -101,7 +101,7 @@
 
                         <div class="custom-control custom-checkbox custom-control-inline">
                             <input id='citizenship_confirmed_at' value="1" class="custom-control-input @error('citizenship_confirmed_at') is-invalid @enderror"
-                                   type="checkbox" wire:model.lazy="citizenship_confirmed_at" />
+                                   type="checkbox" wire:model.blur="citizenship_confirmed_at" />
                             <label class="custom-control-label" for="citizenship_confirmed_at">
                                 <p>{!!__('content.us_citizen_or_declarations') !!}</p>
                             </label>

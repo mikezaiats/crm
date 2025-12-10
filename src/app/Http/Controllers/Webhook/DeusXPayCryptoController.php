@@ -74,6 +74,7 @@ class DeusXPayCryptoController extends Controller
         $transactionId = $passthrough ? json_decode($passthrough, true)['transaction_id'] ?? null : null;
         $withdrawalId = $request->input('withdrawal.id');
         $reference = $request->input('withdrawal.reference');
+        $status = $request->input('withdrawal.status');
 
         $transaction = Transaction::find($transactionId);
 
@@ -91,6 +92,10 @@ class DeusXPayCryptoController extends Controller
             'network' => $request->input('withdrawal.network'),
             'txid' => $request->input('withdrawal.txid'),
         ];
+
+        if (strtolower($status) == DeusXPayCrypto::$completedStatus) {
+            $transaction->status = Transaction::STATUS_APPROVED;
+        }
 
         $transaction->save();
 

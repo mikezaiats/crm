@@ -8,8 +8,7 @@ use App\Models\ErrorLog;
 use App\Models\Transaction;
 use App\Models\UserLoginLog;
 use Illuminate\Http\Request;
-use App\Jobs\ExportDataToExcelJob;
-use App\Exports\UserLoginLogExport;
+use App\Jobs\ProcessDataExportJob;
 use App\Http\Controllers\Controller;
 
 class UserLoginLogController extends Controller
@@ -103,14 +102,14 @@ class UserLoginLogController extends Controller
 
         $login_log = $login_log->with('loginsWithSameIp')->paginate();
 
-        $ip_address_lookup = UserLoginLog::$ip_address_lookup;
+        $local_ip_address_lookup = UserLoginLog::$local_ip_address_lookup;
 
         $roles = Role::query()->pluck('display_name', 'id')->toArray();
 
         return view('templates.crm.admin.user_login_log.index', compact(
             'login_log',
             'request',
-            'ip_address_lookup',
+            'local_ip_address_lookup',
             'roles'
         ));
     }
@@ -118,12 +117,15 @@ class UserLoginLogController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                UserLoginLogExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'User Login Logs',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'user_login_logs',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'User Login Logs',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

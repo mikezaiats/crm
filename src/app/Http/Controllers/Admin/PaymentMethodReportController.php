@@ -6,11 +6,10 @@ use Exception;
 use App\Models\Country;
 use App\Models\Currency;
 use App\Models\ErrorLog;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
 use App\Models\PaymentGateway;
 use App\Models\AffiliateWebsite;
-use App\Exports\PaymentMethodExport;
 use App\Http\Controllers\Controller;
 
 class PaymentMethodReportController extends Controller
@@ -59,11 +58,14 @@ class PaymentMethodReportController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                PaymentMethodExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'payment_methods',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Payment Method Report'
             );
 

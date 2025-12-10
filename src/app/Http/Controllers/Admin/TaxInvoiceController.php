@@ -7,9 +7,8 @@ use App\Models\ErrorLog;
 use App\Models\TaxInvoice;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
-use App\Exports\TaxInvoiceExport;
 use App\Services\TaxationService;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Http\Controllers\Controller;
 use App\Enums\TaxInvoiceStatusesEnum;
 use Illuminate\Support\Facades\DB;
@@ -46,7 +45,7 @@ class TaxInvoiceController extends Controller
 
         $invoices = $invoices
             ->with('originInvoice')
-            ->latest('id');
+            ->latest('issue_date');
 
         if ($export) {
             return $invoices;
@@ -87,11 +86,14 @@ class TaxInvoiceController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                TaxInvoiceExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'tax_invoices',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Tax Invoices',
             );
 

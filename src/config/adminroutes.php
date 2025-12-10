@@ -3589,7 +3589,7 @@ $models_config = [
         'table' => 'payment_gateway_withdrawal_limits',
         'controller' => 'PaymentGatewayWithdrawalLimit',
         'url' => 'payment-gateway-withdrawal-limits',
-        'description' => 'configure withdrawal transaction limits by amount or count for payment gateways',
+        'description' => 'configure withdrawal transaction limits by amount or count for payment methods',
         'has_crud' => true,
         'other_permissions' => [],
     ],
@@ -3602,7 +3602,60 @@ $models_config = [
         'has_crud' => false,
         'actions' => ['create', 'view'],
     ],
-
+    240 => [
+        'permission' => 'cellxpert_application',
+        'table' => 'cellxpert_applications',
+        'controller' => 'CellxpertApplication',
+        'url' => 'cellxpert-applications',
+        'description' => 'cellxpert applications connected clients',
+        'has_crud' => false,
+        'actions' => ['view', 'delete'],
+    ],
+    243 => [
+        'permission' => 'campaign-lead-temporary',
+        'table' => 'campaign_leads_temporary',
+        'controller' => 'CampaignLeadTemporary',
+        'url' => 'campaign-leads-temporary',
+        'description' => 'temporary storage for expo campaign leads before importing to main campaign leads table',
+        'has_crud' => true,
+        'other_permissions' => [
+            'export' => [
+                'name' => 'export',
+                'fname' => 'export',
+                'method' => 'get',
+                'permission' => null,
+                'params' => [],
+            ],
+            'view-assign' => [
+                'name' => 'view-assign',
+                'fname' => 'viewAssignCampaign',
+                'method' => 'get',
+                'permission' => null,
+                'params' => ['id'],
+            ],
+            'save-assign' => [
+                'name' => 'save-assign',
+                'fname' => 'assignCampaign',
+                'method' => 'put',
+                'permission' => 'view-assign-campaign-lead-temporary',
+                'params' => ['id'],
+            ],
+            'view-import' => [
+                'name' => 'view-import',
+                'fname' => 'viewImport',
+                'method' => 'get',
+                'permission' => null,
+                'params' => [],
+            ],
+            'import' => [
+                'name' => 'import',
+                'fname' => 'import',
+                'method' => 'put',
+                'permission' => 'view-import-campaign-lead-temporary',
+                'params' => [],
+            ],
+        ],
+    ],
     ####################
 
     ####################
@@ -4318,6 +4371,7 @@ return [
                 'expo_onboarding' => $models_config[237],
                 'client_validity_checks' => $models_config[239],
                 'campaign_leads' => $models_config[102],
+                'campaign_leads_temporary' => $models_config[243],
                 'university_leads' => $models_config[92],
                 'webinar_leads' => $models_config[315],
                 'seminar_leads' => $models_config[317],

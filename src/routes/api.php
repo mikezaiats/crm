@@ -192,6 +192,7 @@ Route::group([
         Route::get('transactions-per-client', 'transactionsPerClient')->name('transactions-per-client');
         Route::get('transactions-per-account-manager', 'transactionsPerAccountManager')->name('transactions-per-client');
     });
+
     Route::get('/get-provinces-by-country-code', 'ProvinceController@getProvincesByCountryCode')->name('get-provinces-by-country-code');
     Route::post('/store-mt-password', 'UserMtAccountController@storeMtPassword')->name('store-mt-password');
     Route::get('/get-retention-kpi-data', 'DashboardController@retentionKpi')->name('retention-kpi');
@@ -308,12 +309,12 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('/remove-2fa-device', [TwoFactorController::class, 'removeUser2FADevice'])->name('remove-2fa-device');
     // currentUser2FADevices
     Route::get('/current-2fa-devices', [TwoFactorController::class, 'currentUser2FADevices'])->name('current-2fa-devices');
-
     Route::middleware(['throttle:3,1'])->group(function () {
         Route::get('/resend-verify-otp-code', [TwoFactorController::class, 'resendOtpCode'])->name('resend-verify-otp-code');
     });
-
     Route::post('/expo-dubai/skip', [IngotApiController::class, 'skipExpoDubai'])->name('expo-dubai-skip');
     Route::post('/expo-dubai/close', [IngotApiController::class, 'closeExpoDubai'])->name('expo-dubai-close');
-    Route::get('/generate-trading-central-url', [MarketAnalysisController::class, 'generateTradingCentralToken']);
+    Route::post('/kenya-seminar/skip', [IngotApiController::class, 'skipKenyaSeminar'])->name('kenya-seminar-skip');
+    Route::post('/kenya-seminar/close', [IngotApiController::class, 'closeKenyaSeminar'])->name('kenya-seminar-close');
+    Route::get('/generate-trading-central-url', [MarketAnalysisController::class, 'tradingCentralTokenApi']);
 });

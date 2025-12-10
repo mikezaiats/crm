@@ -5,9 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Models\ErrorLog;
 use App\Models\AsicQuestion;
 use Illuminate\Http\Request;
-use App\Exports\AsicQuestionExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Exception;
 
 class AsicQuestionController extends Controller
@@ -147,12 +146,15 @@ class AsicQuestionController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                AsicQuestionExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Asic Questions',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'asic_questions',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Asic Questions',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

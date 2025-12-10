@@ -160,4 +160,9 @@ trait MtGroupScopes
     {
         return $query->where('account_type', 'not like', '%' . 'demo' . '%');
     }
+
+    public function scopeIncentive($query, $value)
+    {
+        return $query->where('incentive', $value);
+    }
 }

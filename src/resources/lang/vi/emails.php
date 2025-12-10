@@ -341,7 +341,7 @@ return [
     'ex_rate' => 'Exchange rate',
     'spent' => 'Spent',
     'calculated_amt' => 'Calculated amount',
-    'created_at' => 'Created date',
+    'created_at' => 'Created On',
     'confirmed_at' => 'Confirmed date',
     'admin_approve_attach_request' => 'New Account Attached to PAMM/MAM',
     'notify_agent_attach_request' => 'Client Request to Attach to PAMM/MAM',

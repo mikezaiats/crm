@@ -4,9 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use Exception;
 use App\Models\ErrorLog;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
-use App\Exports\ErrorLogExport;
 use App\Http\Controllers\Controller;
 
 class ErrorLogController extends Controller
@@ -104,12 +103,15 @@ class ErrorLogController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                ErrorLogExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Error Log',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'error_logs',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Error Log',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

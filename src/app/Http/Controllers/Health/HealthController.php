@@ -52,18 +52,17 @@ final class HealthController extends Controller
     public function status(): JsonResponse
     {
         $t0 = microtime(true);
-        $checks = [];
-        $errors = [];
+        $checks = $errors = [];
         $sessionDriver = (string) config('session.driver');
         $activeSessions = null;
 
         // DB
         try {
             DB::select('SELECT 1');
-            $checks['database'] = ['ok' => true];
+            $checks['rds_select'] = ['ok' => true];
         } catch (Throwable $e) {
-            $checks['database'] = ['ok' => false, 'error' => $e->getMessage()];
-            $errors[] = 'database';
+            $checks['rds_select'] = ['ok' => false, 'error' => $e->getMessage()];
+            $errors[] = 'rds_select';
         }
 
         // Redis
@@ -95,7 +94,11 @@ final class HealthController extends Controller
                     $threshold = now()->subMinutes($mins)->timestamp;
                     $table = (string) config('session.table', 'sessions');
                     $activeSessions = DB::table($table)->where('last_activity', '>=', $threshold)->count();
-                    $checks['sessions'] = ['ok' => true, 'driver' => 'database', 'count' => $activeSessions];
+                    $checks['sessions'] = [
+                        'ok' => true,
+                        'driver' => 'database',
+                        'count' => $activeSessions
+                    ];
                 } elseif ($sessionDriver === 'file') {
                     [$cnt] = $this->countFileSessions($mins);
                     $activeSessions = $cnt;
@@ -142,6 +145,11 @@ final class HealthController extends Controller
         ];
 
         return response()->json($payload, empty($errors) ? 200 : 206);
+    }
+
+    public function geoLocation(): ?object
+    {
+        return geo_location();
     }
 
     private function shouldCheckRedis(): bool

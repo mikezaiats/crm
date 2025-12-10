@@ -6,8 +6,7 @@ use Exception;
 use App\Models\ErrorLog;
 use Illuminate\Http\Request;
 use App\Models\Cellxpert\Deal;
-use App\Jobs\ExportDataToExcelJob;
-use App\Exports\CellxpertDealExport;
+use App\Jobs\ProcessDataExportJob;
 use App\Http\Controllers\Controller;
 
 class CellxpertDealController extends Controller
@@ -47,11 +46,14 @@ class CellxpertDealController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                CellxpertDealExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'cellxpert_deals',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Cellxpert Deals',
             );
 

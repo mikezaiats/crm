@@ -238,9 +238,10 @@ class MT4Trade extends Model
         ];
 
         return $obj::select(
-            DB::raw('SUM(volume) as lots'),
+            DB::raw('ROUND(SUM(volume), 2) as lots'),
             DB::raw($select_part . ' as date')
-        )->whereIn('action', ['0', '1'])
+        )
+        ->whereIn('action', ['0', '1'])
             ->where($where_part)
             ->where($where_part)
             ->whereIn('login', $logins)
@@ -251,17 +252,15 @@ class MT4Trade extends Model
 
     public static function getUserMostTraded($logins, $limit = 10)
     {
-        $obj = new self();
-
         if (!is_array($logins)) {
             $logins = (array) $logins;
         }
 
-        return $obj::select('symbol', DB::raw('SUM(volume) as TOTAL'), DB::raw('SUM(profit) as PROFIT'))
+        return self::select('symbol', DB::raw('SUM(volume) as total'), DB::raw('SUM(profit) as profit'))
             ->whereIn('login', $logins)
             ->whereIn('action', ['0', '1'])
             ->groupBy('symbol')
-            ->orderBy('TOTAL', 'DESC')
+            ->orderBy('total', 'DESC')
             ->limit($limit)
             ->get();
     }

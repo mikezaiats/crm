@@ -3,13 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 
 class MarketAnalysisController extends Controller
 {
     public function index()
     {
         $user = auth()->user();
+
         $is_dark = $user->getUserThemeMode() === 'dark';
+
         $entity = $user->application->affiliate_website_id;
 
         $no_crypto = !$user->canAny(['access-global-regulation', 'access-employee-account']);
@@ -25,9 +28,25 @@ class MarketAnalysisController extends Controller
         ));
     }
 
-    public function generateTradingCentralToken($is_dark, $page, $no_crypto = false)
+    public function tradingCentralTokenApi(Request $request)
     {
         $user = auth()->user();
+
+        $is_dark = $request->query('is_dark', false);
+
+        $page = $request->query('page', 'av_ideas');
+
+        $no_crypto = !$user->canAny(['access-global-regulation', 'access-employee-account']);
+
+        $url = $this->generateTradingCentralToken($is_dark, $page, $no_crypto);
+
+        return response()->json(['url' => $url, 'is_dark' => $is_dark, 'page' => $page]);
+    }
+
+    private function generateTradingCentralToken($is_dark = 'dark', $page, $no_crypto = false)
+    {
+        $user = auth()->user();
+
         $lang = $user->language->abbreviation ?? 'en';
 
         $trading_central_config = config('services.trading_central');
@@ -44,11 +63,8 @@ class MarketAnalysisController extends Controller
         ]);
 
         $encrypted = openssl_encrypt($params, 'DES-EDE3-ECB', $key, OPENSSL_RAW_DATA);
-
         $encoded = urlencode(base64_encode($encrypted));
 
-        $url = $base_url . '?tkn=' . $encoded;
-
-        return $url;
+        return $base_url . '?tkn=' . $encoded;
     }
 }

@@ -574,7 +574,7 @@
                                         $account_type = $mt_account->mtGroup?->account_type ?? '-';
                                         $platform = $mt_account->mtGroup->tradingPlatform->name ?? '-';
                                     @endphp
-                                    <tr class="{{ $mt_account->hidden ? 'bg-secondary ' : '' }}">
+                                    <tr class="{{ $mt_account->hidden || $mt_account->disabled_at ? 'bg-secondary ' : '' }}">
                                         <td>{{ $counter++ }}</td>
                                         <td>{{ $mt_account->id ?? '-' }}</td>
                                         <td>{{ $mt_account->application->appIdentifierId() ?? '-' }}</td>

@@ -9,6 +9,7 @@ use App\Traits\IngotTrait;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
 use Cviebrock\EloquentSluggable\Sluggable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PaymentGateway extends TranslationModel
@@ -55,6 +56,7 @@ class PaymentGateway extends TranslationModel
     public static $bank_gateways = [
         'wire-transfer',
         'wire-transfer-jo',
+        'wire-transfer-kmd',
         'help2pay',
     ];
 
@@ -68,7 +70,10 @@ class PaymentGateway extends TranslationModel
         'wire-transfer',
         'wire-transfer-jo',
         'cliq',
-        'local-bangladesh-transfer'
+        'local-bangladesh-transfer',
+        'wire-transfer-kmd',
+        'wmd-kuwait',
+        'link-transfer-kuwait',
     ];
 
     public static $required_bank_gateways = [
@@ -76,6 +81,7 @@ class PaymentGateway extends TranslationModel
         'local-exchanger-transfer',
         'wire-transfer',
         'wire-transfer-jo',
+        'wire-transfer-kmd',
         'help2pay',
         'cellulant',
         'thunderx-instant',
@@ -87,6 +93,7 @@ class PaymentGateway extends TranslationModel
         'local-exchanger-transfer',
         'wire-transfer',
         'wire-transfer-jo',
+        'wire-transfer-kmd',
         'help2pay',
         'cellulant',
         'thunderx-instant',
@@ -120,6 +127,12 @@ class PaymentGateway extends TranslationModel
         'ethereum',
         'tether-usdt',
         'tron-usdt'
+    ];
+
+    public static $has_amount_in_currency = [
+        'wire-transfer-kmd',
+        'wmd-kuwait',
+        'link-transfer-kuwait',
     ];
 
     public const EXECUTION_TYPES = [
@@ -170,6 +183,7 @@ class PaymentGateway extends TranslationModel
         static::deleting(function ($payment_gateway) {
             $payment_gateway->paymentGatewayExceptions()->delete();
             $payment_gateway->paymentGatewayConfigs()->delete();
+            $payment_gateway->paymentGatewayWithdrawalLimits()->delete();
 
             // set alternative_payment_gateway_id to null in parents if it is the same as deleted payment method in alternativePaymentGatewayParents relation
             $payment_gateway->alternativePaymentGatewayParents()->each(function ($parent) use ($payment_gateway) {
@@ -304,6 +318,11 @@ class PaymentGateway extends TranslationModel
     public function paymentGatewayExceptions()
     {
         return $this->hasMany(PaymentGatewayException::class);
+    }
+
+    public function paymentGatewayWithdrawalLimits(): HasMany
+    {
+        return $this->hasMany(PaymentGatewayWithdrawalLimit::class);
     }
 
     public function getPaymentGatewayException($user = null)

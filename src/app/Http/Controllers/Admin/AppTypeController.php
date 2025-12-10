@@ -5,10 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Models\AppType;
 use App\Models\ErrorLog;
 use Illuminate\Http\Request;
-use App\Exports\AppTypeExport;
 use App\Models\AffiliateWebsite;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Exception;
 
 class AppTypeController extends Controller
@@ -131,11 +130,14 @@ class AppTypeController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                AppTypeExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'app_types',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Application Types',
             );
 

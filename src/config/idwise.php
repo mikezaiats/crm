@@ -10,9 +10,15 @@ return [
     'global_username' => env('IDWISE_GLOBAL_USERNAME'),
     'global_password' => env('IDWISE_GLOBAL_PASSWORD'),
     'global_client_key' => env('IDWISE_GLOBAL_CLIENT_KEY'),
+
     'global_journey_id' => env('IDWISE_GLOBAL_JOURNEY_ID'),
     'global_id_only_journey_id' => env('IDWISE_GLOBAL_ID_ONLY_JOURNEY_ID'),
     'global_id_utility_journey_id' => env('IDWISE_GLOBAL_ID_UTILITY_JOURNEY_ID'),
+
+    'jo_corporate_journey_id' => env('IDWISE_JO_CORPORATE_JOURNEY_ID'),
+    'global_corporate_journey_id' => env('IDWISE_GLOBAL_CORPORATE_JOURNEY_ID'),
+    'africa_corporate_journey_id' => env('IDWISE_AFRICA_CORPORATE_JOURNEY_ID'),
+
     'employee_document_upload_journey_global' => env('IDWISE_DOCUMENT_UPLOAD_JOURNEY_GLOBAL'),
 
     'jo_username' => env('IDWISE_JSC_USERNAME'),

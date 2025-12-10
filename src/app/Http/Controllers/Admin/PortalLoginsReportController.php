@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\PortalLoginExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\Application;
 use App\Models\Country;
 use App\Models\ErrorLog;
@@ -126,12 +125,15 @@ class PortalLoginsReportController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                PortalLoginExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Portal Login Report'
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'portal_logins',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Portal Login Report'
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

@@ -179,13 +179,6 @@
         <div class="card-header">
             <h4 class="card-title">{{ __('content.pending_transactions') }}</h4>
             <div class="heading-elements">
-                @can('view-temporary_fund')
-                    <a class="btn btn-secondary text-white" href="{{ route('temporary-funds.index') }}">
-                        <i class="las la-funnel-dollar"></i> <span
-                            class="d-lg-inline-block d-none">{{ __('content.temporary_funds_list') }}</span>
-                    </a>
-                @endcan
-
                 @can('export-manage_transaction')
                     <a class="btn btn-warning text-white @if (count($transactions) == '0') disabled @endif"
                         data-title="tooltip" data-original-title="{{ __('content.export_limit_note') }}"
@@ -278,7 +271,7 @@
                                                         'title' => $transaction->application->lastFlagType->title,
                                                         'comment' => $transaction->application->lastFlagType->comment,
                                                         'color' => $transaction->application->lastFlagType->getBadgeClass(),
-                                                        'admin_user_id' => $transaction->application->lastFlagType->commenter->full_name ?? null,
+                                                        'admin_user_id' => $transaction->application->lastFlagType->commenter->full_name ?? __('content.system'),
                                                     ];
                                                 }
 
@@ -287,7 +280,7 @@
                                                         'title' => $transaction->lastFlagType->title,
                                                         'comment' => $transaction->lastFlagType->comment,
                                                         'color' => $transaction->lastFlagType->getBadgeClass(),
-                                                        'admin_user_id' => $transaction->lastFlagType->commenter->full_name ?? null,
+                                                        'admin_user_id' => $transaction->lastFlagType->commenter->full_name ?? __('content.system'),
                                                     ];
                                                 }
                                             @endphp

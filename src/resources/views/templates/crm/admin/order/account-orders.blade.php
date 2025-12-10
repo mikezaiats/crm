@@ -13,9 +13,10 @@
                             <tr>
                                 <th>#</th>
                                 <th>{{ __('content.order') }}</th>
-                                <th>{{ __('content.app_type') }}</th>
                                 <th>{{ __('content.transfer_to') }}</th>
+                                <th>{{ __('content.mt_account') }}</th>
                                 <th>{{ __('content.account_manager') }}</th>
+                                <th>{{ __('content.executed_by') }}</th>
                                 <th>{{ __('content.status') }}</th>
                                 <th>{{ __('content.created_at') }}</th>
                                 <th>{{ __('content.updated_at') }}</th>
@@ -30,7 +31,6 @@
                                         <td>{{ $counter++ }}</td>
                                         <td>
                                             {{ $order->orderType->name ?? '-' }}
-
                                             @if($order->orderType->key == 'change_wallet_currency')
                                                 @if (array_key_exists('from', $order->extra_data) && array_key_exists('to', $order->extra_data))
                                                     <span class="d-block mt-05">
@@ -43,9 +43,10 @@
                                                 @endif
                                             @endif
                                         </td>
-                                        <td>{{ $order->application->appType->display_name ?? '-' }}</td>
                                         <td>{{ $order->role->display_name ?? '-' }}</td>
+                                        <td>{{ $order->mtAccount->login ?? '-' }}</td>
                                         <td>{{ $order->application->getAppAccountManagerName() ?? __('content.not_assigned') }}</td>
+                                        <td>{{ $order->executedBy->full_name ?? '-' }}</td>
                                         <td>
                                             <div class="status badge @if ($order::$statuses[$order->status] == 'pending') badge-outline-warning
                                                 @elseif($order::$statuses[$order->status] == 'approved')
@@ -85,7 +86,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="9">{{ __('content.no_data_available') }}</td>
+                                    <td colspan="10">{{ __('content.no_data_available') }}</td>
                                 </tr>
                             @endif
                         </tbody>

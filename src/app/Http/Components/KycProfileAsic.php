@@ -33,6 +33,8 @@ use App\Models\PoliticallyPersonQuestion;
 use App\Traits\RedirectsImpersonationUser;
 use App\Libraries\ServicesApi\Sumsub\Sumsub;
 use App\Models\AccountForm;
+use App\Models\Order;
+use App\Models\OrderType;
 use App\Models\QuestionDependency;
 use Carbon\Carbon;
 
@@ -815,10 +817,10 @@ class KycProfileAsic extends Component
             $this->real_beneficiary_name = $userExtraDetails->real_beneficiary_name;
             $this->show_political_position_name = $userExtraDetails->politically_person == '1' ? true : false;
             $this->political_position = $userExtraDetails->political_position;
-            $this->citizenship_confirmed_at = $userExtraDetails->citizenship_confirmed_at ? 1 : 0;
+            $this->citizenship_confirmed_at = $userExtraDetails->citizenship_confirmed_at ? true : false;
             $this->contact_method = $userExtraDetails->contact_method ?? [];
             if ($userExtraDetails->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }
@@ -855,7 +857,7 @@ class KycProfileAsic extends Component
 
     public function render()
     {
-        $this->dispatchBrowserEvent('DocumentReady');
+        $this->dispatch('DocumentReady');
 
         return view('components.kyc-profile-asic');
     }
@@ -989,7 +991,17 @@ class KycProfileAsic extends Component
                         }
                     }
 
-                    if ($user->application->userEligibility()->whereHas('asicAnswer')->exists()) {
+                    $hasDataKyc = $user->application
+                        ->userEligibility()
+                        ->whereHas('asicQuestion', function ($q) {
+                            $q->where('type', AsicQuestion::KYC);
+                        })
+                        ->where(function ($q) {
+                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                        })
+                        ->exists();
+
+                    if ($hasDataKyc) {
                         Application::updateApplicationStrength('client_eligibility', $this->user, '0');
                     }
 
@@ -1004,7 +1016,18 @@ class KycProfileAsic extends Component
                             $question->save();
                         }
                     }
-                    if ($user->application->userEligibility()->whereHas('asicAnswer')->exists()) {
+
+                    $hasDataKyc = $user->application
+                        ->userEligibility()
+                        ->whereHas('asicQuestion', function ($q) {
+                            $q->where('type', AsicQuestion::KYC);
+                        })
+                        ->where(function ($q) {
+                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                        })
+                        ->exists();
+
+                    if ($hasDataKyc) {
                         Application::updateApplicationStrength('client_eligibility', $this->user);
                     }
                     $this->pass = true;
@@ -1070,7 +1093,17 @@ class KycProfileAsic extends Component
                         }
                     }
 
-                    if ($user->application->userEligibility()->whereHas('asicAnswer')->exists()) {
+                    $hasDataClientEligibility = $user->application
+                        ->userEligibility()
+                        ->whereHas('asicQuestion', function ($q) {
+                            $q->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD);
+                        })
+                        ->where(function ($q) {
+                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                        })
+                        ->exists();
+
+                    if ($hasDataClientEligibility) {
                         Application::updateApplicationStrength('client_eligibility', $this->user, '0');
                     }
 
@@ -1085,9 +1118,21 @@ class KycProfileAsic extends Component
                             $question->save();
                         }
                     }
-                    if ($user->application->userEligibility()->whereHas('asicAnswer')->exists()) {
+
+                    $hasDataClientEligibility = $user->application
+                        ->userEligibility()
+                        ->whereHas('asicQuestion', function ($q) {
+                            $q->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD);
+                        })
+                        ->where(function ($q) {
+                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                        })
+                        ->exists();
+
+                    if ($hasDataClientEligibility) {
                         Application::updateApplicationStrength('client_eligibility', $this->user);
                     }
+
                     $this->pass = true;
                 }
             }
@@ -1136,6 +1181,10 @@ class KycProfileAsic extends Component
                         $this->user->application->completed = '0';
                         $this->user->application->save();
 
+                        $comment = trans('content.reason_client_failed_eligibility');
+
+                        $this->createOrder($comment);
+
                         $this->pass = false;
                         $this->errorMessage = true;
                     }
@@ -1164,7 +1213,17 @@ class KycProfileAsic extends Component
                         }
                     }
 
-                    if ($user->application->userEligibility()->whereHas('asicAnswer')->exists()) {
+                    $hasDataClientEligibilityTest = $user->application
+                        ->userEligibility()
+                        ->whereHas('asicQuestion', function ($q) {
+                            $q->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST);
+                        })
+                        ->where(function ($q) {
+                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                        })
+                        ->exists();
+
+                    if ($hasDataClientEligibilityTest) {
                         Application::updateApplicationStrength('client_eligibility', $this->user, '0');
                     }
 
@@ -1186,9 +1245,20 @@ class KycProfileAsic extends Component
                         $this->user_trial->save();
                     }
 
-                    if ($user->application->userEligibility()->whereHas('asicAnswer')->exists()) {
+                    $hasDataClientEligibilityTest = $user->application
+                        ->userEligibility()
+                        ->whereHas('asicQuestion', function ($q) {
+                            $q->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST);
+                        })
+                        ->where(function ($q) {
+                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                        })
+                        ->exists();
+
+                    if ($hasDataClientEligibilityTest) {
                         Application::updateApplicationStrength('client_eligibility', $this->user);
                     }
+
                     $this->pass = true;
                 }
             }
@@ -1252,6 +1322,10 @@ class KycProfileAsic extends Component
                     $this->user->application->approved = '-1';
                     $this->user->application->completed = '0';
                     $this->user->application->save();
+
+                    $comment = trans('content.reason_failed_target_market_determination');
+
+                    $this->createOrder($comment);
                 }
 
                 $this->pass = false;
@@ -1265,9 +1339,22 @@ class KycProfileAsic extends Component
                         $question->save();
                     }
                 }
-                if ($user->application->userEligibility()->whereHas('asicAnswer')->exists()) {
+
+                $hasDataTmd = $user->application
+                    ->userEligibility()
+                    ->whereHas('asicQuestion', function ($q) {
+                        $q->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION);
+                        $q->orWhere('type', AsicQuestion::TARGET_MARKET_DETERMINATION_OLD);
+                    })
+                    ->where(function ($q) {
+                        $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                    })
+                    ->exists();
+
+                if ($hasDataTmd) {
                     Application::updateApplicationStrength('target_market_determination', $this->user);
                 }
+
                 $this->pass = true;
             }
         }
@@ -1288,7 +1375,17 @@ class KycProfileAsic extends Component
                 }
             }
 
-            if ($user->application->userEligibility()->whereHas('asicAnswer')->exists()) {
+            $hasDataRisk = $user->application
+                ->userEligibility()
+                ->whereHas('asicQuestion', function ($q) {
+                    $q->where('type', AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK);
+                })
+                ->where(function ($q) {
+                    $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                })
+                ->exists();
+
+            if ($hasDataRisk) {
                 Application::updateApplicationStrength('questionnaire_for_client_risk', $this->user);
             }
 
@@ -1526,7 +1623,7 @@ class KycProfileAsic extends Component
 
         if (in_array(auth()->user()?->role?->name, Role::$client_roles)) {
             if (has_mobile_token()) {
-                $this->dispatchBrowserEvent('onboardingCompleted');
+                $this->dispatch('onboardingCompleted');
 
                 return;
             }
@@ -1714,7 +1811,13 @@ class KycProfileAsic extends Component
                 'phone_number' => ['required', 'string', 'between:8,11', new UnsignedInteger(), new UniquePhone($userPhone, $this->user->id)],
                 'post_code' => 'required|numeric',
                 'email' => 'required|max:191|email:rfc,spoof,filter|unique:users,email,' . $this->user->id . ',id,deleted_at,NULL',
-                'birthdate' => 'required|date|date_format:Y-m-d|before:-18 years',
+                'birthdate' => [
+                    'nullable',
+                    'date',
+                    'date_format:Y-m-d',
+                    'before:-18 years',
+                    Rule::requiredIf($this->multiSteps),
+                ],
                 'place_of_residence' => [
                     'required',
                     'numeric',
@@ -1837,13 +1940,13 @@ class KycProfileAsic extends Component
                     $rules['source_of_income']['source_of_fund_multi_answers.' . $question['id']] .= 'exists:source_of_fund_answers,id,deleted_at,NULL';
                 } else {
                     $variable_name = 'source_of_fund_answers.' . ($question['has_answer'] ? 'source_of_fund_answer_id-' : 'answer_text-') . $question['id'];
-                    $roule_text = $question['is_required'] && $this->multiSteps ? 'required' : 'nullable';
+                    $rules_text = $question['is_required'] && $this->multiSteps ? 'required' : 'nullable';
                     if ($question['has_answer']) {
-                        $roule_text .= '|exists:source_of_fund_answers,id,deleted_at,NULL';
+                        $rules_text .= '|exists:source_of_fund_answers,id,deleted_at,NULL';
                     } else {
-                        $roule_text .= $question['type'] == 'text' ? '|string|max:191' : '|numeric|min:1';
+                        $rules_text .= $question['type'] == 'text' ? '|string|max:191' : '|numeric|min:1';
                     }
-                    $rules['source_of_income'][$variable_name] = $roule_text;
+                    $rules['source_of_income'][$variable_name] = $rules_text;
                 }
             }
         }
@@ -1854,13 +1957,13 @@ class KycProfileAsic extends Component
                     $rules['politically_person']['politically_person_multi_answers.' . $question['id']] = ($question['is_required'] ? 'required' : 'nullable') . '|exists:kyc_questionnaire_answers,id,deleted_at,NULL';
                 } else {
                     $variable_name = 'politically_person_answers.' . ($question['has_answer'] ? 'kyc_questionnaire_answer_id-' : 'answer_text-') . $question['id'];
-                    $roule_text = $question['is_required'] ? 'required' : 'nullable';
+                    $rules_text = $question['is_required'] ? 'required' : 'nullable';
                     if ($question['has_answer']) {
-                        $roule_text .= '|exists:user_kyc_questionnaire_answers,id,deleted_at,NULL';
+                        $rules_text .= '|exists:user_kyc_questionnaire_answers,id,deleted_at,NULL';
                     } else {
-                        $roule_text .= $question['type'] == 'text' ? '|string|max:191' : '|numeric';
+                        $rules_text .= $question['type'] == 'text' ? '|string|max:191' : '|numeric';
                     }
-                    $rules['politically_person'][$variable_name] = $roule_text;
+                    $rules['politically_person'][$variable_name] = $rules_text;
                 }
             }
         }
@@ -1896,5 +1999,19 @@ class KycProfileAsic extends Component
         }
 
         return $rules[$this->form];
+    }
+
+    private function createOrder($comment)
+    {
+        return Order::query()->create([
+            'order_type_id' => OrderType::query()->where('key', 'application_verification')->value('id'),
+            'user_id' => $this->user->id,
+            'application_id' => $this->user->application_id,
+            'role_id' => $this->user->role_id,
+            'status' => Order::STATUS_REJECTED,
+            'ip_address' => ip_address(),
+            'executed_by' => $this->user->id,
+            'comment' => $comment
+        ]);
     }
 }

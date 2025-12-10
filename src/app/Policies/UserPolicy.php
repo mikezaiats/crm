@@ -9,8 +9,6 @@ use App\Models\Application;
 use App\Models\AppOffer;
 use App\Models\AppType;
 use App\Models\Exchanger;
-use App\Models\ExpoCampaign;
-use App\Models\ExpoCampaignLead;
 use App\Models\IbOffer;
 use App\Models\IbOfferScenario;
 use App\Models\InternalEvent;
@@ -118,45 +116,6 @@ class UserPolicy
 
         return !$this->suspended_application($user) && $this->access_client_account($user)
             && ($this->has_real_mt_account($user) > $minAccount || $this->is_under_partner($user));
-    }
-
-    public function display_expo_dubai_modal(User $user)
-    {
-        if (!$this->access_global_regulation($user)) {
-            return false;
-        }
-
-        if (session()->get('skip_expo_dubai_campaign')) {
-            return false;
-        }
-
-        $internal_event = InternalEvent::query()
-            ->where('application_id', $user->application_id)
-            ->where('event_name', InternalEvent::CLOSE_EXPO_DUBAI_CAMPAIGN)
-            ->first();
-
-        if ($internal_event) {
-            return false;
-        }
-
-        $expoCampaign = ExpoCampaign::query()
-            ->active()
-            ->first();
-
-        if (!$expoCampaign) {
-            return false;
-        }
-
-        $expoCampaignLead = ExpoCampaignLead::query()
-            ->where('email', $user->email)
-            ->whereRelation('expoCampaignSlot', 'expo_campaign_id', $expoCampaign->id)
-            ->first();
-
-        if ($expoCampaignLead) {
-            return false;
-        }
-
-        return true;
     }
 
     // CHECK IF THE USER IS OR UNDER AGENT
@@ -342,13 +301,6 @@ class UserPolicy
         return !$hasRecentProfileUpdate;
     }
 
-    // DETERMINE WHETHER THE APPLICATION RESTRICTED TO WITHDRAW.
-    // THE USER CAN'T WITHDRAWAL USING IPAY IF HE HAVE 3 WITHDRAWALS (PENDING && APPROVED) USING IPAY IN THE LAST 24 HOURS
-    public function auth_ipay_withdraw_limit(User $user): bool
-    {
-        return $user->application->withdraw_via_ipay_counts < 3;
-    }
-
     public function auth_withdrawal(User $user): bool
     {
         $policy = true;
@@ -435,6 +387,10 @@ class UserPolicy
         return $this->approved_account($user)
             || $this->pre_approved_account($user) || $this->access_direct_deposit($user);
     }
+
+    // direct_fund
+    // direct_mt_fund
+    // app_pre_approved
 
     // DETERMINE IF THE USER CAN DIRECT DEPOSIT BEFORE APPROVE THEIR ACCOUNT
     public function access_direct_deposit(User $user)
@@ -1205,13 +1161,20 @@ class UserPolicy
     }
 
     // DETERMINE WHETHER ACCOUNT HAS BEEN COMPLETED STEP 2 (First name , Last name , Date of Birth , Citizenship , Country code , Mobile , Wallet currency)
-    public function step_tow_completed(User $user)
+    public function complete_second_step_form(User $user)
     {
-        if ($user->application->appType->name == 'individual' && (
-            $user->first_name === null && !$user->isAnonymous() ||
-            $user->last_name === null ||
-            $user->phone === null
-        )) {
+        // if not client role
+        if (!in_array($user->role->name, Role::$client_roles)) {
+            return false;
+        }
+
+        // if user sign the legal docs , but still in jobs
+        if (session()->has('step_two_completed') && session()->get('step_two_completed') === true) {
+            return false;
+        }
+
+        // if already signed the legal docs
+        if ($user->userExtra?->legal_docs_signed_at) {
             return false;
         }
 
@@ -1278,5 +1241,14 @@ class UserPolicy
     public function access_newsletter(User $user): bool
     {
         return site_config('show_newsletter') === 'true';
+    }
+
+    public function access_social_media_links(User $user): bool
+    {
+        return $user->canAny([
+            'access-global-regulation',
+            'access-jsc-regulation',
+            'access-africa-regulation'
+        ]);
     }
 }

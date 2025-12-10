@@ -678,7 +678,7 @@ class ChartController extends Controller
 
         foreach (['deposits' => 'Deposits', 'withdrawals' => 'Withdrawals', 'net' => 'Net Deposit'] as $array => $display_name) {
             $dataset_names[] = $display_name;
-            $dataset_values[] = array_values($$array);
+            $dataset_values[] = array_values(${$array});
             $dataset_colors[] = $colors_set[$array];
             $dataset_bg_colors[] = $colors_set[$array];
         }
@@ -1098,8 +1098,9 @@ class ChartController extends Controller
             } else {
                 $app_ids = Application::activeAppIds();
             }
+
             $mtAccounts = MtAccount::query()
-            ->whereIn('id', $mt_account_ids)
+                ->whereIn('id', $mt_account_ids)
                 ->whereIntegerInRaw('application_id', $app_ids)
                 ->with(['mtGroup.tradingPlatform'])
                 ->get();
@@ -1121,22 +1122,11 @@ class ChartController extends Controller
 
                 foreach ($traded_inst as $trade) {
                     $labels[] = [
-                        $trade->SYMBOL,
-                        // round($trade->PROFIT, 2),
+                        $trade->symbol ,
                     ];
-                    $dataset[] = round($trade->TOTAL, 2);
+                    $dataset[] = round($trade->total, 2);
                 }
             }
-        }
-
-        $colors = [];
-
-        foreach ($labels as $group) {
-            $random_color = '';
-            for ($x = 0; $x < 3; $x++) {
-                $random_color .= str_pad(dechex(mt_rand(0, 255)), 2, '0', STR_PAD_LEFT);
-            }
-            $colors[] = '#' . $random_color;
         }
 
         $chart_data = [
@@ -1144,8 +1134,8 @@ class ChartController extends Controller
             'dataset_name' => [''],
             'type' => $chart_type,
             'data' => [$dataset],
-            'color' => [$colors],
-            'backgroundColor' => ['#328ccd'],
+            'color' => ['#BD1C80'],
+            'backgroundColor' => ['#512382'],
             'legend' => false,
         ];
 

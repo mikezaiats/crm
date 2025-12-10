@@ -6,11 +6,10 @@ use Exception;
 use App\Models\Comment;
 use App\Models\ErrorLog;
 use App\Models\CallHistory;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Exports\ClientTimelineExport;
 
 class ClientTimelineReportController extends Controller
 {
@@ -29,6 +28,7 @@ class ClientTimelineReportController extends Controller
         $comments = DB::table('comments')
             ->select([
                 'comments.created_at',
+                'comments.deleted_at',
                 DB::raw("CASE
                     WHEN model_type = 'App\\\Models\\\Transaction' THEN CONCAT(transaction_user.first_name, ' ', transaction_user.last_name)
                     WHEN model_type = 'App\\\Models\\\Ticket' THEN CONCAT(ticket_user.first_name, ' ', ticket_user.last_name)
@@ -76,6 +76,7 @@ class ClientTimelineReportController extends Controller
         $calls = DB::table('calls_history')
             ->select([
                 'calls_history.created_at',
+                'calls_history.deleted_at',
                 DB::raw("CONCAT(client.first_name ,' ', client.last_name) AS client"),
                 DB::raw("'calls_history' AS source"),
                 DB::raw("CONCAT(employee.first_name ,' ', employee.last_name) AS employee"),
@@ -130,11 +131,14 @@ class ClientTimelineReportController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                ClientTimelineExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'client_timelines',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Client Timeline Report'
             );
 

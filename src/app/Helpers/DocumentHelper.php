@@ -27,6 +27,7 @@ class DocumentHelper
             'with_relations' => ['translations'],
             'host' => $user->application->affiliateWebsite->name ?? null,
         ]), $locale);
+
         $accountForms = $accountFormsData->pluck('file', 'key')->toArray();
         $accountFormsDisplayNames = $accountFormsData->pluck('name', 'key')->toArray();
 
@@ -40,10 +41,10 @@ class DocumentHelper
             $tempFilePath = $tempDirPath . '/' . $name . '.pdf';
 
             $fileContent = Storage::get('storage/account-forms/' . $fileID);
-
             if (!$fileContent) {
                 continue;
             }
+
             File::put($tempFilePath, $fileContent);
 
             $updatedForms[$accountFormsDisplayNames[$name]] = static::appendSignatureToPDF($name, $tempFilePath, $user, $websiteId, $locale);
@@ -92,52 +93,74 @@ class DocumentHelper
         } else {
             // individual registration keys
             $keys = match ($websiteId) {
-                1 => [
-                    'client-agreement',
-                    'terms-and-conditions',
+                1 => [ // australia
                     'privacy-policy',
+                    'terms-and-conditions',
+                    'client-agreement',
                     'pds',
                     'tmd',
                     'fsg',
                 ],
-                2 => [
-                    'acknowledgment',
+                2 => [ // jsc
                     'privacy-policy',
+                    'terms-and-conditions',
+                    'financial-brokerage-agreement-for-foreign-exchanges',
+                    'annex-1-online-trading-agreement',
+                    'annex-2-smart-applications-usage-agreement',
+                    'annex-3-fees',
+                    'annex-no-4-client-right-to-submit-a-complaint',
+                    'limited-power-of-attorney',
+                    'risk-warning-disclosure',
+                    'guiding-bulletin',
+                    'refund-policy',
+                    'deposit-and-withdrawal-policy',
+                    'website-acceptable-use-policy',
+                    'swap-Free account-terms-and-conditions',
+                    'complaint-management-policy',
+                    'stock-etf-s-and-spot-indices-terms-and-conditions',
+                    'order-execution-policy',
+                    'secure-start-by-ingot',
+                    'dynamic-leverage-terms-and-conditions',
                 ],
-                3 => [
+                3 => [ // global
+                    'privacy-policy',
                     'client-service-agreement',
                     'terms-and-conditions',
                     'complaint-handling-policy',
                     'best-execution-policy',
                 ],
-                4 => [
+                4 => [ // africa
+                    'privacy-policy',
                     'client-agreement',
                     'terms-and-conditions',
-                    'privacy-policy',
                     'pds',
                     'fsg',
                 ],
-                5 => [
+                5 => [ // cyprus
+                    'privacy-policy',
                     'client-agreement',
                     'risk-disclosure-notice',
                     'summary-of-best-execution-policy',
                     'summary-of-conflicts-of-interest-policy',
-                    'privacy-policy'
                 ],
-                default => [
-
-                ]
+                default => []
             };
         }
 
+        if ($appType == AppType::INDIVIDUAL && $user->application->affiliateWebsite->iso == 'africa') {
+            $keys = array_merge($keys, [
+                'unclaimed-assets-policy',
+            ]);
+        }
+
         // Append additional keys for specific cases
-        if ($isEligibleForIngotAe || $isEligibleForDubaiExpo) {
+        if (($isEligibleForIngotAe || $isEligibleForDubaiExpo)) {
             $keys = array_merge($keys, [
                 'client-referral-agreement-ae',
             ]);
         }
 
-        // Append Ib offer in case its already created
+        // append Ib offer in case its already created
         if ($isEligibleForDubaiExpo) {
             $keys = array_merge($keys, [
                 'expo-ib-offer',

@@ -46,7 +46,8 @@ class MtGroupExport implements FromQuery, WithMapping, WithHeadings, ShouldAutoS
             'Default Leverage',
             'Entity',
             'Covering Account',
-            'Created Date',
+            'Incentive',
+            'Created On',
             'Updated On',
             'Meta Trader Group Tag',
         ];
@@ -76,6 +77,7 @@ class MtGroupExport implements FromQuery, WithMapping, WithHeadings, ShouldAutoS
             $row->default_leverage . ':1',
             $row->affiliateWebsite->regulationEntity->name ?? '-',
             $row->covering_login ?? '-',
+            $row->incentive ? 'Yes' : 'No',
             $row->created_at,
             $row->updated_at,
             !$row->groupTagCategory->isEmpty() ? $tags : '-',

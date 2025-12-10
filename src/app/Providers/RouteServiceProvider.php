@@ -52,12 +52,7 @@ class RouteServiceProvider extends ServiceProvider
 
     protected function mapHealthRoutes()
     {
-        // Get all global middleware from the Kernel
-        $globalMiddleware = app(\Illuminate\Contracts\Http\Kernel::class)
-            ->getMiddleware();
-    
-        Route::withoutMiddleware($globalMiddleware)
-            ->namespace($this->namespace)
+        Route::namespace($this->namespace)
             ->group(base_path('routes/health.php'));
     }
 

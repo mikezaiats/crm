@@ -32,6 +32,12 @@ $(function () {
                     $('#expo-dubai-modal').modal('show');
                 }
             }, 5000);
+        }else if ($("#kenya-seminar-modal").length != 0) {
+            setTimeout(function () {
+                if ($('.modal.show').length == false) {
+                    $('#kenya-seminar-modal').modal('show');
+                }
+            }, 5000);
         }else if ($("#getting-start-modal").length != 0) {
             setTimeout(function () {
                 if ($('.modal.show').length == false) {
@@ -397,15 +403,10 @@ $(function () {
 
     $("#cellxpert_currency").trigger('change');
 
-    $("#withdraw_option").trigger('change');
 
     $("#bank_name_list").trigger('change');
 
     $("#app-status-tag-id").trigger('change');
-
-    $("#country_select").trigger('change');
-
-    $("#cellulant_country_id").trigger('change');
 
     $("#is_closed").trigger('change');
 
@@ -491,7 +492,7 @@ $(function () {
 
     $("[id='open-demo-account'] select[name='group'], [id='open-real-account'] select[name='group']").trigger('change');
 
-    $(".has-live-exg-rate input[name='amount'], .has-live-exg-rate input[name='exchange-rate'],.has-live-exg-rate [name='currency']").trigger('change');
+    $(".has-live-exg-rate input[name='amount'], .has-live-exg-rate input[name='exchange-rate'], .has-live-exg-rate [name='currency']").trigger('change');
 
     $(".has-live-ex-rate input[name='amount'], .has-live-ex-rate [name='currency']").trigger('change');
 
@@ -548,6 +549,8 @@ $(function () {
     $("[name=execution_type]").trigger('change');
 
     $('#edit-account-form input[name="should_create_version"]').trigger('change');
+    
+    $('#withdraw_option, #country_select, #cellulant_country_id').trigger('change');
 
     $("#manage-order input[name=role_id]").trigger('change');
 
@@ -578,6 +581,8 @@ $(function () {
     $('#expo_form [name=start_date], #expo_form [name=end_date]').trigger('change');
 
     $("#expo-onboarding [name=id_type]").trigger('change');
+
+    $("#wmd-kuwait-withdraw [name=type]").trigger('change');
 
     setTimeout(function () {
         $('.video-icon').addClass('icon-active');
@@ -792,12 +797,12 @@ $(function () {
     });
 });
 
-$('#reg-step-tow-form [name=wallet_currency]').on('change', function () {
+$('#reg-step-two-form [name=wallet_currency]').on('change', function () {
     var currency = $(this).find(':selected').data('value');
     if (currency == 'EGP') {
-        $('#reg-step-tow-form .egp_wallet_curr_note').css({ display: "flex" });
+        $('#reg-step-two-form .egp_wallet_curr_note').css({ display: "flex" });
     } else {
-        $('#reg-step-tow-form .egp_wallet_curr_note').css({ display: "none" });
+        $('#reg-step-two-form .egp_wallet_curr_note').css({ display: "none" });
     }
 });
 
@@ -1208,20 +1213,6 @@ $('body').on('click', ".theme-mode", function () {
     });
 });
 
-function updateAutochartistUrl(isDarkMode) {
-    var autochartistFrame = $("iframe[src*='component.autochartist.com']");
-    if (autochartistFrame.length) {
-        var currentUrl = autochartistFrame.attr("src");
-        var newUrl = currentUrl.replace(/&style=ds/g, "");
-
-        if (isDarkMode) {
-            newUrl += "&style=ds";
-        }
-
-        autochartistFrame.attr("src", newUrl);
-    }
-}
-
 $('body').on('change', "#product-category input[name=featured]", function () {
     if ($(this).val() == '1' && $(this).is(':checked')) {
         $(".featured_section").show();
@@ -1269,7 +1260,7 @@ $(".btn-loading").on('click', function (e) {
     if (isFormValid) {
         $(this).addClass("disabled");
     } else {
-        $(this).removeClass("disabled");
+        resetLoadingButton();
     }
 });
 
@@ -1595,6 +1586,7 @@ $("body").on('change', 'select[name=payment_gateway_id]', function () {
 
             if (['wire-transfer-jo',
                 'wire-transfer',
+                'wire-transfer-kmd',
                 'help2pay',
                 'irr-local-transfer',
                 'local-exchanger-transfer',
@@ -1643,7 +1635,7 @@ $("body").on('change', 'select[name=payment_gateway_id]', function () {
                 $(".nace-coin").hide();
                 $(".req-if-nace").hide();
             } else if (['zain-cash-iraq'].includes(slug)) {
-                $('#account_number_input').fadeIn();
+                $('#account_number_input').show();
                 $('#qr_code').fadeIn();
             } else if (['u-wallet'].includes(slug)) {
                 $('.wallet_type').show();
@@ -1691,7 +1683,7 @@ $("body").on('change', 'select[name=payment_gateway_id]', function () {
                 $('#currency_id').hide();
             } else {
                 $("#withdraw_option").hide();
-                $('#account_number_input').fadeIn();
+                $('#account_number_input').show();
                 $('.not_cellulant').hide();
                 $('.cellulant').hide();
                 $('.mobile_number').hide();
@@ -1733,6 +1725,8 @@ $("body").on('change', 'select[name=payment_gateway_id]', function () {
                     // call api to set data for .nace-coin
                     let base_url = $('meta[name=base-url]').attr("content");
                     let _token = $('meta[name="csrf-token"]').attr('content');
+                    let coinsSelect = $('#coin');
+                    let oldCoin = coinsSelect.attr('data-old') || coinsSelect.val();
                     $.ajax({
                         type: "POST",
                         dataType: 'json',
@@ -1743,7 +1737,6 @@ $("body").on('change', 'select[name=payment_gateway_id]', function () {
                         url: base_url + '/api/get-crypto-coins-data',
                         success: function (data) {
                             if (!$.isEmptyObject(data.coins)) {
-                                let coinsSelect = $('#coin');
                                 coinsSelect.empty();
 
                                 $.each(data.coins, function (index, coin) {
@@ -1763,7 +1756,11 @@ $("body").on('change', 'select[name=payment_gateway_id]', function () {
                                     coinsSelect.append(option);
                                 });
 
+                                // Set the old value and refresh selectpicker
                                 coinsSelect.selectpicker('refresh');
+                                if (oldCoin) {
+                                    coinsSelect.selectpicker('val', oldCoin);
+                                }
                             }
                         }
                     });
@@ -1780,7 +1777,7 @@ $("body").on('change', 'select[name=payment_gateway_id]', function () {
 });
 
 
-$('#wallet_type').change(function () {
+$("body").on('change', '#wallet_type', function () {
     var selectedType = $(this).val();
     $(".fa-label").hide();
 
@@ -1883,7 +1880,7 @@ $('body').on('click', ".mt-cg-password", function () {
     $('#cg-password-modal').modal('show');
 });
 
-// AJAX: change mt accout password ajax
+// AJAX: change mt account password ajax
 $('body').on('submit', "#cg-password-form", function () {
     var form_id = $(this).attr("id");
     var base_url = $('meta[name=base-url]').attr("content");
@@ -2213,6 +2210,20 @@ $('body').on('change', "form[name=create-app] #payment_gateway_id", function () 
         $(".req-if-bank").show();
     } else {
         $(".req-if-bank").hide();
+    }
+});
+
+$('body').on('change', "#wmd-kuwait-withdraw select[name=type]", function () {
+    var type = $(this).val();
+
+    if (type == 'wmd') {
+        $(".wmd_number").show();
+        $(".recipient_full_name").hide();
+    } else if (type == 'full_name') {
+        $(".recipient_full_name").show();
+        $(".wmd_number").hide();
+    } else {
+        $(".wmd_number, .recipient_full_name").hide();
     }
 });
 
@@ -2909,51 +2920,6 @@ $("body").on('click', '.videos-viewer-modal', function () {
     $('#videos-viewer-modal').modal('show');
 });
 
-$("body").on('click', '.split-pdf-viewer-modal', function () {
-    var user = $(this).attr("data-user");
-    var base_url = $('meta[name=base-url]').attr("content");
-    var _token = $('meta[name="csrf-token"]').attr('content');
-    $("#split-pdf-viewer-modal iframe").attr("src", $(this).attr("data-asset-url"));
-    $.ajax({
-        type: "GET",
-        dataType: 'json',
-        data: {
-            _token: _token,
-        },
-        url: base_url + '/api/get-order-user-details/' + user,
-        success: function (data) {
-            if (!$.isEmptyObject(data)) {
-                $('#order-data').html(data.page);
-                $('#split-pdf-viewer-modal').modal('show');
-            }
-        }
-    });
-});
-
-$("body").on('click', '.split-img-viewer-modal', function () {
-    var img_source = $(this).attr("data-asset-url");
-    var user = $(this).attr("data-user");
-    var base_url = $('meta[name=base-url]').attr("content");
-    var _token = $('meta[name="csrf-token"]').attr('content');
-
-    $.ajax({
-        type: "GET",
-        dataType: 'json',
-        data: {
-            _token: _token,
-        },
-        url: base_url + '/api/get-order-user-details/' + user,
-        success: function (data) {
-            if (!$.isEmptyObject(data)) {
-                $('#img-order-data').html(data.page);
-                $("#split-img-viewer-modal img").attr("src", img_source);
-                $("#split-img-viewer-modal .download").attr("href", img_source);
-                $('#split-img-viewer-modal').modal('show');
-            }
-        }
-    });
-});
-
 $("body").on('click', '#expo-btn-skip', function () {
     var base_url = $('meta[name=base-url]').attr("content");
     var _token = $('meta[name="csrf-token"]').attr('content');
@@ -2989,6 +2955,58 @@ $("body").on('click', '#btn-book-now-expo', function () {
                $('#expo-dubai-modal').modal('hide');
            }
         }
+    });
+});
+
+$("body").on('click', '#btn-skip-kenya-seminar', function () {
+    var base_url = $('meta[name=base-url]').attr("content");
+    var _token = $('meta[name="csrf-token"]').attr('content');
+
+    $.ajax({
+        type: "POST",
+        dataType: 'json',
+        data: {
+            _token: _token,
+        },
+        url: base_url + '/api/kenya-seminar/skip',
+        success: function (data) {
+           if (data.success) {
+               $('#kenya-seminar-modal').modal('hide');
+           }
+        }
+    });
+});
+
+// Handle checkbox to enable/disable participate button
+$("body").on('change', '#kenya-seminar-terms-checkbox', function () {
+    if ($(this).is(':checked')) {
+        $('#btn-join-kenya-seminar').prop('disabled', false);
+    } else {
+        $('#btn-join-kenya-seminar').prop('disabled', true);
+    }
+});
+
+$("body").on('click', '#btn-join-kenya-seminar', function (e) {
+    // Prevent click if button is disabled
+    if ($(this).prop('disabled')) {
+        e.preventDefault();
+        return false;
+    }
+
+    var base_url = $('meta[name=base-url]').attr("content");
+    var _token = $('meta[name="csrf-token"]').attr('content');
+
+    // Close modal immediately
+    $('#kenya-seminar-modal').modal('hide');
+
+    // Call API to record participation
+    $.ajax({
+        type: "POST",
+        dataType: 'json',
+        data: {
+            _token: _token,
+        },
+        url: base_url + '/api/kenya-seminar/close'
     });
 });
 
@@ -3201,6 +3219,7 @@ $(".has-live-ex-rate input[name='amount'], .has-live-ex-rate [name='currency']")
     var base_url = $('meta[name=base-url]').attr("content");
     var _token = $('meta[name="csrf-token"]').attr('content');
     var form_id = $(this).closest("form").attr('id');
+
     var depositAmount = $("#" + form_id + " [name='amount']").val();
     var fromCurrency = $("#" + form_id + " [name='from_currency']").val();
     var toCurrency = $("#" + form_id + " [name='currency']").val();
@@ -3259,29 +3278,6 @@ $("form[id='crypto-deposit'] input[name='amount']").on('keyup change', function 
         });
     } else {
         $("#" + form_id + " [name='pay_amount']").val(reqAmount);
-    }
-});
-
-$("form[id='crypto-deposit'] select[name='cryptocurrency']").on("change", function () {
-    var selectedCrypto = $(this).val();
-
-    if (["erc20/usdt", "usdt_tron"].includes(selectedCrypto)) {
-        $(".disclaimer").show();
-
-        if (selectedCrypto === "erc20/usdt") {
-            $(".disclaimer_usdt_erc").show();
-        } else {
-            $(".disclaimer_usdt_erc").hide();
-        }
-
-        if (selectedCrypto === "usdt_tron") {
-            $(".disclaimer_usdt_trc").show();
-        } else {
-            $(".disclaimer_usdt_trc").hide();
-        }
-
-    } else {
-        $(".disclaimer, .disclaimer_usdt_erc, .disclaimer_usdt_trc").hide();
     }
 });
 
@@ -3406,23 +3402,29 @@ $(".has-live-exg-rate input[name='amount'], .has-live-exg-rate input[name='excha
     }
 
     timeout = setTimeout(() => {
-        let base_url = $('meta[name=base-url]').attr("content");
-        let _token = $('meta[name="csrf-token"]').attr('content');
-        let form_id = $(this).closest("form").attr('id');
-        let depositAmount = $("#" + form_id + " [name='amount']").val();
-        let selectedTo = $("#" + form_id + " [name='currency']").val();
-        let toCurrency = $("#" + form_id + " [name='to_currency']").val();
-        let code = document.getElementById(selectedTo);
-        let reqAmount = 0;
+        base_url = $('meta[name=base-url]').attr("content");
+        _token = $('meta[name="csrf-token"]').attr('content');
+        form_id = $(this).closest("form").attr('id');
+
+        depositAmount = $("#" + form_id + " [name='amount']").val();
+        currencyElement = $("#" + form_id + " [name='currency']");
+        selectedTo = currencyElement.val();
+        code = document.getElementById(selectedTo);
+        if (code) {
+            code = code.innerHTML;
+        }else{
+            code =  currencyElement.find("option:selected").data('code');
+        }
+        toCurrency = $("#" + form_id + " [name='to_currency']").val();
+        reqAmount = 0;
 
         if (Number(depositAmount) >= 0 && depositAmount && code) {
-
             $.ajax({
                 type: "POST",
                 dataType: 'json',
                 data: {
                     _token: _token,
-                    'from_currency': code.innerHTML,
+                    'from_currency': code,
                     'to_currency': toCurrency,
                     'amount': depositAmount,
                 },
@@ -3440,9 +3442,6 @@ $(".has-live-exg-rate input[name='amount'], .has-live-exg-rate input[name='excha
     }, 200);
 });
 
-$('#country_select, #cellulant_country_id').on('change', function () {
-    checkWireTransferRequired();
-})
 
 // AJAX: to get metatrader account attached mam account
 $("body").on('change', '#mam-detach [name=login]', function () {
@@ -4110,6 +4109,10 @@ $('body').on('submit', "#store-new-license-confirmation", function (e) {
     });
 });
 
+$('#country_select, #cellulant_country_id').on('change', function () {
+    checkWireTransferRequired();
+});
+
 $("#withdraw_option, #country_select, #cellulant_country_id").on('change', function () {
     var country_id;
     if ($("#country_select:visible").length) {
@@ -4122,8 +4125,9 @@ $("#withdraw_option, #country_select, #cellulant_country_id").on('change', funct
 
     if (country_id && withdraw_option) {
         $('.not_cellulant').hide();
+
         switch (withdraw_option) {
-            case '1':
+            case '1': // bank
                 $('#mobile_provider').hide();
                 $('#currency_id').show();
                 $('#beneficiary_name').show();
@@ -4136,7 +4140,7 @@ $("#withdraw_option, #country_select, #cellulant_country_id").on('change', funct
                 // ajax to get bank names per country
                 countryBanks(country_id);
                 break;
-            case '2':
+            case '2': // mobile
                 $('#currency_id').hide();
                 $('#mobile_provider').show();
                 $('#beneficiary_name').hide();
@@ -4920,6 +4924,24 @@ function getWeeklyProduct() {
     });
 };
 
+function resetLoadingButton() {
+    $(".btn-loading").removeClass("disabled");
+}
+
+function updateAutochartistUrl(isDarkMode) {
+    var autochartistFrame = $("iframe[src*='component.autochartist.com']");
+    if (autochartistFrame.length) {
+        var currentUrl = autochartistFrame.attr("src");
+        var newUrl = currentUrl.replace(/&style=ds/g, "");
+
+        if (isDarkMode) {
+            newUrl += "&style=ds";
+        }
+
+        autochartistFrame.attr("src", newUrl);
+    }
+}
+
 function getMonthlyProduct() {
     var base_url = $('meta[name=base-url]').attr("content");
     var risk_kpi_date = $("input[name=risk_kpi_date]").val();
@@ -5483,9 +5505,12 @@ function prepareJSChart(canvas_id, result) {
         };
 
         if (result['color'] != undefined) {
-            data['backgroundColor'] = result['color'][x];
+            data['backgroundColor'] = result['backgroundColor'] != undefined 
+                ? result['backgroundColor'][x] : 
+                result['color'][x];
             data.borderColor = result['color'][x];
         }
+
         datasets.push(data);
     }
 
@@ -5766,52 +5791,6 @@ function getCookie(name) {
     return decodeURI(dc.substring(begin + prefix.length, end));
 }
 
-function checkWireTransferRequired() {
-    if ($('#country_select')) {
-        slug = $('.slugname').val();
-        var selected_option = $('#country_select').find(':selected').data();
-
-        var withdraw_option = $("input[name=withdraw_option]:checked").val();
-
-        selected_option.account_number == '1' ? $('#account_number_input').fadeIn() : $('#account_number_input').hide();
-
-        slug != 'cellulant' ? $('#iban_input').fadeIn() : $('#iban_input').hide();
-
-        ['cellulant', 'thunderx-instant'].includes(slug) && selected_option.routing == '1' ? $('#routing_input').fadeIn() : $('#routing_input').hide();
-
-        if (slug != 'cellulant') {
-            if (selected_option.swift_code == '1') {
-                $('#swift_code').fadeIn();
-            } else {
-                $('#swift_code').hide();
-            }
-
-            if (selected_option.bsb_code == '1') {
-                $('#bsb_code').fadeIn();
-                // if bsb enabled but swift no
-                if (selected_option.swift_code == '0') {
-                    $('#swift_code').fadeIn();
-                }
-            } else {
-                $('#bsb_code').hide();
-            }
-        }
-
-        slug == 'cellulant' ? $('#account_number_input').hide() : $('#account_number_input').show();
-
-        if (withdraw_option && slug == 'cellulant') {
-            withdraw_option == '1' || withdraw_option == '2' ? $('#account_number_input').fadeIn() : $('#account_number_input').hide();
-            withdraw_option == '1' ? $('#bank_name').show() : $('#bank_name').hide();
-            withdraw_option == '1' ? $('#beneficiary_name').show() : $('#beneficiary_name').hide();
-            withdraw_option == '2' ? $('.mobile_number').show() : $('.mobile_number').hide();
-            withdraw_option == '2' ? $('#mobile_provider').show() : $('#mobile_provider').hide();
-            withdraw_option == '2' ? $('.mobile_provider_name').show() : $('.mobile_provider_name').hide();
-            withdraw_option == '2' ? $('.req-if-bank').hide() : $('.req-if-bank').show();
-            withdraw_option == '2' ? $('#currency_id').hide() : $('#currency_id').show();
-        }
-    }
-}
-
 function showFinancialRequestComment(value) {
     if (value == 1) {
         $('#update-financial-information-rejection-comment').hide();
@@ -5829,6 +5808,58 @@ function setActionType(actiontype, template) {
 function showAppStatusAppModal(anchor, app_id, status) {
     $("#" + status + "-app-modal").modal('show');
     $("input[name=app_id]").val(app_id);
+}
+
+function checkWireTransferRequired() {
+    if ($('#country_select')) {
+        slug = $('.slugname').val();
+
+        var selected_option = $('#country_select').find(':selected').data();
+
+        var withdraw_option = $("input[name=withdraw_option]:checked").val();
+
+        selected_option.account_number == '1' ? $('#account_number_input').show() : $('#account_number_input').hide();
+
+        slug != 'cellulant' ? $('#iban_input').fadeIn() : $('#iban_input').hide();
+
+        ['cellulant', 'thunderx-instant'].includes(slug) && selected_option.routing == '1' 
+            ? $('#routing_input').fadeIn() 
+            : $('#routing_input').hide();
+
+        if (slug != 'cellulant') {
+            if (selected_option.swift_code == '1') {
+                $('#swift_code').fadeIn();
+            } else {
+                $('#swift_code').hide();
+            }
+
+            if (selected_option.bsb_code == '1') {
+                $('#bsb_code').fadeIn();
+                // if bsb enabled but swift no
+                if (selected_option.swift_code == '0') {
+                    $('#swift_code').fadeIn();
+                }
+            } else {
+                $('#bsb_code').hide();
+            }
+        }else{
+            $('#swift_code').hide();
+            $('#bsb_code').hide();
+        }
+
+        slug == 'cellulant' ? $('#account_number_input').hide() : $('#account_number_input').show();
+
+        if (withdraw_option && slug == 'cellulant') {
+            withdraw_option == '1' || withdraw_option == '2' ? $('#account_number_input').show() : $('#account_number_input').hide();
+            withdraw_option == '1' ? $('#bank_name').show() : $('#bank_name').hide();
+            withdraw_option == '1' ? $('#beneficiary_name').show() : $('#beneficiary_name').hide();
+            withdraw_option == '2' ? $('.mobile_number').show() : $('.mobile_number').hide();
+            withdraw_option == '2' ? $('#mobile_provider').show() : $('#mobile_provider').hide();
+            withdraw_option == '2' ? $('.mobile_provider_name').show() : $('.mobile_provider_name').hide();
+            withdraw_option == '2' ? $('.req-if-bank').hide() : $('.req-if-bank').show();
+            withdraw_option == '2' ? $('#currency_id').hide() : $('#currency_id').show();
+        }
+    }
 }
 
 function countryBanks(country_id) {
@@ -5851,13 +5882,12 @@ function countryBanks(country_id) {
                 $("#bank_name_list").empty();
 
                 data.country_banks.forEach((item) => {
-                    let selected = null;
-
+                    let selected = '';
                     if (data.selected_bank == item) {
-                        selected = 'selected';
+                        selected = "selected";
                     }
 
-                    $("#bank_name_list").append("<option selected value='" + item + "'>" + item + "</option>");
+                    $("#bank_name_list").append("<option " + selected + " value='" + item + "'>" + item + "</option>");
                     $('#bank_name_list').selectpicker('refresh')
                 })
 
@@ -5962,7 +5992,7 @@ function getUserMtAccounts() {
 }
 
 document.addEventListener('click', function (e) {
-    if (e.target.matches('label[data-for]')) {
+    if (e.target.matches('[data-for]')) {
         const id = e.target.getAttribute('data-for');
         const checkbox = document.getElementById(id);
         if (checkbox) checkbox.checked = !checkbox.checked;
@@ -6065,3 +6095,61 @@ window?.addEventListener('onboardingCompleted', function (evt) {
     }
 });
 
+// Payment Gateway Withdrawal Limit - Dynamic input based on limit type
+$(document).ready(function() {
+    function toggleLimitValueInput() {
+        var limitType = $('input[name="limit_type"]:checked').val();
+
+        // Get the current value from whichever input has it
+        var currentValue = $('#limit_value_amount').val() || $('#limit_value_count').val();
+
+        if (limitType === 'amount') {
+            // Set the value to the amount input
+            if (currentValue) {
+                $('#limit_value_amount').val(currentValue);
+            }
+
+            $('#amount_input_group').show();
+            $('#count_input_group').hide();
+            $('#limit_value_amount').prop('required', true).prop('disabled', false).attr('name', 'limit_value');
+            $('#limit_value_count').prop('required', false).prop('disabled', true).removeAttr('name');
+        } else if (limitType === 'count') {
+            // Set the value to the count input, convert to integer if it's a float
+            if (currentValue) {
+                var intValue = Math.floor(parseFloat(currentValue));
+                $('#limit_value_count').val(intValue > 0 ? intValue : '');
+            }
+
+            $('#amount_input_group').hide();
+            $('#count_input_group').show();
+            $('#limit_value_amount').prop('required', false).prop('disabled', true).removeAttr('name');
+            $('#limit_value_count').prop('required', true).prop('disabled', false).attr('name', 'limit_value');
+        } else {
+            // No selection yet
+            $('#amount_input_group').hide();
+            $('#count_input_group').hide();
+        }
+    }
+
+    // Run on page load to handle old values
+    toggleLimitValueInput();
+
+    // Run on limit type change
+    $('.limit-type-radio').on('change', function() {
+        toggleLimitValueInput();
+    });
+});
+
+
+document.addEventListener('livewire:initialized', () => {
+    const selectpickerConfig = {
+        size: 6,
+        styleBase: "form-control",
+        style: "btn-select",
+    };
+
+    Livewire.hook('element.init', ({ component, el }) => {
+        $('.selectpicker').selectpicker('refresh');
+        $(el).find('.selectpicker').selectpicker(selectpickerConfig);
+    });
+});

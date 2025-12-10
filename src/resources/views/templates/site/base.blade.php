@@ -18,7 +18,7 @@
             <link rel="stylesheet" type="text/css" href="{{ asset_local('templates/crm/default/css/' . $direction . '/theme.css') }}">
             <link rel="stylesheet" type="text/css" href="{{ asset_local('templates/site/default/css/app.css') }}">
         @else
-        <link rel="stylesheet" type="text/css" href="{{ mix('templates/pub/css/default-plugins.min.css') }}">
+            <link rel="stylesheet" type="text/css" href="{{ mix('templates/pub/css/default-plugins.min.css') }}">
             <link rel="stylesheet" type="text/css" href="{{ mix('templates/crm/default/css/' . $direction . '/bootstrap.min.css') }}" />
             <link rel="stylesheet" type="text/css" href="{{ mix('templates/crm/default/css/theme.min.css') }}" />
             <link rel="stylesheet" type="text/css" href="{{ mix('templates/crm/default/css/' . $direction . '/theme.min.css') }}" />

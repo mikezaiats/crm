@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\ErrorLog;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
 use App\Models\MaterialCategory;
 use App\Http\Controllers\Controller;
-use App\Exports\MaterialCategoryExport;
 use Exception;
 
 class MaterialCategoryController extends Controller
@@ -107,12 +106,15 @@ class MaterialCategoryController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                MaterialCategoryExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Material Categories',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'material_categories',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Material Categories',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

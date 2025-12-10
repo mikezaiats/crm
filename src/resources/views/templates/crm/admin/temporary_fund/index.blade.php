@@ -17,7 +17,6 @@
                 <form class="form-horizontal" action="{{ route('temporary-funds.index') }}" method="GET"
                     class="form-horizontal">
                     <div class="form-group row mb-0">
-
                         <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
                             <input type="text" value="{{ $request->application_id ?? '' }}" name="application_id"
                                 placeholder="{{ __('content.app_id') }}" class="form-control" />
@@ -99,13 +98,14 @@
                             <tr>
                                 <th>#</th>
                                 <th>{{ __('content.user_name') }}</th>
+                                <th>{{ __('content.type') }}</th>
                                 <th>{{ __('content.payments_gateway') }}</th>
                                 <th>{{ __('content.req_amount') }}</th>
                                 <th>{{ __('content.exchange_rate') }}</th>
                                 <th>{{ __('content.mt_sender') }}</th>
                                 <th>{{ __('content.mt_receiver') }}</th>
-                                <th>{{ __('content.status') }}</th>
                                 <th>{{ __('content.attempts') }}</th>
+                                <th>{{ __('content.status') }}</th>
                                 <th>{{ __('content.created_at') }}</th>
                                 <th>{{ __('content.updated_at') }}</th>
                                 <th>{{ __('content.action') }}</th>
@@ -117,25 +117,41 @@
                                 @foreach ($temporaryFunds as $temporaryFund)
                                     <tr>
                                         <td>{{ $counter++ }}</td>
-                                        <td>{{ $temporaryFund->user->getUserHolderName() }}</td>
+                                        <td>
+                                            @can('view-manage_application')
+                                                <a target="_blank" class="border-dashed" href="{{ route('manage-applications.show', $temporaryFund->application_id) }}">
+                                            @endcan
+                                                {{ $temporaryFund->user->getUserHolderName() }}
+                                            @can('view-manage_application')
+                                                </a>
+                                            @endcan
+                                        </td>
+                                        <td class="text-uppercase">{{ $temporaryFund->type ?? '-' }}</td>
                                         <td>{{ $temporaryFund->payment_gateway_name }}</td>
-                                        <td>{{ $temporaryFund->req_amount }}
+                                        <td>
+                                            {{ $temporaryFund->req_amount }}
                                             {{ $temporaryFund->req_currency ? $temporaryFund->req_currency_code : '' }}
                                         </td>
                                         <td>{{ $temporaryFund->exchange_rate ?? '-' }}</td>
                                         <td>{{ $temporaryFund->sender_mt_account_login ?? '-' }}</td>
                                         <td>{{ $temporaryFund->rec_mt_account_login ?? '-' }}</td>
-                                        <td>
-                                            <div
-                                                class="status badge @if ($temporaryFund::$statuses[$temporaryFund->status] == 'Pending') badge-outline-warning
-                                            @elseif($temporaryFund::$statuses[$temporaryFund->status] == 'Approved')
-                                                badge-outline-success
-                                            @elseif($temporaryFund::$statuses[$temporaryFund->status] == 'Rejected')
-                                                badge-outline-danger @endif">
-                                                {{ $temporaryFund::$statuses[$temporaryFund->status] }}</div>
-                                        </td>
                                         <td>{{ $temporaryFund->attempts ?? 0 }}</td>
-                                        <td>{{ $temporaryFund->created_at }}</td>
+                                        <td>
+                                            <div class="status badge 
+                                                @if ($temporaryFund::$statuses[$temporaryFund->status] == 'Pending') 
+                                                    badge-outline-warning
+                                                @elseif($temporaryFund::$statuses[$temporaryFund->status] == 'Approved')
+                                                    badge-outline-success
+                                                @elseif($temporaryFund::$statuses[$temporaryFund->status] == 'Rejected')
+                                                    badge-outline-danger @endif">
+                                                {{ $temporaryFund::$statuses[$temporaryFund->status] }}
+
+                                                @if (!empty($temporaryFund->comment))
+                                                    <i class="las la-question" data-title="tooltip" data-placement="top" title="{{ rip_tags($temporaryFund->comment) }}"></i>
+                                                @endif
+                                            </div>
+                                        </td>
+                                        <td>{{ $temporaryFund->created_at ?? '-' }}</td>
                                         <td>{{ $temporaryFund->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
@@ -162,7 +178,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="12">{{ __('content.no_data_available') }}</td>
+                                    <td colspan="13">{{ __('content.no_data_available') }}</td>
                                 </tr>
                             @endif
                         </tbody>

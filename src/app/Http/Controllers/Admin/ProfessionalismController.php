@@ -4,11 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\ErrorLog;
 use Illuminate\Support\Str;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
 use App\Models\Professionalism;
 use App\Http\Controllers\Controller;
-use App\Exports\ProfessionalismExport;
 use Exception;
 
 class ProfessionalismController extends Controller
@@ -112,12 +111,15 @@ class ProfessionalismController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                ProfessionalismExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Professionalisms',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'professionalisms',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Professionalisms',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

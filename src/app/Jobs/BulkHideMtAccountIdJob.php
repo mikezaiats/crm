@@ -42,11 +42,13 @@ class BulkHideMtAccountIdJob implements ShouldQueue
         $disable = MtAccount::query()
             ->activeAccount()
             ->whereIn('id', $this->mt_ids)
-            ->get()->chunk(100);
+            ->get()
+            ->chunk(100);
 
         foreach ($disable as $apps) {
             foreach ($apps as $app) {
                 $app->hidden = 1;
+                $app->disabled_at = now();
                 $app->save();
             }
         }

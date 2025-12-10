@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\Application;
 use App\Models\AppParentRelation;
 use App\Models\AppType;
+use App\Models\InternalEvent;
 use App\Models\MtAccount;
 use App\Models\MtGroup;
 use App\Models\MTSync\Real\MTRealAccount;
@@ -59,8 +60,10 @@ trait ApplicationScopes
         return $query->whereHas('transaction', function ($u) use ($min_amount) {
             $u->whereHas('transactionType', function ($t) {
                 $t->keys(['deposit', 'deposit_correction']);
-            })->where('status', Transaction::STATUS_APPROVED)->select('user_id', DB::raw('sum(rec_amount) AS total'))
-                ->having('total', '>=', $min_amount)->groupBy('user_id');
+            })->where('status', Transaction::STATUS_APPROVED)
+                ->select('user_id', DB::raw('sum(rec_amount) AS total'))
+                ->having('total', '>=', $min_amount)
+                ->groupBy('user_id');
         });
     }
 
@@ -69,8 +72,10 @@ trait ApplicationScopes
         return $query->whereHas('transaction', function ($u) use ($max_amount) {
             $u->whereHas('transactionType', function ($t) {
                 $t->keys(['deposit', 'deposit_correction']);
-            })->where('status', Transaction::STATUS_APPROVED)->select('user_id', DB::raw('sum(rec_amount) AS total'))
-                ->having('total', '<=', $max_amount)->groupBy('user_id');
+            })->where('status', Transaction::STATUS_APPROVED)
+                ->select('user_id', DB::raw('sum(rec_amount) AS total'))
+                ->having('total', '<=', $max_amount)
+                ->groupBy('user_id');
         });
     }
 
@@ -80,7 +85,8 @@ trait ApplicationScopes
             $u->whereHas('transactionType', function ($t) {
                 $t->keys(['withdrawal', 'withdrawal_correction']);
             })->where('status', Transaction::STATUS_APPROVED)->select('user_id', DB::raw('sum(rec_amount) AS total'))
-                ->having('total', '>=', $min_amount)->groupBy('user_id');
+                ->having('total', '>=', $min_amount)
+                ->groupBy('user_id');
         });
     }
 
@@ -90,7 +96,8 @@ trait ApplicationScopes
             $u->whereHas('transactionType', function ($t) {
                 $t->keys(['withdrawal', 'withdrawal_correction']);
             })->where('status', Transaction::STATUS_APPROVED)->select('user_id', DB::raw('sum(rec_amount) AS total'))
-                ->having('total', '<=', $max_amount)->groupBy('user_id');
+                ->having('total', '<=', $max_amount)
+                ->groupBy('user_id');
         });
     }
 
@@ -897,14 +904,19 @@ trait ApplicationScopes
             $to = Carbon::parse($to)->endOfDay();
         }
 
-        return $query->whereHas('firstDeposit', function ($q) use ($from, $to) {
-            if ($from && $to) {
-                $q->whereBetween('created_at', [$from, $to]);
-            } elseif ($from) {
-                $q->where('created_at', '>=', $from);
-            } elseif ($to) {
-                $q->where('created_at', '<=', $to);
-            }
+        return $query->whereIn('id', function ($sub) use ($from, $to) {
+            $sub->from('transactions')
+                ->select('application_id')
+                ->join('transaction_types', 'transactions.transaction_type_id', '=', 'transaction_types.id')
+                ->whereIn('transaction_types.key', ['deposit', 'deposit_correction'])
+                ->where('transactions.status', Transaction::STATUS_APPROVED)
+                ->groupBy('application_id')
+                ->when($from, function ($q) use ($from) {
+                    $q->havingRaw('MIN(transactions.created_at) >= ?', [$from]);
+                })
+                ->when($to, function ($q) use ($to) {
+                    $q->havingRaw('MIN(transactions.created_at) <= ?', [$to]);
+                });
         });
     }
 
@@ -928,11 +940,20 @@ trait ApplicationScopes
                 $u->where(function ($u) {
                     $u->whereHas('userExtra', function ($e) {
                         $e->whereNull('legal_docs_signed_at');
-                    })->orWhereDoesntHave('userExtra');
+                    })
+                    ->orWhereDoesntHave('userExtra');
                 });
             });
         })
         ->where('created_at', '>=', AccountForm::$userEsignCutOff);
+    }
+
+    public function scopeSignedPipsAndPowerTerms($query)
+    {
+        return $query->whereHas('internalEvents', function ($q) {
+            $q->where('event_name', InternalEvent::OPEN_KENYA_SEMINAR)
+              ->where('status', 'approved');
+        });
     }
 
     public function scopeHasAccountManagerRelation($query)
@@ -1051,5 +1072,39 @@ trait ApplicationScopes
 
                 $subQuery->whereIntegerInRaw('id', $activities);
             });
+    }
+
+    public function scopeEligibleForAeSync($query)
+    {
+        return $query
+            // Must be a client under the global website, created on/after 2025-02-28
+            ->whereHas('user.role', fn ($q) => $q->whereIn('name', Role::$client_roles))
+            ->whereHas('affiliateWebsite', fn ($q) => $q->where('iso', 'global'))
+            ->whereDate('created_at', '>=', '2025-02-28')
+            // AND (referred by Ingot AE OR application linked to an AE)
+            ->where(function ($q) {
+                $q->whereHas('referral', fn ($r) => $r->whereIn('ref_code', Referral::$ingot_ae_referrals))
+                ->orWhereHas('appRelation.parentApplication.mainUser.role', function ($relation) {
+                    $relation->where('display_name', 'like', '%AE%');
+                });
+            });
+    }
+
+    public function scopeHasMt4Accounts($query)
+    {
+        return $query->whereHas('mtAccount', function ($m) {
+            $m->activeAccount()->whereHas('mtGroup.tradingPlatform', function ($p) {
+                $p->where('name', 'mt4');
+            });
+        });
+    }
+
+    public function scopeHasMt5Accounts($query)
+    {
+        return $query->whereHas('mtAccount', function ($m) {
+            $m->activeAccount()->whereHas('mtGroup.tradingPlatform', function ($p) {
+                $p->where('name', 'mt5');
+            });
+        });
     }
 }

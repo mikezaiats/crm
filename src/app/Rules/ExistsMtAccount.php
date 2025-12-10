@@ -17,8 +17,8 @@ class ExistsMtAccount implements Rule
     public function passes($attribute, $value)
     {
         return MtAccount::query()
-            ->activeAccount()
             ->login($value)
+            ->activeAccount()
             ->whereExists(function ($query) {
                 $query->selectRaw(1)
                     ->from('mt_groups')

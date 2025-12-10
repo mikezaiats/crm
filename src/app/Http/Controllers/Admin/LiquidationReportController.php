@@ -10,11 +10,10 @@ use App\Models\ErrorLog;
 use App\Models\MtAccount;
 use App\Models\WatchList;
 use App\Models\Application;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use App\Models\TradingPlatform;
-use App\Exports\LiquidationExport;
 use App\Http\Controllers\Controller;
 use App\Models\MTSync\Real\MT4Trade;
 use App\Models\MTSync\Real\MT5Deal;
@@ -142,6 +141,7 @@ class LiquidationReportController extends Controller
                     ->when($symbol_selected, function ($query) use ($symbol_selected) {
                         $query->whereIn('symbol', $symbol_selected);
                     })->select([
+                        'deal',
                         'login',
                         'order as ticket',
                         'symbol',
@@ -178,11 +178,14 @@ class LiquidationReportController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                LiquidationExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'liquidations',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Liquidation Report'
             );
 

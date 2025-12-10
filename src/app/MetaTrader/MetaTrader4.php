@@ -67,11 +67,9 @@ class MetaTrader4
     {
         $tradingServerConfig = PlatformConfigurationsHelper::getConfigBServerId($tradingServerId, $affiliateWebsite);
 
-        $staticConfigs = config('services.mt4_rest');
-
         $this->config = [
-            'base_url' => $staticConfigs['base_url'] ?? null,
-            'timeout' => $staticConfigs['timeout'] ?? 10,
+            'base_url' => $tradingServerConfig['BASE_URL'] ?? null,
+            'timeout' => $tradingServerConfig['TIMEOUT'] ?? 10,
             'username' => $tradingServerConfig['API_USERNAME'] ?? null,
             'password' => $tradingServerConfig['API_PASSWORD'] ?? null,
             'server_id' => $tradingServerConfig['API_SERVER_ID'] ?? null,
@@ -79,7 +77,7 @@ class MetaTrader4
 
         $this->httpClient = Http::acceptJson()
             ->baseUrl($this->config['base_url'])
-            ->timeout($staticConfigs['timeout'] ?? 10)
+            ->timeout($this->config['timeout'])
             ->when(is_local_env(), fn (PendingRequest $request) => $request->withoutVerifying());
     }
 
@@ -534,7 +532,7 @@ class MetaTrader4
      * @param MtGroup|TradingServer $group
      * @return string
      */
-    public function getAccountDetails(string $login, MtGroup|TradingServer $group): string
+    public function getAccountInformation(string $login, MtGroup|TradingServer $group): string
     {
         if (is_a($group, TradingServer::class)) {
             $tradingServerId = $group->id;
@@ -578,7 +576,7 @@ class MetaTrader4
      */
     public function getClientInformation(string $login, MtGroup|TradingServer $group): string
     {
-        return $this->getAccountDetails($login, $group);
+        return $this->getAccountInformation($login, $group);
     }
 
     /**

@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\MetaTrader\MetaTrader5;
-use Exception;
+use Throwable;
 
 class MtPricesController extends Controller
 {
@@ -22,15 +22,15 @@ class MtPricesController extends Controller
                 'AUDUSD', 'AUDTHB', 'AUDEGP',
                 'GBPEGP', 'GBPAUD', 'GBPUSD',
                 'BTCUSD', 'ETHUSD',
+                'USDKWD', 'EURKWD', 'AUDKWD', 'GBPKWD',
             ]);
 
             $pair_details = $metatrader->getTickPrice($array_symbol);
             $pair_details = json_decode((string) $pair_details, true);
-
             if (array_key_exists('status', $pair_details) && $pair_details['status'] == 'success') {
                 $symbols = $pair_details['data'];
             }
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
         }
 
         return view('templates.crm.admin.symbol_prices.index', compact('symbols'));

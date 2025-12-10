@@ -3,7 +3,7 @@
 
     <div class="row">
         <div class="col-xl-3 col-lg-3 col-12 order-2 order-lg-1">
-            @if ($viewers)
+            @if (isset($viewers))
                 @include('templates.crm.partials.page-viewers', ['type' => class_basename($transaction)])
             @endif
 
@@ -26,9 +26,9 @@
                         <form id="edit-transactions" class="transactions form-horizontal"
                             action="
                             @if(auth()->user()?->can('edit-transaction'))
-                            {{ route('transactions.update', $transaction->id) }}
+                                {{ route('transactions.update', $transaction->id) }}
                             @elseif(auth()->user()?->can('edit-after-execute-transaction'))
-                            {{ route('transactions.edit-after-execute', $transaction->id) }}
+                                {{ route('transactions.edit-after-execute', $transaction->id) }}
                             @endif"
                             method="POST" enctype="multipart/form-data">
 
@@ -288,7 +288,7 @@
 
                                 <div class="form-group row {{ $errors->has('extra_transaction_id') ? ' has-error' : '' }}">
                                     <label class="col-md-3 label-control"
-                                           for="extra_transaction_id">{{ __('content.transaction_id') }}</label>
+                                           for="extra_transaction_id">{{ __('content.extra_transaction_id') }}</label>
                                     <div class="col-md-9">
                                         <input {{ !$edit_tx_hash ? 'readonly' : '' }} type="text" id="extra_transaction_id"
                                                name="extra_transaction_id"
@@ -303,8 +303,7 @@
                                 </div>
 
                                 <div class="form-group row {{ $errors->has('attachment') ? ' has-error' : '' }}">
-                                    <label class="col-md-3 label-control"
-                                        for="attachment">{{ __('content.attachment') }}</label>
+                                    <label class="col-md-3 label-control" for="attachment">{{ __('content.attachment') }}</label>
                                     <div class="@if ($transaction->attachement) col-md-8 @else col-md-9 @endif">
                                         <div class="custom-file">
                                             <input {{ $readonly ?? '' }} {{ $disable_update_comment ?? ''}} type="file" multiple data-actions-box="true"
@@ -323,10 +322,9 @@
 
                                 @if (!$transaction->transactionAttachements->isEmpty())
                                     <div class="form-group row">
-                                        <label class="label-control col-md-3"
-                                            for="attachement">
+                                        <label class="label-control col-md-3" for="attachement">
                                             @if($transaction->status !== '-3')
-                                             {{ __('content.receipt') }}
+                                                {{ __('content.receipt') }}
                                             @endif
                                         </label>
                                         <div class="col-md-9">
@@ -476,6 +474,7 @@
                                         <th>{{ __('content.mt_sender') }}</th>
                                         <th>{{ __('content.mt_receiver') }}</th>
                                         <th>{{ __('content.exchange_rate') }}</th>
+                                        <th>{{ __('content.extra_transaction_id') }}</th>
                                         <th>{{ __('content.transfer_to') }}</th>
                                         <th>{{ __('content.executed_by') }}</th>
                                         <th>{{ __('content.status') }}</th>
@@ -508,38 +507,30 @@
                                                 <td>{{ $log->trashedSenderMtAccount->login ?? '-' }}</td>
                                                 <td>{{ $log->trashedRecMtAccount->login ?? '-' }}</td>
                                                 <td>{{ $log->exchange_rate ?? '-' }}</td>
+                                                <td>{{ $log->extra_transaction_id ?? '-' }}</td>
                                                 <td>{{ $log->role?->display_name ?? '-' }}</td>
                                                 <td>{{ $log->executedBy->first_name ?? '' }} {{ $log->executedBy->last_name ?? '' }}</td>
                                                 <td>
                                                     <div class="status badge
-                                                    @if ($log::$statuses[$log->status] == 'pending')
-                                                        badge-outline-warning
-                                                    @elseif($log::$statuses[$log->status] == 'approved')
-                                                        badge-outline-success
-                                                    @elseif($log::$statuses[$log->status] == 'rejected')
-                                                        badge-outline-danger
-                                                    @elseif($log::$statuses[$log->status] == 'canceled')
-                                                        badge-outline-secondary
-                                                    @elseif($log::$statuses[$log->status] == 'processing')
-                                                        badge-outline-dark
-                                                    @endif">
-                                                    {{ __('content.' . $log::$statuses[$log->status]) }}
-                                                    @if (!empty($log->comment))
-                                                        <i class="las la-question" data-title="tooltip" data-placement="top" title="{{ rip_tags($log->comment) }}"></i>
-                                                    @endif
-                                                </div>
-
+                                                        @if ($log::$statuses[$log->status] == 'pending')
+                                                            badge-outline-warning
+                                                        @elseif($log::$statuses[$log->status] == 'approved')
+                                                            badge-outline-success
+                                                        @elseif($log::$statuses[$log->status] == 'rejected')
+                                                            badge-outline-danger
+                                                        @elseif($log::$statuses[$log->status] == 'canceled')
+                                                            badge-outline-secondary
+                                                        @elseif($log::$statuses[$log->status] == 'processing')
+                                                            badge-outline-dark
+                                                        @endif">
+                                                        {{ __('content.' . $log::$statuses[$log->status]) }}
+                                                        @if (!empty($log->comment))
+                                                            <i class="las la-question" data-title="tooltip" data-placement="top" title="{{ rip_tags($log->comment) }}"></i>
+                                                        @endif
+                                                    </div>
                                                 </td>
-                                                <td>{{ $log->updated_at }}</td>
+                                                <td>{{ $log->updated_at ?? '-' }}</td>
                                             </tr>
-                                            @if(!empty($log->comment))
-                                                <tr>
-                                                    <td colspan="11" class="wrap-spaces">
-                                                        {{ __('content.comment') }}:
-                                                        {{ $log->comment ?? '-' }} 
-                                                    </td>
-                                                </tr>
-                                            @endif
                                         @endforeach
                                     @else
                                         <tr>

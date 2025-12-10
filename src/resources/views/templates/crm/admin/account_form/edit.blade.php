@@ -347,6 +347,7 @@
                                 <thead>
                                 <tr>
                                     <th>#</th>
+                                    <th>{{__('content.version')}}</th>
                                     <th>{{__('content.old_file')}}</th>
                                     <th>{{__('content.new_file')}}</th>
                                     <th>{{__('content.language')}}</th>
@@ -374,6 +375,7 @@
                                 @foreach($accountForms->versions as $version)
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
+                                        <td>{{ $version->version_number }}</td>
                                         <td>
                                             <button type="button"
                                                 class='btn btn-sm btn-outline-secondary pdf-viewer-modal'

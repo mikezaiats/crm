@@ -3,7 +3,7 @@
         <div class="form-group row">
             @if($multiSteps)
                 <div class="col-3 label-control">
-                    <img class="img-fluid white-filter" src="{{ asset_local('templates/crm/default/imgs/client_eligibility.png') }}" alt="{{ __('content.client_eligibility') }}">
+                    <img class="img-fluid white-filter icon3" src="{{ asset_local('templates/crm/default/imgs/client_eligibility.png') }}" alt="{{ __('content.client_eligibility') }}">
                 </div>
             @endif
 
@@ -64,26 +64,26 @@
                                 $sorted_user_eligibility_risk_answers = collect($question['answer'])->sortBy('sort_order');
                             @endphp
                             @foreach ($sorted_user_eligibility_risk_answers as $a_id => $answer)
-                            <div class="custom-control custom-radio text-justify">
-                                <input @if( $is_user && ( $passed_user_eligibility_risk || $user->can('approved-account')))
-                                disabled @endif id="ans_{{ $a_id }}" value="{{ $a_id }}" type="radio"
-                                class="custom-control-input"
-                                wire:model.lazy="user_eligibility_answers_risk.{{ $q_id }}" />
-                                <label class="custom-control-label" for="ans_{{ $a_id }}">{{ $answer['question_answer'] }}</label>
+                                <div class="custom-control custom-radio text-justify">
+                                    <input @if($is_user && ($passed_user_eligibility_risk || $user->can('approved-account'))) disabled @endif
+                                    id="ans_{{ $a_id }}" value="{{ $a_id }}" type="radio"
+                                    class="custom-control-input"
+                                    wire:model.blur="user_eligibility_answers_risk.{{ $q_id }}" />
+                                    <label class="custom-control-label" for="ans_{{ $a_id }}">{{ $answer['question_answer'] }}</label>
 
-                            </div>
-                            @if(array_key_exists('is_text', $answer) && $answer['is_text'] && in_array($a_id, $shouldBeTextAnswersRisk))
-                                <input type="text"
-                                    class="form-control mt-1 @error('user_eligibility_text_answers_risk.' . $q_id) is-invalid @enderror"
-                                    wire:model.lazy="user_eligibility_text_answers_risk.{{ $q_id }}"
-                                    placeholder="{{ __('content.enter_your_answer') }}"
-                                    name="user_eligibility_text_answers_risk[{{ $q_id }}]">
-                            @endif
+                                </div>
+                                @if(array_key_exists('is_text', $answer) && $answer['is_text'] && in_array($a_id, $shouldBeTextAnswersRisk))
+                                    <input type="text"
+                                        class="form-control mt-1 @error('user_eligibility_text_answers_risk.' . $q_id) is-invalid @enderror"
+                                        wire:model.blur="user_eligibility_text_answers_risk.{{ $q_id }}"
+                                        placeholder="{{ __('content.enter_your_answer') }}"
+                                        name="user_eligibility_text_answers_risk[{{ $q_id }}]">
+                                @endif
                             @endforeach
                             @if ($errors->has('user_eligibility_answers_risk.' . $q_id))
-                            <span class="help-block">
-                                <strong>{{ $errors->first('user_eligibility_answers_risk.' . $q_id) }}</strong>
-                            </span>
+                                <span class="help-block">
+                                    <strong>{{ $errors->first('user_eligibility_answers_risk.' . $q_id) }}</strong>
+                                </span>
                             @endif
                         </div>
                     </div>

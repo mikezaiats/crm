@@ -11,10 +11,9 @@ use App\Models\AmlResult;
 use App\Models\MtAccount;
 use App\Models\Application;
 use Illuminate\Http\Request;
-use App\Exports\AmlReportExport;
 use App\Models\RegulationEntity;
 use Illuminate\Support\Facades\DB;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Http\Controllers\Controller;
 use App\Helpers\ArrayPaginationHelper;
 use App\Models\MTSync\Real\MTRealAccount;
@@ -177,12 +176,14 @@ class AmlReportController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                AmlReportExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $collection = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'aml_reports',
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'AML Report',
+                collectionData: $collection,
             );
             session()->flash('info', __('content.export_send_by_mail'));
         } catch (Exception $e) {

@@ -4,9 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\ErrorLog;
 use App\Models\JobPosition;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
-use App\Exports\JobPositionExport;
 use App\Libraries\Manaf\LookupJobs;
 use App\Http\Controllers\Controller;
 use Exception;
@@ -106,12 +105,15 @@ class JobPositionController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                JobPositionExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Job Positions',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'job_positions',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Job Positions',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

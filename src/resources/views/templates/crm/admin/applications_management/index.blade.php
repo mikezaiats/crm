@@ -30,10 +30,17 @@
                                 placeholder="{{ __('content.app_ids') }} {{ __('content.comma_separated') }}" class="form-control" />
                         </div>
 
-                          <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
-                            <input type="text" value="{{ $request->client_id ?? '' }}" name="client_id"
-                                placeholder="{{ __('content.client_id') }}" class="form-control" />
+                        <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
+                            <input type="text" value="{{ $request->application_id ?? '' }}" name="application_id"
+                                placeholder="{{ __('content.application_id') }}" class="form-control" />
                         </div>
+                
+                        @if (is_local_env() || auth()->user()->isAdmin())
+                            <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
+                                <input type="text" value="{{ $request->client_id ?? '' }}" name="client_id"
+                                    placeholder="{{ __('content.client_id') }}" class="form-control" />
+                            </div>
+                        @endif
 
                         <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
                             <input type="text" value="{{ $request->cellxpert_id ?? '' }}" name="cellxpert_id"
@@ -715,6 +722,13 @@
                                 <label class="custom-control-label text-capitalize"
                                     for="doesnt_sign_docs">{{ __('content.doesnt_sign_docs') }}</label>
                             </div>
+
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" value="1" class="custom-control-input" id="signed_pips_and_power_terms"
+                                    name="signed_pips_and_power_terms" @if ($request->get('signed_pips_and_power_terms')) checked @endif>
+                                <label class="custom-control-label text-capitalize"
+                                    for="signed_pips_and_power_terms">{{ __('content.signed_pips_and_power_terms') }}</label>
+                            </div>
                         </div>
 
                         <div class="col-xl-2 col-lg-3 col-md-12 mb-1">
@@ -868,6 +882,19 @@
                                     for="has_more_5_trading">{{ __('content.has_more_5_trading') }}</label>
                             </div>
 
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" value="1" class="custom-control-input" id="has_mt4_account"
+                                    name="has_mt4_account" @if ($request->get('has_mt4_account')) checked @endif>
+                                <label class="custom-control-label text-capitalize"
+                                    for="has_mt4_account">{{ __('content.has_mt4_account') }}</label>
+                            </div>
+
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" value="1" class="custom-control-input" id="has_mt5_account"
+                                    name="has_mt5_account" @if ($request->get('has_mt5_account')) checked @endif>
+                                <label class="custom-control-label text-capitalize"
+                                    for="has_mt5_account">{{ __('content.has_mt5_account') }}</label>
+                            </div>
 
                             <h6 class="card-title font-weight-bold mb-05 text-uppercase text-secondary mt-2">{{ __('content.referral_source') }}</h6>
                             <div class="custom-control custom-radio custom-control">
@@ -1375,7 +1402,7 @@
                                                             'title' => $app->lastFlagType->title,
                                                             'comment' => $app->lastFlagType->comment,
                                                             'color' => $app->lastFlagType->getBadgeClass(),
-                                                            'admin_user_id' => $app->lastFlagType->commenter->full_name ?? null,
+                                                            'admin_user_id' => $app->lastFlagType->commenter->full_name ?? __('content.system'),
                                                         ];
                                                     }
                                                 @endphp
@@ -1385,7 +1412,12 @@
                                                         @foreach ($flags as $flag)
                                                             <li class="d-flex">
                                                                 <span>
-                                                                    <i class="{{ $flag['color'] }} flag-point mr-05" data-title="tooltip" data-placement="top" title="{{ $flag['comment'] }}"></i>
+                                                                    <i class="{{ $flag['color'] }} flag-point mr-05"
+                                                                       data-toggle="popover"
+                                                                       data-trigger="hover"
+                                                                       data-placement="top"
+                                                                       data-html="true"
+                                                                       data-content="{!! htmlspecialchars($flag['comment'], ENT_QUOTES) !!}"></i>
                                                                 </span>
                                                                 <span>
                                                                     {{ $flag['title'] }}
@@ -1441,9 +1473,9 @@
                                             @if ($app->oldestLogin?->ip_address)
                                                 {{ $app->oldestLogin->ip_address }}
 
-                                                @if (array_key_exists($app->oldestLogin->ip_address, $app->oldestLogin::$ip_address_lookup))
+                                                @if (array_key_exists($app->oldestLogin->ip_address, $app->oldestLogin::$local_ip_address_lookup))
                                                     <i data-title="tooltip" data-placement="top"
-                                                    title="{{ $app->oldestLogin::$ip_address_lookup[$app->oldestLogin?->ip_address] }}"
+                                                    title="{{ $app->oldestLogin::$local_ip_address_lookup[$app->oldestLogin?->ip_address] }}"
                                                     class="la la-question-circle text-info x-small"></i>
                                                 @endif
                                             @else

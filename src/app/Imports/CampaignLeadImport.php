@@ -2,16 +2,17 @@
 
 namespace App\Imports;
 
+use App\Models\CampaignLead;
 use App\Models\User;
 use App\Models\Country;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Row;
-use App\Models\CampaignLead;
 use App\Models\AffiliateWebsite;
 use Illuminate\Support\Facades\Mail;
 use Maatwebsite\Excel\Concerns\OnEachRow;
 use Maatwebsite\Excel\Events\AfterImport;
 use Maatwebsite\Excel\Concerns\WithEvents;
-use Maatwebsite\Excel\Events\ImportFailed;
 use App\Mail\ImportCampaignLeadsStatusMail;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
@@ -26,43 +27,77 @@ class CampaignLeadImport implements WithHeadingRow, WithValidation, OnEachRow, W
 
     public $queue;
 
+    // Track stats
+    protected $successCount = 0;
+
+    protected $failures = [];
+
     public function __construct(public $user)
     {
         $this->countries = Country::query()->pluck('id', 'name')->toArray();
-
         $this->affiliateWebsites = AffiliateWebsite::query()->pluck('id', 'site_name')->toArray();
-
         $this->queue = (string) config('queue.connections.database.queue_long_run');
     }
 
     public function onRow(Row $row)
     {
-        // Normalize & filter (keep "0", drop null/empty strings)
-        $r = array_filter($row->toArray(), fn ($v) => $v !== null && $v !== '');
+        $rowNumber = $row->getIndex();
+        $r = $row->toArray();
+        $r['email'] = normalize_string($r['email']);
 
-        $countryId = $this->countries[$r['country'] ?? ''] ?? null;
-        $affiliateWebsiteId = $this->affiliateWebsites[$r['affiliate_website'] ?? ''] ?? null;
+        // Custom validation
+        $validator = Validator::make($r, $this->rules(), $this->customValidationMessages());
+
+        Cache::increment("import_campaign_leads:{$this->user->id}:total");
+
+        if ($validator->fails()) {
+            $failures = Cache::get("import_campaign_leads:{$this->user->id}:failures", []);
+
+            $errorMessages = [];
+            foreach ($validator->errors()->messages() as $attribute => $messages) {
+                $value = $r[$attribute] ?? null;
+                foreach ($messages as $msg) {
+                    $errorMessages[] = "$msg (value: " . ($value === null ? 'null' : $value) . ')';
+                }
+            }
+
+            $failures[$rowNumber] = $errorMessages;
+
+            Cache::put("import_campaign_leads:{$this->user->id}:failures", $failures, now()->addHours(2));
+
+            return;
+        }
+        // Process the valid row (same as your current logic)
+        $countryId = $this->countries[$r['country']] ?? null;
+        $affiliateWebsiteId = $this->affiliateWebsites[$r['affiliate_website']] ?? null;
+
         if (!$countryId || !$affiliateWebsiteId) {
+            $this->failures[$rowNumber] = ['Country or affiliate website invalid'];
+
             return;
         }
 
-        $email = trim($r['email'] ?? '');
-        if ($email === '') {
-            return;
-        }
+        $email = trim($r['email']);
+        $name = isset($r['name']) ? preg_replace(
+            '/[^\p{L}\p{N}\s]/u',
+            '',
+            $r['name']
+        ) : null;
 
-        // Allow unicode names; strip only non-letters/digits/spaces
-        $name = isset($r['name']) ? preg_replace('/[^\p{L}\p{N}\s]/u', '', $r['name']) : null;
         $accountManagerEmail = $r['account_manager_email'] ?? null;
 
         // Resolve user + account manager in the fewest queries practical here
-        $user = User::query()
-            ->where('email', $email)
-            ->with(['application.appRelation:id,closer_app_id'])
-            ->first(['id', 'application_id', 'email']);
+        $user = CampaignLead::query()->where('email', $email)->first();
 
-        $accountManagerId = $user?->application?->appRelation?->closer_app_id
-            ?? ($accountManagerEmail ? User::query()->where('email', $accountManagerEmail)->value('application_id') : null);
+        if ($user && $user->user_id) {
+            // Type Register
+            $accountManagerId = $user->account_manager;
+            $user_id = $user->user_id;
+        } else {
+            // Type Guest
+            $accountManagerId = $accountManagerEmail ? User::query()->where('email', $accountManagerEmail)->value('application_id') : null;
+            $user_id = null;
+        }
 
         // UTM data: prefer existing lead's UTM when present, else fall back to row
         $utmFields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
@@ -82,7 +117,7 @@ class CampaignLeadImport implements WithHeadingRow, WithValidation, OnEachRow, W
         $hasAnyUtm = array_filter($utmData, fn ($v) => $v !== null && $v !== '') !== [];
 
         // Upsert lead (keep your original match fields to preserve behavior)
-        return CampaignLead::query()->updateOrCreate([
+        CampaignLead::query()->updateOrCreate([
             'campaign_name' => $r['campaign_name'] ?? null,
             'email' => $email,
             'phone' => $r['phone'] ?? null,
@@ -93,8 +128,15 @@ class CampaignLeadImport implements WithHeadingRow, WithValidation, OnEachRow, W
             'affiliate_website_id' => $affiliateWebsiteId,
             'utm_data' => $hasAnyUtm ? $utmData : null,
             'account_manager' => $accountManagerId,
-            'user_id' => $user->id ?? null,
+            'user_id' => $user_id ?? null,
         ]);
+
+        Cache::increment("import_campaign_leads:{$this->user->id}:success");
+    }
+
+    public function chunkSize(): int
+    {
+        return 250;
     }
 
     public function rules(): array
@@ -141,20 +183,43 @@ class CampaignLeadImport implements WithHeadingRow, WithValidation, OnEachRow, W
         ];
     }
 
-    public function chunkSize(): int
-    {
-        return 250;
-    }
-
     public function registerEvents(): array
     {
         return [
-            ImportFailed::class => function (ImportFailed $event) {
-                $errorMessage = $event->getException()->getMessage();
-                Mail::to($this->user->email)->send(new ImportCampaignLeadsStatusMail($this->user, 'failed', $errorMessage));
-            },
             AfterImport::class => function (AfterImport $event) {
-                Mail::to($this->user->email)->send(new ImportCampaignLeadsStatusMail($this->user, 'success'));
+                $cachePrefix = "import_campaign_leads:{$this->user->id}";
+
+                $total = Cache::get("{$cachePrefix}:total", 0);
+                $success = Cache::get("{$cachePrefix}:success", 0);
+                $failures = Cache::get("{$cachePrefix}:failures", []);
+
+                // determine status
+                if ($success > 0 && count($failures) === 0) {
+                    $status = 'success';
+                } elseif ($success > 0 && count($failures) > 0) {
+                    $status = 'completed';
+                } else {
+                    $status = 'failed';
+                }
+
+                Mail::to($this->user->email)->send(
+                    new ImportCampaignLeadsStatusMail(
+                        $this->user,
+                        $status,
+                        $status === 'failed' ? 'All rows failed validation.' : null,
+                        [
+                            'total' => $total,
+                            'success' => $success,
+                            'fails' => count($failures),
+                            'fail_details' => $failures,
+                        ]
+                    )
+                );
+
+                // clear cache
+                Cache::forget("{$cachePrefix}:total");
+                Cache::forget("{$cachePrefix}:success");
+                Cache::forget("{$cachePrefix}:failures");
             },
         ];
     }

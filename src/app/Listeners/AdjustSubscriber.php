@@ -32,17 +32,25 @@ class AdjustSubscriber implements ShouldQueue
 
     private ?string $deviceToken = null;
 
-    protected Fluent $eventTokenMap;
+    protected ?Fluent $eventTokenMap = null;
 
     public function viaQueue(): string
     {
         return config('queue.connections.database.queue_third_party');
     }
 
-    public function __construct()
+    /**
+     * Lazy load the event token map from the database.
+     * This prevents database queries during application bootstrap.
+     */
+    private function getEventTokenMap(): ?Fluent
     {
-        if (Schema::hasTable('adjust_events') === false) {
-            return;
+        if ($this->eventTokenMap !== null) {
+            return $this->eventTokenMap;
+        }
+
+        if (!Schema::hasTable('adjust_events')) {
+            return null;
         }
 
         $eventTokenMap = AdjustEvent::query()
@@ -50,6 +58,8 @@ class AdjustSubscriber implements ShouldQueue
             ->toArray();
 
         $this->eventTokenMap = new Fluent($eventTokenMap);
+
+        return $this->eventTokenMap;
     }
 
     public function subscribe(Dispatcher $events): array
@@ -129,6 +139,12 @@ class AdjustSubscriber implements ShouldQueue
             return;
         }
 
+        $eventTokenMap = $this->getEventTokenMap();
+
+        if (!$eventTokenMap) {
+            return;
+        }
+
         $adjustService = resolve(AdjustService::class, [
             'deviceToken' => $adjustDevice->device_token,
             'deviceType' => $adjustDevice->device_type,
@@ -136,7 +152,7 @@ class AdjustSubscriber implements ShouldQueue
 
         if ($transaction->isFirstDeposit()) {
             $response = $adjustService->sendEvent(
-                eventToken: $this->eventTokenMap['first_deposit_completed'],
+                eventToken: $eventTokenMap['first_deposit_completed'],
                 params: [
                     'currency' => $transaction->recCurrency?->code,
                     'amount' => $transaction->amount,
@@ -158,7 +174,7 @@ class AdjustSubscriber implements ShouldQueue
 
             if (isset($eventName)) {
                 $response = $adjustService->sendEvent(
-                    eventToken: $this->eventTokenMap[$eventName],
+                    eventToken: $eventTokenMap[$eventName],
                     params: [
                         'currency' => $transaction->recCurrency?->code,
                         'amount' => $transaction->amount,
@@ -174,7 +190,7 @@ class AdjustSubscriber implements ShouldQueue
         }
 
         $response = $adjustService->sendEvent(
-            eventToken: $this->eventTokenMap['deposit_approved'],
+            eventToken: $eventTokenMap['deposit_approved'],
             params: [
                 'currency' => $transaction->recCurrency?->code,
                 'amount' => $transaction->amount,
@@ -202,13 +218,19 @@ class AdjustSubscriber implements ShouldQueue
             return;
         }
 
+        $eventTokenMap = $this->getEventTokenMap();
+
+        if (!$eventTokenMap) {
+            return;
+        }
+
         $adjustService = resolve(AdjustService::class, [
             'deviceToken' => $adjustDevice->device_token,
             'deviceType' => $adjustDevice->device_type,
         ]);
 
         $response = $adjustService->sendEvent(
-            eventToken: $this->eventTokenMap['deposit_rejected'],
+            eventToken: $eventTokenMap['deposit_rejected'],
             params: [
                 'currency' => $transaction->recCurrency?->code,
                 'amount' => $transaction->amount,
@@ -232,13 +254,19 @@ class AdjustSubscriber implements ShouldQueue
             return;
         }
 
+        $eventTokenMap = $this->getEventTokenMap();
+
+        if (!$eventTokenMap) {
+            return;
+        }
+
         $adjustService = resolve(AdjustService::class, [
             'deviceToken' => $adjustDevice->device_token,
             'deviceType' => $adjustDevice->device_type,
         ]);
 
         $response = $adjustService->sendEvent(
-            eventToken: $this->eventTokenMap['account_registered']
+            eventToken: $eventTokenMap['account_registered']
         );
 
         if (!$response['success']) {
@@ -256,13 +284,19 @@ class AdjustSubscriber implements ShouldQueue
             return;
         }
 
+        $eventTokenMap = $this->getEventTokenMap();
+
+        if (!$eventTokenMap) {
+            return;
+        }
+
         $adjustService = resolve(AdjustService::class, [
             'deviceToken' => $adjustDevice->device_token,
             'deviceType' => $adjustDevice->device_type,
         ]);
 
         $response = $adjustService->sendEvent(
-            eventToken: $this->eventTokenMap['kyc_verified']
+            eventToken: $eventTokenMap['kyc_verified']
         );
 
         if (!$response['success']) {
@@ -280,13 +314,19 @@ class AdjustSubscriber implements ShouldQueue
             return;
         }
 
+        $eventTokenMap = $this->getEventTokenMap();
+
+        if (!$eventTokenMap) {
+            return;
+        }
+
         $adjustService = resolve(AdjustService::class, [
             'deviceToken' => $adjustDevice->device_token,
             'deviceType' => $adjustDevice->device_type,
         ]);
 
         $response = $adjustService->sendEvent(
-            eventToken: $this->eventTokenMap['full_kyc_completed']
+            eventToken: $eventTokenMap['full_kyc_completed']
         );
 
         if (!$response['success']) {
@@ -308,13 +348,19 @@ class AdjustSubscriber implements ShouldQueue
             return;
         }
 
+        $eventTokenMap = $this->getEventTokenMap();
+
+        if (!$eventTokenMap) {
+            return;
+        }
+
         $adjustService = resolve(AdjustService::class, [
             'deviceToken' => $adjustDevice->device_token,
             'deviceType' => $adjustDevice->device_type,
         ]);
 
         $response = $adjustService->sendEvent(
-            eventToken: $this->eventTokenMap['withdrawal_approved'],
+            eventToken: $eventTokenMap['withdrawal_approved'],
             params: [
                 'currency' => $transaction->recCurrency?->code,
                 'amount' => $transaction->amount,
@@ -342,13 +388,19 @@ class AdjustSubscriber implements ShouldQueue
             return;
         }
 
+        $eventTokenMap = $this->getEventTokenMap();
+
+        if (!$eventTokenMap) {
+            return;
+        }
+
         $adjustService = resolve(AdjustService::class, [
             'deviceToken' => $adjustDevice->device_token,
             'deviceType' => $adjustDevice->device_type,
         ]);
 
         $response = $adjustService->sendEvent(
-            eventToken: $this->eventTokenMap['withdrawal_rejected'],
+            eventToken: $eventTokenMap['withdrawal_rejected'],
             params: [
                 'currency' => $transaction->recCurrency?->code,
                 'amount' => $transaction->amount,
@@ -372,13 +424,19 @@ class AdjustSubscriber implements ShouldQueue
             return;
         }
 
+        $eventTokenMap = $this->getEventTokenMap();
+
+        if (!$eventTokenMap) {
+            return;
+        }
+
         $adjustService = resolve(AdjustService::class, [
             'deviceToken' => $adjustDevice->device_token,
             'deviceType' => $adjustDevice->device_type,
         ]);
 
         $response = $adjustService->sendEvent(
-            eventToken: $this->eventTokenMap['email_verified']
+            eventToken: $eventTokenMap['email_verified']
         );
 
         if (!$response['success']) {
@@ -396,13 +454,19 @@ class AdjustSubscriber implements ShouldQueue
             return;
         }
 
+        $eventTokenMap = $this->getEventTokenMap();
+
+        if (!$eventTokenMap) {
+            return;
+        }
+
         $adjustService = resolve(AdjustService::class, [
             'deviceToken' => $adjustDevice->device_token,
             'deviceType' => $adjustDevice->device_type,
         ]);
 
         $response = $adjustService->sendEvent(
-            eventToken: $this->eventTokenMap['phone_verified']
+            eventToken: $eventTokenMap['phone_verified']
         );
 
         if (!$response['success']) {
@@ -421,13 +485,19 @@ class AdjustSubscriber implements ShouldQueue
             return;
         }
 
+        $eventTokenMap = $this->getEventTokenMap();
+
+        if (!$eventTokenMap) {
+            return;
+        }
+
         $adjustService = resolve(AdjustService::class, [
             'deviceToken' => $adjustDevice->device_token,
             'deviceType' => $adjustDevice->device_type,
         ]);
 
         $response = $adjustService->sendEvent(
-            eventToken: $this->eventTokenMap['payment_method_selected'],
+            eventToken: $eventTokenMap['payment_method_selected'],
             params: [
                 'gateway_name' => $paymentGateway->name,
             ]
@@ -448,13 +518,19 @@ class AdjustSubscriber implements ShouldQueue
             return;
         }
 
+        $eventTokenMap = $this->getEventTokenMap();
+
+        if (!$eventTokenMap) {
+            return;
+        }
+
         $adjustService = resolve(AdjustService::class, [
             'deviceToken' => $adjustDevice->device_token,
             'deviceType' => $adjustDevice->device_type,
         ]);
 
         $response = $adjustService->sendEvent(
-            eventToken: $this->eventTokenMap['s2s_otp_sent']
+            eventToken: $eventTokenMap['s2s_otp_sent']
         );
 
         if (!$response['success']) {
@@ -470,6 +546,12 @@ class AdjustSubscriber implements ShouldQueue
         $adjustDevice = $this->getMobileDevice($user);
 
         if (!$adjustDevice) {
+            return;
+        }
+
+        $eventTokenMap = $this->getEventTokenMap();
+
+        if (!$eventTokenMap) {
             return;
         }
 
@@ -492,7 +574,7 @@ class AdjustSubscriber implements ShouldQueue
 
         if ($finalStatus == 'approved') {
             $response = $adjustService->sendEvent(
-                eventToken: $this->eventTokenMap['id_scan_completed']
+                eventToken: $eventTokenMap['id_scan_completed']
             );
 
             if (!$response['success']) {
@@ -503,7 +585,7 @@ class AdjustSubscriber implements ShouldQueue
 
         if (!blank(data_get($journeyData, 'selfie'))) {
             $response = $adjustService->sendEvent(
-                eventToken: $this->eventTokenMap['selfie_scan_completed']
+                eventToken: $eventTokenMap['selfie_scan_completed']
             );
 
             if (!$response['success']) {

@@ -16,6 +16,7 @@
                 @php
                     $meta_actions = auth()->user()?->canany(['hide-mt_account', 'view-mt_account', 'edit-mt_account', 'delete-mt_account', 'admin-access']);
                     $meta_data = auth()->user()?->can(['view-manage_mt_account', 'access-mt-statistics']);
+                    $access_mt_groups = auth()->user()?->can('view-mt_group');
                 @endphp
                 @if ($trashed_mt_accounts && count($trashed_mt_accounts) > 0)
                     <h6 class="font-weight-bold text-uppercase text-secondary">{{ __('content.active_accounts') }}</h5>
@@ -49,14 +50,25 @@
                             @if ($user_accounts && count($user_accounts) > 0)
                                 @foreach ($user_accounts as $acc)
                                     @php $metaTraderRelation = $acc->isReal() ? $acc->metaTraderRealAccount : $acc->metaTraderDemoAccount; @endphp
-                                    <tr class="{{ $acc->hidden ? 'bg-secondary ' : '' }}">
+
+                                    <tr class="{{ $acc->hidden || $acc->disabled_at ? 'bg-secondary ' : '' }}">
                                         <td>{{ $loop->index + 1 }}</td>
                                         <td>{{ $acc->id }}</td>
                                         <td>{{ $acc->login }}</td>
                                         <td class="text-uppercase">
-                                            {{ !empty($acc->mtGroup?->tradingPlatform) ? $acc->mtGroup?->tradingPlatform->name : '-' }}
+                                            {{ $acc->mtGroup?->tradingPlatform?->name ?? '-' }}
                                         </td>
-                                        <td>{{ $acc->mtGroup?->name ?? '-' }}</td>
+                                        <td>
+                                            @if ($access_mt_groups)
+                                                <a href="{{ route('mt-groups.show', $acc->mt_group_id) }}" target="_blank" class="dashed-border">
+                                            @endif
+
+                                            {{ $acc->mtGroup?->name ?? '-' }}
+
+                                            @if ($access_mt_groups)
+                                                </a>
+                                            @endif
+                                        </td>
                                         <td>
                                             {{ $acc->mtGroup?->display_name ?? '-' }}
 
@@ -92,9 +104,12 @@
                                                 @endif
                                             </td>
                                         @endif
-                                        @if ($acc->hidden)
+                                        @if ($acc->hidden || $acc->disabled_at)
                                             <td colspan="2">
                                                 {{ __('content.account_is_hidden') }}
+                                                @if ($acc->disabled_at)
+                                                    ({{ __('content.on') }}: {{ $acc->disabled_at }})
+                                                @endif
                                             </td>
                                         @else
                                             <td>{{ $acc->created_at ?? '-' }}</td>
@@ -121,7 +136,7 @@
                                                             <a class="dropdown-item confirmation_dialog"
                                                                 data-url="{{ route('mt-accounts.hide', $acc->id) }}"
                                                                 data-method="POST">
-                                                                {{ $acc->hidden ? __('content.unhide') : __('content.hide') }}
+                                                                {{ $acc->hidden || $acc->disabled_at ? __('content.unhide') : __('content.hide') }}
                                                             </a>
                                                         @endcan
 

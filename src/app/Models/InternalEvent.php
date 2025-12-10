@@ -21,6 +21,8 @@ class InternalEvent extends Model
 
     public const CLOSE_EXPO_DUBAI_CAMPAIGN = 'close_expo_dubai_campaign';
 
+    public const OPEN_KENYA_SEMINAR = 'open_kenya_seminar';
+
     public const CHANGE_STOP_OUT_ELIGIBLE_GROUPS_AUTOMATIC = [
         'real\JO\ECN-USD_2t5' => 'real\JO\ECN-USD_2t5-5%',
         'real\JO\ECN-USD_SCALP' => 'real\JO\ECN-USD_SCALP-5%',

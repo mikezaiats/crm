@@ -66,8 +66,6 @@ class RegisterWelcomeDemo extends Mailable
      */
     public function build()
     {
-        $email = $this->view('emails.register.demo');
-
-        return $email;
+        return $this->view('emails.register.demo');
     }
 }

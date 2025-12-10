@@ -435,30 +435,74 @@ class IngotApiController extends Controller
             // Get Affiliate WebSite Id
             $host = $request->host ?? AffiliateWebsite::getDefaultAffiliateWebsiteName();
 
-            $affiliate_website_id = AffiliateWebsite::query()->where(function ($s) use ($host) {
+            $affiliate_website = AffiliateWebsite::query()->where(function ($s) use ($host) {
                 $s->where('name', $host)->orWhereJsonContains('aliases', $host);
-            })->value('id');
+            })->first();
+
+            $affiliate_website_id = $affiliate_website->id;
+
+            $entity_id = $affiliate_website->regulation_entity_id;
 
             $leadData['affiliate_website_id'] = $affiliate_website_id;
 
             // check if the lead email is already assigned to an account manager
             $campaign_lead = CampaignLead::query()->where('email', $request->email)->first();
+
             if ($campaign_lead) {
+                // The lead exists → use the assigned account manager
                 $nextUserAssigned = $campaign_lead->account_manager;
             } else {
                 // new lead, assign to the next account manager
-                if ($affiliate_website_id || $countryId) {
-                    $appRelationCountry = AppRelationCountryAssign::query()
-                        ->whereJsonContains('country_ids', (string) $countryId)
-                        ->orWhereJsonContains('entities', $affiliate_website_id)
-                        ->pluck('application_ids')
-                        ->first();
+                if ($entity_id || $countryId || ($leadData['utm_data'] ?? null)) {
+                    $utm_data = $leadData['utm_data'] ?? [];
+                    $leadSource = $utm_data['utm_source'] ?? null;
 
-                    if ($appRelationCountry) {
-                        $lastUserAssigned = CampaignLead::query()->whereIn('account_manager', (array) $appRelationCountry)
-                            ->latest('id')
-                            ->pluck('account_manager')
+                    // Base query ensuring valid application_ids
+                    $baseQuery = AppRelationCountryAssign::query()
+                        ->whereNotNull('application_ids')
+                        ->where('application_ids', '!=', '[]')
+                        ->where('application_ids', '!=', '');
+
+                    $appRelationCountry = null;
+
+                    if (!empty($leadSource)) {
+                        $referral = Referral::query()
+                            ->where('name', $leadSource)
                             ->first();
+                        if ($referral) {
+                            $appRelationCountry = $baseQuery
+                                ->whereJsonContains('referral_ids', (string) $referral->id)
+                                ->pluck('application_ids')
+                                ->first();
+                        }
+                    }
+
+                    if (!$appRelationCountry) {
+                        $appRelationCountry = $baseQuery
+                            ->when($countryId && $entity_id, function ($q) use ($countryId, $entity_id) {
+                                $q->whereJsonContains('country_ids', (string) $countryId)
+                                    ->whereJsonContains('entities', (string) $entity_id);
+                            })
+                            ->when($countryId && !$entity_id, function ($q) use ($countryId) {
+                                $q->whereJsonContains('country_ids', (string) $countryId);
+                            })
+                            ->when($entity_id && !$countryId, function ($q) use ($entity_id) {
+                                $q->whereJsonContains('entities', (string) $entity_id);
+                            })
+                            ->pluck('application_ids')
+                            ->first();
+                    }
+                    if (is_string($appRelationCountry)) {
+                        $appRelationCountry = json_decode($appRelationCountry, true) ?: [];
+                    } elseif (!is_array($appRelationCountry)) {
+                        $appRelationCountry = [];
+                    }
+
+                    if (!empty($appRelationCountry)) {
+                        $lastUserAssigned = CampaignLead::query()
+                            ->whereIn('account_manager', $appRelationCountry)
+                            ->latest('id')
+                            ->value('account_manager');
 
                         $keyLastUserAssignedIndex = array_search($lastUserAssigned, $appRelationCountry);
                         if ($keyLastUserAssignedIndex == count($appRelationCountry) - 1) {
@@ -745,8 +789,6 @@ class IngotApiController extends Controller
                     'client-agreement',
                     'terms-and-conditions',
                     'privacy-policy',
-                    'acknowledgment',
-                    'jsc-legal-corporate-shared-docs',
                     'ib-agreement',
                     'ib-rules-and-conditions',
                     'leverage-change-terms',
@@ -996,10 +1038,14 @@ class IngotApiController extends Controller
                     'data' => [],
                 ];
             } else {
-                $affiliate_website_id = AffiliateWebsite::query()->where(function ($s) use ($host) {
+                $affiliate_website = AffiliateWebsite::query()->where(function ($s) use ($host) {
                     $s->where('name', $host)
                         ->orWhereJsonContains('aliases', $host);
-                })->value('id');
+                })->first();
+
+                $affiliate_website_id = $affiliate_website->id;
+
+                $entity_id = $affiliate_website->regulation_entity_id;
 
                 $data = SeminarUser::query()->create([
                     'seminar_id' => $seminar_id,
@@ -1018,10 +1064,21 @@ class IngotApiController extends Controller
                     ->locale($seminar->language_abbreviation)
                     ->send(new SeminarRegisterConfirmation($seminar, $seminar->language_abbreviation));
 
-                if ($affiliate_website_id || $country_id) {
+                if ($entity_id || $country_id || $source) {
                     $appRelationCountry = AppRelationCountryAssign::query()
-                        ->whereJsonContains('country_ids', (string) $country_id)
-                        ->orWhereJsonContains('entities', $affiliate_website_id)
+                        ->when($country_id && $entity_id, function ($q) use ($country_id, $entity_id) {
+                            $q->whereJsonContains('country_ids', (string) $country_id)
+                            ->whereJsonContains('entities', $entity_id);
+                        })
+                        ->when($country_id && !$entity_id, function ($q) use ($country_id) {
+                            $q->whereJsonContains('country_ids', (string) $country_id);
+                        })
+                        ->when($entity_id && !$country_id, function ($q) use ($entity_id) {
+                            $q->whereJsonContains('entities', $entity_id);
+                        })
+                        ->whereNotNull('application_ids')
+                        ->where('application_ids', '!=', '[]')
+                        ->where('application_ids', '!=', '')
                         ->pluck('application_ids')
                         ->first();
 
@@ -1245,6 +1302,27 @@ class IngotApiController extends Controller
             'event_name' => InternalEvent::CLOSE_EXPO_DUBAI_CAMPAIGN,
         ], [
             'status' => 'rejected',
+        ]);
+
+        return response()->json(['success' => true]);
+    }
+
+    public function skipKenyaSeminar()
+    {
+        session()->put('skip_kenya_seminar_campaign', true);
+
+        return response()->json(['success' => true]);
+    }
+
+    public function closeKenyaSeminar(Request $request)
+    {
+        $user = $request->user();
+
+        InternalEvent::query()->updateOrCreate([
+            'application_id' => $user->application_id,
+            'event_name' => InternalEvent::OPEN_KENYA_SEMINAR,
+        ], [
+            'status' => 'approved',
         ]);
 
         return response()->json(['success' => true]);

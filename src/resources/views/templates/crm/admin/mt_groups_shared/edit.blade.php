@@ -12,6 +12,13 @@
                         {{ csrf_field() }}
                         {{ method_field('PUT') }}
 
+                        <div class="form-group row">
+                            <label class="col-md-3 label-control" for="application_id">{{__('content.username')}}</label>
+                            <div class="col-md-9">
+                                <input type="text" id="application_id" class="form-control" value="{{ $shared_group->application->mainUser->full_name }}" disabled>
+                            </div>
+                        </div>
+
                         <div class="form-group row {{ $errors->has('mt_account_id') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="mt_account_id">{{__('content.mt_login')}}</label>
                             <div class="col-md-9">

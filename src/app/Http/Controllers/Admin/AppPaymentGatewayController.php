@@ -11,13 +11,14 @@ use App\Models\AppPaymentGateway;
 use App\Models\Order;
 use App\Models\OrderType;
 use App\Models\PaymentGateway;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Http\Controllers\Controller;
 use App\Providers\AppServiceProvider;
 use Illuminate\Support\Facades\Mail;
-use App\Exports\AppPaymentGatewayExport;
 use App\Http\Requests\FinancialInformationRequest;
 use App\Payments\CliQGate2Pay;
+use App\Payments\DeusXPayCrypto;
+use App\Models\PaymentGatewayConfig;
 
 class AppPaymentGatewayController extends Controller
 {
@@ -75,11 +76,14 @@ class AppPaymentGatewayController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                AppPaymentGatewayExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'app_payment_gateways',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'App Payment Methods',
             );
 
@@ -165,6 +169,57 @@ class AppPaymentGatewayController extends Controller
             }
         }
 
+        // Handle deus-x-pay - call API before storing or sending to client for approval
+        if ($slugname === 'deus-x-pay') {
+            $coin = $app_payment_gateway['coin'] ?? null;
+
+            $paymentConfig = PaymentGatewayConfig::getPaymentGatewayConfig(
+                $slugname,
+                affiliateName: $application->getLeadSource()
+            );
+
+            if (empty($paymentConfig)) {
+                $request->session()->flash('fail', trans('content.payment_gateway_not_configured'));
+
+                return redirect()->back();
+            }
+
+            $deusXPay = resolve(DeusXPayCrypto::class, [
+                'paymentConfig' => $paymentConfig
+            ]);
+
+            $linkedWalletResponse = $deusXPay->createLinkedWallet([
+                'address' => $app_payment_gateway['account_number'],
+                'coin' => $coin,
+                'alias' => $application->appIdentifierId(),
+            ]);
+
+            if ($linkedWalletResponse->status !== 'success') {
+                if ($linkedWalletResponse->reason == 'invalid_address') {
+                    return redirect()->back()
+                        ->withErrors(['account_number' => trans('content.invalid_wallet_address')])
+                        ->withInput();
+                }
+
+                if ($linkedWalletResponse->reason == 'duplicate_wallet') {
+                    return redirect()->back()
+                        ->withErrors(['account_number' => trans('content.duplicate_wallet_address')])
+                        ->withInput();
+                }
+
+                $errorMessage = $linkedWalletResponse->message ?: trans('content.something_went_wrong');
+
+                return redirect()->back()->with('fail', ucfirst($errorMessage));
+            }
+
+            $app_payment_gateway['extra_data'] = [
+                'coin' => $coin,
+                'linked_wallet_id' => $linkedWalletResponse->linked_wallet_id,
+            ];
+            $app_payment_gateway['verified'] = false;
+            unset($app_payment_gateway['coin']);
+        }
+
         if (auth()->user()->application_id == $app_payment_gateway['application_id'] || $financial_info_request != 'true') {
             // handle U-wallet
             if (isset($app_payment_gateway['wallet_type'])) {
@@ -186,7 +241,15 @@ class AppPaymentGatewayController extends Controller
 
             $request->session()->flash('success', trans('content.added_successfully'));
         } else {
-            $extra_data['data'] = $app_payment_gateway;
+            $orderData = $app_payment_gateway;
+
+            // For deus-x-pay, convert coin slug to readable name for display
+            if ($slugname === 'deus-x-pay' && isset($orderData['extra_data']['coin'])) {
+                $coinSlug = $orderData['extra_data']['coin'];
+                $orderData['coin'] = DeusXPayCrypto::$availableCryptocurrencies[$coinSlug] ?? $coinSlug;
+            }
+
+            $extra_data['data'] = $orderData;
             $extra_data['payment_type'] = $slugname;
             $extra_data['table_name'] = (new AppPaymentGateway())->getTable();
             $extra_data['application_id'] = $app_payment_gateway['application_id'];
@@ -300,6 +363,62 @@ class AppPaymentGatewayController extends Controller
             }
         }
 
+        // Handle deus-x-pay - validate wallet with API before updating or sending to client for approval
+        if ($slugname === 'deus-x-pay') {
+            $coin = $validated_data['coin'] ?? null;
+            $oldCoin = $app_payment_gateway->extra_data['coin'] ?? null;
+
+            // Check if wallet address or coin has changed
+            if ($app_payment_gateway->account_number !== $validated_data['account_number'] || $oldCoin !== $coin) {
+                $paymentConfig = PaymentGatewayConfig::getPaymentGatewayConfig(
+                    $slugname,
+                    affiliateName: $application->getLeadSource()
+                );
+
+                if (empty($paymentConfig)) {
+                    $request->session()->flash('fail', trans('content.payment_gateway_not_configured'));
+
+                    return redirect()->back();
+                }
+
+                $deusXPay = resolve(DeusXPayCrypto::class, [
+                    'paymentConfig' => $paymentConfig
+                ]);
+
+                // Create new linked wallet to validate the address
+                $linkedWalletResponse = $deusXPay->createLinkedWallet([
+                    'address' => $validated_data['account_number'],
+                    'coin' => $coin,
+                    'alias' => $application->appIdentifierId(),
+                ]);
+
+                if ($linkedWalletResponse->status !== 'success') {
+                    if ($linkedWalletResponse->reason == 'invalid_address') {
+                        return redirect()->back()
+                            ->withErrors(['account_number' => trans('content.invalid_wallet_address')])
+                            ->withInput();
+                    }
+
+                    if ($linkedWalletResponse->reason == 'duplicate_wallet') {
+                        return redirect()->back()
+                            ->withErrors(['account_number' => trans('content.duplicate_wallet_address')])
+                            ->withInput();
+                    }
+
+                    $errorMessage = $linkedWalletResponse->message ?: trans('content.something_went_wrong');
+
+                    return redirect()->back()->with('fail', ucfirst($errorMessage));
+                }
+
+                $validated_data['extra_data'] = [
+                    'coin' => $coin,
+                    'linked_wallet_id' => $linkedWalletResponse->linked_wallet_id,
+                ];
+                $validated_data['verified'] = false;
+                unset($validated_data['coin']);
+            }
+        }
+
         if (auth()->user()->application_id == $app_payment_gateway['application_id'] || $financial_info_request != 'true') {
             if (isset($validated_data['wallet_type'])) {
                 $app_payment_gateway['extra_data'] = [
@@ -314,6 +433,10 @@ class AppPaymentGatewayController extends Controller
                 ];
 
                 unset($app_payment_gateway['full_name'], $app_payment_gateway['id_card']);
+            }
+
+            if ($slugname === 'deus-x-pay' && isset($validated_data['extra_data'])) {
+                $app_payment_gateway['extra_data'] = $validated_data['extra_data'];
             }
 
             if ($app_payment_gateway->transactions()->count()) {
@@ -340,9 +463,25 @@ class AppPaymentGatewayController extends Controller
                 $validated_data['id_card'] = $attachment;
             }
 
+            $oldData = $app_payment_gateway->getRawOriginal();
+
+            // For deus-x-pay, convert coin slug to readable name for display and store old wallet ID
+            if ($slugname === 'deus-x-pay') {
+                $newCoin = $validated_data['coin'] ?? $validated_data['extra_data']['coin'] ?? null;
+                $oldCoin = $app_payment_gateway->extra_data['coin'] ?? null;
+
+                if ($newCoin) {
+                    $validated_data['coin'] = DeusXPayCrypto::$availableCryptocurrencies[$newCoin] ?? $newCoin;
+                }
+
+                if ($oldCoin && isset($oldData['extra_data']['coin'])) {
+                    $oldData['extra_data']['coin'] = DeusXPayCrypto::$availableCryptocurrencies[$oldCoin] ?? $oldCoin;
+                }
+            }
+
             $extraData = [
                 'data' => $validated_data,
-                'old_data' => $app_payment_gateway->withoutRelations()->toArray(),
+                'old_data' => $oldData,
                 'payment_type' => $slugname,
                 'table_name' => (new AppPaymentGateway())->getTable(),
                 'application_id' => $validated_data['application_id'],

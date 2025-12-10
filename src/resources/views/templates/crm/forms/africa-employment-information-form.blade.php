@@ -3,7 +3,7 @@
         <div class="form-group row">
             @if($multiSteps)
                 <div class="col-3 label-control">
-                    <img class="img-fluid white-filter" src="{{ asset_local('templates/crm/default/imgs/employment_information.png') }}" alt="{{ __('content.employment_information') }}">
+                    <img class="img-fluid white-filter icon3" src="{{ asset_local('templates/crm/default/imgs/employment_information.png') }}" alt="{{ __('content.employment_information') }}">
                 </div>
             @endif
             <div class="col-9 @if(!$multiSteps)offset-md-3 @endif align-self-center">
@@ -18,7 +18,7 @@
                     <div class="custom-control custom-radio custom-control-inline">
                         <input id="{{ $professionalism['name'] }}"
                                class="custom-control-input @error('professionalism') is-invalid @enderror"
-                               type="radio" wire:model.lazy="professionalism" value="{{ $professionalism['id'] }}" />
+                               type="radio" wire:model.blur="professionalism" value="{{ $professionalism['id'] }}" />
                         <label class="custom-control-label" for="{{ $professionalism['name'] }}">{{ $professionalism['name'] }}</label>
                     </div>
                 @endforeach
@@ -31,14 +31,14 @@
                 <label class="col-md-3 label-control">{{ __('content.' . $field['name']) }}</label>
                 <div class="col-md-9 @error($key) is-invalid @enderror">
                     @if ($field['type'] == 'text')
-                        <input type="text" class="form-control @error($key) is-invalid @enderror" wire:model.lazy="{{ $key }}"
+                        <input type="text" class="form-control @error($key) is-invalid @enderror" wire:model.blur="{{ $key }}"
                                placeholder="{{ isset($field['placeholder']) ? __('content.' . $field['placeholder'])  : __('content.' .$field['name']) }}"
                         >
                     @else
                         <select class="form-control selectpicker"
 
                                 data-live-search="true" data-live-search-placeholder="{{ __('content.' . $field['name']) }}"
-                                wire:model.lazy="{{ $key }}" >
+                                wire:model.blur="{{ $key }}" >
                             <option  value="">{{ isset($field['placeholder']) ? __('content.' . $field['placeholder'])  : __('content.' .$field['name']) }} </option>
                             @foreach ($employment_data[$key] as $data)
                                 <option value="{{ $data['id'] }}">{{ $data['name'] }}</option>

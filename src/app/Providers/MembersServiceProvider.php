@@ -38,6 +38,8 @@ class MembersServiceProvider extends ServiceProvider
         view()->composer([
             'templates.crm.partials.complete-profile',
             'templates.crm.partials.left-side-menu',
+            'templates.crm.members.client-dashboard',
+            'templates.crm.members.agent-dashboard'
         ], function ($view) {
             $view->with($this->getProfileData());
         });
@@ -204,59 +206,59 @@ class MembersServiceProvider extends ServiceProvider
                 }
             }
 
-            if ($user_wallet_details) {
-                $mt_balance = 0;
-                $has_mt_accounts = false;
+            $mt_balance = 0;
+            $has_mt_accounts = false;
+            $wallet_currency = $user_wallet_details['currency'] ?? 'USD';
+            $wallet_balance = $user_wallet_details['balance'] ?? 0;
 
-                try {
-                    $mt_accounts = MtAccount::query()
-                        ->activeAccount()
-                        ->where('application_id', $user->application_id)
-                        ->whereHas('mtGroup', function ($query) {
-                            $query->where('account_type', '!=', 'demo')
-                                ->where('account_type', '!=', 'wallet');
-                        })
-                        ->with([
-                            'mtGroup.currency:id,code',
-                            'mtGroup.tradingPlatform:id,name',
-                        ])
-                        ->get();
+            try {
+                $mt_accounts = MtAccount::query()
+                    ->activeAccount()
+                    ->where('application_id', $user->application_id)
+                    ->whereHas('mtGroup', function ($query) {
+                        $query->where('account_type', '!=', 'demo')
+                            ->where('account_type', '!=', 'wallet');
+                    })
+                    ->with([
+                        'mtGroup.currency:id,code',
+                        'mtGroup.tradingPlatform:id,name',
+                    ])
+                    ->get();
 
-                    if ($mt_accounts->count() <= MtAccount::MAX_NUM_ACCOUNTS) {
-                        foreach ($mt_accounts as $account) {
-                            $trading_platform = $account->mtGroup->tradingPlatform->name;
-                            $account_currency = $account->mtGroup->currency->code;
-                            $has_mt_accounts = true;
+                if ($mt_accounts->count() <= MtAccount::MAX_NUM_ACCOUNTS) {
+                    foreach ($mt_accounts as $account) {
+                        $trading_platform = $account->mtGroup->tradingPlatform->name;
+                        $account_currency = $account->mtGroup->currency->code;
+                        $has_mt_accounts = true;
 
-                            if ($trading_platform == 'mt4') {
-                                $mt4 = new MetaTrader4();
-                                $info = $mt4->getAccountDetails($account->login, $account->mtGroup);
-                            } elseif ($trading_platform == 'mt5') {
-                                $mt5 = new MetaTrader5();
-                                $info = $mt5->getAccountInformation($account->login, $account->mtGroup);
-                            }
+                        if ($trading_platform == 'mt4') {
+                            $metatrader = new MetaTrader4();
+                        } elseif ($trading_platform == 'mt5') {
+                            $metatrader = new MetaTrader5();
+                        }
 
-                            $result = json_decode((string) $info, true);
-                            if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
-                                $account_balance = $result['data'][$trading_platform == 'mt5' ? 'Balance' : 'balance'] ?? 0;
-                                if ($account_balance && $account_currency) {
-                                    $exchange_details = ExchangeRateHelper::getExchangeRate([
-                                        'transfer_amount' => $account_balance,
-                                        'from_currency' => $account_currency,
-                                        'to_currency' => $user_wallet_details['currency'],
-                                    ]);
+                        $info = $metatrader->getAccountInformation($account->login, $account->mtGroup);
+                        $result = json_decode((string) $info, true);
 
-                                    if ($exchange_details['status'] == 'success') {
-                                        $mt_balance += $exchange_details['data']['net_amount'];
-                                    }
+                        if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
+                            $account_balance = $result['data'][$trading_platform == 'mt5' ? 'Balance' : 'balance'] ?? 0;
+                            if ($account_balance && $account_currency) {
+                                $exchange_details = ExchangeRateHelper::getExchangeRate([
+                                    'transfer_amount' => $account_balance,
+                                    'from_currency' => $account_currency,
+                                    'to_currency' => $wallet_currency ,
+                                ]);
+
+                                if ($exchange_details['status'] == 'success') {
+                                    $mt_balance += $exchange_details['data']['net_amount'];
                                 }
                             }
                         }
                     }
-
-                    $total_balance = $mt_balance + ($user_wallet_details['balance'] ?? 0);
-                } catch (Throwable  $e) {
                 }
+
+                $total_balance = $mt_balance + $wallet_balance;
+            } catch (Throwable $e) {
             }
         }
 
@@ -288,9 +290,12 @@ class MembersServiceProvider extends ServiceProvider
             }
 
             // get comment for user if rejected
-            if ($user->application->approved == '-1') {
-                $reject_comment = Order::query()->where('application_id', $user->application_id)
-                ->where('order_type_id', 'application_verification')->latest('id')->pluck('comment')->first();
+            if ($user->application->approved == $user->application::REJECTED) {
+                $reject_comment = Order::query()
+                    ->where('application_id', $user->application_id)
+                    ->whereRelation('orderType', 'key', 'application_verification')
+                    ->latest('id')
+                    ->value('comment');
             }
         }
 

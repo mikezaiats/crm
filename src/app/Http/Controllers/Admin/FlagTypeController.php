@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\FlagTypeExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\AppRelation;
 use App\Models\ErrorLog;
 use App\Models\FlagType;
@@ -190,12 +189,15 @@ class FlagTypeController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                FlagTypeExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Flag Type',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'flag_types',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Flag Type',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

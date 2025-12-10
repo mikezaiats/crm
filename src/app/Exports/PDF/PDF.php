@@ -9,13 +9,13 @@ abstract class PDF extends ExportManger
     /**
      * @var string|null
      */
-    protected ?string $header;
+    protected ?string $header = null;
 
-    protected ?string $body;
+    protected ?string $body = null;
 
-    protected ?string $footer;
+    protected ?string $footer = null;
 
-    protected ?string $view;
+    protected ?string $view = null;
 
     public function __construct()
     {

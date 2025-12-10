@@ -15,8 +15,11 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             PermissionsTableSeeder::class,
+            HandleOrganicAppsSeeder::class,
+            FixDuplicatedDataSeeder::class,
             EditDotEnvSeeder::class,
-            RemoveExtraSiteConfigSeeder::class,
+            AddCorporateDocumentTypesSeeder::class,
+            RejectionMessageSeeder::class,
         ]);
     }
 }

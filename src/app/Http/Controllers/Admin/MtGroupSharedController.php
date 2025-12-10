@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\MtGroupSharedExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\AppType;
 use App\Models\ErrorLog;
 use App\Models\MtAccount;
@@ -175,7 +174,9 @@ class MtGroupSharedController extends Controller
      */
     public function edit($id)
     {
-        $shared_group = MtGroupShared::findOrFail($id);
+        $shared_group = MtGroupShared::with([
+            'application.mainUser',
+        ])->findOrFail($id);
 
         $mt_accounts = MtAccount::query()
             ->where('application_id', $shared_group->application_id)
@@ -238,11 +239,14 @@ class MtGroupSharedController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                MtGroupSharedExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'mt_group_shareds',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'MetaTrader Shared Groups',
             );
 

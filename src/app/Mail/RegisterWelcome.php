@@ -23,6 +23,8 @@ class RegisterWelcome extends Mailable
 
     public $expo_dubai_referral = false;
 
+    public $legal_notice_acknowledged_at = null;
+
     /**
      * Create a new message instance.
      *
@@ -42,6 +44,10 @@ class RegisterWelcome extends Mailable
 
         $this->user = $user;
         $this->user_name = $user->getUserHolderName();
+
+        if ($this->user->can('access-jsc-domain') && locale() == 'en') {
+            $this->legal_notice_acknowledged_at = true;
+        }
 
         if ($attachPassword && $userPassword) {
             $this->password = $userPassword;

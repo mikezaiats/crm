@@ -134,6 +134,18 @@
         </li>
     @endcan
 
+    @can('access-social-media-links')
+        <li id="social-media-nav"
+            class="nav-item @if (in_array($route_name, [
+                    'social-media',                
+                ])) active @endif">
+            <a class="menu-item" href="{{ route('social-media') }}">
+                <span class="menu-img"> {!! Storage::disk('local')->get('templates/crm/client/imgs/sm.svg') !!}</span>
+                <span class="menu-title">{{ __('content.social_media_links') }}</span>
+            </a>
+        </li>
+    @endcan
+    
     <li id="support-nav"
         class="nav-item @can('has-un-rated-ticket') notify-flash @endcan @if (in_array($route_name, [
                 'my-tickets',

@@ -13,6 +13,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use ReflectionException;
 use Throwable;
 
@@ -76,9 +77,18 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
         }
 
         if (!blank($signedForms)) {
-            $originPath = 'storage/signed-legal-forms/' . $this->userObj->application_id;
-            foreach ($signedForms as $name => $file) {
-                store_temp_file($file, $originPath, $name);
+            $storagePath = 'storage/signed-legal-forms/' . $this->userObj->application_id;
+            foreach ($signedForms as $name => $filePath) {
+                if (!File::exists($filePath)) {
+                    continue;
+                }
+
+                $fileContent = File::get($filePath);
+                $sanitizedName = preg_replace('/[^a-zA-Z0-9_\-\(\) ]/', '', "{$name} ( V1 )");
+                $extension = File::extension($filePath);
+                $fileName = "{$sanitizedName}.{$extension}";
+
+                Storage::put("{$storagePath}/{$fileName}", $fileContent);
             }
         }
 

@@ -142,6 +142,9 @@ class NewAgeCryptoPay
             $authentication = $this->generateAuthHeader($body);
 
             $response = Http::baseUrl($this->deposit_base_url)
+                ->when(is_local_env(), function ($v) {
+                    return $v->withoutVerifying();
+                })
                 ->withHeaders([
                     'authentication' => $authentication,
                     'merchant_id' => $this->deposit_merchant_id,
@@ -174,6 +177,7 @@ class NewAgeCryptoPay
                 'order_cryptocurrency' => data_get($responseArray, 'data.coin'),
                 'order_expires' => Carbon::createFromFormat('Y-m-d H:i:s.u', data_get($responseArray, 'data.expires'), 'GMT')->setTimezone(config('app.timezone')),
                 'order_address' => data_get($responseArray, 'data.address'),
+                'order_tag' => data_get($responseArray, 'data.tag'),
             ]);
         } catch (Exception $e) {
             ErrorLog::query()->create([
@@ -204,6 +208,9 @@ class NewAgeCryptoPay
             $authentication = $this->generateAuthHeader($body);
 
             $response = Http::baseUrl($this->deposit_base_url)
+              ->when(is_local_env(), function ($v) {
+                  return $v->withoutVerifying();
+              })
                 ->withHeaders([
                     'authentication' => $authentication,
                     'merchant_id' => $this->deposit_merchant_id,
@@ -275,6 +282,9 @@ class NewAgeCryptoPay
             $authentication = $this->generateAuthHeader($body, 'withdrawal');
 
             $response = Http::baseUrl($this->withdrawal_base_url)
+              ->when(is_local_env(), function ($v) {
+                  return $v->withoutVerifying();
+              })
                 ->asForm()
                 ->withHeaders([
                     'authentication' => $authentication,

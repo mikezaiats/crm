@@ -85,9 +85,6 @@ class AppServiceProvider extends ServiceProvider
 
         // PASS LEGAL DOCUMENTS TO THE FOOTER
         view()->composer([
-            'templates.site.partials.open-account-confirmation',
-            'templates.site.partials.open-account-confirmation-global',
-            'templates.site.partials.open-account-confirmation-jsc',
             'templates.crm.partials.modals',
         ], function ($view) {
             $view->with($this->getLegalData());
@@ -165,11 +162,30 @@ class AppServiceProvider extends ServiceProvider
 
         if ($currentAffiliateId) {
             $form_keys = [
+                'privacy-policy',
+                'terms-and-conditions',
+                // JSC additional forms
+                'financial-brokerage-agreement-for-foreign-exchanges',
+                'annex-1-online-trading-agreement',
+                'annex-2-smart-applications-usage-agreement',
+                'annex-3-fees',
+                'annex-no-4-client-right-to-submit-a-complaint',
+                'limited-power-of-attorney',
+                'risk-warning-disclosure',
+                'guiding-bulletin',
+                'refund-policy',
+                'deposit-and-withdrawal-policy',
+                'website-acceptable-use-policy',
+                'swap-Free account-terms-and-conditions',
+                'complaint-management-policy',
+                'stock-etf-s-and-spot-indices-terms-and-conditions',
+                'order-execution-policy',
+                'secure-start-by-ingot',
+                'dynamic-leverage-terms-and-conditions',
+                // others
                 'pds',
                 'tmd',
                 'fsg',
-                'terms-and-conditions',
-                'privacy-policy',
                 'client-agreement',
                 'ib-agreement',
                 'ib-rules-and-conditions',
@@ -180,8 +196,6 @@ class AppServiceProvider extends ServiceProvider
                 'leverage-change-terms',
                 'cost-per-acquisition-agreement',
                 'addendum-to-the-ib-agreement',
-                'acknowledgment',
-                'jsc-legal-corporate-shared-docs',
                 'risk-disclosure-notice',
                 'summary-of-best-execution-policy',
                 'summary-of-conflicts-of-interest-policy',
@@ -191,13 +205,12 @@ class AppServiceProvider extends ServiceProvider
 
             $cacheKey = "legal_forms_aff_{$currentAffiliateId}_country_{$countryId}_lang_{$lang}";
 
-            $cache = new CacheHelper();
-
-            $ingot_forms = $cache->remember(
+            $ingot_forms = (new CacheHelper())->remember(
                 key: $cacheKey,
-                callback: function () use ($form_keys, $currentAffiliateId, $countryId) {
+                callback: function () use ($form_keys, $currentAffiliateId, $countryId, $lang) {
                     return AccountForm::query()
-                        ->translated()
+                        ->select(['fields', 'key', 'name', 'file'])
+                        ->translated(locale: $lang)
                         ->whereIn('key', $form_keys)
                         ->where(function (Builder $query) use ($currentAffiliateId) {
                             $query->whereJsonContains('websites', ['all'])->orWhereJsonContains('websites', (string) $currentAffiliateId);
@@ -205,9 +218,14 @@ class AppServiceProvider extends ServiceProvider
                         ->where(function (Builder $query) use ($countryId) {
                             return $query->whereJsonContains('countries', ['all'])->orWhereJsonContains('countries', (string) $countryId);
                         })
-                        ->get()
-                        ->pluck('file', 'key')
-                        ->toArray();
+                        ->get()->mapWithKeys(function ($item) {
+                            return [
+                                $item['key'] => [
+                                    'name' => $item->name,
+                                    'path' => asset('storage/account-forms/'. $item->file)
+                                ]
+                            ];
+                        })->toArray();
                 },
                 tags: 'legal_forms_cache',
                 ttl: now()->addHours(24)

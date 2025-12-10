@@ -44,12 +44,12 @@
                                     @cannot('access-global-regulation')
                                         <div>
                                             <span class="text-secondary font-weight-bold">{{ __('content.deposit_tab_th5') }}:</span>
-                                            {{ $payment_gateway->min_deposit ? '$ ' . $payment_gateway->min_deposit : __('content.no_limit') }}
+                                            {{ $payment_gateway->min_deposit ? '$' . $payment_gateway->min_deposit : __('content.no_limit') }}
                                         </div>
                                     @endcannot
                                     <div>
                                         <span class="text-secondary font-weight-bold">{{ __('content.deposit_tab_th4') }}:</span>
-                                        {{ $payment_gateway->max_deposit ? '$ ' . $payment_gateway->max_deposit : __('content.no_limit') }}
+                                        {{ $payment_gateway->max_deposit ? '$' . $payment_gateway->max_deposit : __('content.no_limit') }}
                                     </div>
                                     <div>
                                         <span class="text-secondary font-weight-bold">{{ __('content.processing_time') }}:</span>
@@ -79,12 +79,6 @@
                 </div>
             @endif
         </div>
-
-        @if (isset($has_crypto_pg) && $has_crypto_pg)
-            <div class="mt-2">
-                <p class="text-secondary small">* {{ __('content.crypto_processing_time_note') }}</p>
-            </div>
-        @endif
     </x-page-card>
 
 @endsection

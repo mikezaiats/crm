@@ -3,7 +3,7 @@
 
     <div class="row">
         <div class="col-xl-3 col-lg-3 col-12 order-2 order-lg-1">
-            @if ($viewers)
+            @if (isset($viewers))
                 @include('templates.crm.partials.page-viewers', ['type' => class_basename($transaction)])
             @endif
 
@@ -66,8 +66,7 @@
 
                                 @if ($user_front_id_path)
                                     <div class="form-group row">
-                                        <label class="label-control col-md-3"
-                                            for="attachement">{{ __('content.id_front') }}</label>
+                                        <label class="label-control col-md-3" for="attachement">{{ __('content.id_front') }}</label>
                                         @php
                                             $path_extention = pathinfo($user_front_id_path, PATHINFO_EXTENSION);
                                             $path_src = asset('/storage/user-documents/' . $user_front_id_path);
@@ -220,6 +219,41 @@
                                 @endif
                             @endif
 
+                            @if ($transaction->paymentGateway?->slug == 'wmd-kuwait')
+                                @php 
+                                    $extra_data = $transaction->extra_details;
+                                @endphp
+                                @if (is_array($extra_data) && array_key_exists('wmd_number', $extra_data) && $extra_data['wmd_number'])
+                                    <div class="form-group row">
+                                        <label class="col-md-3 label-control" for="wmd_number">{{ __('content.wmd_number') }}</label>
+                                        <div class="col-md-9">
+                                            <input type="text" name="wmd_number" class="form-control" value="{{ $extra_data['wmd_number'] ?? ''}}" readonly />
+                                        </div>
+                                    </div>
+                                @else
+                                    <div class="form-group row">
+                                        <label class="col-md-3 label-control" for="recipient_full_name">{{ __('content.recipient_full_name') }}</label>
+                                        <div class="col-md-9">
+                                            <input type="text" name="recipient_full_name" class="form-control" value="{{ $extra_data['recipient_full_name'] ?? ''}}" readonly />
+                                        </div>
+                                    </div>
+                                @endif
+                            @endif
+
+                            @if ($transaction->paymentGateway?->slug == 'link-transfer-kuwait')
+                                @php 
+                                    $extra_data = $transaction->extra_details;
+                                @endphp
+                                @if (is_array($extra_data) && array_key_exists('personal_payment_link', $extra_data) && $extra_data['personal_payment_link'])
+                                    <div class="form-group row">
+                                        <label class="col-md-3 label-control" for="personal_payment_link">{{ __('content.personal_payment_link') }}</label>
+                                        <div class="col-md-9">
+                                            <input type="text" name="personal_payment_link" class="form-control" value="{{ $extra_data['personal_payment_link'] ?? ''}}" readonly />
+                                        </div>
+                                    </div>
+                                @endif
+                            @endif
+
                             @if (in_array($transaction->paymentGateway?->slug, ['u-wallet', 'cliq']) && $transaction->appPayment)
                                 @php $extra_data = $transaction->appPayment->extra_data @endphp
                                 @if ($extra_data)
@@ -355,7 +389,7 @@
                                             class="form-control" readonly />
                                     </div>
 
-                                    @if ($users_data && array_key_exists('sender_data', $users_data) && !is_null($users_data['sender_data']))
+                                    @if (is_array($users_data) && array_key_exists('sender_data', $users_data) && !is_null($users_data['sender_data']))
                                         <div class="col-md col-sm-3 col-xs-3">
                                             <label class="label-control"
                                                 for="sender_equity">{{ __('content.equity') }}</label>
@@ -391,7 +425,7 @@
                                             class="form-control" readonly />
                                     </div>
 
-                                    @if ($users_data && array_key_exists('receiver_data', $users_data) && !is_null($users_data['receiver_data']))
+                                    @if (is_array($users_data) && array_key_exists('receiver_data', $users_data) && !is_null($users_data['receiver_data']))
                                         <div class="col-md col-sm-3 col-xs-3">
                                             <label class="label-control"
                                                 for="sender_equity">{{ __('content.equity') }}</label>
@@ -679,12 +713,12 @@
 
                             <div class="form-group row {{ $errors->has('extra_transaction_id') ? ' has-error' : '' }}">
                                 <label class="label-control col-md-3"
-                                    for="extra_transaction_id">{{ __('content.transaction_id') }}</label>
+                                    for="extra_transaction_id">{{ __('content.extra_transaction_id') }}</label>
                                 <div class="col-md-9">
                                     <input {{ $readonly ?? '' }} type="text" id="extra_transaction_id"
                                         name="extra_transaction_id"
                                         value="{{ old('extra_transaction_id') ?? $transaction->extra_transaction_id }}"
-                                        placeholder="{{ __('content.transaction_id') }}" class="form-control">
+                                        placeholder="{{ __('content.extra_transaction_id') }}" class="form-control">
                                     @error('extra_transaction_id')
                                         <span class="help-block">
                                             <strong>{{ $message }}</strong>
@@ -991,34 +1025,25 @@
                                                 <td>{{ $log->executedBy->first_name ?? '' }} {{ $log->executedBy->last_name ?? '' }}</td>
                                                 <td>
                                                     <div class="status badge
-                                                    @if ($log::$statuses[$log->status] == 'pending')
-                                                        badge-outline-warning
-                                                    @elseif($log::$statuses[$log->status] == 'approved')
-                                                        badge-outline-success
-                                                    @elseif($log::$statuses[$log->status] == 'rejected')
-                                                        badge-outline-danger
-                                                    @elseif($log::$statuses[$log->status] == 'canceled')
-                                                        badge-outline-secondary
-                                                    @elseif($log::$statuses[$log->status] == 'processing')
-                                                        badge-outline-dark
-                                                    @endif">
-                                                    {{ __('content.' . $log::$statuses[$log->status]) }}
-                                                    @if (!empty($log->comment))
-                                                        <i class="las la-question" data-title="tooltip" data-placement="top" title="{{ rip_tags($log->comment) }}"></i>
-                                                    @endif
-                                                </div>
-
+                                                        @if ($log::$statuses[$log->status] == 'pending')
+                                                            badge-outline-warning
+                                                        @elseif($log::$statuses[$log->status] == 'approved')
+                                                            badge-outline-success
+                                                        @elseif($log::$statuses[$log->status] == 'rejected')
+                                                            badge-outline-danger
+                                                        @elseif($log::$statuses[$log->status] == 'canceled')
+                                                            badge-outline-secondary
+                                                        @elseif($log::$statuses[$log->status] == 'processing')
+                                                            badge-outline-dark
+                                                        @endif">
+                                                        {{ __('content.' . $log::$statuses[$log->status]) }}
+                                                        @if (!empty($log->comment))
+                                                            <i class="las la-question" data-title="tooltip" data-placement="top" title="{{ rip_tags($log->comment) }}"></i>
+                                                        @endif
+                                                    </div>
                                                 </td>
-                                                <td>{{ $log->updated_at }}</td>
+                                                <td>{{ $log->created_at ?? '-' }}</td>
                                             </tr>
-                                            @if(!empty($log->comment))
-                                                <tr>
-                                                    <td colspan="11" class="wrap-spaces">
-                                                        {{ __('content.comment') }}:
-                                                        {{ $log->comment ?? '-' }} 
-                                                    </td>
-                                                </tr>
-                                            @endif
                                         @endforeach
                                     @else
                                         <tr>

@@ -1,8 +1,7 @@
 <div class="mx-auto">
     @hideOnMobileMode
         @if (auth()->check() && session()->has('original_user_id'))
-            <div class="alert alert-secondary alert-icon-left alert-arrow-left alert-dismissible mb-0 top-alert"
-                role="alert">
+            <div class="alert alert-secondary alert-icon-left alert-arrow-left alert-dismissible mb-0 top-alert" role="alert">
                 <span class="alert-icon"><i class="las  la-user-lock"></i></span>
                 <p class="mb-0">{{ __('content.logged_in_as_user_disclaimer') }}</p>
             </div>
@@ -74,10 +73,8 @@
     @endif
 
     @if (Session::has('fail'))
-        <div class="alert alert-secondary alert-icon-left alert-arrow-left alert-dismissible mb-0 top-alert"
-            role="alert">
-            <button type="button" class="close" data-dismiss="alert"
-                title="{{ __('content.close') }}">&times;</button>
+        <div class="alert alert-secondary alert-icon-left alert-arrow-left alert-dismissible mb-0 top-alert" role="alert">
+            <button type="button" class="close" data-dismiss="alert" title="{{ __('content.close') }}">&times;</button>
             <span class="alert-icon"><i class="las la-times"></i></span>
             <p class="mb-0">{!! Session::get('fail') !!}</p>
 

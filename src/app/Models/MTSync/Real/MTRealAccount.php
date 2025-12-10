@@ -158,7 +158,7 @@ class MTRealAccount extends Model
             } else {
                 foreach ($account_list as $account) {
                     $mt4 = new MetaTrader4();
-                    $mt_account_information = $mt4->getAccountDetails($account->login, $account?->mtGroup);
+                    $mt_account_information = $mt4->getAccountInformation($account->login, $account?->mtGroup);
                     $result = json_decode((string) $mt_account_information, true);
                     if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
                         foreach ($result['data'] as $key => $value) {
@@ -179,7 +179,7 @@ class MTRealAccount extends Model
         return $data;
     }
 
-    public static function getAccountDetails($mt_account)
+    public static function getAccountInformation($mt_account)
     {
         $select = ['balance', 'login', 'credit', 'marginfree', 'freemargin'];
         $data = [];
@@ -202,7 +202,7 @@ class MTRealAccount extends Model
             }
         } elseif ($platform == 'mt4') {
             $mt4 = new MetaTrader4();
-            $mt_account_information = $mt4->getAccountDetails($mt_account->login, $mt_account?->mtGroup);
+            $mt_account_information = $mt4->getAccountInformation($mt_account->login, $mt_account?->mtGroup);
             $result = json_decode((string) $mt_account_information, true);
             if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
                 foreach ($result['data'] as $key => $value) {

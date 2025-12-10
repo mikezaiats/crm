@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\PromotionSliderExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\AffiliateWebsite;
 use App\Models\AppType;
 use App\Models\Country;
@@ -184,12 +183,15 @@ class PromotionSliderController extends Controller
         $data = $this->index($request, 1);
 
         try {
-            ExportDataToExcelJob::dispatch(
-                PromotionSliderExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Promotion Sliders',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'promotion_sliders',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Promotion Sliders',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

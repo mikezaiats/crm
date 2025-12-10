@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use App\Models\Language;
 use Closure;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Session;
 
 class SetLocaleMiddleware
@@ -20,12 +19,8 @@ class SetLocaleMiddleware
      */
     public function handle($request, Closure $next)
     {
-        if (!is_local_env()) {
-            abort_if(!array_key_exists((string) Lang::locale(), (array) site_langs()), 404);
-        }
-
         if (!Session::has('locale')) {
-            $defaultLang = null;
+            $defaultLang = config('app.default_locale');
 
             // check if the language set by country
             $location = geo_location();
@@ -40,19 +35,11 @@ class SetLocaleMiddleware
                     ])->value('abbreviation');
                 });
             }
+        }
 
-            // check if the language set by config
-            if (!$defaultLang) {
-                $siteLangConfig = site_config('site_lang');
-                if ($siteLangConfig) {
-                    $defaultLang = $siteLangConfig;
-                }
-            }
-
-            // if the language set, apply
-            if ($defaultLang) {
-                Session::put('locale', $defaultLang);
-            }
+        // if the language set, apply
+        if (isset($defaultLang) && !empty($defaultLang)) {
+            Session::put('locale', $defaultLang);
         }
 
         return $next($request);

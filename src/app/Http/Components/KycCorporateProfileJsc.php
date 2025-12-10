@@ -2,6 +2,9 @@
 
 namespace App\Http\Components;
 
+use App\Jobs\IdwiseUploadTemporaryUserDocumentJob;
+use App\Models\CompanyDocument;
+use App\Models\TemporaryUserDocument;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 use Exception;
 use Carbon\Carbon;
@@ -16,12 +19,10 @@ use App\Rules\UniquePhone;
 use App\Models\Application;
 use App\Models\CompanyType;
 use App\Models\CompanyExtra;
-use App\Models\UserDocument;
 use App\Rules\StrongPassword;
 use App\Models\BusinessSector;
 use App\Models\CompanyManager;
 use App\Rules\UnsignedInteger;
-use App\Models\CompanyDocument;
 use Illuminate\Validation\Rule;
 use App\Jobs\UpdateMtAccountInfoJob;
 use App\Mail\ChangePasswordNofityCS;
@@ -71,6 +72,8 @@ class KycCorporateProfileJsc extends Component
     public $form;
 
     public $countries;
+
+    public $company_id;
 
     public $nationalities;
 
@@ -167,7 +170,6 @@ class KycCorporateProfileJsc extends Component
 
     public $province_id;
 
-    // company varabiles
     public $company_name;
 
     public $company_trade_name;
@@ -653,7 +655,7 @@ class KycCorporateProfileJsc extends Component
                 break;
         }
 
-        $this->dispatchBrowserEvent('openModal', $type);
+        $this->dispatch('openModal', $type);
     }
 
     public function deleteToggle($id, $type)
@@ -668,7 +670,7 @@ class KycCorporateProfileJsc extends Component
             $this->individual_id = $id;
         }
 
-        $this->dispatchBrowserEvent('openDeleteModal', $type);
+        $this->dispatch('openDeleteModal', $type);
     }
 
     // handle add new user popup
@@ -746,17 +748,24 @@ class KycCorporateProfileJsc extends Component
 
                 CompanyHoldersOwnersExtra::query()->create($companyHolderExtra);
 
-                // prepare documents to insert into database
+                // Prepare documents
+                $user_documents = [];
                 foreach ($this->new_holder_documents as $type => $uploaded_file) {
-                    $path = $this->storeFile($uploaded_file, 'storage/user-documents');
+                    $path = $this->storeFile($uploaded_file, 'storage/temp-user-documents');
+                    $name = $uploaded_file->getClientOriginalName();
                     $user_documents[] = [
                         'type' => $type,
                         'path' => $path,
+                        'name' => $name,
+                        'documentable_id' => $user_holder->id,
+                        'documentable_type' => get_class($user_holder),
+                        'created_at' => now(),
+                        'updated_at' => now(),
                     ];
                 }
 
                 // insert documnents
-                $user_holder->userDocument()->createMany($user_documents);
+                $user_holder->temporaryDocuments()->createMany($user_documents);
 
                 if ($user_holder) {
                     //update profile strength
@@ -797,18 +806,24 @@ class KycCorporateProfileJsc extends Component
                     'expiry_date' => $this->new_manager_expiry_date,
                 ];
 
-                $user_manager = CompanyManager::query()->create($companyManager);
+                $user_manager = CompanyManager::create($companyManager);
 
-                // prepare documents to insert into database
+                $manager_documents = [];
                 foreach ($this->new_manager_documents as $type => $uploaded_file) {
-                    $path = $this->storeFile($uploaded_file, 'storage/manager-documents');
+                    $path = $this->storeFile($uploaded_file, 'storage/temp-user-documents');
+                    $name = $uploaded_file->getClientOriginalName();
                     $manager_documents[] = [
                         'type' => $type,
                         'path' => $path,
+                        'name' => $name,
+                        'documentable_id' => $user_manager->id,
+                        'documentable_type' => get_class($user_manager),
+                        'created_at' => now(),
+                        'updated_at' => now(),
                     ];
                 }
                 // insert documents
-                $user_manager->managerDocument()->createMany($manager_documents);
+                $user_manager->temporaryDocuments()->createMany($manager_documents);
 
                 if ($user_manager) {
                     //update profile strength
@@ -850,18 +865,22 @@ class KycCorporateProfileJsc extends Component
                     'expiry_date' => $this->new_signatory_expiry_date,
                 ];
 
-                $user_signatory = CompanyAuthorizedSignatory::query()->create($companySignatory);
-
-                // prepare documents to insert into database
+                $user_signatory = CompanyAuthorizedSignatory::create($companySignatory);
+                $signatory_documents = [];
                 foreach ($this->new_signatory_documents as $type => $uploaded_file) {
-                    $path = $this->storeFile($uploaded_file, 'storage/signatory-documents');
+                    $path = $this->storeFile($uploaded_file, 'storage/temp-user-documents');
+                    $name = $uploaded_file->getClientOriginalName();
                     $signatory_documents[] = [
                         'type' => $type,
                         'path' => $path,
+                        'name' => $name,
+                        'documentable_id' => $user_signatory->id,
+                        'documentable_type' => get_class($user_signatory),
+                        'created_at' => now(),
+                        'updated_at' => now(),
                     ];
                 }
-                // insert documents
-                $user_signatory->signatoryDocument()->createMany($signatory_documents);
+                $user_signatory->temporaryDocuments()->createMany($signatory_documents);
                 if ($user_signatory) {
                     //update profile strength
                     Application::updateApplicationStrength('company_signatories', $this->user);
@@ -905,27 +924,34 @@ class KycCorporateProfileJsc extends Component
 
                 $user_individual = CompanyAuthorizedIndividual::query()->create($companyIndividual);
 
-                // prepare documents to insert into database
+                $individual_documents = [];
                 foreach ($this->new_individual_documents as $type => $uploaded_file) {
-                    $path = $this->storeFile($uploaded_file, 'storage/individual-documents');
+                    $path = $this->storeFile($uploaded_file, 'storage/temp-user-documents');
+                    $name = $uploaded_file->getClientOriginalName();
                     $individual_documents[] = [
                         'type' => $type,
                         'path' => $path,
+                        'name' => $name,
+                        'documentable_id' => $user_individual->id,
+                        'documentable_type' => get_class($user_individual),
+                        'created_at' => now(),
+                        'updated_at' => now(),
                     ];
                 }
                 // insert documents
-                $user_individual->individualDocument()->createMany($individual_documents);
+                $user_individual->temporaryDocuments()->createMany($individual_documents);
+
                 if ($user_individual) {
                     //update profile strength
-
                     Application::updateApplicationStrength('company_individuals', $this->user);
                 }
+
                 $this->company_individuals[] = $user_individual;
 
                 break;
         }
 
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
     }
 
     public function editUser($id, $type)
@@ -941,7 +967,7 @@ class KycCorporateProfileJsc extends Component
                 if ($this->holder->user_id) {
                     $this->currentStep = 0;
                     $this->getData($this->currentStep);
-                    $this->dispatchBrowserEvent('scroolTo', 'profile_information');
+                    $this->dispatch('scroolTo', 'profile_information');
                 } else {
                     $this->new_holder_name = $this->holder->name;
                     $this->new_holder_email = $this->holder->email;
@@ -981,10 +1007,10 @@ class KycCorporateProfileJsc extends Component
 
                     if ($this->new_holder_politically_person == '0') {
                         $this->show_new_holder_politically_exposed_confirm = true;
-                        $this->new_holder_politically_exposed_confirm = 1;
+                        $this->new_holder_politically_exposed_confirm = true;
                     }
 
-                    $this->dispatchBrowserEvent('openModal', $type);
+                    $this->dispatch('openModal', $type);
                 }
 
                 break;
@@ -1011,7 +1037,7 @@ class KycCorporateProfileJsc extends Component
                         $this->jo_manager_docs = false;
                     }
                 }
-                $this->dispatchBrowserEvent('openModal', $type);
+                $this->dispatch('openModal', $type);
 
                 break;
             case 'signatory':
@@ -1035,7 +1061,7 @@ class KycCorporateProfileJsc extends Component
                         $this->jo_signatory_docs = false;
                     }
                 }
-                $this->dispatchBrowserEvent('openModal', $type);
+                $this->dispatch('openModal', $type);
 
                 break;
             case 'individual':
@@ -1061,7 +1087,7 @@ class KycCorporateProfileJsc extends Component
                         $this->jo_individual_docs = false;
                     }
                 }
-                $this->dispatchBrowserEvent('openModal', $type);
+                $this->dispatch('openModal', $type);
 
                 break;
         }
@@ -1139,7 +1165,8 @@ class KycCorporateProfileJsc extends Component
                     foreach ($this->new_holder_documents as $type => $uploaded_file) {
                         $path = $this->storeFile($uploaded_file, 'storage/user-documents');
                         $exists = CompanyHoldersOwnersDocument::query()
-                            ->where('type', $type)->where('company_holders_owners_id', $this->holder->id)->first();
+                            ->where('type', $type)->where('company_holders_owners_id', $this->holder->id)
+                            ->first();
 
                         if ($exists) {
                             $exists->update(['path' => $path]);
@@ -1316,7 +1343,7 @@ class KycCorporateProfileJsc extends Component
                 break;
         }
 
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
     }
 
     public function deleteUser($type)
@@ -1365,7 +1392,7 @@ class KycCorporateProfileJsc extends Component
                 break;
         }
 
-        $this->dispatchBrowserEvent('closeDeleteModal');
+        $this->dispatch('closeDeleteModal');
     }
 
     public function validation($form)
@@ -1423,15 +1450,15 @@ class KycCorporateProfileJsc extends Component
             $this->main_user_political_confirm = $user_extra->public_sector_confirm ? '1' : false;
             $this->main_user_us_citizenship_confirm = $user_extra->citizenship_confirmed_at ? '1' : false;
             $this->user_public_sector_confirm = isset($user_extra->public_sector_confirm);
-            $this->user_as_holder = $user->companyHolder ? 1 : null;
+            $this->user_as_holder = $user->companyHolder ? true : false;
             $this->show_user_as_holder_fields = $user->companyHolder ? 1 : null;
 
             $this->completed_profile = $this->app_strength['strength_data']['profile_information'][$this->user->id] == 1 ?? false;
             if ($this->user->can('access-corporate-account')) {
-                $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with('userDocument')->get();
-                $this->company_managers = $this->user->application->company->companyManagers()->with('managerDocument')->get();
-                $this->company_signatories = $this->user->application->company->companySignatories()->with('signatoryDocument')->get();
-                $this->company_individuals = $this->user->application->company->companyIndividuals()->with('individualDocument')->get();
+                $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with(['userDocument', 'temporaryDocuments'])->get();
+                $this->company_managers = $this->user->application->company->companyManagers()->with(['managerDocument', 'temporaryDocuments'])->get();
+                $this->company_signatories = $this->user->application->company->companySignatories()->with(['signatoryDocument', 'temporaryDocuments'])->get();
+                $this->company_individuals = $this->user->application->company->companyIndividuals()->with(['individualDocument', 'temporaryDocuments'])->get();
             }
 
             if ($this->user->can('access-affiliate-account')) {
@@ -1457,9 +1484,9 @@ class KycCorporateProfileJsc extends Component
             $this->public_private_company = $this->user->application->company?->companyType?->GetPublicPrivate() ?? [];
 
             if (in_array($this->company_type_id, $this->public_private_company)) {
-                $this->public_private_company = true;
+                $this->public_private_type = true;
             } else {
-                $this->public_private_company = false;
+                $this->public_private_type = false;
             }
 
             if ($company_details) {
@@ -1551,7 +1578,7 @@ class KycCorporateProfileJsc extends Component
         if ($this->form == 'company_holders_jsc' || ($this->multiSteps == false && in_array('company_holders_jsc', $this->forms))) {
             $company = $this->user->application->company()->first();
             $this->company = $company;
-            $this->company_holders_owners = $company->companyHoldersOwners()->with('user', 'userDocument')->get();
+            $this->company_holders_owners = $company->companyHoldersOwners()->with('user', 'userDocument', 'temporaryDocuments')->get();
         }
 
         if ($this->form == 'company_managers' || ($this->multiSteps == false && in_array('company_managers', $this->forms))) {
@@ -1589,8 +1616,10 @@ class KycCorporateProfileJsc extends Component
         $this->clearTemp();
 
         if (auth()->user()?->can('access-user-account')) {
+            dispatch(new IdwiseUploadTemporaryUserDocumentJob($this->user));
+
             if (has_mobile_token()) {
-                $this->dispatchBrowserEvent('onboardingCompleted');
+                $this->dispatch('onboardingCompleted');
 
                 session()->flash('info', trans('content.updated_successfully'));
 
@@ -1598,11 +1627,11 @@ class KycCorporateProfileJsc extends Component
             }
 
             return redirect(route('dashboard'));
-        } else {
-            session()->flash('success', trans('content.profile_info_updated_successfully'));
-
-            return redirect()->route('manage-applications.show', [$this->user->application_id, 'application-information']);
         }
+
+        session()->flash('success', trans('content.profile_info_updated_successfully'));
+
+        return redirect()->route('manage-applications.show', [$this->user->application_id, 'application-information']);
     }
 
     public function next()
@@ -1719,82 +1748,99 @@ class KycCorporateProfileJsc extends Component
 
         if (($this->multiSteps == false && in_array('documents', $this->forms)) || (in_array($this->form, ['documents', 'profile_information', 'documents-residence-indv']))) {
             if ($this->front_id) {
-                $path = $this->storeFile($this->front_id, 'storage/user-documents');
-                UserDocument::query()->updateOrCreate([
-                    'user_id' => $this->user->id,
+                $path = $this->storeFile($this->front_id, 'storage/temp-user-documents');
+                $name = $this->front_id?->getClientOriginalName() ?? 'front_id';
+                TemporaryUserDocument::query()->updateOrCreate([
+                    'documentable_id' => $this->user->id,
+                    'documentable_type' => get_class($this->user),
                     'type' => 'id_card_1',
                 ], [
                     'path' => $path,
+                    'name' => $name,
                 ]);
 
                 $this->user_documents['id_card_1'] = $path;
             }
 
             if ($this->other_document) {
-                $path = $this->storeFile($this->other_document, 'storage/user-documents');
-                UserDocument::query()->updateOrCreate([
-                    'user_id' => $this->user->id,
+                $path = $this->storeFile($this->other_document, 'storage/temp-user-documents');
+                $name = $this->other_document?->getClientOriginalName() ?? 'others';
+
+                TemporaryUserDocument::query()->updateOrCreate([
+                    'documentable_id' => $this->user->id,
+                    'documentable_type' => get_class($this->user),
                     'type' => 'others',
                 ], [
                     'path' => $path,
+                    'name' => $name,
                 ]);
 
                 $this->user_documents['others'] = $path;
             }
 
             if ($this->back_id) {
-                $path = $this->storeFile($this->back_id, 'storage/user-documents');
-                UserDocument::query()->updateOrCreate([
-                    'user_id' => $this->user->id,
+                $path = $this->storeFile($this->back_id, 'storage/temp-user-documents');
+                $name = $this->back_id?->getClientOriginalName() ?? 'back_id';
+
+                TemporaryUserDocument::query()->updateOrCreate([
+                    'documentable_id' => $this->user->id,
+                    'documentable_type' => get_class($this->user),
                     'type' => 'id_card_2',
                 ], [
                     'path' => $path,
+                    'name' => $name,
                 ]);
 
                 $this->user_documents['id_card_2'] = $path;
             }
 
             if ($this->passport) {
-                $path = $this->storeFile($this->passport, 'storage/user-documents');
-                UserDocument::query()->updateOrCreate([
-                    'user_id' => $this->user->id,
+                $path = $this->storeFile($this->passport, 'storage/temp-user-documents');
+                $name = $this->passport?->getClientOriginalName() ?? 'passport';
+
+                TemporaryUserDocument::query()->updateOrCreate([
+                    'documentable_id' => $this->user->id,
+                    'documentable_type' => get_class($this->user),
                     'type' => 'passport',
                 ], [
                     'path' => $path,
+                    'name' => $name,
                 ]);
 
                 $this->user_documents['passport'] = $path;
             }
 
             if ($this->utility_bills) {
-                $path = $this->storeFile($this->utility_bills, 'storage/user-documents');
-                UserDocument::query()->updateOrCreate(
-                    [
-                        'user_id' => $this->user->id,
-                        'type' => 'utility_bill',
-                    ],
-                    [
-                        'path' => $path,
-                    ]
-                );
+                $path = $this->storeFile($this->utility_bills, 'storage/temp-user-documents');
+                $name = $this->utility_bills?->getClientOriginalName() ?? 'utility_bill';
+
+                TemporaryUserDocument::query()->updateOrCreate([
+                    'documentable_id' => $this->user->id,
+                    'documentable_type' => get_class($this->user),
+                    'type' => 'utility_bill',
+                ], [
+                    'path' => $path,
+                    'name' => $name,
+                ]);
+
                 $this->user_documents['utility_bill'] = $path;
             }
 
             if ($this->back_of_the_proof_of_identification) {
-                $path = $this->storeFile($this->back_of_the_proof_of_identification, 'storage/user-documents');
-                UserDocument::query()->updateOrCreate(
-                    [
-                        'user_id' => $this->user->id,
-                        'type' => 'back_of_the_proof_of_identification',
-                    ],
-                    [
-                        'path' => $path,
-                    ]
-                );
+                $path = $this->storeFile($this->back_of_the_proof_of_identification, 'storage/temp-user-documents');
+                $name = $this->back_of_the_proof_of_identification?->getClientOriginalName() ?? 'back_of_the_proof_of_identification';
+                TemporaryUserDocument::query()->updateOrCreate([
+                    'documentable_id' => $this->user->id,
+                    'documentable_type' => get_class($this->user),
+                    'type' => 'back_of_the_proof_of_identification',
+                ], [
+                    'path' => $path,
+                    'name' => $name,
+                ]);
+
                 $this->user_documents['back_of_the_proof_of_identification'] = $path;
             }
         }
-
         if ($this->form == 'company_profile' || ($this->multiSteps == false && in_array('company_profile', $this->forms))) {
             $company_details = $this->user->application->company()->first();
             $company_details->company_name = $this->company_name;
@@ -1855,7 +1901,6 @@ class KycCorporateProfileJsc extends Component
                 Application::updateApplicationStrength('company_profile', $this->user);
             }
         }
-
         if ($this->form == 'documents_corporate_jsc' || ($this->multiSteps == false && in_array('documents_corporate_jsc', $this->forms))) {
             // company docs
             $docs = [];
@@ -2045,7 +2090,7 @@ class KycCorporateProfileJsc extends Component
 
     public function render()
     {
-        $this->dispatchBrowserEvent('DocumentReady');
+        $this->dispatch('DocumentReady');
 
         return view('components.kyc-corporate-profile-jsc');
     }
@@ -2059,7 +2104,8 @@ class KycCorporateProfileJsc extends Component
         } elseif ($this->citizenship && $this->citizenship != $this->jordan) {
             $this->jo_contact_docs = false;
         }
-        $this->public_private_company = $this->user->application->company?->companyType?->GetPublicPrivate();
+
+        $this->public_private_company = $this->user->application->company?->companyType?->GetPublicPrivate() ?? [];
 
         if (in_array($this->company_type_id, $this->public_private_company)) {
             $this->public_private_type = true;
@@ -2070,7 +2116,7 @@ class KycCorporateProfileJsc extends Component
 
     public function updatedCompanyTypeId()
     {
-        $this->public_private_company = $this->user->application->company?->companyType?->GetPublicPrivate();
+        $this->public_private_company = $this->user->application->company?->companyType?->GetPublicPrivate() ?? [];
 
         if (in_array($this->company_type_id, $this->public_private_company)) {
             $this->public_private_type = true;

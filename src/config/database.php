@@ -39,8 +39,8 @@ return [
             'url' => env('DATABASE_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
-            'database' => env('DB_DATABASE', 'forge'),
-            'username' => env('DB_USERNAME', 'forge'),
+            'database' => env('DB_DATABASE', 'ingotbrokers'),
+            'username' => env('DB_USERNAME', 'root'),
             'password' => env('DB_PASSWORD', ''),
             'unix_socket' => env('DB_SOCKET', ''),
             'charset' => 'utf8mb4',
@@ -58,8 +58,8 @@ return [
             'driver' => 'mysql',
             'host' => env('DB_AUDITING_HOST', '127.0.0.1'),
             'port' => env('DB_AUDITING_PORT', '3306'),
-            'database' => env('DB_AUDITING_DATABASE', 'forge'),
-            'username' => env('DB_AUDITING_USERNAME', 'audit_user'),
+            'database' => env('DB_AUDITING_DATABASE', 'auditing'),
+            'username' => env('DB_AUDITING_USERNAME', 'root'),
             'password' => env('DB_AUDITING_PASSWORD', ''),
             'unix_socket' => env('DB_AUDITING_SOCKET', ''),
             'charset' => 'utf8mb4',
@@ -115,7 +115,7 @@ return [
             'driver' => 'mysql',
             'host' => env('DB_CELLXPERT_HOST', '127.0.0.1'),
             'port' => env('DB_CELLXPERT_PORT', '3306'),
-            'database' => env('DB_CELLXPERT_DATABASE', 'forge'),
+            'database' => env('DB_CELLXPERT_DATABASE', 'cellxpert'),
             'username' => env('DB_CELLXPERT_USERNAME', 'cellxpert_user'),
             'password' => env('DB_CELLXPERT_PASSWORD', ''),
             'unix_socket' => env('DB_CELLXPERT_SOCKET', ''),
@@ -134,7 +134,7 @@ return [
             'driver' => 'mysql',
             'host' => env('DB_TRACTION_HOST', '127.0.0.1'),
             'port' => env('DB_TRACTION_PORT', '3306'),
-            'database' => env('DB_TRACTION_DATABASE', 'forge'),
+            'database' => env('DB_TRACTION_DATABASE', 'traction'),
             'username' => env('DB_TRACTION_USERNAME', 'traction_user'),
             'password' => env('DB_TRACTION_PASSWORD', ''),
             'unix_socket' => env('DB_TRACTION_SOCKET', ''),
@@ -153,7 +153,7 @@ return [
             'driver' => 'mysql',
             'host' => env('DB_INGOT_AE_HOST', '127.0.0.1'),
             'port' => env('DB_INGOT_AE_PORT', '3306'),
-            'database' => env('DB_INGOT_AE_DATABASE', 'forge'),
+            'database' => env('DB_INGOT_AE_DATABASE', 'ingot_ae'),
             'username' => env('DB_INGOT_AE_USERNAME', 'ingot_ae_user'),
             'password' => env('DB_INGOT_AE_PASSWORD', ''),
             'unix_socket' => env('DB_INGOT_AE_SOCKET', ''),
@@ -180,7 +180,10 @@ return [
     |
      */
 
-    'migrations' => 'migrations',
+    'migrations' => [
+        'table' => 'migrations',
+        'update_date_on_publish' => true,
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -217,6 +220,10 @@ return [
             'password' => env('REDIS_PASSWORD'),
             'port' => env('REDIS_PORT', 6379),
             'database' => env('REDIS_CACHE_DB', 1),
+            'max_retries' => env('REDIS_MAX_RETRIES', 3),
+            'backoff_algorithm' => env('REDIS_BACKOFF_ALGORITHM', 'decorrelated_jitter'),
+            'backoff_base' => env('REDIS_BACKOFF_BASE', 100),
+            'backoff_cap' => env('REDIS_BACKOFF_CAP', 1000),
         ],
     ],
 ];

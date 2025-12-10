@@ -11,7 +11,7 @@ class ConversChatConversation extends Model
 
     public $guarded = ['id'];
 
-    public $perPage = 20;
+    public $perPage = 50;
 
     public function conversChats()
     {

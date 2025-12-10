@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\ReferralExport;
 use App\Helpers\IngotHelper;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\Application;
 use App\Models\Country;
 use App\Models\ErrorLog;
@@ -158,12 +157,15 @@ class ReferralReportController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                ReferralExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Referral Report'
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'referrals',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Referral Report'
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

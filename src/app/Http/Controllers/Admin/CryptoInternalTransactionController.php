@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\CryptoInternalTransactionExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CryptoInternalTransactionsRequest;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\CryptoInternalTransaction;
 use App\Models\ErrorLog;
 use App\Models\PaymentGateway;
@@ -63,11 +62,14 @@ class CryptoInternalTransactionController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                CryptoInternalTransactionExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'crypto_internal_transactions',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Crypto Internal Transactions',
             );
 

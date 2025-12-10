@@ -72,7 +72,7 @@
                         <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                             <input type="file" id="utility_bills" name="utility_bills"
-                                wire:model.lazy="utility_bills" class="custom-file-input animated">
+                                wire:model.blur="utility_bills" class="custom-file-input animated">
                             <label class="custom-file-label" for="utility_bills">
                                 <div style="display: none" x-show="state==2">
                                     <i class="las la-check text-success"></i>
@@ -130,7 +130,7 @@
                         <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                             <input type="file" id="other_document" name="other_document"
-                                wire:model.lazy="other_document" class="custom-file-input animated">
+                                wire:model.blur="other_document" class="custom-file-input animated">
                             <label class="custom-file-label" for="other_document">
                                 <div style="display: none" x-show="state==2">
                                     <i class="las la-check text-success"></i>
@@ -190,7 +190,7 @@
                             <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                                 x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                                 <input type="file" id="optional_utility_bills" name="optional_utility_bills"
-                                    wire:model.lazy="optional_utility_bills" class="custom-file-input animated">
+                                    wire:model.blur="optional_utility_bills" class="custom-file-input animated">
                                 <label class="custom-file-label" for="optional_utility_bills">
                                     <div style="display: none" x-show="state==2">
                                         <i class="las la-check text-success"></i>
@@ -251,7 +251,7 @@
             <div class="form-group row">
                 @if ($multiSteps && !is_mobile_user())
                     <div class="col-3 label-control">
-                        <img class="img-fluid white-filter"
+                        <img class="img-fluid white-filter icon3"
                             src="{{ asset_local('templates/crm/default/imgs/personal_document.png') }}"
                             alt="{{ __('content.proof_of_identity') }}">
                     </div>
@@ -369,7 +369,7 @@
                         <div class="input-group {{ $errors->has('front_id') ? 'is-invalid' : '' }}">
                             <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                                 x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                <input wire:model.lazy="front_id" type="file" id="front_id" name="front_id"
+                                <input wire:model.blur="front_id" type="file" id="front_id" name="front_id"
                                     class="custom-file-input animated">
                                 <label class="custom-file-label" for="front_id">
                                     <div style="display: none" x-show="state==2">
@@ -430,7 +430,7 @@
                         <div class="input-group {{ $errors->has('back_id') ? 'is-invalid' : '' }}">
                             <div class="custom-file " x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                                 x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                <input wire:model.lazy="back_id" type="file" id="back_id" name="back_id"
+                                <input wire:model.blur="back_id" type="file" id="back_id" name="back_id"
                                     class="custom-file-input ">
                                 <label class="custom-file-label" for="back_id">
                                     <div style="display: none" x-show="state==2">
@@ -545,7 +545,7 @@
                             <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                                 x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                                 <input type="file" id="utility_bills" name="utility_bills"
-                                    wire:model.lazy="utility_bills" class="custom-file-input animated">
+                                    wire:model.blur="utility_bills" class="custom-file-input animated">
                                 <label class="custom-file-label" for="utility_bills">
                                     <div style="display: none" x-show="state==2">
                                         <i class="las la-check text-success"></i>
@@ -606,7 +606,7 @@
                         <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                             <input type="file" id="other_document" name="other_document"
-                                wire:model.lazy="other_document" class="custom-file-input animated">
+                                wire:model.blur="other_document" class="custom-file-input animated">
                             <label class="custom-file-label" for="other_document">
                                 <div style="display: none" x-show="state==2">
                                     <i class="las la-check text-success"></i>

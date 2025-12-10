@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\ErrorLog;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
 use App\Models\TutorialVideo;
 use App\Models\AffiliateWebsite;
-use App\Exports\TutorialVideoExport;
 use App\Http\Controllers\Controller;
 use App\Helpers\GetYoutubeVideoIdHelper;
 use Exception;
@@ -155,12 +154,15 @@ class TutorialVideoController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                TutorialVideoExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Tutorial Videos',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'tutorial_videos',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Tutorial Videos',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

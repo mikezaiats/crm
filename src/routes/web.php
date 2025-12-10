@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\Auth\ChangePasswordController;
+use Livewire\Livewire;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 $current_locale = LaravelLocalization::setLocale();
@@ -13,12 +14,6 @@ Route::group(['namespace' => 'Site', 'template' => 'site'], function () use ($cu
     ], function () {
         Route::get('/', 'HomeController@index')->name('home');
         Route::get('/web-trader/{platform?}/{type?}/{order?}', 'HomeController@webTrader')->name('site-web-trader');
-    });
-
-    Route::group([
-        'prefix' => $current_locale . '/online-forms',
-    ], function () {
-        Route::get('/trading-account/{referral}', 'OnlineFormController@tradingAccount')->name('iraq-accounts');
     });
 
     Route::group([
@@ -45,6 +40,11 @@ Route::group([
     Route::get('/ingot-storage/{token}', 'DynamicEmailTrackerController@trackOpen');
     Route::middleware(['auth'])->group(function () {
         Route::get('/password/change', [ChangePasswordController::class, 'changePasswordForm'])->name('password.change');
+    });
+
+    // Livewire update route inside locale prefix group
+    Livewire::setUpdateRoute(function ($handle) {
+        return Route::post('/livewire/update', $handle);
     });
 });
 

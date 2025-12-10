@@ -713,15 +713,15 @@ class ProfileController extends Controller
         return view('templates.crm.members.security-preferences');
     }
 
-    public function storeIndividualStepTowRegistration(Request $request)
+    public function storeStepTowRegistration(Request $request)
     {
         try {
-            $user = User::query()->with([
+            $user = User::query()
+            ->with([
                 'application.mainAppWallet',
                 'application.appType:id,name',
-            ])->findOrFail(auth()->user()->id);
-
-            $taxCountries = Country::query()->whereIn('country_code', Country::$tax_countries)->pluck('id')->toArray();
+            ])
+            ->findOrFail(auth()->user()->id);
 
             $rules = [
                 'first_name' => 'required|string|alpha_spaces|max:50',
@@ -736,12 +736,15 @@ class ProfileController extends Controller
                 'confirm1' => 'required|accepted',
             ];
 
+            $taxCountries = Country::query()->whereIn('country_code', Country::$tax_countries)->pluck('id')->toArray();
             if (in_array($user->country_id, $taxCountries)) {
                 $rules['confirm2'] = 'required|accepted';
             }
 
             if (auth()->user()->can('access-jsc-domain')) {
                 $rules['confirm3'] = 'required|accepted';
+                $rules['confirm4'] = 'required|accepted';
+                $rules['confirm5'] = 'required|accepted';
             }
 
             $validatedData = Validator::make($request->all(), $rules);
@@ -786,6 +789,8 @@ class ProfileController extends Controller
                 ))->onQueue(config('queue.connections.database.queue_notify'));
 
                 IngotAeRegistration::createNewRegistration($user->application);
+
+                session()->put('step_two_completed', true);
 
                 return response()->json([
                     'success' => true,

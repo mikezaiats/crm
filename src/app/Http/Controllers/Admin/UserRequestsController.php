@@ -715,7 +715,7 @@ class UserRequestsController extends Controller
         $lock = Cache::lock(('internal_transfer_' . $sender_obj->id . '_' . $receiver_obj->id), 30);
 
         // check free margin
-        $account_details = MTRealAccount::getAccountDetails($sender_obj);
+        $account_details = MTRealAccount::getAccountInformation($sender_obj);
 
         if (!$account_details || !isset($account_details['free_margin'])) {
             $lock->release();
@@ -725,17 +725,17 @@ class UserRequestsController extends Controller
             ]);
         }
 
-        $alowed_amount = $account_details['free_margin'];
+        $allowed_amount = $account_details['free_margin'];
         // handle the amount from client trading to cash account only
         if ($sender_obj?->mtGroup?->account_type != 'cash') {
             if (($account_details['free_margin'] - $account_details['credit']) > $account_details['balance']) {
-                $alowed_amount = $account_details['balance'];
+                $allowed_amount = $account_details['balance'];
             } else {
-                $alowed_amount = $account_details['free_margin'] - $account_details['credit'];
+                $allowed_amount = $account_details['free_margin'] - $account_details['credit'];
             }
         }
 
-        if ($alowed_amount < $request->transfer_amount) {
+        if ($allowed_amount < $request->transfer_amount) {
             $lock->release();
 
             return redirect()->back()->withInput()->withErrors([

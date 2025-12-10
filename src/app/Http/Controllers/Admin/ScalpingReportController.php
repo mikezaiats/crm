@@ -16,10 +16,9 @@ use App\Models\ErrorLog;
 use App\Models\MtAction;
 use App\Models\MtAccount;
 use App\Models\WatchList;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
 use App\Mail\NewCommentAdded;
-use App\Exports\ScalpingExport;
 use App\Mail\MemberNewScalping;
 use App\Models\TradingPlatform;
 use App\Http\Controllers\Controller;
@@ -518,12 +517,14 @@ class ScalpingReportController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                ScalpingExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Scalping Report'
+            $collection = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'scalpings',
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Scalping Report',
+                collectionData: $collection,
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

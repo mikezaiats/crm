@@ -27,8 +27,8 @@ class SetAppTimezoneMiddleware
                 $delimiter = auth()?->id();
             } else {
                 $location = geo_location();
-                if ($location?->country_code) {
-                    $delimiter = strtolower($location->country_code);
+                if (isset($location?->country_code2)) {
+                    $delimiter = strtolower($location->country_code2);
                 }
             }
 

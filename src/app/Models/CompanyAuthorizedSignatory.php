@@ -6,6 +6,7 @@ use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CompanyAuthorizedSignatory extends Model
@@ -32,5 +33,10 @@ class CompanyAuthorizedSignatory extends Model
     public function signatoryDocument()
     {
         return $this->hasMany(CompanyAuthorizedSignatoryDocument::class);
+    }
+
+    public function temporaryDocuments(): MorphMany
+    {
+        return $this->morphMany(TemporaryUserDocument::class, 'documentable');
     }
 }

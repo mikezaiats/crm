@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Helpers\WithdrawalLimitHelper;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -21,6 +22,8 @@ class ApproveWithdrawal extends Mailable implements ShouldQueue
     public $source;
 
     public $informTransactionLimitReached = false;
+
+    public $paymentGatewayName;
 
     /**
      * Create a new message instance.
@@ -45,14 +48,32 @@ class ApproveWithdrawal extends Mailable implements ShouldQueue
 
         $this->user_name = $userObj->getUserHolderName();
 
-        if ($transaction && $transaction->transactionType && $transaction->paymentGateway) {
-            $application = $transaction->application;
-            $application->refresh();
-            $this->informTransactionLimitReached =
-                strtolower($transaction->transactionType->name) === 'withdrawal' &&
-                strtolower($transaction->paymentGateway->slug) === 'ipay' &&
-                $application->withdraw_via_ipay_counts === 3;
+        $this->informTransactionLimitReached = $this->shouldNotifyLimitReached($transaction);
+        $this->paymentGatewayName = $transaction?->paymentGateway?->name;
+    }
+
+    protected function shouldNotifyLimitReached($transaction): bool
+    {
+        if (!$transaction || !$transaction->transactionType || !$transaction->paymentGateway) {
+            return false;
         }
+
+        if (strtolower($transaction->transactionType->name) !== 'withdrawal') {
+            return false;
+        }
+
+        $limitCheck = WithdrawalLimitHelper::checkWithdrawalLimit(
+            $transaction->paymentGateway->id,
+            $transaction->user_id,
+            0, // Just checking if limit is reached
+            $transaction->req_currency
+        );
+
+        $isLimitReached = !$limitCheck['allowed'];
+        $isNotError = !($limitCheck['error'] ?? false);
+        $shouldNotify = $limitCheck['notify_on_limit_reached'] ?? false;
+
+        return $isLimitReached && $isNotError && $shouldNotify;
     }
 
     /**

@@ -4,11 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\ErrorLog;
 use App\Models\Instrument;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\InstrumentCategory;
 use Illuminate\Http\Request;
 use App\Models\ProductCategory;
-use App\Exports\InstrumentExport;
 use App\Http\Controllers\Controller;
 use Exception;
 
@@ -170,12 +169,15 @@ class InstrumentController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                InstrumentExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Instruments',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'instruments',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Instruments',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

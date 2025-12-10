@@ -10,9 +10,8 @@ use App\Models\MtAccount;
 use App\Models\Application;
 use Illuminate\Http\Request;
 use App\Models\TradingPlatform;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\MTSync\Real\MT5Deal;
-use App\Exports\AgentActivityExport;
 use App\Http\Controllers\Controller;
 use App\Models\MTSync\Real\MT4Trade;
 
@@ -161,11 +160,14 @@ class AgentActivityReportController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                AgentActivityExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'agent_activities',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Agent Activity Report',
             );
             session()->flash('info', __('content.export_send_by_mail'));

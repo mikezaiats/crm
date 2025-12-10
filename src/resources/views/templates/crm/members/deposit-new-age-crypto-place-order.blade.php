@@ -99,6 +99,28 @@
                         </div>
                     </div>
 
+                    @if (!empty($deposit_wallet_tag))
+                        <div class="form-group row">
+                            <div class="offset-md-3 col-md-6 col-12 text-center">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text" id="tag">{{ __('content.tag') }}</span>
+                                    </div>
+                                    <input readonly type="text" value="{{ $deposit_wallet_tag }}" class="form-control" />
+                                    <div class="input-group-append">
+                                        <span class="input-group-text">
+                                            <a title="{{ __('content.copy') }}" data-placement="top" data-title="tooltip"
+                                                class="copy-clipboard data-clipboard"
+                                                data-clipboard-text="{{ $deposit_wallet_tag }}">
+                                                {{ __('content.copy') }}
+                                            </a>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="form-group row">
                         <div class="col-12">
                             <hr />

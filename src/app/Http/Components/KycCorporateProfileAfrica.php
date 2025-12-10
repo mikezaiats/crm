@@ -2,6 +2,8 @@
 
 namespace App\Http\Components;
 
+use App\Jobs\IdwiseUploadTemporaryUserDocumentJob;
+use App\Models\TemporaryUserDocument;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 use Exception;
 use App\Models\Role;
@@ -12,7 +14,6 @@ use Livewire\Component;
 use App\Rules\UniquePhone;
 use App\Models\Application;
 use App\Models\CompanyType;
-use App\Models\UserDocument;
 use App\Rules\StrongPassword;
 use App\Rules\UnsignedInteger;
 use App\Models\CompanyDocument;
@@ -229,13 +230,13 @@ class KycCorporateProfileAfrica extends Component
         $this->new_holder_documents_container = [];
         $this->new_holder_documents = [];
 
-        $this->dispatchBrowserEvent('openModal', 'holder');
+        $this->dispatch('openModal', 'holder');
     }
 
     public function deleteToggle($id)
     {
         $this->holder_id = $id;
-        $this->dispatchBrowserEvent('openDeleteModal', 'holder');
+        $this->dispatch('openDeleteModal', 'holder');
     }
 
     public function addHolder()
@@ -275,21 +276,27 @@ class KycCorporateProfileAfrica extends Component
 
         // prepare documents to insert into database
         foreach ($this->new_holder_documents as $type => $uploaded_file) {
-            $path = $this->storeFile($uploaded_file, 'storage/user-documents');
+            $path = $this->storeFile($uploaded_file, 'storage/temp-user-documents');
+            $name = $uploaded_file->getClientOriginalName();
             $user_documents[] = [
                 'type' => $type,
                 'path' => $path,
+                'name' => $name,
+                'documentable_id' => $user_holder->id,
+                'documentable_type' => get_class($user_holder),
+                'created_at' => now(),
+                'updated_at' => now(),
             ];
         }
 
-        // insert documents
-        $user_holder->userDocument()->createMany($user_documents);
+        // insert documnents
+        $user_holder->temporaryDocuments()->createMany($user_documents);
 
         //update profile strength
         Application::updateApplicationStrength('company_holders', $this->user);
 
         $this->company_holders_owners[] = $user_holder;
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
     }
 
     public function editHolder($id)
@@ -301,7 +308,7 @@ class KycCorporateProfileAfrica extends Component
         if ($this->holder->user_id) {
             $this->currentStep = 0;
             $this->getData($this->currentStep);
-            $this->dispatchBrowserEvent('scroolTo', 'personal_information');
+            $this->dispatch('scroolTo', 'personal_information');
         } else {
             $this->new_holder_name = $this->holder->name;
             $this->new_holder_email = $this->holder->email;
@@ -314,7 +321,7 @@ class KycCorporateProfileAfrica extends Component
             $this->new_holder_address = $this->holder->address;
             $this->new_holder_percentage_shareholding = $this->holder->percentage_shareholding;
             $this->new_holder_documents_container = $this->holder->userDocument->pluck('path', 'type')->toArray();
-            $this->dispatchBrowserEvent('openModal', 'holder');
+            $this->dispatch('openModal', 'holder');
         }
     }
 
@@ -372,7 +379,7 @@ class KycCorporateProfileAfrica extends Component
         $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with([
             'userDocument',
         ])->get();
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
     }
 
     public function deleteHolder()
@@ -383,12 +390,12 @@ class KycCorporateProfileAfrica extends Component
         $this->company_holders_owners = $this->company_holders_owners->filter(function ($value) {
             return $value->id != $this->holder_id;
         });
-        $this->dispatchBrowserEvent('closeDeleteModal');
+        $this->dispatch('closeDeleteModal');
     }
 
     public function render()
     {
-        $this->dispatchBrowserEvent('DocumentReady');
+        $this->dispatch('DocumentReady');
 
         return view('components.kyc-corporate-profile-africa');
     }
@@ -428,7 +435,7 @@ class KycCorporateProfileAfrica extends Component
             }
 
             $this->shareholding_percentage = $user->companyHolder->percentage_shareholding ?? '';
-            $this->user_as_holder = $user->companyHolder ? 1 : null;
+            $this->user_as_holder = $user->companyHolder ? true : false;
 
             $this->completed_profile = $this->app_strength['strength_data']['profile_information'][$this->user->id] == 1 ?? false;
             $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with('userDocument')->get();
@@ -504,8 +511,10 @@ class KycCorporateProfileAfrica extends Component
         $this->clearTemp();
 
         if (auth()->user()?->can('access-user-account')) {
+            dispatch(new IdwiseUploadTemporaryUserDocumentJob($this->user));
+
             if (has_mobile_token()) {
-                $this->dispatchBrowserEvent('onboardingCompleted');
+                $this->dispatch('onboardingCompleted');
 
                 session()->flash('info', trans('content.updated_successfully'));
 
@@ -513,11 +522,11 @@ class KycCorporateProfileAfrica extends Component
             }
 
             return redirect(route('dashboard'));
-        } else {
-            session()->flash('success', trans('content.profile_info_updated_successfully'));
-
-            return redirect()->route('manage-applications.show', [$this->user->application_id, 'application-information']);
         }
+
+        session()->flash('success', trans('content.profile_info_updated_successfully'));
+
+        return redirect()->route('manage-applications.show', [$this->user->application_id, 'application-information']);
     }
 
     public function next()
@@ -617,77 +626,96 @@ class KycCorporateProfileAfrica extends Component
 
             // store user docs
             if ($this->front_id) {
-                $path = $this->storeFile($this->front_id, 'storage/user-documents');
-                UserDocument::query()->updateOrCreate([
-                    'user_id' => $this->user->id,
+                $path = $this->storeFile($this->front_id, 'storage/temp-user-documents');
+                $name = $this->front_id?->getClientOriginalName() ?? 'front_id';
+                TemporaryUserDocument::query()->updateOrCreate([
+                    'documentable_id' => $this->user->id,
+                    'documentable_type' => get_class($this->user),
                     'type' => 'id_card_1',
                 ], [
                     'path' => $path,
+                    'name' => $name,
                 ]);
 
                 $this->user_documents['id_card_1'] = $path;
             }
 
             if ($this->other_document) {
-                $path = $this->storeFile($this->other_document, 'storage/user-documents');
-                UserDocument::query()->updateOrCreate([
-                    'user_id' => $this->user->id,
+                $path = $this->storeFile($this->other_document, 'storage/temp-user-documents');
+                $name = $this->other_document?->getClientOriginalName() ?? 'others';
+
+                TemporaryUserDocument::query()->updateOrCreate([
+                    'documentable_id' => $this->user->id,
+                    'documentable_type' => get_class($this->user),
                     'type' => 'others',
                 ], [
                     'path' => $path,
+                    'name' => $name,
                 ]);
+
                 $this->user_documents['others'] = $path;
             }
 
             if ($this->back_id) {
-                $path = $this->storeFile($this->back_id, 'storage/user-documents');
-                UserDocument::query()->updateOrCreate([
-                    'user_id' => $this->user->id,
+                $path = $this->storeFile($this->back_id, 'storage/temp-user-documents');
+                $name = $this->back_id?->getClientOriginalName() ?? 'back_id';
+
+                TemporaryUserDocument::query()->updateOrCreate([
+                    'documentable_id' => $this->user->id,
+                    'documentable_type' => get_class($this->user),
                     'type' => 'id_card_2',
                 ], [
                     'path' => $path,
+                    'name' => $name,
                 ]);
 
                 $this->user_documents['id_card_2'] = $path;
             }
 
             if ($this->passport) {
-                $path = $this->storeFile($this->passport, 'storage/user-documents');
-                UserDocument::query()->updateOrCreate([
-                    'user_id' => $this->user->id,
+                $path = $this->storeFile($this->passport, 'storage/temp-user-documents');
+                $name = $this->passport?->getClientOriginalName() ?? 'passport';
+
+                TemporaryUserDocument::query()->updateOrCreate([
+                    'documentable_id' => $this->user->id,
+                    'documentable_type' => get_class($this->user),
                     'type' => 'passport',
                 ], [
                     'path' => $path,
+                    'name' => $name,
                 ]);
 
                 $this->user_documents['passport'] = $path;
             }
 
             if ($this->utility_bills) {
-                $path = $this->storeFile($this->utility_bills, 'storage/user-documents');
-                UserDocument::query()->updateOrCreate(
-                    [
-                        'user_id' => $this->user->id,
-                        'type' => 'utility_bill',
-                    ],
-                    [
-                        'path' => $path,
-                    ]
-                );
+                $path = $this->storeFile($this->utility_bills, 'storage/temp-user-documents');
+                $name = $this->utility_bills?->getClientOriginalName() ?? 'utility_bill';
+
+                TemporaryUserDocument::query()->updateOrCreate([
+                    'documentable_id' => $this->user->id,
+                    'documentable_type' => get_class($this->user),
+                    'type' => 'utility_bill',
+                ], [
+                    'path' => $path,
+                    'name' => $name,
+                ]);
+
                 $this->user_documents['utility_bill'] = $path;
             }
 
             if ($this->back_of_the_proof_of_identification) {
-                $path = $this->storeFile($this->back_of_the_proof_of_identification, 'storage/user-documents');
-                UserDocument::query()->updateOrCreate(
-                    [
-                        'user_id' => $this->user->id,
-                        'type' => 'back_of_the_proof_of_identification',
-                    ],
-                    [
-                        'path' => $path,
-                    ]
-                );
+                $path = $this->storeFile($this->back_of_the_proof_of_identification, 'storage/temp-user-documents');
+                $name = $this->back_of_the_proof_of_identification?->getClientOriginalName() ?? 'back_of_the_proof_of_identification';
+                TemporaryUserDocument::query()->updateOrCreate([
+                    'documentable_id' => $this->user->id,
+                    'documentable_type' => get_class($this->user),
+                    'type' => 'back_of_the_proof_of_identification',
+                ], [
+                    'path' => $path,
+                    'name' => $name,
+                ]);
+
                 $this->user_documents['back_of_the_proof_of_identification'] = $path;
             }
 

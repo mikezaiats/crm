@@ -472,7 +472,7 @@
 
         <div class="col-xl-3 col-lg-4 col-12">
             @include('templates.crm.partials.ticket-tags')
-            @if ($viewers)
+            @if (isset($viewers))
                 @include('templates.crm.partials.page-viewers', [
                     'type' => class_basename($ticket),
                 ])

@@ -27,7 +27,7 @@
 
                                 <ul class="list-inline mb-0">
                                     <li class="mr-05 small">
-                                        {{ $log->created_at->diffForHumans() }} - {{ __('content.by') }} {{$log->commenter->full_name}}
+                                        {{ $log->created_at->diffForHumans() }} - {{ __('content.by') }} {{$log->commenter?->full_name ?? __('content.system')}}
                                     </li>
                                 </ul>
                             </div>

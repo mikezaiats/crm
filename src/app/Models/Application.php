@@ -44,6 +44,7 @@ use App\Repositories\Interfaces\UserPreferenceRepositoryInterface;
 use Staudenmeir\LaravelAdjacencyList\Eloquent\HasGraphRelationships;
 use Illuminate\Support\Arr;
 use App\Models\Cellxpert\Account as CellxpertAccount;
+use App\Jobs\MailingJob;
 
 class Application extends Model implements RecipientInterface, CommentInterface
 {
@@ -1216,7 +1217,8 @@ class Application extends Model implements RecipientInterface, CommentInterface
                 $name_front_id = $appData['front_id']->getClientOriginalName() ?? 'front_id';
 
                 TemporaryUserDocument::query()->updateOrCreate([
-                    'user_id' => $userObj->id,
+                    'documentable_id' => $userObj->id,
+                    'documentable_type' => User::class,
                     'type' => 'id_card_1',
                 ], [
                     'path' => $frontIdPath,
@@ -1229,7 +1231,8 @@ class Application extends Model implements RecipientInterface, CommentInterface
                 $name_back_id = $appData['back_id']->getClientOriginalName() ?? 'back_id';
 
                 TemporaryUserDocument::query()->updateOrCreate([
-                    'user_id' => $userObj->id,
+                    'documentable_id' => $userObj->id,
+                    'documentable_type' => User::class,
                     'type' => 'id_card_2',
                 ], [
                     'path' => $backIdPath,
@@ -1278,8 +1281,8 @@ class Application extends Model implements RecipientInterface, CommentInterface
                 $application->save();
             }
 
-            // Update profile strength for the term_and_conditions
-            self::updateApplicationStrength('term_and_conditions', $userObj);
+            // Update profile strength for the terms_and_conditions
+            self::updateApplicationStrength('terms_and_conditions', $userObj);
 
             // Update profile strength for the ib offer
             self::updateApplicationStrength('ib_offer', $userObj);
@@ -1314,26 +1317,24 @@ class Application extends Model implements RecipientInterface, CommentInterface
             // Registered from Expo has ib_offer in the appData
             $hasIbOfferSigned = isset($appData['ib_offer']);
 
-            // based on the business logic, only corporate can sign the agreement in step 1
-            $hasTwoStepRegistration = in_array($appType, AppType::$hasTwoStepRegistration);
-
-            if ($hasFullName && (!$hasTwoStepRegistration || $hasIbOfferSigned)) {
+            // send welcoming demo to attach the mt login details
+            if ($hasFullName && ($hasIbOfferSigned || $appType == 'demo')) {
                 // if demo
                 if ($appType == 'demo' && isset($demoAcc) && array_key_exists('status', $demoAcc) && $demoAcc['status'] == 'success') {
-                    $registrationMailer = new RegisterWelcomeDemo($userObj, $realLogin, $userPassword, $invPassword, $platformName, $mtGroupName, $locale);
-                    $mailerBcc = 'info@ingotbrokers.com';
+                    dispatch(
+                        new MailingJob(
+                            to: $userObj->email,
+                            mailer: new RegisterWelcomeDemo($userObj, $demoLogin, $userPassword, $invPassword, $platformName, $mtGroupName, $locale),
+                            bcc: 'info@ingotbrokers.com',
+                        )
+                    );
                 } else {
-                    // if not demo (individual | agent)
-                    $registrationMailer = new RegisterWelcome($userObj, $userPassword, $attachPassword, $locale);
-                    $mailerBcc = null;
+                    dispatch(new RegisterWithLegalDocumentsJob(
+                        userObj: $userObj,
+                        mailer: new RegisterWelcome($userObj, $userPassword, $attachPassword, $locale),
+                        appType: $appType
+                    ))->onQueue(config('queue.connections.database.queue_notify'));
                 }
-
-                dispatch(new RegisterWithLegalDocumentsJob(
-                    $userObj,
-                    $registrationMailer,
-                    $mailerBcc,
-                    $appType
-                ))->onQueue(config('queue.connections.database.queue_notify'));
             }
         } catch (Throwable $e) {
         }
@@ -1531,9 +1532,24 @@ class Application extends Model implements RecipientInterface, CommentInterface
         })->pluck('child_app_id')->unique()->toArray();
     }
 
+    public function viewers()
+    {
+        return $this->morphMany(PageView::class, 'viewable');
+    }
+
+    public function lastViewer()
+    {
+        return $this->morphOne(PageView::class, 'viewable')->latestOfMany();
+    }
+
     public function stopOutEvent()
     {
         return $this->hasOne(InternalEvent::class)->where('event_name', InternalEvent::STOP_OUT_EVENT);
+    }
+
+    public function internalEvents(): HasMany
+    {
+        return $this->hasMany(InternalEvent::class);
     }
 
     public function targets()
@@ -1557,52 +1573,18 @@ class Application extends Model implements RecipientInterface, CommentInterface
             ->whereHas('transactionType', function ($t) {
                 $t->keys(['deposit', 'deposit_correction']);
             })
-            ->where('status', Transaction::STATUS_APPROVED);
+            ->where('status', Transaction::STATUS_APPROVED)
+            ->orderBy('created_at', 'asc');
     }
 
-    public function latestApprovedDeposit()
+    public function approvedDepositsAndWithdrawals()
     {
-        return $this->hasOne(Transaction::class)
-        ->whereHas('transactionType', function ($t) {
-            $t->keys(['deposit', 'deposit_correction']);
-        })
-        ->where('status', Transaction::STATUS_APPROVED)
-        ->latest();
-    }
-
-    public function latestDeposit()
-    {
-        return $this->hasOne(Transaction::class)->whereHas('transactionType', function ($t) {
-            $t->keys(['deposit', 'deposit_correction']);
-        })->latest();
-    }
-
-    public function latestApprovedWithdrawal()
-    {
-        return $this->hasOne(Transaction::class)
-        ->whereHas('transactionType', function ($t) {
-            $t->keys(['withdrawal', 'withdrawal_correction']);
-        })
-        ->where('status', Transaction::STATUS_APPROVED)->latest();
-    }
-
-    public function latestWithdrawal()
-    {
-        return $this->hasOne(Transaction::class)
-        ->whereHas('transactionType', function ($t) {
-            $t->keys(['withdrawal', 'withdrawal_correction']);
-        })
-        ->latest();
-    }
-
-    public function oldestApprovedDeposit()
-    {
-        return $this->hasOne(Transaction::class)
-        ->whereHas('transactionType', function ($t) {
-            $t->keys(['deposit', 'deposit_correction']);
-        })
-        ->where('status', Transaction::STATUS_APPROVED)
-        ->oldestOfMany();
+        return $this->hasMany(Transaction::class)
+            ->whereHas('transactionType', function ($t) {
+                $t->keys(['deposit', 'deposit_correction']);
+            })
+            ->where('status', Transaction::STATUS_APPROVED)
+            ->orderBy('created_at', 'asc');
     }
 
     public function approvedDeposits()
@@ -1615,16 +1597,52 @@ class Application extends Model implements RecipientInterface, CommentInterface
             ->orderBy('created_at');
     }
 
-    public function approvedDepositsAndWithdrawals()
+    public function latestApprovedDeposit()
     {
-        return $this->hasMany(Transaction::class)
+        return $this->hasOne(Transaction::class)
             ->whereHas('transactionType', function ($t) {
-                $t->keys([
-                    'deposit',
-                    'withdrawal',
-                ]);
+                $t->keys(['deposit', 'deposit_correction']);
             })
-            ->where('status', Transaction::STATUS_APPROVED);
+            ->where('status', Transaction::STATUS_APPROVED)
+            ->latest();
+    }
+
+    public function latestDeposit()
+    {
+        return $this->hasOne(Transaction::class)
+            ->whereHas('transactionType', function ($t) {
+                $t->keys(['deposit', 'deposit_correction']);
+            })
+            ->latest();
+    }
+
+    public function latestApprovedWithdrawal()
+    {
+        return $this->hasOne(Transaction::class)
+            ->whereHas('transactionType', function ($t) {
+                $t->keys(['withdrawal', 'withdrawal_correction']);
+            })
+            ->where('status', Transaction::STATUS_APPROVED)
+            ->latest();
+    }
+
+    public function latestWithdrawal()
+    {
+        return $this->hasOne(Transaction::class)
+            ->whereHas('transactionType', function ($t) {
+                $t->keys(['withdrawal', 'withdrawal_correction']);
+            })
+            ->latest();
+    }
+
+    public function oldestApprovedDeposit()
+    {
+        return $this->hasOne(Transaction::class)
+            ->whereHas('transactionType', function ($t) {
+                $t->keys(['deposit', 'deposit_correction']);
+            })
+            ->where('status', Transaction::STATUS_APPROVED)
+            ->oldestOfMany();
     }
 
     public function hasMtDeposits()
@@ -1662,23 +1680,26 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
     public function transactionNumber($type)
     {
-        return $this->hasOne(Transaction::class)->whereHas('transactionType', function ($t) use ($type) {
-            if (is_array($type)) {
-                $t->keys($type);
-            } else {
-                $t->key($type);
-            }
-        })->where('status', Transaction::STATUS_APPROVED)->count();
+        return $this->hasOne(Transaction::class)
+            ->whereHas('transactionType', function ($t) use ($type) {
+                if (is_array($type)) {
+                    $t->keys($type);
+                } else {
+                    $t->key($type);
+                }
+            })
+            ->where('status', Transaction::STATUS_APPROVED)
+            ->count();
     }
 
     public function totalTransactions($key)
     {
         return $this->hasOne(Transaction::class)
-        ->whereHas('transactionType', function ($t) use ($key) {
-            $t->keys((array) $key);
-        })
-        ->where('status', Transaction::STATUS_APPROVED)
-        ->sum('usd_amount');
+            ->whereHas('transactionType', function ($t) use ($key) {
+                $t->keys((array) $key);
+            })
+            ->where('status', Transaction::STATUS_APPROVED)
+            ->sum('usd_amount');
     }
 
     public function totalWithdrawalsPerGateway()
@@ -1689,8 +1710,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
             ->whereIn('transaction_type_id', $withdraw)
             ->whereHas('paymentGateway')
             ->with('paymentGateway')
-            ->get()
-            ->groupBy(function ($transaction) {
+            ->get()->groupBy(function ($transaction) {
                 return $transaction->paymentGateway->name;
             })
             ->map(function ($transactions) {
@@ -1707,8 +1727,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
             ->whereIn('transaction_type_id', $deposits)
             ->whereHas('paymentGateway')
             ->with('paymentGateway')
-            ->get()
-            ->groupBy(function ($transaction) {
+            ->get()->groupBy(function ($transaction) {
                 return $transaction->paymentGateway->name;
             })->map(function ($transactions) {
                 return $transactions->sum('usd_amount');
@@ -3207,32 +3226,10 @@ class Application extends Model implements RecipientInterface, CommentInterface
             ->whereYear('app_relations.created_at', '=', $year)
             ->whereIntegerInRaw('closer_app_id', $acquisition)
             ->groupBy('first_name', 'last_name', 'closer_app_id')
-            ->get()
-            ->groupBy('name')->map(function ($items) {
+            ->get()->groupBy('name')->map(function ($items) {
                 return $items->sum('client_count');
             })
             ->toArray();
-    }
-
-    public function iPayWithdrawals(): HasMany
-    {
-        return $this->hasMany(Transaction::class, 'application_id')
-            ->whereRelation('paymentGateway', 'slug', 'ipay')
-            ->whereRelation('transactionType', 'key', 'withdrawal');
-    }
-
-    public function getWithdrawViaIPayCountsAttribute()
-    {
-        $approvedCount = $this->iPayWithdrawals()
-            ->where('status', Transaction::STATUS_APPROVED)
-            ->where('executed_at', '>=', now()->subHours(24))
-            ->count();
-
-        $pendingCount = $this->iPayWithdrawals()
-            ->where('status', Transaction::STATUS_PENDING)
-            ->count();
-
-        return $approvedCount + $pendingCount;
     }
 
     public function isEligibleForManaf()
@@ -3264,27 +3261,20 @@ class Application extends Model implements RecipientInterface, CommentInterface
         $isGlobalAffiliate = $this->affiliateWebsite?->iso === 'global';
         $hasClientRole = in_array($user->role->name, Role::$client_roles);
 
+        // client under global after the threshold date
         if (!($createdAfterThreshold && $isGlobalAffiliate && $hasClientRole)) {
             return false;
         }
 
-        if ($user->country?->country_code === 'AE') {
-            return true;
-        }
-
+        // referred bu ingot AE or linked
         if (in_array($this->referral?->ref_code, Referral::$ingot_ae_referrals)) {
             return true;
         }
 
-        $appRelation = $this->appRelation;
-
-        $aeLinkedRoles = collect([
-            $appRelation?->parentApplication?->mainUser?->role?->display_name,
-            $appRelation?->closerApplication?->mainUser?->role?->display_name,
-            $appRelation?->followerApplication?->mainUser?->role?->display_name,
+        // account manager or parent linked to AE
+        return collect([
+            $this->appRelation?->parentApplication?->mainUser?->role?->display_name,
         ])->filter()->contains(fn ($name) => str_contains($name, 'AE'));
-
-        return $aeLinkedRoles;
     }
 
     public function isEligibleForDubaiExpo()
@@ -3295,8 +3285,8 @@ class Application extends Model implements RecipientInterface, CommentInterface
     public static function isAppType($type, User $user)
     {
         $account_type = $user->application->appType()->first();
-
         $account_type_name = $account_type->name;
+
         if ($account_type_name == $type) {
             return true;
         } else {

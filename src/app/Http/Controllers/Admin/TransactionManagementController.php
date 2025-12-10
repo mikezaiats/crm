@@ -7,7 +7,6 @@ use App\Events\Transaction\DepositApproved;
 use App\Events\Transaction\DepositRejected;
 use App\Events\Transaction\WithdrawalApproved;
 use App\Events\Transaction\WithdrawalRejected;
-use App\Exports\TransactionManagementExport;
 use App\Helpers\ExchangeRateHelper;
 use App\Helpers\FinancialInformationHelper;
 use App\Helpers\LeadsAssignHelper;
@@ -16,7 +15,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTransactionRequest;
 use App\Jobs\CorrectTransactionsBalanceJob;
 use App\Jobs\EnableTradingAccountTradeRight;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Jobs\InternalTransferHedgingJob;
 use App\Libraries\CellxpertApi\Cellxpert;
 use App\Libraries\Manaf\AccountsTransfer;
@@ -71,6 +70,7 @@ use App\Repositories\Interfaces\TransactionTypeRepositoryInterface;
 use App\Rules\lessThanOrEqualExchange;
 use App\Services\TransactionService;
 use Exception;
+use Throwable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
@@ -240,16 +240,19 @@ class TransactionManagementController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                TransactionManagementExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName: 'Pending Transactions',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'pending_transactions',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Pending Transactions'
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
             ErrorLog::query()->create([
@@ -659,6 +662,7 @@ class TransactionManagementController extends Controller
         }
 
         $status = 'failed';
+
         $user_email = $user->email;
         $user_locale = $user->language->abbreviation ?? 'en';
         $call_auto_assign = false;
@@ -732,6 +736,7 @@ class TransactionManagementController extends Controller
 
                         if (array_key_exists('status', $deposit)) {
                             $status = $deposit['status'];
+                            $status_message = $deposit['message'] ?? null;
                         }
 
                         if (array_key_exists('ticket', $deposit)) {

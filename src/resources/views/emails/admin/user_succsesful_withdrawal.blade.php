@@ -31,7 +31,7 @@
 
     @if($informTransactionLimitReached)
         <p style='color:#a71d2a; font-family: calibri; line-height: 1.8em; font-size: 14px'>
-            <span>*</span> {{ __('content.please_note') }}: {{ __('content.ipay_limit_reached') }}
+            <span>*</span> {{ __('content.please_note') }}: {{ __('content.payment_gateway_limit_reached', ['gateway' => $paymentGatewayName]) }}
         </p>
     @endif
 

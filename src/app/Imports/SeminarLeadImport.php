@@ -27,7 +27,11 @@ class SeminarLeadImport implements ToModel, WithHeadingRow, WithValidation
 
         $country_id = Country::query()->where('name', $row['country'])->value('id');
 
-        $affiliate_website_id = AffiliateWebsite::query()->where('site_name', $row['affiliate_website'])->value('id');
+        $affiliate_website = AffiliateWebsite::query()->where('site_name', $row['affiliate_website'])->first();
+
+        $affiliate_website_id = $affiliate_website->id;
+
+        $entity_id = $affiliate_website->regulation_entity_id;
 
         $new_lead = new SeminarUser([
             'seminar_id' => $seminar_id,
@@ -40,10 +44,21 @@ class SeminarLeadImport implements ToModel, WithHeadingRow, WithValidation
             'attend' => Seminar::$not_attended,
         ]);
 
-        if ($affiliate_website_id || $country_id) {
+        if ($entity_id || $country_id) {
             $appRelationCountry = AppRelationCountryAssign::query()
-                ->whereJsonContains('country_ids', (string) $country_id)
-                ->orWhereJsonContains('entities', $affiliate_website_id)
+                ->when($country_id && $entity_id, function ($q) use ($country_id, $entity_id) {
+                    $q->whereJsonContains('country_ids', (string) $country_id)
+                    ->whereJsonContains('entities', $entity_id);
+                })
+                ->when($country_id && !$entity_id, function ($q) use ($country_id) {
+                    $q->whereJsonContains('country_ids', (string) $country_id);
+                })
+                ->when($entity_id && !$country_id, function ($q) use ($entity_id) {
+                    $q->whereJsonContains('entities', $entity_id);
+                })
+                ->whereNotNull('application_ids')
+                ->where('application_ids', '!=', '[]')
+                ->where('application_ids', '!=', '')
                 ->pluck('application_ids')
                 ->first();
 

@@ -82,6 +82,7 @@ class Order extends Model implements CommentInterface
         'mg-dealing',
         'mg-internal-audit',
         'internal-audit',
+        'mg-risk-management',
     ];
 
     public static $execution_roles = [

@@ -1,12 +1,16 @@
 @php
     $can_access_user_account = auth()->user()?->can('access-user-account');
     $can_create_watch_list = auth()->user()?->can('create-watch_list');
+    $can_save_contact_reminder = auth()->user()?->can('save-contact-reminder-manage_application');
+    $can_enable_disabled_application = auth()->user()?->can('enable-disable-manage_application');
+    $can_archive_manage_application = auth()->user()?->can('archive-manage_application');
+    $is_impersonating = session()->has('original_user_id');
 @endphp
 
 @hideOnMobileMode
     @if ($can_access_user_account)
         @can('change-stop-out-level')
-            <div class="modal fade" id="change-stopout-level-modal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal fade" id="change-stopout-level-modal" tabindex="-1" role="dialog" aria-hidden="true" @if (!$is_impersonating) data-backdrop="static" data-keyboard="false" @endif>
                 <form id="request-stop-out-form" class="form-horizontal">
                     @csrf
                     <div class="modal-dialog modal-lg" role="document">
@@ -24,7 +28,7 @@
                                 <div class="custom-control custom-checkbox custom-control small mt-1 @error('legal_forms_approved') is-invalid @enderror">
                                     <input value="1" type="checkbox" name="legal_forms_approved" id="legal_forms_approved" class="custom-control-input">
                                     @php
-                                        $fivePercentLink = isset($ingot_forms['stop-out-five-percent']) ? asset('storage/account-forms/' . $ingot_forms['stop-out-five-percent']) : '';
+                                        $fivePercentLink = isset($ingot_forms['stop-out-five-percent']) ? $ingot_forms['stop-out-five-percent']['path'] : '';
                                         $stopOutLink = '<a target="_blank" href="' . $fivePercentLink . '">' . __('content.stop_out_change_legal_doc_link') . '</a>';
                                     @endphp
 
@@ -47,13 +51,21 @@
             </div>
         @endcan
 
-        @cannot('step-tow-completed')
-            <div class="modal fade" id="register-two-steps-modal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static" data-keyboard="false">
-                <form id="reg-step-tow-form" class="form-horizontal ajax_form" method="POST" action="{{ route('step-tow-submit') }}">
+        @can('complete-step-two-form')
+            <div class="modal fade" id="register-two-steps-modal" tabindex="-1" role="dialog" aria-hidden="true"@if (!$is_impersonating) data-backdrop="static" data-keyboard="false" @endif>
+                <form id="reg-step-two-form" class="form-horizontal ajax_form" method="POST" action="{{ route('step-two-submit') }}">
                     <div class="modal-dialog modal-lg" role="document">
                         @csrf
                         <div class="modal-content">
                             <div class="modal-body p-md-4 p-2">
+                                <div class="form-group row mb-05">
+                                    <div class="offset-md-3 col-md-9 col-12">
+                                        <h5 class="text-uppercase font-weight-bold">
+                                            {{ __('content.one_more_step_register') }}
+                                        </h5>
+                                    </div>
+                                </div>
+
                                 <div class="form-group row">
                                     <label class="col-md-3 display-6 label-control">{{ __('content.username') }}</label>
                                     <div class="col">
@@ -88,20 +100,19 @@
 
                                 <div class="form-group row mb-0">
                                     <div class="offset-md-3 col-md-9">
-                                        <div class="egp_wallet_curr_note alert alert-danger alert-icon-left alert-arrow-left alert-dismissible"
-                                            role="alert" style="display: none">
+                                        <div class="egp_wallet_curr_note alert alert-danger alert-icon-left alert-arrow-left alert-dismissible" role="alert" style="display: none">
                                             <span class="alert-icon"><b class="las la-2x las la-bell"></b></span>
                                             <p class="mb-0 small">{{ __('content.egp_w_currency_disclaimer') }}</p>
                                         </div>
 
-                                        @can('access-glb-domain')
-                                            @include('templates.site.partials.open-account-confirmation-global-step-tow')
-                                        @elsecan('access-jsc-domain')
-                                            @include('templates.site.partials.open-account-confirmation-jsc-step-tow')
-                                        @elsecan('access-cyprus-domain')
-                                            @include('templates.site.partials.open-account-confirmation-cyprus-step-tow')
+                                        @can('access-global-regulation')
+                                            @include('templates.site.partials.open-account-confirmation-global-step-two')
+                                        @elsecan('access-jsc-regulation')
+                                            @include('templates.site.partials.open-account-confirmation-jsc-step-two')
+                                        @elsecan('access-cyprus-regulation')
+                                            @include('templates.site.partials.open-account-confirmation-cyprus-step-two')
                                         @else
-                                            @include('templates.site.partials.open-account-confirmation-step-tow')
+                                            @include('templates.site.partials.open-account-confirmation-step-two')
                                         @endcan
                                     </div>
                                 </div>
@@ -114,8 +125,10 @@
                     </div>
                 </form>
             </div>
-        @elsecan('complete-account')
-            <div class="modal fade" id="getting-start-modal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+        @endcan
+        
+        @can('complete-account')
+            <div class="modal fade" id="getting-start-modal" tabindex="-1" role="dialog" aria-hidden="true" @if (!$is_impersonating) data-backdrop="static" data-keyboard="false" @endif>
                 <div class="modal-dialog modal-md" role="document">
                     <div class="modal-content">
                         <div class="modal-body">
@@ -158,10 +171,10 @@
                     </div>
                 </div>
             </div>
-        @endcannot
+        @endcan
 
         @can('confirm-partnership-registration')
-            <div class="modal fade" id="agent-modal" data-backdrop="static" data-keyboard="false">
+            <div class="modal fade" id="agent-modal" tabindex="-1" role="dialog" aria-hidden="true" @if (!$is_impersonating) data-backdrop="static" data-keyboard="false" @endif>
                 <div class="modal-dialog modal-lg" role="document">
                     <form class="ajax_form" method="POST" action="{{ route('partner-confirm-term') }}"
                         id="agent-term-confirm">
@@ -171,20 +184,17 @@
                         <div class="modal-content map-w-100">
                             <div class="modal-body p-md-4 p-2">
                                 <div class="custom-control custom-checkbox custom-control mb-1">
-                                    <input type="checkbox" value="1" class="custom-control-input"
-                                        id="introducingBrokerAgreement" name="introducing_broker_agreement">
+                                    <input type="checkbox" value="1" class="custom-control-input" id="introducingBrokerAgreement" name="introducing_broker_agreement">
                                     <label class="custom-control-label display-6" for="introducingBrokerAgreement">
-                                        <a class="dashed-border" target="_blank"
-                                            href="@isset($ingot_forms['ib-agreement']) {{ asset('storage/account-forms/' . $ingot_forms['ib-agreement']) }} @endisset">
-                                            {{ __('content.introducing_broker_agreement_svgfsa') }}
+                                        <a class="dashed-border" target="_blank" href="{{ $ingot_forms['ib-agreement']['path'] ?? '' }}">
+                                            {{ $ingot_forms['ib-agreement']['name'] ?? __('content.ib_agreement') }}
                                         </a>
                                     </label>
                                     <span class="help-block" for="introducing_broker_agreement"></span>
                                 </div>
 
                                 <div class="custom-control custom-checkbox custom-control">
-                                    <input type="checkbox" value="1" class="custom-control-input"
-                                        id="ibClientAgreement" name="ib_client_agreement">
+                                    <input type="checkbox" value="1" class="custom-control-input" id="ibClientAgreement" name="ib_client_agreement">
                                     <label class="custom-control-label text-dark display-6" for="ibClientAgreement">
                                         <p class="display-6">
                                             {{ __('content.agreement_entity_note', [
@@ -197,20 +207,22 @@
                                             ]) }}
                                             {{ __('content.and_comma') }}
                                             {{ __('content.agreements_key_2') }}
+
                                             <a class="dashed-border" target="_blank"
-                                                href="@isset($ingot_forms['privacy-policy']) {{ asset('storage/account-forms/' . $ingot_forms['privacy-policy']) }} @endisset">
-                                                {{ __('content.privacy_policy') }}
+                                               href="{{ $ingot_forms['privacy-policy']['path'] ?? '' }}">
+                                                {{ $ingot_forms['privacy-policy']['name'] ?? __('content.privacy_policy') }}
                                             </a>
                                             {{ __('content.and_the') }}
                                             <a class="dashed-border" target="_blank"
-                                                href="@isset($ingot_forms['terms-and-conditions']) {{ asset('storage/account-forms/' . $ingot_forms['terms-and-conditions']) }} @endisset">
-                                                {{ __('content.terms_and_conditions') }})
+                                               href="{{ $ingot_forms['terms-and-conditions']['path'] ?? '' }}">
+                                                {{ $ingot_forms['terms-and-conditions']['name'] ?? __('content.terms_and_conditions') }})
                                             </a>
 
                                             @if(isset($ingot_forms['client-referral-agreement-ae']) && auth()?->user()?->application?->isEligibleForIngotAe())
                                                 ,<span>{{ __('content.and_comma') }}</span>
                                                 <a target="_blank"
-                                                    href="{{ asset('storage/account-forms/' . $ingot_forms['client-referral-agreement-ae']) }}">{{ __('content.client_referral_agreement_with_ae') }}
+                                                   href="{{ $ingot_forms['client-referral-agreement-ae']['path'] ?? '' }}">
+                                                    {{ $ingot_forms['client-referral-agreement-ae']['name'] ?? __('content.client_referral_agreement_with_ae') }}
                                                 </a>
                                             @endif
 
@@ -231,7 +243,7 @@
         @endcan
 
         @can('confirm-cpa-regulation')
-            <div class="modal fade" id="cpa-modal" data-backdrop="static" data-keyboard="false">
+            <div class="modal fade" id="cpa-modal" tabindex="-1" role="dialog" aria-hidden="true" @if (!$is_impersonating) data-backdrop="static" data-keyboard="false" @endif>
                 <div class="modal-dialog modal-lg" role="document">
                     <form class="ajax_form" method="POST" action="{{ route('partner-confirm-term') }}"
                         id="cpa-term-confirm">
@@ -244,8 +256,8 @@
                                         name="cpa_agreement">
                                     <label class="custom-control-label display-6" for="cpaAgreement">
                                         <a class="dashed-border" target="_blank"
-                                            href="@isset($ingot_forms['cost-per-acquisition-agreement']) {{ asset('storage/account-forms/' . $ingot_forms['cost-per-acquisition-agreement']) }} @endisset">
-                                            {{ __('content.cost_per_acquisition_agreement') }}
+                                           href="{{ $ingot_forms['cost-per-acquisition-agreement']['path'] ?? '' }}">
+                                            {{ $ingot_forms['cost-per-acquisition-agreement']['name'] ?? __('content.cost_per_acquisition_agreement') }}
                                         </a>
                                     </label>
                                     <span class="help-block" for="cpa_agreement"></span>
@@ -266,19 +278,20 @@
                                             ]) }}
                                             {{ __('content.agreements_key_3') }}
                                             <a class="dashed-border" target="_blank"
-                                                href="@isset($ingot_forms['privacy-policy']) {{ asset('storage/account-forms/' . $ingot_forms['privacy-policy']) }} @endisset">
-                                                {{ __('content.privacy_policy') }}
+                                               href="{{ $ingot_forms['privacy-policy']['path'] ?? '' }}">
+                                                {{ $ingot_forms['privacy-policy']['name'] ?? __('content.privacy_policy') }}
                                             </a>
                                             {{ __('content.and_the') }}
                                             <a class="dashed-border" target="_blank"
-                                                href="@isset($ingot_forms['terms-and-conditions']) {{ asset('storage/account-forms/' . $ingot_forms['terms-and-conditions']) }} @endisset">
-                                                {{ __('content.terms_and_conditions') }}
+                                               href="{{ $ingot_forms['terms-and-conditions']['path'] ?? '' }}">
+                                                {{ $ingot_forms['terms-and-conditions']['name'] ?? __('content.terms_and_conditions') }}
                                             </a>
 
                                             @if(isset($ingot_forms['client-referral-agreement-ae']) && auth()?->user()?->application?->isEligibleForIngotAe())
                                                 ,<span>{{ __('content.and_comma') }}</span>
                                                 <a target="_blank"
-                                                    href="{{ asset('storage/account-forms/' . $ingot_forms['client-referral-agreement-ae']) }}">{{ __('content.client_referral_agreement_with_ae') }}
+                                                   href="{{ $ingot_forms['client-referral-agreement-ae']['path'] ?? '' }}">
+                                                    {{ $ingot_forms['client-referral-agreement-ae']['name'] ?? __('content.client_referral_agreement_with_ae') }}
                                                 </a>
                                             @endif
 
@@ -299,7 +312,7 @@
         @endcan
 
         @can('confirm-referral-regulation')
-            <div class="modal fade" id="referral-modal" data-backdrop="static" data-keyboard="false">
+            <div class="modal fade" id="referral-modal" tabindex="-1" role="dialog" aria-hidden="true" @if (!$is_impersonating) data-backdrop="static" data-keyboard="false" @endif>
                 <div class="modal-dialog modal-lg" role="document">
                     <form class="ajax_form" method="POST" action="{{ route('partner-confirm-term') }}"
                         id="referral-term-confirm">
@@ -312,8 +325,8 @@
                                         id="referralAgreement" name="referral_agreement">
                                     <label class="custom-control-label display-6" for="referralAgreement">
                                         <a class="dashed-border" target="_blank"
-                                            href="@isset($ingot_forms['referral-agreement']) {{ asset('storage/account-forms/' . $ingot_forms['referral-agreement']) }} @endisset">
-                                            {{ __('content.referral_agreement_svgfsa') }}
+                                           href="{{ $ingot_forms['referral-agreement']['path'] ?? '' }}">
+                                            {{ $ingot_forms['referral-agreement']['name'] ?? __('content.referral_agreement_svgfsa') }}
                                         </a>
                                     </label>
                                     <span class="help-block" for="referral_agreement"></span>
@@ -335,20 +348,21 @@
                                             {{ __('content.agreements_key_4') }}
                                             {{ __('content.and_comma') }}
                                             <a class="dashed-border" target="_blank"
-                                                href="@isset($ingot_forms['privacy-policy']) {{ asset('storage/account-forms/' . $ingot_forms['privacy-policy']) }} @endisset">
-                                                {{ __('content.privacy_policy') }}
+                                               href="{{ $ingot_forms['privacy-policy']['path'] ?? '' }}">
+                                                {{ $ingot_forms['privacy-policy']['name'] ?? __('content.privacy_policy') }}
                                             </a>
                                             {{ __('content.and_the') }}
 
                                             <a class="dashed-border" target="_blank"
-                                                href="@isset($ingot_forms['terms-and-conditions']) {{ asset('storage/account-forms/' . $ingot_forms['terms-and-conditions']) }} @endisset">
-                                                {{ __('content.terms_and_conditions') }}
+                                               href="{{ $ingot_forms['terms-and-conditions']['path'] ?? '' }}">
+                                                {{ $ingot_forms['terms-and-conditions']['name'] ?? __('content.terms_and_conditions') }}
                                             </a>
 
                                             @if(isset($ingot_forms['client-referral-agreement-ae']) && auth()?->user()?->application?->isEligibleForIngotAe())
                                                 ,<span>{{ __('content.and_comma') }}</span>
                                                 <a target="_blank"
-                                                    href="{{ asset('storage/account-forms/' . $ingot_forms['client-referral-agreement-ae']) }}">{{ __('content.client_referral_agreement_with_ae') }}
+                                                   href="{{ $ingot_forms['client-referral-agreement-ae']['path'] ?? '' }}">
+                                                    {{ $ingot_forms['client-referral-agreement-ae']['name'] ?? __('content.client_referral_agreement_with_ae') }}
                                                 </a>
                                             @endif
 
@@ -369,7 +383,7 @@
         @endcan
 
         @can('confirm-new-license')
-            <div class="modal fade" id="confirm-new-license-modal" data-backdrop="static" data-keyboard="false" tabindex="-1">
+            <div class="modal fade" id="confirm-new-license-modal" tabindex="-1" role="dialog" aria-hidden="true" @if (!$is_impersonating) data-backdrop="static" data-keyboard="false" @endif>
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-body">
@@ -413,7 +427,7 @@
         @endcan
 
         @can('accept-new-account-form-versions')
-            <div class="modal fade" id="legal-versions-modal" tabindex="-1" data-backdrop="static" data-keyboard="false">
+            <div class="modal fade" id="legal-versions-modal" tabindex="-1" role="dialog" aria-hidden="true" @if (!$is_impersonating) data-backdrop="static" data-keyboard="false" @endif>
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-body">
@@ -473,53 +487,14 @@
                 </div>
             </div>
         @endcan
-
-        @can('display-expo-dubai-modal')
-            <div class="modal fade" id="expo-dubai-modal" data-backdrop="static" data-keyboard="false" tabindex="-1">
-                <div class="modal-dialog modal-lg">
-                    <div class="modal-content">
-                        <div class="modal-header border-none">
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="btn-book-now-expo">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                        <div class="modal-body mb-2">
-                            <div class="modal-body">              
-                                <div class="form-group row mb-0">
-                                    <div class="col-md-12 col-sm-12 col-xs-12 mb-1 text-center">
-                                        <h1 class="mb-2 golden-color text-uppercase"><b>
-                                                {{ __('content.expo_dubai_title') }} </b></h1>
-                                        <p class="mb-3 h4">
-                                            {{ __('content.expo_dubai_description') }}
-                                        </p>
-
-                                        @php
-                                            $locale = locale();
-                                            $url = "https://www.ingot.io/SC/{$locale}-SC/lp/g20";
-                                        @endphp
-
-                                        <a class="btn btn-xl btn-golden" target="_blank"
-                                           id="btn-book-now-expo" href="{{$url}}">{{ __('content.expo_book_now') }}
-                                        </a>
-                                    </div>
-                                    <div class="col-md-12 col-sm-12 col-xs-12 mb-1 text-center"> 
-                                        <p class="small">{!! __('content.expo_dubai_skip') !!} </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        @endcan
     @endif
 @endhideOnMobileMode
 
-<div class="modal fade" id="static-map-model" tabindex="-1" role="dialog" aria-hidden="true" aria-labelledby="map_modal_label">
+<div class="modal fade" id="static-map-model" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content map-w-100">
             <div class="modal-header">
-                <h5 class="modal-title" id="map_modal_label">{{ __('content.confirm') }}</h5>
+                <h5 class="modal-title">{{ __('content.confirm') }}</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -528,18 +503,17 @@
                 <div id="static-map" style="width: 100%; height: 500px"></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger" data-dismiss="modal"
-                    aria-label="Close">{{ __('close') }}</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal"  aria-label="Close">{{ __('content.close') }}</button>
             </div>
         </div>
     </div>
 </div>
 
-<div class="modal fade" id="confirmation-currencies-modal" tabindex="-1" role="dialog" aria-labelledby="currency_modal_label" aria-hidden="true">
+<div class="modal fade" id="confirmation-currencies-modal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="currency_modal_label">{{ __('content.change_wallet_currency') }}</h5>
+                <h5 class="modal-title">{{ __('content.change_wallet_currency') }}</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -573,34 +547,6 @@
                     <iframe class="embed-responsive-item" src="" allowfullscreen></iframe>
                 </div>
             </div>
-        </div>
-    </div>
-</div>
-
-<div class="modal fade" id="split-pdf-viewer-modal" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-md modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header d-md-none d-flex">
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-md-12">
-                        <iframe class="embed-responsive-item w-100 h-300" src="" allowfullscreen></iframe>
-                    </div>
-                </div>
-                <div class="mt-2" id="order-data">
-                    <div class="col-md-12">
-                    </div>
-                </div>
-            </div>
-            @if (!$can_access_user_account)
-                <div class="modal-footer">
-                    <a href="" class="btn btn-dark download" download>{{ __('content.download') }}</a>
-                </div>
-            @endif
         </div>
     </div>
 </div>
@@ -662,40 +608,11 @@
     </div>
 </div>
 
-<div class="modal fade" id="split-img-viewer-modal" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-md modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header d-md-none d-flex">
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-md-12">
-                        <img src="" class="img-fluid w-100" />
-                    </div>
-                </div>
-                <div class="mt-2" id="img-order-data">
-                    <div class="col-md-12"></div>
-                </div>
-            </div>
-
-            @if (!$can_access_user_account)
-                <div class="modal-footer">
-                    <a href="" class="btn btn-dark download" download>{{ __('content.download') }}</a>
-                </div>
-            @endif
-        </div>
-    </div>
-</div>
-
-<div class="modal fade" id="cg-password-modal" tabindex="-1" role="dialog" aria-labelledby="cPasswordModalLabel" aria-hidden="true">
+<div class="modal fade" id="cg-password-modal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="cPasswordModalLabel">{{ __('content.change_metatrader_password') }}</h5>
+                <h5 class="modal-title">{{ __('content.change_metatrader_password') }}</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -774,12 +691,52 @@
     </div>
 </div>
 
-@if (isset($contact_app_ids) && auth()->user()?->can('save-contact-reminder-manage_application'))
-    <div class="modal fade" id="contact-reminder-modal" tabindex="-1" role="dialog" aria-labelledby="contactReminderModalLabel" aria-hidden="true">
+<div class="modal fade" id="confirmation-transfer-funds-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{ __('content.confirm') }}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0 model-message"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal" aria-label="Close">{{ __('content.reject') }}</button>
+                <button type="button" class="btn btn-success" id="confirm-transfer-btn">{{ __('content.confirm') }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmation-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{ __('content.confirm') }}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">{{ __('content.ingot_popup_modal_message') }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal"  aria-label="Close">{{ __('content.no') }}</button>
+                <button type="button" class="btn btn-success" id="modal-btn-yes">{{ __('content.yes') }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (isset($contact_app_ids) && $can_save_contact_reminder)
+    <div class="modal fade" id="contact-reminder-modal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="contactReminderModalLabel">{{ __('content.contact_reminder') }}</h5>
+                    <h5 class="modal-title">{{ __('content.contact_reminder') }}</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -844,11 +801,11 @@
 @endif
 
 @if (isset($app_watch_lists) && $can_create_watch_list)
-    <div class="modal fade" id="app-watchlist-modal" tabindex="-1" role="dialog" aria-labelledby="appWatchListsModalLabel" aria-hidden="true">
+    <div class="modal fade" id="app-watchlist-modal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="appWatchListsModalLabel">{{ __('content.add_to_favorite') }}</h5>
+                    <h5 class="modal-title">{{ __('content.add_to_favorite') }}</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -896,11 +853,11 @@
 @endif
 
 @if (isset($mt_account_watch_lists) && $can_create_watch_list)
-    <div class="modal fade" id="mt-watchlist-modal" tabindex="-1" role="dialog" aria-labelledby="mtAccountWatchListsModalLabel" aria-hidden="true">
+    <div class="modal fade" id="mt-watchlist-modal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="mtAccountWatchListsModalLabel">{{ __('content.add_to_favorite') }}</h5>
+                    <h5 class="modal-title">{{ __('content.add_to_favorite') }}</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -943,12 +900,12 @@
     </div>
 @endif
 
-@if (isset($disable_tags) && auth()->user()?->can('enable-disable-manage_application'))
-    <div class="modal fade" id="disable-app-modal" tabindex="-1" role="dialog"  aria-labelledby="disableAppModalLabel" aria-hidden="true">
+@if (isset($disable_tags) && $can_enable_disabled_application)
+    <div class="modal fade" id="disable-app-modal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="disableAppModalLabel">{{ __('content.disable_application') }}</h5>
+                    <h5 class="modal-title">{{ __('content.disable_application') }}</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -1007,12 +964,12 @@
     </div>
 @endif
 
-@if (isset($archive_reasons) && auth()->user()?->can('archive-manage_application'))
-    <div class="modal fade" id="archive-app-modal" tabindex="-1" role="dialog" aria-labelledby="archiveAppModalLabel" aria-hidden="true">
+@if (isset($archive_reasons) && $can_archive_manage_application)
+    <div class="modal fade" id="archive-app-modal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="archiveAppModalLabel">{{ __('content.archive_application') }}</h5>
+                    <h5 class="modal-title">{{ __('content.archive_application') }}</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -1101,11 +1058,11 @@
 @endif
 
 @if (isset($available_promotions))
-    <div class="modal fade" id="enablePromotionModal" tabindex="-1" role="dialog" aria-labelledby="confirmModalLabel" aria-hidden="true">
+    <div class="modal fade" id="enable-promotion-modal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-md modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="confirmModalLabel">{{ __('content.enable_promotions') }}</h5>
+                    <h5 class="modal-title">{{ __('content.enable_promotions') }}</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -1138,53 +1095,12 @@
     </div>
 @endif
 
-
-<div class="modal fade" id="confirmation-transfer-funds-modal" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="transferConfirmModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="transferConfirmModalLabel">{{ __('content.confirm') }}</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <p class="mb-0 model-message"></p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger" data-dismiss="modal" aria-label="Close">{{ __('content.reject') }}</button>
-                <button type="button" class="btn btn-success" id="confirm-transfer-btn">{{ __('content.confirm') }}</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="modal fade" id="confirmation-modal" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="confirmModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="confirmModalLabel">{{ __('content.confirm') }}</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <p class="mb-0">{{ __('content.ingot_popup_modal_message') }}</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger" data-dismiss="modal"  aria-label="Close">{{ __('content.no') }}</button>
-                <button type="button" class="btn btn-success" id="modal-btn-yes">{{ __('content.yes') }}</button>
-            </div>
-        </div>
-    </div>
-</div>
-
 @can('create-missing-transaction')
-    <div class="modal fade" id="wallet-dailies-modal" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="walletDailies" aria-hidden="true">
+    <div class="modal fade" id="wallet-dailies-modal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="walletDailies">{{ __('content.add_missing_transaction') }}</h5>
+                    <h5 class="modal-title">{{ __('content.add_missing_transaction') }}</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>

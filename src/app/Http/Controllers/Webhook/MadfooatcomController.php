@@ -75,7 +75,7 @@ class MadfooatcomController extends Controller
         $birthYear = substr($data['billingNumber'], 0, 4);
         $loginNumber = substr($data['billingNumber'], 4);
 
-        $mtAccount = MtAccount::query()->activeAccount()
+        $mtAccount = MtAccount::query()->activeAccount()->realAccounts()
             ->whereHas('application.mainUser', function ($query) use ($birthYear) {
                 $query->whereYear('birthdate', $birthYear);
             })

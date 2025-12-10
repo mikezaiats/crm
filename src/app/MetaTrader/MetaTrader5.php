@@ -950,8 +950,8 @@ class MetaTrader5
             return json_encode([
                 'status' => 'success',
                 'data' => [
-                    'net_amount' => $exchangeDetails['transfer_amount'] * $exchangeRate,
-                    'exchange_rate' => $exchangeRate,
+                    'net_amount' => round($exchangeDetails['transfer_amount'] * $exchangeRate, 2),
+                    'exchange_rate' => round($exchangeRate, 2),
                 ],
             ]);
         }

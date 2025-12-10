@@ -3,6 +3,7 @@
     @php
         $payment_slug = $app_payment_gateways->PaymentGateway->slug;
         $coin = $app_payment_gateways->extra_data['coin'] ?? null;
+        $coinName = App\Payments\DeusXPayCrypto::$availableCryptocurrencies[$coin] ?? $coin;
 
         $is_cellulant = false;
         if ($payment_slug == 'cellulant') {
@@ -40,7 +41,7 @@
                 </div>
 
                 @if ($coin)
-                    <div class="form-group row @error('coin') has-error @enderror nace-coin" style="display: none">
+                    <div class="form-group row @error('coin') has-error @enderror nace-coin">
                         <label class="col-md-3 label-control" for="nace_coin">{{ __('content.coin') }}</label>
                         <div class="col-md-6">
                             <select id="coin" name="coin"
@@ -49,15 +50,14 @@
                                     disabled="disabled"
                                     data-live-search-placeholder="{{ __('content.coin') }}"
                                     title="{{ __('content.coin') }}">
-                                <option selected
-                                        data-content="<img src='{{ $cryptocurrencies[$coin]['icon'] }}' alt='{{ $cryptocurrencies[$coin]['name'] }}' style='width: 20px; height: 20px; margin-right: 5px;' /> <b>{{ $cryptocurrencies[$coin]['name'] }}</b>"
-                                        value="{{ $coin }}">
+                                <option selected value="{{ $coin }}">
+                                    {{ $coinName }}
                                 </option>
                             </select>
                             @if ($errors->has('coin'))
                                 <span class="help-block">
-                                <strong>{{ $errors->first('coin') }}</strong>
-                        </span>
+                                    <strong>{{ $errors->first('coin') }}</strong>
+                                </span>
                             @endif
                         </div>
                     </div>

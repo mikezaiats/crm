@@ -1,5 +1,4 @@
-<div wire:ignore.self class="modal fade overflow-auto" id="add_individual_form" tabindex="-1" role="dialog"
-    aria-hidden="true">
+<div wire:ignore.self class="modal fade overflow-auto" id="add_individual_form" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content map-w-100">
             <div class="modal-header">
@@ -7,9 +6,9 @@
                     <h5 class="mb-0">{{ __('content.add') }} {{ __('content.authorized_individuals') }}
                     </h5>
                 </div>
-                <x-button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
-                </x-button>
+                </button>
             </div>
             <div class="modal-body mt-2">
                 <form wire:submit.prevent="" class="form-horizontal" enctype="multipart/form-data">
@@ -18,7 +17,7 @@
                             <label for="name" class="col-md-3 label-control">{{ __('content.name') }}</label>
                             <div class="col-md-9">
                                 <input wire:ignore type="text" name="name" class="form-control"
-                                    placeholder="{{ __('content.name') }}" wire:model.lazy="new_individual_name" />
+                                    placeholder="{{ __('content.name') }}" wire:model.blur="new_individual_name" />
                                 @if ($errors->has('new_individual_name'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_individual_name') }}</strong>
@@ -32,7 +31,7 @@
                             <div class="col-md-9">
                                 <input wire:ignore type="text" name="occupation" class="form-control"
                                     placeholder="{{ __('content.occupation') }}"
-                                    wire:model.lazy="new_individual_occupation" />
+                                    wire:model.blur="new_individual_occupation" />
                                 @if ($errors->has('new_individual_occupation'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_individual_occupation') }}</strong>
@@ -41,14 +40,12 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('new_individual_post_code') || $errors->has('new_individual_phone') ? ' has-error' : '' }}">
-                            <label for="phone"
-                                class="col-md-3 label-control">{{ __('content.phone_number') }}</label>
+                        <div class="form-group row {{ $errors->has('new_individual_post_code') || $errors->has('new_individual_phone') ? ' has-error' : '' }}">
+                            <label for="phone" class="col-md-3 label-control">{{ __('content.phone_number') }}</label>
                             <div class="col-3 {{ $errors->has('new_individual_post_code') ? ' has-error' : '' }}">
                                 <input type="text" class="form-control" name="post_code"
                                     placeholder="{{ __('content.post_code') }}"
-                                    wire:model.lazy="new_individual_post_code">
+                                    wire:model.blur="new_individual_post_code">
                                 @if ($errors->has('new_individual_post_code'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_individual_post_code') }}</strong>
@@ -56,25 +53,24 @@
                                 @endif
                             </div>
 
-                            <div
-                                class="col-9 col-md-6 {{ $errors->has('new_individual_post_code') || $errors->has('new_individual_phone') ? ' has-error' : '' }}">
+                            <div class="col-9 col-md-6 {{ $errors->has('new_individual_post_code') || $errors->has('new_individual_phone') ? ' has-error' : '' }}">
                                 <input type="text" class="form-control" name="phone"
                                     placeholder="{{ __('content.phone_number') }}"
-                                    wire:model.lazy="new_individual_phone">
+                                    wire:model.blur="new_individual_phone">
                                 @if ($errors->has('new_individual_phone'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_individual_phone') }}</strong>
                                     </span>
                                 @endif
                             </div>
-
                         </div>
+
                         <div class="form-group row {{ $errors->has('new_individual_email') ? ' has-error' : '' }}">
                             <label for="email" class="col-md-3 label-control">{{ __('content.email') }}</label>
                             <div class="col-md-9">
                                 <input type="text" name="email" class="form-control"
                                     placeholder="{{ __('content.email_address') }}"
-                                    wire:model.lazy="new_individual_email" />
+                                    wire:model.blur="new_individual_email" />
                                 @if ($errors->has('new_individual_email'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_individual_email') }}</strong>
@@ -83,14 +79,13 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('new_individual_nationality_id') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('new_individual_nationality_id') ? ' has-error' : '' }}">
                             <label for="new_individual_citizenship_id"
                                 class="col-md-3 label-control">{{ __('content.citizenship') }}</label>
                             <div class="col-md-9">
                                 <select class="form-control selectpicker"
                                     wire:change="changeNationalityId('individual')"
-                                    wire:model.lazy="new_individual_nationality_id" name="new_individual_nationality_id"
+                                    wire:model.blur="new_individual_nationality_id" name="new_individual_nationality_id"
                                     data-live-search="true"
                                     data-live-search-placeholder="{{ __('content.citizenship') }}"
                                     title="{{ __('content.citizenship') }}">
@@ -107,8 +102,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('new_individual_identification') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('new_individual_identification') ? ' has-error' : '' }}">
                             <label for="new_individual_identification" class="col-md-3 label-control">
                                 @if ($jo_individual_docs)
                                     {{ __('content.national_number') }}
@@ -118,7 +112,7 @@
                             </label>
                             <div class="col-md-9">
                                 <input type="text" name="new_individual_identification" class="form-control"
-                                    wire:model.lazy="new_individual_identification"
+                                    wire:model.blur="new_individual_identification"
                                     placeholder="@if ($jo_individual_docs) {{ __('content.national_number') }} @else {{ __('content.passport_number') }} @endif" />
                                 @if ($errors->has('new_individual_identification'))
                                     <span class="help-block">
@@ -128,13 +122,12 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('new_individual_issue_date') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('new_individual_issue_date') ? ' has-error' : '' }}">
                             <label for="new_individual_issue_date"
                                 class="col-md-3 label-control">{{ __('content.issue_date') }}</label>
                             <div class="col-md-9">
                                 <input type="date" name="issue_date" class="form-control"
-                                    wire:model.lazy="new_individual_issue_date"
+                                    wire:model.blur="new_individual_issue_date"
                                     placeholder="{{ __('content.issue_date') }}" />
                                 @if ($errors->has('new_individual_issue_date'))
                                     <span class="help-block">
@@ -144,13 +137,12 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('new_individual_expiry_date') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('new_individual_expiry_date') ? ' has-error' : '' }}">
                             <label for="new_individual_expiry_date"
                                 class="col-md-3 label-control">{{ __('content.expiry_date') }}</label>
                             <div class="col-md-9">
                                 <input type="date" name="expiry_date" class="form-control"
-                                    wire:model.lazy="new_individual_expiry_date"
+                                    wire:model.blur="new_individual_expiry_date"
                                     placeholder="{{ __('content.issue_date') }}" />
                                 @if ($errors->has('new_individual_expiry_date'))
                                     <span class="help-block">
@@ -169,8 +161,7 @@
                             </div>
 
                             @if ($jo_individual_docs)
-                                <div
-                                    class="form-group row {{ $errors->has('new_individual_documents.id_card_1') ? ' has-error' : '' }}">
+                                <div class="form-group row {{ $errors->has('new_individual_documents.id_card_1') ? ' has-error' : '' }}">
                                     <label for="new_individual_documents[id_card_1]"
                                         class="col-md-3 label-control">{{ __('content.id_card_1') }}</label>
                                     <div class="input-group col-9">
@@ -178,7 +169,7 @@
                                             x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                             x-on:livewire-upload-error="state=3">
                                             <input type="file" id="front_id" name="front_id"
-                                                wire:model.lazy="new_individual_documents.id_card_1"
+                                                wire:model.blur="new_individual_documents.id_card_1"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_individual_documents[id_card_1]">
@@ -236,8 +227,8 @@
                                         @endif
                                     </div>
                                 </div>
-                                <div
-                                    class="form-group row {{ $errors->has('new_individual_documents.id_card_2') ? ' has-error' : '' }}">
+
+                                <div class="form-group row {{ $errors->has('new_individual_documents.id_card_2') ? ' has-error' : '' }}">
                                     <label for="new_individual_documents[id_card_2]"
                                         class="col-md-3 label-control">{{ __('content.id_card_2') }}</label>
                                     <div class="input-group col-9">
@@ -245,7 +236,7 @@
                                             x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                             x-on:livewire-upload-error="state=3">
                                             <input type="file" id="back_id" name="back_id"
-                                                wire:model.lazy="new_individual_documents.id_card_2"
+                                                wire:model.blur="new_individual_documents.id_card_2"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_individual_documents[id_card_2]">
@@ -304,8 +295,7 @@
                                     </div>
                                 </div>
                             @elseif(!$jo_individual_docs)
-                                <div
-                                    class="form-group row {{ $errors->has('new_individual_documents.passport') ? ' has-error' : '' }}">
+                                <div class="form-group row {{ $errors->has('new_individual_documents.passport') ? ' has-error' : '' }}">
                                     <label for="new_individual_documents[passport]"
                                         class="col-md-3 label-control">{{ __('content.passport') }}</label>
                                     <div class="input-group col-9">
@@ -313,7 +303,7 @@
                                             x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                             x-on:livewire-upload-error="state=3">
                                             <input type="file" id="passport" name="passport"
-                                                wire:model.lazy="new_individual_documents.passport"
+                                                wire:model.blur="new_individual_documents.passport"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_individual_documents[passport]">
                                                 <div style="display: none" x-show="state==2">
@@ -372,8 +362,7 @@
                                 </div>
                             @endif
 
-                            <div
-                                class="form-group row {{ $errors->has('new_individual_documents.utility_bill') ? ' has-error' : '' }}">
+                            <div class="form-group row {{ $errors->has('new_individual_documents.utility_bill') ? ' has-error' : '' }}">
                                 <label for="new_individual_documents[utility_bill]"
                                     class="col-md-3 label-control">{{ __('content.proof_of_residence') }}</label>
                                 <div class="input-group col-9">
@@ -382,7 +371,7 @@
                                             x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                             x-on:livewire-upload-error="state=3">
                                             <input type="file" id="utility_bill" name="utility_bill"
-                                                wire:model.lazy="new_individual_documents.utility_bill"
+                                                wire:model.blur="new_individual_documents.utility_bill"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_individual_documents[utility_bill]">
@@ -442,8 +431,7 @@
                                 </div>
                             </div>
 
-                            <div
-                                class="form-group row {{ $errors->has('new_individual_documents.individual_authorization') ? ' has-error' : '' }}">
+                            <div class="form-group row {{ $errors->has('new_individual_documents.individual_authorization') ? ' has-error' : '' }}">
                                 <label for="new_individual_documents[individual_authorization]"
                                     class="col-md-3 label-control">{{ __('content.individual_authorization') }}</label>
                                 <div class="input-group col-9">
@@ -453,7 +441,7 @@
                                             x-on:livewire-upload-error="state=3">
                                             <input type="file" id="individual_authorization"
                                                 name="individual_authorization"
-                                                wire:model.lazy="new_individual_documents.individual_authorization"
+                                                wire:model.blur="new_individual_documents.individual_authorization"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_individual_documents[individual_authorization]">
@@ -474,14 +462,17 @@
                                             </label>
                                         </div>
                                     </div>
-                                    <div class
+
+                                   
                                         @if (
                                             $new_individual_documents_container &&
-                                                array_key_exists('individual_authorization', $new_individual_documents_container)) @php
-                                            $path = $new_individual_documents_container['individual_authorization'];
-                                            $path_extention = substr($path, -3);
-                                            $path_src = asset('/storage/individual-documents/' . $path);
-                                        @endphp
+                                            array_key_exists('individual_authorization', $new_individual_documents_container)
+                                        ) 
+                                            @php
+                                                $path = $new_individual_documents_container['individual_authorization'];
+                                                $path_extention = substr($path, -3);
+                                                $path_src = asset('/storage/individual-documents/' . $path);
+                                            @endphp
                                         <div class="input-group-append">
                                             @if (strtolower($path_extention) == 'pdf')
                                                 <x-button type="button" class='pdf-viewer-modal'
@@ -494,8 +485,9 @@
                                                     href='#img-viewer-modal' data-toggle='modal'
                                                     data-asset-url="{{ $path_src }}">
                                                     <i class="las la-cloud-download-alt"></i>
-                                                </x-button> @endif
-                                        @can('delete-user_document')
+                                                </x-button> 
+                                            @endif
+                                            @can('delete-user_document')
                                                 <x-button type="button"
                                                     class='confirmation_dialog d-flex align-items-center' disabled
                                                     color="danger" data-toggle='modal'
@@ -505,37 +497,35 @@
                                                 </x-button>
                                             @endcan
                                         </div>
+                                        @endif
+                                    @if ($errors->has('new_individual_documents.individual_authorization'))
+                                        <span class="help-block">
+                                            <strong>{{ $errors->first('new_individual_documents.individual_authorization') }}</strong>
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
                         @endif
-                        @if ($errors->has('new_individual_documents.individual_authorization'))
-                            <span class="help-block">
-                                <strong>{{ $errors->first('new_individual_documents.individual_authorization') }}</strong>
-                            </span>
-                        @endif
+
                     </div>
-            </div>
 
-            @endif
-
-        </div>
-
-        <div class="form-actions">
-            <div class="row">
-                <div class="offset-md-3 col-md-3">
-                    @if ($is_edit_individual)
-                        <x-button wire:click="updateUser('individual')"
-                            class="btn-loading">{{ __('content.update') }}</x-button>
-                    @else
-                        <x-button wire:click="addNewUser('individual')"
-                            class="btn-loading">{{ __('content.create') }}</x-button>
-                    @endif
-                </div>
+                    <div class="form-actions">
+                        <div class="row">
+                            <div class="offset-md-3 col-md-3">
+                                @if ($is_edit_individual)
+                                    <x-button wire:click="updateUser('individual')"
+                                        class="btn-loading">{{ __('content.update') }}</x-button>
+                                @else
+                                    <x-button wire:click="addNewUser('individual')"
+                                        class="btn-loading">{{ __('content.create') }}</x-button>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
-
-        </form>
     </div>
-</div>
-</div>
 </div>
 
 <div class="modal fade" id="delete-individual-modal" tabindex="-1" role="dialog"
@@ -544,9 +534,9 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="confirmModalLabel">{{ __('content.confirm') }}</h5>
-                <x-button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
-                </x-button>
+                </button>
             </div>
             <div class="modal-body">
                 <p class="mb-0">{{ __('content.ingot_popup_modal_message') }}</p>
@@ -567,7 +557,7 @@
         <div class="form-group row">
             @if ($multiSteps && !is_mobile_user())
                 <div class="col-md-3 text-end label-control">
-                    <img class="img-fluid white-filter w-20"
+                    <img class="img-fluid white-filter icon3"
                         src="{{ asset_local('templates/crm/default/imgs/authorized.png') }}"
                         alt="{{ __('content.authorized_individuals') }}">
                 </div>

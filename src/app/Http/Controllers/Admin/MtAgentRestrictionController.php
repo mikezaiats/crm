@@ -8,11 +8,10 @@ use App\Models\MtGroup;
 use App\Models\ErrorLog;
 use App\Models\Application;
 use Illuminate\Http\Request;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Models\MtAgentRestriction;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Exports\MtAgentRestrictionExport;
 
 class MtAgentRestrictionController extends Controller
 {
@@ -209,11 +208,14 @@ class MtAgentRestrictionController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                MtAgentRestrictionExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'mt_agent_restrictions',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Partner Restrictions',
             );
 

@@ -6,9 +6,8 @@ use Exception;
 use App\Models\ErrorLog;
 use Illuminate\Http\Request;
 use App\Models\UniversityLead;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Http\Controllers\Controller;
-use App\Exports\UniversityLeadExport;
 
 class UniversityLeadController extends Controller
 {
@@ -94,11 +93,14 @@ class UniversityLeadController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                UniversityLeadExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'university_leads',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'University Leads',
             );
 

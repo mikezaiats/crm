@@ -2,14 +2,11 @@
     $items = [
         [
             'name' => 'Personal Information',
-        ],
-        [
+        ], [
             'name' => 'Personal Information',
-        ],
-        [
+        ], [
             'name' => 'Personal Information',
-        ],
-        [
+        ], [
             'name' => 'Personal Information',
         ],
     ];

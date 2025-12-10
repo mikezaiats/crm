@@ -19,7 +19,7 @@ enum MetaTrader5Enum: string
         '9' => 'monthly commission',
         '10' => 'agent daily',
         '11' => 'agent monthly',
-        '12' => 'interestrate',
+        '12' => 'interest rate',
         '13' => 'buy canceled',
         '14' => 'sell canceled',
         '15' => 'dividend',

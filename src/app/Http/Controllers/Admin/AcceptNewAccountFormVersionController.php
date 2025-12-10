@@ -41,7 +41,7 @@ class AcceptNewAccountFormVersionController extends Controller
                 'accepted_at' => now(),
             ]);
 
-        SendTheNewLegalDocumentWhenAcceptChangesJob::dispatch($user, $accountFormVersion)->onQueue(config('queue.connections.database.queue_notify'));
+        SendTheNewLegalDocumentWhenAcceptChangesJob::dispatch($user, $accountFormVersion);
 
         return response(['success' => true]);
     }

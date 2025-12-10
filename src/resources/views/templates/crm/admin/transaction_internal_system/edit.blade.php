@@ -113,7 +113,7 @@
                                 </div>
 
                                 <div class="form-group row {{ $errors->has('extra_transaction_id') ? ' has-error' : '' }}">
-                                    <label class="col-md-3 label-control" for="extra_transaction_id">{{__('content.transaction_id')}}</label>
+                                    <label class="col-md-3 label-control" for="extra_transaction_id">{{__('content.extra_transaction_id')}}</label>
                                     <div class="col-md-9">
                                         <input readonly type="text" id="rec_mt_account_id" name="rec_mt_account_id" value="{{ $transaction->extra_transaction_id ?? '-' }}" class="form-control">
                                     </div>

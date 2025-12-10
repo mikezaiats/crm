@@ -6,8 +6,7 @@ use Exception;
 use App\Models\ErrorLog;
 use App\Models\Permission;
 use Illuminate\Http\Request;
-use App\Exports\PermissionExport;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Http\Controllers\Controller;
 
 class PermissionController extends Controller
@@ -47,11 +46,14 @@ class PermissionController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                PermissionExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'permissions',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Permissions Report'
             );
 

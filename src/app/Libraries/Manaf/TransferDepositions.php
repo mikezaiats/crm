@@ -128,8 +128,8 @@ class TransferDepositions extends Manaf
 
         return [
             'tradeNumber' => $transaction->recMtAccount?->login ?? null,
-            'bankAmount' => $bankAmount,
-            'transferAmount' => $recAmount,
+            'bankAmount' => $this->formatAmountValue($bankAmount, $acc_bank->currency),
+            'transferAmount' => $this->formatAmountValue($recAmount, $transaction->recCurrency?->code),
             'settlementDays' => 1,
             'transferNo' => $transaction->id,
             'description' => $description,

@@ -2,12 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Payments\DeusXPayCrypto;
-use App\Payments\NewAgeCryptoPay;
-use App\Exports\PaymentGatewayExport;
 use App\Http\Controllers\Controller;
-use App\Jobs\ExportDataToExcelJob;
 use App\Jobs\MailingJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Mail\PaymentGatewayDisabledMail;
 use App\Mail\PaymentGatewayEnabledMail;
 use App\Models\AffiliateWebsite;
@@ -22,12 +19,15 @@ use App\Models\PaymentGatewayConfig;
 use App\Models\Role;
 use App\Models\User;
 use App\Payments\Cellulant;
+use App\Payments\DeusXPayCrypto;
 use App\Payments\Help2Pay;
+use App\Payments\NewAgeCryptoPay;
 use App\Payments\ThunderxInstant;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 use Cviebrock\EloquentSluggable\Services\SlugService;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class PaymentGatewayController extends Controller
 {
@@ -422,11 +422,14 @@ class PaymentGatewayController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                PaymentGatewayExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'payment_gateways',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
                 fileName: 'Payment Methods',
             );
 
@@ -463,19 +466,32 @@ class PaymentGatewayController extends Controller
 
     public function getBanksName()
     {
-        $country_id = \request()->country_id;
-        $app_payment = AppPaymentBank::find(request('payment_gateway_id'));
+        $country_id = request()->country_id;
+        $payment_gateway_id = request('payment_gateway_id');
 
-        $country = Country::findOrFail($country_id);
+        $result = [];
 
-        if (array_key_exists($country->country_code, Cellulant::COUNTRY_BANKS)) {
-            $country_banks = Cellulant::COUNTRY_BANKS[$country->country_code];
+        if ($country_id && $payment_gateway_id) {
+            $cacheKey = "banks_{$country_id}_{$payment_gateway_id}";
+
+            $result = Cache::remember($cacheKey, now()->addHour(), function () use ($country_id, $payment_gateway_id) {
+                $bankName = AppPaymentBank::where('id', $payment_gateway_id)->value('bank_name');
+                $countryCode = Country::where('id', $country_id)->value('country_code');
+
+                $countryBanks = null;
+
+                if ($countryCode && array_key_exists($countryCode, Cellulant::COUNTRY_BANKS)) {
+                    $countryBanks = Cellulant::COUNTRY_BANKS[$countryCode];
+                }
+
+                return [
+                    'country_banks' => $countryBanks,
+                    'selected_bank' => $bankName,
+                ];
+            });
         }
 
-        return response()->json([
-            'country_banks' => $country_banks ?? null,
-            'selected_bank' => $app_payment?->bank_name ?? null,
-        ]);
+        return response()->json($result);
     }
 
     public function getCryptoCoinsData(Request $request)

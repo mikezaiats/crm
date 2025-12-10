@@ -4,9 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Currency;
 use App\Models\ErrorLog;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
-use App\Exports\CurrencyExport;
 use App\Models\AffiliateWebsite;
 use App\Http\Controllers\Controller;
 use App\Libraries\Manaf\LookupCurrencies;
@@ -156,12 +155,15 @@ class CurrencyController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                CurrencyExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Currencies',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'currencies',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Currencies',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

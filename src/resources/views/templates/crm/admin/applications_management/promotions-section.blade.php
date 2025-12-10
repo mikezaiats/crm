@@ -7,7 +7,7 @@
                     @can('enable-for-app-promotion')
                         <a class="btn btn-success text-white"
                            data-toggle="modal"
-                           data-target="#enablePromotionModal">
+                           data-target="#enable-promotion-modal">
                             <i class="la la-plus"></i>
                             <span class="d-lg-inline-block d-none">{{ __('content.enable') }}</span>
                         </a>

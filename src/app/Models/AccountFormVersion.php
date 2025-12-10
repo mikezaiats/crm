@@ -37,4 +37,14 @@ class AccountFormVersion extends TranslationModel
         )->withPivot(['accepted_at', 'notified'])
             ->using(AccountFormVersionUser::class);
     }
+
+    public function getVersionNumberAttribute(): string
+    {
+        $count = AccountFormVersion::query()
+            ->where('account_form_id', $this->account_form_id)
+            ->where('id', '<=', $this->id)
+            ->count();
+
+        return "V{$count}";
+    }
 }

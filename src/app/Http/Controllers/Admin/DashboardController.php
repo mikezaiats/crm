@@ -472,11 +472,9 @@ class DashboardController extends Controller
 
                     $mt_real_accounts = MTRealAccount::query()
                         ->whereHas('mt5Deals', function ($d) {
-                            $d->whereNot('symbol', '')
-                                ->where('time', '>=', now()->subDays(90));
+                            $d->whereNot('symbol', '')->where('time', '>=', now()->subDays(90));
                         })->orWhereHas('mt4Trades', function ($t) {
-                            $t->whereNot('symbol', '')
-                                ->where('open_time', '>=', now()->subDays(90));
+                            $t->whereNot('symbol', '')->where('open_time', '>=', now()->subDays(90));
                         })
                         ->pluck('mt_account_id')
                         ->toArray();
@@ -532,9 +530,11 @@ class DashboardController extends Controller
                     $mt4_total_volumes = !$mt_accounts->isEmpty() && $mt_accounts->has(TradingPlatform::PLATFORM_MT4)
                         ? MT4Trade::getTotalVolumes($mt_accounts[TradingPlatform::PLATFORM_MT4])
                         : 0;
+
                     $mt5_total_volumes = !$mt_accounts->isEmpty() && $mt_accounts->has(TradingPlatform::PLATFORM_MT5)
                         ? MT5Deal::getTotalVolumes($mt_accounts[TradingPlatform::PLATFORM_MT5])
                         : 0;
+
                     $view_data['total_volumes'] = $mt4_total_volumes + $mt5_total_volumes;
                     $view_data['total_deposits'] = $view_data['widget_data']->total_deposits;
                     $view_data['total_withdrawals'] = $view_data['widget_data']->total_withdrawals;
@@ -658,8 +658,7 @@ class DashboardController extends Controller
 
         $child_app_ids = AppParentRelation::query()
             ->whereIntegerInRaw('parent_app_id', $retentionIds)
-            ->get()
-            ->groupBy('parent_app_id')
+            ->get()->groupBy('parent_app_id')
             ->map(function ($item) {
                 return json_decode($item->pluck('child_app_ids')->first(), true) ?? [];
             });

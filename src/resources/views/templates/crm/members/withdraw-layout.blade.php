@@ -42,20 +42,21 @@
                                     <h6 class="font-weight-bold">{{ $payment_gateway->name }}</h6>
                                     <div>
                                         <span class="text-secondary font-weight-bold">{{ __('content.fee') }}:</span>
-                                        {{ $payment_gateway->withdrawal_fees
+                                        {{ $payment_gateway->withdrawal_fees 
                                         ? ($payment_gateway->withdrawal_fees < 1 ? $payment_gateway->withdrawal_fees * 100 : $payment_gateway->withdrawal_fees) . '%'
                                         : __('content.no_fees') }}
-
                                     </div>
-                                    @cannot('access-global-regulation')
-                                        <div>
-                                            <span class="text-secondary font-weight-bold">{{ __('content.min_withdrawal') }}:</span>
-                                            {{ $payment_gateway->min_withdrawal ? '$ ' . $payment_gateway->min_withdrawal : __('content.no_limit') }}
-                                        </div>
-                                    @endcannot
+                                    <div>
+                                        <span class="text-secondary font-weight-bold">{{ __('content.min_withdrawal') }}:</span>
+                                        {{ $payment_gateway->min_withdrawal ? '$' . $payment_gateway->min_withdrawal : __('content.no_limit') }}
+                                    </div>
                                     <div>
                                         <span class="text-secondary font-weight-bold">{{ __('content.max_withdrawal') }}:</span>
-                                        {{ $payment_gateway->max_withdrawal ? '$ ' . $payment_gateway->max_withdrawal : __('content.no_limit') }}
+                                        {{ $payment_gateway->max_withdrawal ? '$' . $payment_gateway->max_withdrawal : __('content.no_limit') }}
+                                    </div>
+                                    <div>
+                                        <span class="text-secondary font-weight-bold">{{ __('content.limit') }}:</span>
+                                        {{ $payment_gateway->withdrawal_limits ?: __('content.no_limit') }}
                                     </div>
                                     <div>
                                         <span class="text-secondary font-weight-bold">{{ __('content.processing_time') }}:</span>
@@ -68,8 +69,7 @@
                 @else
                     <tr>
                         <td colspan="6">
-                            <x-no-data img="templates/crm/client/imgs/payment-methods.svg" title="{{ __('content.no_data_available') }}">
-                            </x-no-data>
+                            <x-no-data img="templates/crm/client/imgs/payment-methods.svg" title="{{ __('content.no_data_available') }}"></x-no-data>
                         </td>
                     </tr>
                 @endif
@@ -89,12 +89,6 @@
                 </div>
             @endif
         </div>
-
-        @if (isset($has_crypto_pg) && $has_crypto_pg)
-            <div class="mt-2">
-                <p class="text-secondary small">* {{ __('content.crypto_processing_time_note') }}</p>
-            </div>
-        @endif
     </x-page-card>
 
     @session('fail')

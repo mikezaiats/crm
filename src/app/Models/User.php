@@ -13,6 +13,7 @@ use App\Casts\ConfidentialMaskCast;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -163,10 +164,8 @@ class User extends Authenticatable
             $app_id = auth()->user()?->application_id;
         }
 
-        return User::query()->whereHas('application', function ($a) use ($app_id) {
-            $a->whereHas('followDealAppRelation', function ($r) use ($app_id) {
-                $r->where('child_app_id', $app_id);
-            });
+        return User::query()->whereHas('application.followDealAppRelation', function ($a) use ($app_id) {
+            $a->where('child_app_id', $app_id);
         })->first();
     }
 
@@ -176,10 +175,8 @@ class User extends Authenticatable
             $app_id = auth()->user()?->application_id;
         }
 
-        return User::query()->whereHas('application', function ($a) use ($app_id) {
-            $a->whereHas('closeDealAppRelation', function ($r) use ($app_id) {
-                $r->where('child_app_id', $app_id);
-            });
+        return User::query()->whereHas('application.closeDealAppRelation', function ($a) use ($app_id) {
+            $a->where('child_app_id', $app_id);
         })->first();
     }
 
@@ -189,10 +186,8 @@ class User extends Authenticatable
             $app_id = auth()->user()?->application_id;
         }
 
-        return User::query()->whereHas('application', function ($a) use ($app_id) {
-            $a->whereHas('parentDealAppRelation', function ($r) use ($app_id) {
-                $r->where('child_app_id', $app_id);
-            });
+        return User::query()->whereHas('application.parentDealAppRelation', function ($a) use ($app_id) {
+            $a->where('child_app_id', $app_id);
         })->first();
     }
 
@@ -208,10 +203,8 @@ class User extends Authenticatable
 
     public static function getUserByLogin($login)
     {
-        return self::whereHas('application', function ($a) use ($login) {
-            $a->whereHas('mtAccount', function ($m) use ($login) {
-                $m->where('login', $login);
-            });
+        return self::whereHas('application.mtAccount', function ($a) use ($login) {
+            $a->where('login', $login);
         })->first();
     }
 
@@ -555,7 +548,7 @@ class User extends Authenticatable
     {
         $name = $this->getUserHolderName();
 
-        if (!(strlen($name) != strlen(utf8_decode($name)))) {
+        if (!(strlen($name) != strlen(mb_convert_encoding($name, 'ISO-8859-1')))) {
             return $name;
         }
 
@@ -578,7 +571,7 @@ class User extends Authenticatable
     {
         $city = $this->getUserCity();
 
-        if (!(strlen($city) != strlen(utf8_decode($city)))) {
+        if (!(strlen($city) != strlen(mb_convert_encoding($city, 'ISO-8859-1')))) {
             return $city;
         }
 
@@ -953,5 +946,10 @@ class User extends Authenticatable
         }
 
         return !blank($this->userExtra->legal_docs_signed_at);
+    }
+
+    public function temporaryDocuments(): MorphMany
+    {
+        return $this->morphMany(TemporaryUserDocument::class, 'documentable');
     }
 }

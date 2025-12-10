@@ -271,9 +271,9 @@
                                     {{ $application->oldestLogin?->ip_address ?? __('content.not_detected') }}
 
                                     @if ($application->oldestLogin?->ip_address
-                                        && array_key_exists($application->oldestLogin?->ip_address, $application->oldestLogin::$ip_address_lookup))
+                                        && array_key_exists($application->oldestLogin?->ip_address, $application->oldestLogin::$local_ip_address_lookup))
                                         <i data-title="tooltip" data-placement="top"
-                                        title="{{ $application->oldestLogin::$ip_address_lookup[$application->oldestLogin?->ip_address] }}"
+                                        title="{{ $application->oldestLogin::$local_ip_address_lookup[$application->oldestLogin?->ip_address] }}"
                                         class="la la-question-circle text-info x-small"></i>
                                     @endif
                                 </h6>

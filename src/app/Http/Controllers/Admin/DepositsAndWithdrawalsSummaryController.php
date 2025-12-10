@@ -399,14 +399,14 @@ class DepositsAndWithdrawalsSummaryController extends Controller
 
     private function getEntitiesDatasets(Request $request): Collection
     {
-        $regulationEntities = resolve(RegulationEntityRepositoryInterface::class)
-            ->getAllActive();
+        $regulationEntities = resolve(RegulationEntityRepositoryInterface::class)->getAllActive();
 
         $colors = [
             'au' => '#ffa118',
             'global' => '#34373a',
             'jo' => ' #b30478',
             'africa' => '#28a745',
+            'cyprus' => '#3d5eac',
         ];
 
         return $regulationEntities
@@ -426,14 +426,13 @@ class DepositsAndWithdrawalsSummaryController extends Controller
         $transactionTypes = TransactionType::query()
             ->whereIn('key', [
                 'deposit',
-                'deposit_correction',
                 'withdrawal',
-                'withdrawal_correction',
-            ])->get(['id', 'key']);
+            ])
+            ->get(['id', 'key']);
 
         return [
-            'deposit_ids' => $transactionTypes->whereIn('key', ['deposit', 'deposit_correction'])->implode('id', ','),
-            'withdrawal_ids' => $transactionTypes->whereIn('key', ['withdrawal', 'withdrawal_correction'])->implode('id', ','),
+            'deposit_ids' => $transactionTypes->whereIn('key', ['deposit'])->implode('id', ','),
+            'withdrawal_ids' => $transactionTypes->whereIn('key', ['withdrawal'])->implode('id', ','),
             'all_ids' => $transactionTypes->pluck('id'),
         ];
     }

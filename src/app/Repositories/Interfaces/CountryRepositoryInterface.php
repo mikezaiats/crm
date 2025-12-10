@@ -30,12 +30,12 @@ interface CountryRepositoryInterface
     public function getAllCitizenshipsPluckNameAndId(): array;
 
     /**
-     * Get all countries array pluck name and id with translated based website .
+     * Get all active countries array pluck name and id with translated.
      */
-    public function getAllActiveCountriesPluckNameAndId(): array;
+    public function getAllActiveCountriesPluckNameAndId($locale = null, $all = false): array;
 
     /**
-     * Get all active countries with translated and pluck name and id .
+     * Get all active citizenships with translated and pluck name and id.
      */
     public function getAllActiveCitizenshipsPluckNameAndId($locale = null, $all = false): array;
 

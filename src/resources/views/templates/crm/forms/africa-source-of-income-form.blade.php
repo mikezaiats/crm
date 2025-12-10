@@ -3,7 +3,7 @@
         <div class="form-group row">
             @if($multiSteps)
                 <div class="col-3 label-control">
-                    <img class="img-fluid white-filter" src="{{ asset_local('templates/crm/default/imgs/financial_information.png') }}" alt="{{ __('content.source_of_income') }}">
+                    <img class="img-fluid white-filter icon3" src="{{ asset_local('templates/crm/default/imgs/financial_information.png') }}" alt="{{ __('content.source_of_income') }}">
                 </div>
             @endif
             <div class="col-9 @if(!$multiSteps)offset-md-3 @endif align-self-center">
@@ -19,7 +19,7 @@
                 @if (in_array($question['type'], ['text', 'number']))
                     <div class="col-md-9 offset-md-3">
                         <input  type="text" class="form-control @error("source_of_fund_answers.answer_text-$question[id]") is-invalid @enderror"
-                                wire:model.lazy="source_of_fund_answers.answer_text-{{ $question['id'] }}" placeholder="{{ $question['name'] }}">
+                                wire:model.blur="source_of_fund_answers.answer_text-{{ $question['id'] }}" placeholder="{{ $question['name'] }}">
                         @error("source_of_fund_answers.answer_text-$question[id]")
                         <div class="help-block">{{ $message }}</div>
                         @enderror
@@ -30,7 +30,7 @@
                             <div class="custom-control @if ($question['type'] =='checkbox') col-4 @endif custom-{{ $question['type'] }} custom-control">
                                 <input  id="source_of_fund_{{ $answer['id'] }}"
                                         class="custom-control-input @error("source_of_fund_answers.source_of_fund_answer_id-$question[id]") is-invalid @enderror"
-                                        type="{{ $question['type'] }}" @if ($question['type'] == 'radio') wire:model.lazy="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}" @else wire:model.lazy="source_of_fund_multi_answers.{{ $question['id'] }}.{{ $answer['id'] }}" @endif value="{{ $answer['id'] }}" />
+                                        type="{{ $question['type'] }}" @if ($question['type'] == 'radio') wire:model.blur="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}" @else wire:model.blur="source_of_fund_multi_answers.{{ $question['id'] }}.{{ $answer['id'] }}" @endif value="{{ $answer['id'] }}" />
                                 <label class="custom-control-label" for="source_of_fund_{{ $answer['id'] }}">
                                     {{ $answer['name'] }}
                                 </label>
@@ -45,7 +45,7 @@
                 @else
                     <div class="col-md-9 offset-md-3 col-12 @error("source_of_fund_answers.source_of_fund_answer_id-$question[id]") is-invalid @enderror">
                         <select  class="form-control selectpicker"
-                                 wire:model.lazy="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}"
+                                 wire:model.blur="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}"
 
                                  data-live-search="true" data-live-search-placeholder="{{ $question['name'] }}"
                                  title="{{ $question['name'] }}">

@@ -5,7 +5,6 @@ namespace App\Rules;
 use App\Helpers\ExchangeRateHelper;
 use App\Models\Currency;
 use App\Models\PaymentGateway;
-use App\Models\TransactionType;
 use Illuminate\Contracts\Validation\Rule;
 
 class MaxDepositCap implements Rule
@@ -46,9 +45,7 @@ class MaxDepositCap implements Rule
         if ($this->max_deposit_cap) {
             $net_value = $amount;
 
-            $deposit = TransactionType::query()->where('key', 'deposit')->first();
-
-            $from_currency = request()->currency;
+            $from_currency = request()->currency ?? request()->from_currency;
             if ($from_currency) {
                 if (is_numeric($from_currency)) {
                     $from_currency = Currency::query()->where('id', $from_currency)->value('code');
@@ -70,8 +67,9 @@ class MaxDepositCap implements Rule
                 $net_value = $exchange_details['data']['net_amount'];
             }
 
-            if ($net_value > $this->max_deposit_cap
-                || ($this->user->application->totalTransactions([$deposit->key, 'deposit_correction']) + $net_value) > $this->max_deposit_cap) {
+            $total_deposits = $this->user->application->totalTransactions(['deposit', 'deposit_correction']) + $net_value;
+
+            if ($total_deposits > $this->max_deposit_cap) {
                 return false;
             }
         }

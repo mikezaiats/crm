@@ -24,6 +24,7 @@ trait IngotTrait
         $where_in_arr = $specs['where_in_arr'] ?? [];
         $where_not_in_arr = $specs['where_not_in_arr'] ?? [];
         $where_json_contains = $specs['where_json_contains'] ?? [];
+        $where_json_or_contains = $specs['where_json_or_contains'] ?? [];
         $with_relations = $specs['with_relations'] ?? [];
         $limit = $specs['limit'] ?? PHP_INT_MAX;
         $paginate = $specs['paginate'] ?? false;
@@ -52,6 +53,28 @@ trait IngotTrait
                             }
                         }
                     });
+                }
+            });
+        }
+
+        if (!empty($where_json_or_contains)) {
+            $website_data->where(function ($q) use ($where_json_or_contains) {
+                $first = true;
+                foreach ($where_json_or_contains as $key => $value) {
+                    if ($first) {
+                        $q->where(function ($w) use ($key, $value) {
+                            foreach ($value as $item) {
+                                $w->orWhereJsonContains($key, (string) $item);
+                            }
+                        });
+                        $first = false;
+                    } else {
+                        $q->orWhere(function ($w) use ($key, $value) {
+                            foreach ($value as $item) {
+                                $w->orWhereJsonContains($key, (string) $item);
+                            }
+                        });
+                    }
                 }
             });
         }

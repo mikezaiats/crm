@@ -67,6 +67,15 @@ class CountryRepository extends BaseRepository implements CountryRepositoryInter
 
         if ($all) {
             return $this->getAllTranslated(locale:$locale)
+                ->filter(function ($country) {
+                    $websiteCountries = $country->websites;
+
+                    if (is_null($websiteCountries) || !is_array($websiteCountries)) {
+                        return false;
+                    }
+
+                    return count($websiteCountries) > 0;
+                })
                 ->pluck('name', 'id')
                 ->sort()
                 ->toArray();
@@ -101,6 +110,15 @@ class CountryRepository extends BaseRepository implements CountryRepositoryInter
 
         if ($all) {
             return $this->getAllTranslated(locale:$locale)
+                ->filter(function ($country) {
+                    $websiteNationalities = $country->nationalities_websites;
+
+                    if (is_null($websiteNationalities) || !is_array($websiteNationalities)) {
+                        return false;
+                    }
+
+                    return count($websiteNationalities) > 0;
+                })
                 ->pluck('nationality', 'id')
                 ->sort()
                 ->toArray();

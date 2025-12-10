@@ -7,9 +7,8 @@ use App\Models\User;
 use App\Models\Campaign;
 use App\Models\ErrorLog;
 use App\Models\Referral;
-use App\Jobs\ExportDataToExcelJob;
+use App\Jobs\ProcessDataExportJob;
 use Illuminate\Http\Request;
-use App\Exports\CampaignExport;
 use Illuminate\Validation\Rule;
 use App\Models\CampaignTemplate;
 use App\Http\Controllers\Controller;
@@ -248,12 +247,15 @@ class CampaignController extends Controller
     public function export(Request $request)
     {
         try {
-            ExportDataToExcelJob::dispatch(
-                CampaignExport::class,
-                get_class($this),
-                'index',
-                $request->all(),
-                fileName:'Campaigns',
+            $query = $this->index(request: $request, export: true);
+
+            ProcessDataExportJob::dispatch(
+                exportType: 'campaigns',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: $request->all(),
+                user: auth()->user(),
+                fileName: 'Campaigns',
             );
 
             session()->flash('info', __('content.export_send_by_mail'));

@@ -52,7 +52,7 @@ class AccountForm extends TranslationModel
         $countries = json_decode($this?->countries, true);
         $filters = new Fluent($filters);
 
-        return User::query()
+        $affected_users = User::query()
             ->when(!blank($filters['app_types']), function ($query) use ($filters) {
                 return $query->whereHas('application', function ($applicationQuery) use ($filters) {
                     $applicationQuery->active()->whereIn('app_type_id', $filters['app_types']);
@@ -78,17 +78,19 @@ class AccountForm extends TranslationModel
             ->when($releaseDate, function ($query) use ($releaseDate) {
                 return $query->where('created_at', '<=', $releaseDate);
             })
-            ->whereHas('role', function ($query) {
-                $query->whereIn('name', Role::$client_roles);
-            })
             ->when($filters['from_date'], function ($query) use ($filters) {
                 return $query->whereDate('created_at', '>=', $filters['from_date']);
             })
             ->when($filters['to_date'], function ($query) use ($filters) {
                 return $query->whereDate('created_at', '<=', $filters['to_date']);
             })
+            ->whereHas('role', function ($query) {
+                $query->whereIn('name', Role::$client_roles);
+            })
             ->with(['language', 'application.affiliateWebsite'])
             ->get();
+
+        return $affected_users;
     }
 
     public static function getLegalForms($keys = [])
@@ -114,7 +116,8 @@ class AccountForm extends TranslationModel
             ->translated()
             ->whereIn('key', (array) $keys)
             ->where(function (Builder $query) use ($currentAffiliateId) {
-                $query->whereJsonContains('websites', ['all'])->orWhereJsonContains('websites', (string) $currentAffiliateId);
+                $query->whereJsonContains('websites', ['all'])
+                    ->orWhereJsonContains('websites', (string) $currentAffiliateId);
             })
             ->get()
             ->pluck('file', 'key')

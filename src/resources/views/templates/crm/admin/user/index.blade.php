@@ -60,8 +60,9 @@
             <h4 class="card-title">{{ __('content.users_list') }}</h4>
             <div class="heading-elements">
                 @can('create-user')
-                    <a class="btn btn-success" href="{{ route('users.create') }}"><i class="la la-plus"></i> <span
-                            class="d-lg-inline-block d-none">{{ __('content.create') }}</span></a>
+                    <a class="btn btn-success" href="{{ route('users.create') }}"><i class="la la-plus"></i> 
+                        <span class="d-lg-inline-block d-none">{{ __('content.create') }}</span>
+                    </a>
                 @endcan
             </div>
         </div>
@@ -92,9 +93,9 @@
                                         <td>{{ $user->getUserHolderName() }}</td>
                                         <td>{{ $user->email ?? '-' }}</td>
                                         <td>{{ $user->phone ?? '-' }}</td>
-                                        <td>{{ $user->country_id ? $user->country->name : '-' }}</td>
-                                        <td>{{ $user->role ? $user->role->name : '-' }}</td>
-                                        <td>{{ $user->created_at }}</td>
+                                        <td>{{ $user->country->name ?? '-' }}</td>
+                                        <td>{{ $user->role->display_name ?? '-' }}</td>
+                                        <td>{{ $user->created_at ?? '-' }}</td>
                                         <td>{{ $user->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">

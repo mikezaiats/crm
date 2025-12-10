@@ -11,7 +11,7 @@ class ConversChat extends Model
 
     public $guarded = ['id'];
 
-    public $perPage = 20;
+    public $perPage = 50;
 
     protected $casts = [
         'dt' => 'datetime',
