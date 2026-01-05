@@ -63,7 +63,7 @@ trait WithCaptchaSupport
     public function refreshCaptcha(): void
     {
         if (site_config('captcha_enabled') == 'cloudflare') {
-            $this->dispatchBrowserEvent('reset-captcha');
+            $this->dispatch('reset-captcha');
         } elseif (site_config('captcha_enabled') == 'numeric') {
             $this->captchaData = resolve(Captcha::class)->create($this->captchaConfig, true);
         }
