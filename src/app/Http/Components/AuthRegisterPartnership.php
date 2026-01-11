@@ -278,7 +278,7 @@ class AuthRegisterPartnership extends CountrySelect2Component
     public function updatedAgentAppType()
     {
         // get agent app type
-        $this->app_type = AppType::where('id', $this->agent_app_type)->pluck('name')->first();
+        $this->app_type = AppType::where('id', $this->agent_app_type)->value('name');
 
         if ($this->app_type == AppType::AGENT_CORPORATE) {
             $this->show_corporate_fields = true;

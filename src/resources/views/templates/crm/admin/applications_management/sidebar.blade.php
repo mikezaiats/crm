@@ -83,7 +83,9 @@
     'enable-disable-manage_application',
     'activity-manage_application',
     'view-app_relation_report',
-    'view-email_history'
+    'view-email_history',
+    'view-user_login_log',
+    'view-convers_chats',
     ]) || auth()->user()->can('show-whatsapp-icon-for-account-manager', $application))
 
     <div class="card">
@@ -94,14 +96,14 @@
             <div class="row">
                 @if($application->id != auth()->user()?->application_id)
                     @if(auth()->user()?->can('login-as-employee-user') && in_array($application->appType->name, ['employee', 'admin']))
-                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm text-center">
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs text-center">
                             <a href="{{ route('users.login-as-employee', $application->mainUser->id) }}">
                                 <i class="las la-sign-in-alt la-3x w-100 mb-05"></i>
                                 <p class="xx-small text-uppercase"> {{ __('content.login_as') }} {{ $application->mainUser->first_name }}</p>
                             </a>
                         </div>
                     @elseif(auth()->user()?->can('login-as-client-user') )
-                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm text-center">
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs text-center">
                             <a href="{{ route('users.login-as-client', $application->mainUser->id) }}">
                                 <i class="las la-sign-in-alt la-3x w-100 mb-05"></i>
                                 <p class="xx-small text-uppercase"> {{ __('content.login_as') }} {{ $application->mainUser->first_name }}</p>
@@ -111,30 +113,8 @@
                 @endif
 
                 @if (!in_array($application->appType->name, ['admin', 'employee']))
-                    @can('view-transaction')
-                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
-                            <div class="text-center">
-                                <a href="{{ route('wallet-summary', $application->id) }}">
-                                    <i class="las la-file-invoice-dollar la-3x w-100 mb-05"></i>
-                                    <p class="xx-small text-uppercase"> {{ __('content.latest_transactions') }} </p>
-                                </a>
-                            </div>
-                        </div>
-                    @endcan
-
-                    @can('view-order')
-                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
-                            <div class="text-center">
-                                <a href="{{ route('account-orders', $application->id) }}">
-                                    <i class="las la-briefcase la-3x w-100 mb-05"></i>
-                                    <p class="xx-small text-uppercase"> {{ __('content.account_orders') }} </p>
-                                </a>
-                            </div>
-                        </div>
-                    @endcan
-
                     @can('export-pdf-manage_application')
-                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
                             <div class="text-center">
                                 <a href="{{ route("manage-applications.export-pdf", $application->id) }}">
                                     <i class="la la-download la-3x w-100 mb-05"></i>
@@ -145,7 +125,7 @@
                     @endcan
 
                     @can('view-fraud_dashboard')
-                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
                             <div class="text-center">
                                 <a href="{{ route('fraud-dashboard', $application->id) }}">
                                     <i class="las la-radiation la-3x w-100 mb-05"></i>
@@ -156,7 +136,7 @@
                     @endcan
 
                     @can('create-manage_transaction')
-                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
                             <div class="text-center">
                                 <a href="{{ route('manage-transactions.create', ['user_id' => $application->user->first->id]) }}">
                                     <i class="las la-hand-holding-usd la-3x w-100 mb-05"></i>
@@ -167,7 +147,7 @@
                     @endcan
 
                     @if (isset($app_watch_lists) && auth()->user()?->can('create-watch_list'))
-                        <div class="col-xl-4 col-lg-12 col-2lg-6 col-4 py-sm">
+                        <div class="col-xl-4 col-lg-12 col-2lg-6 col-4 py-xs">
                             <div class="text-center">
                                 <a href="#" onclick="return appWatchListsModal(this)" watch_app_id="{{$application->id}}">
                                     <i class="lar la-star la-3x w-100 mb-05"></i>
@@ -177,8 +157,42 @@
                         </div>
                     @endif
 
+                    @if (isset($contact_app_ids) && auth()->user()?->can('save-contact-reminder-manage_application'))
+                        @php $has_reminder = !empty($contact_app_ids) && in_array($application->id, $contact_app_ids); @endphp
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
+                            <div class="text-center">
+                                <a href="#" onclick="return contactReminderModal(this, {{$application->id}}, 'Application')" class="rem-{{$application->id}}">
+                                    <i class="las la-calendar la-3x w-100 mb-05"></i>
+                                    <p class="xx-small text-uppercase"> {{ __('content.set_reminder') }} </p>
+                                </a>
+                            </div>
+                        </div>
+                    @endif
+
+                    @can('view-transaction')
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
+                            <div class="text-center">
+                                <a href="{{ route('wallet-summary', $application->id) }}">
+                                    <i class="las la-file-invoice-dollar la-3x w-100 mb-05"></i>
+                                    <p class="xx-small text-uppercase"> {{ __('content.latest_transactions') }} </p>
+                                </a>
+                            </div>
+                        </div>
+                    @endcan
+
+                    @can('view-order')
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
+                            <div class="text-center">
+                                <a href="{{ route('account-orders', $application->id) }}">
+                                    <i class="las la-briefcase la-3x w-100 mb-05"></i>
+                                    <p class="xx-small text-uppercase"> {{ __('content.account_orders') }} </p>
+                                </a>
+                            </div>
+                        </div>
+                    @endcan
+
                     @can('view-manage_order')
-                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
                             <div class="text-center">
                                 <a href="{{ route('manage-orders.index', ['application_id' => $application->id]) }}">
                                         <i class="las la-business-time la-3x w-100 mb-05"></i>
@@ -189,7 +203,7 @@
                     @endcan
 
                     @can('view-manage_ticket')
-                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
                             <div class="text-center">
                                 <a href="{{ route('manage-tickets.index', ['application_id' => $application->id]) }}">
                                         <i class="las la-headset la-3x w-100 mb-05"></i>
@@ -200,7 +214,7 @@
                     @endcan
 
                     @can('view-manage_complaint')
-                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
                             <div class="text-center">
                                 <a href="{{ route('manage-complaints.index', ['application_id' => $application->id]) }}">
                                         <i class="las la-bug la-3x w-100 mb-05"></i>
@@ -211,7 +225,7 @@
                     @endcan
 
                     @can('view-manage_transaction')
-                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
                             <div class="text-center">
                                 <a href="{{ route('manage-transactions.index', ['app_id' => $application->id]) }}">
                                     <i class="las la-donate la-3x w-100 mb-05"></i>
@@ -221,20 +235,8 @@
                         </div>
                     @endcan
 
-                    @if (isset($contact_app_ids) && auth()->user()?->can('save-contact-reminder-manage_application'))
-                        @php $has_reminder = !empty($contact_app_ids) && in_array($application->id, $contact_app_ids); @endphp
-                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
-                            <div class="text-center">
-                                <a href="#" onclick="return contactReminderModal(this, {{$application->id}}, 'Application')" class="rem-{{$application->id}}">
-                                    <i class="las la-calendar la-3x w-100 mb-05"></i>
-                                    <p class="xx-small text-uppercase"> {{ __('content.set_reminder') }} </p>
-                                </a>
-                            </div>
-                        </div>
-                    @endif
-
                     @can('view-user_archived_chats')
-                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
                             <div class="text-center">
                                 <a class="" href="{{ route('user-archived-chats.index', ['application_id' => $application->id]) }}">
                                     <i class="la la-archive la-3x w-100 mb-05"></i>
@@ -244,8 +246,30 @@
                         </div>
                     @endcan
 
+                    @can('view-convers_chats')
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
+                            <div class="text-center">
+                                <a class="" href="{{ route('whatsapp-chats.index', ['application_id' => $application->id]) }}">
+                                    <i class="la la-whatsapp la-3x w-100 mb-05"></i>
+                                    <p class="xx-small text-uppercase"> {{ __('content.whatsapp_chats') }} </p>
+                                </a>
+                            </div>
+                        </div>
+                    @endcan
+
+                    @can('view-user_login_log')
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
+                            <div class="text-center">
+                                <a class="" href="{{ route('user-login-logs.index', ['app_ids' => $application->id]) }}">
+                                    <i class="la la-user-clock la-3x w-100 mb-05"></i>
+                                    <p class="xx-small text-uppercase"> {{ __('content.user_login_logs') }} </p>
+                                </a>
+                            </div>
+                        </div>
+                    @endcan
+
                     @can('view-email_history')
-                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
                             <div class="text-center">
                                 <a href="{{ route('emails-history.show', [$application->id]) }}">
                                     <i class="las la-envelope-open-text la-3x w-100 mb-05"></i>
@@ -256,10 +280,10 @@
                     @endcan
 
                     @can('view-app_relation_report')
-                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
+                        <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
                             <div class="text-center">
                                 <a href="{{ route('app-relation-reports.show', [ $application->id]) }}">
-                                    <i class="las la-user-clock la-3x w-100 mb-05"></i>
+                                    <i class="las la-project-diagram la-3x w-100 mb-05"></i>
                                     <p class="xx-small text-uppercase"> {{ __('content.app_relation_history') }} </p>
                                 </a>
                             </div>
@@ -268,7 +292,7 @@
                 @endif
 
                 @can('activity-manage_application')
-                    <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
+                    <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
                         <div class="text-center">
                             <a href="{{ route('manage-applications.activity', $application->id) }}">
                                 <i class="las la-history la-3x w-100 mb-05"></i>
@@ -279,7 +303,7 @@
                 @endcan
 
                 @can('archive-manage_application')
-                    <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
+                    <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
                         <div class="text-center">
                             @if($application->archivedApplication)
                                 <a class="confirmation_dialog" data-url="{{ route('manage-applications.archive',['param'=>$application->archivedApplication->id]) }}" data-method="POST">
@@ -297,7 +321,7 @@
                 @endcan
 
                 @can('suspend-manage_application')
-                    <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
+                    <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
                         <div class="text-center">
                             <a class="confirmation_dialog" data-url="{{ route('manage-applications.suspend' ,$application->id) }}" data-method="POST">
                                 @if($application->suspendedApplication)
@@ -313,7 +337,7 @@
                 @endcan
 
                 @can('duplicate-manage_application')
-                    <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
+                    <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
                         <div class="text-center">
                             @if ($application->duplicatedApplication)
                                 <a class="confirmation_dialog" data-url="{{ route('manage-applications.verify', $application->id) }}" data-method="POST">
@@ -331,7 +355,7 @@
                 @endcan
 
                 @can('enable-disable-manage_application')
-                    <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-sm">
+                    <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
                         <div class="text-center">
                             @if($application->disabledApplication)
                                 <a class="confirmation_dialog" data-url="{{ route('manage-applications.enable-disable',['param'=>$application->disabledApplication->id]) }}" data-method="POST">
@@ -413,7 +437,7 @@
                 @if ($signed_docs && $application->mainUser?->userExtra?->legal_docs_signed_at)
                     <p class="xx-small text-secondary">
                         {{ __('content.acknowledged_at') }}:
-                        {{ $application->mainUser->userExtra?->legal_docs_signed_at }}
+                        {{ $application->mainUser->userExtra?->legal_docs_signed_at ?? null }}
                     </p>
                 @endif
             </h4>
@@ -423,8 +447,8 @@
                 @foreach ($signed_docs as $dateKey => $group)
                     @php $collapseId = 'signed-docs-' . md5($dateKey); @endphp
                     <div class="card border mb-05">
-                        <div class="card-header bg-light">
-                            <a class="d-flex justify-content-between align-items-center text-dark"
+                        <div class="card-header">
+                            <a class="d-flex justify-content-between align-items-center"
                                 data-toggle="collapse"
                                 href="#{{ $collapseId }}"
                                 role="button"
@@ -433,8 +457,8 @@
                                 <span class="small">
                                     <i class="las la-calendar"></i> {{ $group['date'] }}
                                 </span>
-                                <span class="badge badge-primary badge-pill">
-                                    {{ trans_choice('content.document_number', count($group['docs'])) }}
+                                <span class="badge badge-dark badge-pill">
+                                    {{ trans_choice('content.document_number_count', count($group['docs'])) }}
                                 </span>
                             </a>
                         </div>

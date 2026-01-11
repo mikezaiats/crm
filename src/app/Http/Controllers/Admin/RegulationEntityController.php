@@ -110,7 +110,7 @@ class RegulationEntityController extends Controller
             ],
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['country_ids'] = 'nullable|array';
         }
 

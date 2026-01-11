@@ -343,7 +343,6 @@ class UserTransactionController extends Controller
             $linkedWalletResponse = $deusXPay->createLinkedWallet([
                 'address' => $validated_data['account_number'],
                 'coin' => $coin,
-                'alias' => $user->application->appIdentifierId(),
             ]);
 
             if ($linkedWalletResponse->status !== 'success') {
@@ -509,39 +508,33 @@ class UserTransactionController extends Controller
                 'slugname',
                 'payment_gateway_id',
                 'bank_name_select',
-                'withdraw_option'
             ])
             ->toArray();
 
         $oldData = $order->extra_data['old_data'] ?? [];
         if ($oldData && array_key_exists('extra_data', $oldData)) {
             if (!blank($oldData['extra_data'])) {
-                $oldData += $oldData['extra_data'];
+                $extra = json_decode($oldData['extra_data'], true);
+                if (is_array($extra)) {
+                    $oldData = array_merge($oldData, $extra);
+                }
             }
         }
 
-        if (array_key_exists('country_id', $newData)) {
-            $country = Country::query()->find($newData['country_id']);
-            $newData['country'] = $country ? $country->name : null;
-            unset($newData['country_id']);
+        if (array_key_exists('country_id', $newData) && array_key_exists('country_id', $oldData)) {
+            $countryNew = Country::query()->find($newData['country_id']);
+            $countryOld = Country::query()->find($oldData['country_id']);
+            $newData['country'] = $countryNew ? $countryNew->name : null;
+            $oldData['country'] = $countryOld ? $countryOld->name : null;
+            unset($newData['country_id'], $oldData['country_id']);
         }
 
-        if (array_key_exists('country_id', $oldData)) {
-            $country = Country::query()->find($oldData['country_id']);
-            $oldData['country'] = $country ? $country->name : null;
-            unset($oldData['country_id']);
-        }
-
-        if (array_key_exists('currency_id', $newData)) {
-            $currency = Currency::query()->find($newData['currency_id']);
-            $newData['currency'] = $currency ? $currency->code : null;
-            unset($newData['currency_id']);
-        }
-
-        if (array_key_exists('currency_id', $oldData)) {
-            $currency = Currency::query()->find($oldData['currency_id']);
-            $oldData['currency'] = $currency ? $currency->code : null;
-            unset($oldData['currency_id']);
+        if (array_key_exists('currency_id', $newData) && array_key_exists('currency_id', $oldData)) {
+            $currencyNew = Currency::query()->find($newData['currency_id']);
+            $currencyOld = Currency::query()->find($oldData['currency_id']);
+            $newData['currency'] = $currencyNew ? $currencyNew->code : null;
+            $oldData['currency'] = $currencyOld ? $currencyOld->code : null;
+            unset($newData['currency_id'], $oldData['currency_id']);
         }
 
         return view('templates.crm.members.edit-financial-request', compact(
@@ -590,17 +583,41 @@ class UserTransactionController extends Controller
                         ];
                     }
 
+                    if ($slugname && in_array($slugname, ['u-wallet', 'cliq', 'cliq-g2p'])) {
+                        $extraData = ['wallet_type' => $data['wallet_type']];
+                    }
+
                     if ($slugname === 'deus-x-pay' && isset($data['extra_data'])) {
                         $extraData = $data['extra_data'];
                     }
 
-                    $isBank ? AppPaymentBank::query()->updateOrCreate(['id' => $old_id], $data)
-                            : AppPaymentGateway::query()->updateOrCreate([
-                                'id' => $old_id
-                            ], [
-                                'account_number' => $data['account_number'],
-                                'extra_data' => $extraData
-                            ]);
+                    if ($isBank) {
+                        if (array_key_exists('cellulant_country_id', $data) && !is_null($data['cellulant_country_id'])) {
+                            $data['country_id'] = $data['cellulant_country_id'];
+                            unset($data['cellulant_country_id']);
+                        }
+
+                        if (array_key_exists('bank_name_select', $data) && !is_null($data['bank_name_select'])) {
+                            $data['bank_name'] = $data['bank_name_select'];
+                        }
+
+                        unset(
+                            $data['slugname'],
+                            $data['mobile_provider_select'],
+                            $data['bank_name_select'],
+                        );
+
+                        AppPaymentBank::query()->updateOrCreate([
+                            'id' => $old_id
+                        ], $data);
+                    } else {
+                        AppPaymentGateway::query()->updateOrCreate([
+                            'id' => $old_id
+                        ], [
+                            'account_number' => $data['account_number'],
+                            'extra_data' => $extraData
+                        ]);
+                    }
                 } else {
                     if (isset($data['wallet_type'])) {
                         $data['extra_data'] = ['wallet_type' => $data['wallet_type']];
@@ -691,6 +708,15 @@ class UserTransactionController extends Controller
                 $app_payment_gateways->iban = $validated_data['iban'];
                 $app_payment_gateways->routing = null;
             }
+
+            if (array_key_exists('withdraw_option', $validated_data) && !is_null($validated_data['withdraw_option'])) {
+                $app_payment_gateways->withdraw_option = $validated_data['withdraw_option'];
+            }
+
+            if (array_key_exists('mobile_provider', $validated_data) && !is_null($validated_data['mobile_provider'])) {
+                $app_payment_gateways->mobile_provider = $validated_data['mobile_provider'];
+            }
+
             if (array_key_exists('routing', $validated_data) && !is_null($validated_data['routing'])) {
                 $app_payment_gateways->routing = $validated_data['routing'];
                 $app_payment_gateways->iban = null;

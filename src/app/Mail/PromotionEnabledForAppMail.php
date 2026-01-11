@@ -29,7 +29,7 @@ class PromotionEnabledForAppMail extends Mailable implements ShouldQueue
         public Application $application,
         public Promotion $promotion
     ) {
-        $this->onQueue(config('queue.connections.database.queue_notify'));
+        $this->onQueue(config('queue.queues_names.web.notify'));
 
         $this->user = $this->application->mainUser;
 

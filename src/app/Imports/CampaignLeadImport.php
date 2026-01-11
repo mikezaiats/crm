@@ -11,6 +11,8 @@ use Maatwebsite\Excel\Row;
 use App\Models\AffiliateWebsite;
 use Illuminate\Support\Facades\Mail;
 use Maatwebsite\Excel\Concerns\OnEachRow;
+use Maatwebsite\Excel\Concerns\SkipsOnError;
+use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Events\AfterImport;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use App\Mail\ImportCampaignLeadsStatusMail;
@@ -18,8 +20,10 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
+use Maatwebsite\Excel\Validators\Failure;
+use Throwable;
 
-class CampaignLeadImport implements WithHeadingRow, WithValidation, OnEachRow, WithChunkReading, WithEvents, ShouldQueue
+class CampaignLeadImport implements WithHeadingRow, WithValidation, OnEachRow, WithChunkReading, WithEvents, ShouldQueue, SkipsOnFailure, SkipsOnError
 {
     protected $countries;
 
@@ -36,7 +40,7 @@ class CampaignLeadImport implements WithHeadingRow, WithValidation, OnEachRow, W
     {
         $this->countries = Country::query()->pluck('id', 'name')->toArray();
         $this->affiliateWebsites = AffiliateWebsite::query()->pluck('id', 'site_name')->toArray();
-        $this->queue = (string) config('queue.connections.database.queue_long_run');
+        $this->queue = (string) config('queue.queues_names.web.long_run');
     }
 
     public function onRow(Row $row)
@@ -183,6 +187,53 @@ class CampaignLeadImport implements WithHeadingRow, WithValidation, OnEachRow, W
         ];
     }
 
+    /**
+     * Handle validation failures - skip the row and log the failure.
+     *
+     * @param  Failure[]  $failures
+     */
+    public function onFailure(Failure ...$failures): void
+    {
+        $cachePrefix = "import_campaign_leads:{$this->user->id}";
+        $cachedFailures = Cache::get("{$cachePrefix}:failures", []);
+
+        $processedRows = [];
+
+        foreach ($failures as $failure) {
+            $rowNumber = $failure->row();
+
+            // Increment total counter only once per unique row
+            if (! isset($processedRows[$rowNumber])) {
+                Cache::increment("{$cachePrefix}:total");
+                $processedRows[$rowNumber] = true;
+            }
+
+            $errorMessages = [];
+
+            foreach ($failure->errors() as $error) {
+                $value = $failure->values()[$failure->attribute()] ?? null;
+                $errorMessages[] = "$error (value: " . ($value === null ? 'null' : $value) . ')';
+            }
+
+            $cachedFailures[$rowNumber] = array_merge($cachedFailures[$rowNumber] ?? [], $errorMessages);
+        }
+
+        Cache::put("{$cachePrefix}:failures", $cachedFailures, now()->addHours(2));
+    }
+
+    /**
+     * Handle row processing errors - skip the row and log the error.
+     */
+    public function onError(Throwable $e): void
+    {
+        $cachePrefix = "import_campaign_leads:{$this->user->id}";
+        $cachedFailures = Cache::get("{$cachePrefix}:failures", []);
+
+        $cachedFailures['errors'][] = $e->getMessage();
+
+        Cache::put("{$cachePrefix}:failures", $cachedFailures, now()->addHours(2));
+    }
+
     public function registerEvents(): array
     {
         return [
@@ -222,5 +273,36 @@ class CampaignLeadImport implements WithHeadingRow, WithValidation, OnEachRow, W
                 Cache::forget("{$cachePrefix}:failures");
             },
         ];
+    }
+
+    /**
+     * Handle a job failure (called when the queued import throws an exception).
+     */
+    public function failed(Throwable $exception): void
+    {
+        $cachePrefix = "import_campaign_leads:{$this->user->id}";
+
+        $total = Cache::get("{$cachePrefix}:total", 0);
+        $success = Cache::get("{$cachePrefix}:success", 0);
+        $failures = Cache::get("{$cachePrefix}:failures", []);
+
+        Mail::to($this->user->email)->send(
+            new ImportCampaignLeadsStatusMail(
+                $this->user,
+                'failed',
+                $exception->getMessage(),
+                [
+                    'total' => $total,
+                    'success' => $success,
+                    'fails' => count($failures),
+                    'fail_details' => $failures,
+                ]
+            )
+        );
+
+        // clear cache
+        Cache::forget("{$cachePrefix}:total");
+        Cache::forget("{$cachePrefix}:success");
+        Cache::forget("{$cachePrefix}:failures");
     }
 }

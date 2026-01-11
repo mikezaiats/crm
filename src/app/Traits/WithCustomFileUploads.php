@@ -2,10 +2,11 @@
 
 namespace App\Traits;
 
-use Livewire\WithFileUploads;
-use Livewire\TemporaryUploadedFile;
+use App\Models\TemporaryUserDocument;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Livewire\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 trait WithCustomFileUploads
 {
@@ -30,6 +31,48 @@ trait WithCustomFileUploads
 
         foreach ($documents as $document) {
             $document->delete();
+        }
+    }
+
+    public function prepareUserDocument($id, $documentable, $file, $type, $path, $defaultName, $modelName, $forgingKey, $isIdWiseEnabled = false, $returnOnlyPath = true)
+    {
+        $directory = $isIdWiseEnabled
+            ? "storage/temp-user-documents/{$id}"
+            : "storage/{$path}";
+
+        $storedPath = $this->storeFile($file, $directory);
+        $name = $file->getClientOriginalName() ?? $defaultName ?? 'document';
+
+        if ($isIdWiseEnabled) {
+            TemporaryUserDocument::query()->updateOrCreate(
+                [
+                    'documentable_id' => $id,
+                    'documentable_type' => get_class($documentable),
+                    'type' => $type,
+                ],
+                [
+                    'path' => $storedPath,
+                    'name' => $name,
+                ]
+            );
+
+            return $storedPath;
+        } else {
+            $modelName::query()->updateOrCreate([
+                $forgingKey => $id,
+                'type' => $type,
+            ], [
+                'path' => $storedPath,
+            ]);
+
+            if ($returnOnlyPath) {
+                return $storedPath;
+            }
+
+            return [
+                'type' => $type,
+                'path' => $storedPath,
+            ];
         }
     }
 }

@@ -20,7 +20,7 @@ class SuccessfullyRegisteredRequestCard extends Mailable implements ShouldQueue
 
     public function __construct($user, $lang = 'en')
     {
-        $this->onQueue(config('queue.connections.database.queue_notify'));
+        $this->onQueue(config('queue.queues_names.web.notify'));
 
         $this->subject = trans('emails.successfully_registered_request_card', [], $lang);
 

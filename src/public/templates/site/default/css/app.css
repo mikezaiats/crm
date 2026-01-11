@@ -42,7 +42,9 @@
     line-height: 1.6em !important;
 }
 
-.lh-1-8 {
+p,
+.lh-1-8,
+.custom-control-label {
     line-height: 1.8em !important;
 }
 

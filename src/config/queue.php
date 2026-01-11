@@ -52,10 +52,6 @@ return [
             'driver' => 'database',
             'table' => 'jobs',
             'queue' => env('QUEUE_DEFAULT_NAME', 'Web_Default'),
-            'queue_third_party' => env('QUEUE_THIRD_PARTY_NAME', 'Web_ThirdParty'),
-            'queue_notify' => env('QUEUE_NOTIFY_NAME', 'Web_Notification'),
-            'queue_transaction' => env('QUEUE_TRANSACTION_NAME', 'Web_Transaction'),
-            'queue_long_run' => env('QUEUE_LONG_RUN_NAME', 'Web_LongRun'),
             'retry_after' => 9000,
         ],
 
@@ -84,21 +80,6 @@ return [
             'retry_after' => 90,
             'block_for' => null,
         ],
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Job Batching
-    |--------------------------------------------------------------------------
-    |
-    | The following options configure the database and table that store job
-    | batching information. These options can be updated to any database
-    | connection and table which has been defined by your application.
-    |
-    */
-    'batching' => [
-        'database' => env('DB_CONNECTION', 'sqlite'),
-        'table' => 'job_batches',
     ],
 
     /*

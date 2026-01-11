@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\CacheHelper;
 use App\Http\Controllers\Controller;
 use App\Models\AffiliateWebsite;
 use App\Models\Language;
@@ -31,7 +32,7 @@ class LanguageController extends Controller
 
         $languages = $languages->latest('id')->paginate();
 
-        $affiliateWebsiteArr = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $affiliateWebsiteArr = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view('templates.crm.admin.language.index', compact('languages', 'request', 'affiliateWebsiteArr'));
     }
@@ -113,7 +114,7 @@ class LanguageController extends Controller
         $rules = [
             'name' => 'required|string|max:191',
         ];
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules = [
                 'abbreviation' => 'required|unique:languages,abbreviation,'.$id.',id,deleted_at,NULL',
                 'direction' => 'required|string',
@@ -130,6 +131,10 @@ class LanguageController extends Controller
         $language->websites = ($request['websites'] ? json_encode($request['websites']) : json_encode([]));
         $language->save();
 
+        resolve(CacheHelper::class)->flushTags([
+            'languages_cache'
+        ]);
+
         $request->session()->flash('success', trans('content.updated_successfully'));
 
         return redirect()->back();
@@ -139,6 +144,10 @@ class LanguageController extends Controller
     {
         $language = Language::findOrFail($id);
         $language->delete();
+
+        resolve(CacheHelper::class)->flushTags([
+            'languages_cache'
+        ]);
 
         session()->flash('success', trans('content.deleted_successfully'));
     }

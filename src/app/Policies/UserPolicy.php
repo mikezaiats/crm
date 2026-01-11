@@ -127,8 +127,8 @@ class UserPolicy
             'application.appRelation.parentApplication.appType',
         ]);
 
-        if (in_array($user->application->appType->name, AppType::$partnerAppTypes)
-            || (in_array($user->application->appRelation?->parentApplication?->appType?->name, AppType::$partnerAppTypes))
+        if (in_array($user->application?->appType?->name, AppType::$partnerAppTypes)
+            || (in_array($user->application?->appRelation?->parentApplication?->appType?->name, AppType::$partnerAppTypes))
         ) {
             return true;
         }
@@ -158,10 +158,10 @@ class UserPolicy
         return $this->access_pre_approved($user)
             && (
                 // if client completed the application
-                ($user->application->completed == '2'
+                ($user->application?->completed == Application::COMPLETED
                 // or partner completes the profile info
-                || (in_array($user->role->name, MtGroup::AGENT_ACCOUNT_TYPES) && $user->application->completed == '1'))
-                && $user->application->approved == '1'
+                || (in_array($user->role->name, MtGroup::AGENT_ACCOUNT_TYPES) && $user->application?->completed == '1'))
+                && $user->application?->approved == '1'
             );
     }
 
@@ -192,7 +192,7 @@ class UserPolicy
     // the application will be semi-approved
     private function semi_approved_account(User $user)
     {
-        return $user->application->completed >= 1 && $user->application->approved >= 1;
+        return $user->application?->completed >= 1 && $user->application?->approved >= 1;
     }
 
     // DETERMINE WHETHER THE APPLICATION RESTRICTED TO DEPOSIT AN AMOUNT.
@@ -323,8 +323,8 @@ class UserPolicy
             'application.appRelation.parentApplication.appType',
         ]);
 
-        if ($user->application->appType->name == 'referral'
-            || $user->application->appRelation?->parentApplication?->appType?->name == 'referral'
+        if ($user->application?->appType?->name == 'referral'
+            || $user->application?->appRelation?->parentApplication?->appType?->name == 'referral'
         ) {
             return true;
         }
@@ -347,7 +347,7 @@ class UserPolicy
     {
         $user->loadMissing('application.affiliateWebsite');
 
-        $affWebsiteName = $user->application->affiliateWebsite->name ?? null;
+        $affWebsiteName = $user->application?->affiliateWebsite->name ?? null;
         $hasWalletConfig = site_config('ingot_wallet', $affWebsiteName);
 
         return $hasWalletConfig && $hasWalletConfig == 'yes';
@@ -357,7 +357,7 @@ class UserPolicy
     {
         $user->loadMissing('application.affiliateWebsite');
 
-        $affWebsiteName = $user->application->affiliateWebsite->name ?? null;
+        $affWebsiteName = $user->application?->affiliateWebsite->name ?? null;
         $hasWalletConfig = site_config('mt_statistics', $affWebsiteName);
 
         return $hasWalletConfig && $hasWalletConfig == 'yes';
@@ -367,7 +367,7 @@ class UserPolicy
     {
         $user->loadMissing('application.affiliateWebsite');
 
-        $affWebsiteName = $user->application->affiliateWebsite->name ?? null;
+        $affWebsiteName = $user->application?->affiliateWebsite->name ?? null;
         $hasWalletConfig = site_config('copy_trading', $affWebsiteName);
 
         return $hasWalletConfig && $hasWalletConfig == 'true';
@@ -395,7 +395,7 @@ class UserPolicy
     // DETERMINE IF THE USER CAN DIRECT DEPOSIT BEFORE APPROVE THEIR ACCOUNT
     public function access_direct_deposit(User $user)
     {
-        $affWebsiteName = $user->application->affiliateWebsite->name ?? null;
+        $affWebsiteName = $user->application?->affiliateWebsite->name ?? null;
         $directDepositConfig = site_config('direct_fund', $affWebsiteName);
 
         return $directDepositConfig && $directDepositConfig == 'yes';
@@ -404,7 +404,7 @@ class UserPolicy
     // deposit to metatrader account directly without wallet or app wallet
     public function access_direct_to_metatrader(User $user)
     {
-        $affWebsiteName = $user->application->affiliateWebsite->name ?? null;
+        $affWebsiteName = $user->application?->affiliateWebsite->name ?? null;
         $directMtDepositConfig = site_config('direct_mt_fund', $affWebsiteName);
 
         $hasDirectMtDeposit = $directMtDepositConfig && $directMtDepositConfig == 'true';
@@ -415,7 +415,7 @@ class UserPolicy
     // DETERMINE IF USER APPLICATION IS APPROVED OR PRE-APPROVED
     public function access_pre_approved(User $user)
     {
-        $affWebsiteName = $user->application->affiliateWebsite->name ?? null;
+        $affWebsiteName = $user->application?->affiliateWebsite->name ?? null;
         $preApprovedConfig = site_config('app_pre_approved', $affWebsiteName);
 
         return $preApprovedConfig && $preApprovedConfig == 'yes';
@@ -426,7 +426,7 @@ class UserPolicy
     {
         $user->loadMissing('application.appType');
 
-        return in_array($user->application->appType->name, AppType::$corporateAppTypes);
+        return in_array($user->application?->appType?->name, AppType::$corporateAppTypes);
     }
 
     // DETERMINE IF THE APPLICATION HAS A AFFILIATE APPLICATION
@@ -434,7 +434,7 @@ class UserPolicy
     {
         $user->loadMissing('application.appType');
 
-        return $user->application->appType->name == 'affiliate';
+        return $user->application?->appType?->name == 'affiliate';
     }
 
     public function access_cellxpert_app(User $user)
@@ -445,7 +445,7 @@ class UserPolicy
 
         $user->loadMissing('application.affiliateWebsite');
 
-        $affWebsiteName = $user->application->affiliateWebsite->name ?? null;
+        $affWebsiteName = $user->application?->affiliateWebsite->name ?? null;
         $hasCellxpertConfig = site_config('cellxpert_app', $affWebsiteName);
 
         return ($hasCellxpertConfig && $hasCellxpertConfig == 'true');
@@ -455,7 +455,7 @@ class UserPolicy
     {
         $user->loadMissing('application.cellxpertApplication');
 
-        return $this->access_cellxpert_app($user) && $user->application->cellxpertApplication;
+        return $this->access_cellxpert_app($user) && $user->application?->cellxpertApplication;
     }
 
     // DETERMINE WHETHER THE AGENTS CAN ACCESS TO FILL OUT THEIR OFFERS
@@ -474,8 +474,8 @@ class UserPolicy
         $user->loadMissing('application');
 
         return $this->access_agent_account($user)
-            && $user->application->approved > 0
-            && $user->application->completed > 0;
+            && $user->application?->approved > 0
+            && $user->application?->completed > 0;
     }
 
     // DETERMINE WHETHER THE AGENTS CAN ACCESS COMMISSION PROFIT REPORT
@@ -484,20 +484,20 @@ class UserPolicy
         $user->loadMissing('application');
 
         return $this->access_agent_account($user)
-            && $user->application->approved > 0
-            && $user->application->completed > 0
+            && $user->application?->approved > 0
+            && $user->application?->completed > 0
             && AppOffer::query()->where('application_id', $user->application_id)->where('status', AppOffer::STATUS_APPROVED)->count() > 0;
     }
 
     // DETERMINE WHETHER THE USER ROLES CAN ACCESS CLIENT WALLET IN PORTAL
     public function access_app_wallet(User $user)
     {
-        return !blank($user->application->mainAppWallet);
+        return !blank($user->application?->mainAppWallet);
     }
 
     public function access_mt_wallet(User $user)
     {
-        return $user->application->mtAccount()->whereHas('mtGroup', function ($g) {
+        return $user->application?->mtAccount()->whereHas('mtGroup', function ($g) {
             $g->where('account_type', 'wallet');
         })->count();
     }
@@ -540,13 +540,13 @@ class UserPolicy
 
     public function completed_account(User $user)
     {
-        return $user->application->completed == '2';
+        return $user->application?->completed == Application::COMPLETED;
     }
 
     // DETERMINE IF THE ACCOUNT HAS BEEN APPROVED
     public function approved_account(User $user)
     {
-        return $user->application->approved == '2';
+        return $user->application?->approved == Application::APPROVED;
     }
 
     // DETERMINE WHETHER USER IS COMPLETED THE APPLICATION
@@ -559,13 +559,13 @@ class UserPolicy
     // DETERMINE IF THE ACCOUNT HAS BEEN REJECTED
     public function rejected_account(User $user)
     {
-        return $user->application->approved == '-1';
+        return $user->application?->approved == '-1';
     }
 
     // DETERMINE IF THE APPLICATION HAS DISABLED WITHDRAWALS
     public function disabledWithdraw(User $user)
     {
-        $disabledAutomation = $user->application->disableApplicationFeature()->whereHas('disableType', function ($t) {
+        $disabledAutomation = $user->application?->disableApplicationFeature()->whereHas('disableType', function ($t) {
             $t->where('key', 'disable_withdraw');
         })->orderBy('created_at', 'desc')->first();
 
@@ -598,8 +598,8 @@ class UserPolicy
             $app_offers = AppOffer::query()->where('application_id', $user->application_id)->where('status', AppOffer::STATUS_APPROVED)->count();
 
             return (!$cellxpert_app && ($dedicated_groups || $shared_groups || $app_offers));
-        } elseif ($user->application->appType->name == 'employee'
-            && $user->application->referral_hash
+        } elseif ($user->application?->appType?->name == 'employee'
+            && $user->application?->referral_hash
             && $user->application?->affiliateWebsite?->iso != 'cyprus') {
             return true;
         }
@@ -612,9 +612,9 @@ class UserPolicy
 
     public function freeze_withdrawals_after_last_deposit(User $user)
     {
-        $affWebsiteName = $user->application->affiliateWebsite->name ?? null;
+        $affWebsiteName = $user->application?->affiliateWebsite->name ?? null;
         $directDepositConfig = site_config('freeze_withdrawals', $affWebsiteName);
-        $lastDeposit = $user->application->lastDeposit;
+        $lastDeposit = $user->application?->lastDeposit;
 
         if ($lastDeposit) {
             $lastDepositDate = $lastDeposit->created_at;
@@ -634,12 +634,12 @@ class UserPolicy
     // DETERMINE WHETHER THE APPLICATION HAS META TRADER ACCOUNT REAL OR AGENT
     public function has_real_mt_account(User $user)
     {
-        return $user->application->realWithWalletMtAccounts->count();
+        return $user->application?->realWithWalletMtAccounts->count();
     }
 
     public function is_deposit(User $user)
     {
-        return $user->application->firstDeposit || $user->application->hasMtDeposits();
+        return $user->application?->firstDeposit || $user->application?->hasMtDeposits();
     }
 
     public function access_request_mam_attach(User $user)
@@ -650,7 +650,7 @@ class UserPolicy
 
     public function access_request_mam_detach(User $user)
     {
-        return $user->application->mtAccount()->whereHas('mtAccountAccountAttach', function ($q) {
+        return $user->application?->mtAccount()->whereHas('mtAccountAccountAttach', function ($q) {
             $q->where('status', '1');
         })->count();
     }
@@ -662,7 +662,7 @@ class UserPolicy
     {
         return $this->access_sv_regulation($user)
             && $this->access_agent_account($user)
-            && $user->application->mtAccount()->whereHas('mtGroup', function ($g) {
+            && $user->application?->mtAccount()->whereHas('mtGroup', function ($g) {
                 $g->whereHas('tradingPlatform', function ($t) {
                     $t->where('name', 'mt4');
                 })->whereIn('account_type', MtGroup::AGENT_ACCOUNT_TYPES);
@@ -682,7 +682,7 @@ class UserPolicy
     // AND TOTAL ORDERS IS BELLOW 9
     public function access_request_report(User $user)
     {
-        return $user->application->totalTransactions(['deposit', 'deposit_correction']) >= 100
+        return $user->application?->totalTransactions(['deposit', 'deposit_correction']) >= 100
             && Order::query()->status(Order::STATUS_PENDING)->whereHas('orderType', function ($t) {
                 $t->where('key', 'request_new_report');
             })->count() < 9;
@@ -692,9 +692,9 @@ class UserPolicy
     {
         return true;
 
-        if ($user->application->affiliateWebsite) {
+        if ($user->application?->affiliateWebsite) {
             return Webinar::whereHas('webinarRegulationEntities', function ($q) use ($user) {
-                $q->where('entity_id', $user->application->affiliateWebsite->regulation_entity_id);
+                $q->where('entity_id', $user->application?->affiliateWebsite->regulation_entity_id);
             })->where('status', '1')->count() >= 1;
         }
     }
@@ -713,7 +713,7 @@ class UserPolicy
 
     public function not_verified(User $user)
     {
-        return $user->application->approved != 2;
+        return $user->application?->approved != 2;
     }
 
     public function access_application_verification_bonus(User $user)
@@ -737,8 +737,8 @@ class UserPolicy
 
     public function financial_info(User $user)
     {
-        return !$user->application->appPaymentBank()->whereHas('application')->count()
-            && !$user->application->appPaymentGateway()->whereHas('application')->count();
+        return !$user->application?->appPaymentBank()->whereHas('application')->count()
+            && !$user->application?->appPaymentGateway()->whereHas('application')->count();
     }
 
     public function access_crm_market_report(User $user)
@@ -747,17 +747,12 @@ class UserPolicy
         return ($this->access_sv_regulation($user) && $this->access_client_account($user)) || !$this->access_client_account($user);
     }
 
-    public function country_exceptions(User $user)
-    {
-        return in_array($user->country?->country_code, ['TH']);
-    }
-
     public function access_offers(User $user)
     {
         return AppOffer::query()
             ->where('application_id', $user->application_id)
             ->where('status', '<>', AppOffer::STATUS_INCOMPLETE)
-            ->exists() || $user->application->ibOffer()->exists() && $user->application->hasActiveIbOfferOrder();
+            ->exists() || $user->application?->ibOffer()->exists() && $user->application?->hasActiveIbOfferOrder();
     }
 
     public function ready_offer(User $user, $id)
@@ -831,33 +826,6 @@ class UserPolicy
             && !NewLicenseConfirmation::query()->whereBelongsTo($user)->exists();
     }
 
-    public function confirm_partnership_registration(User $user): bool
-    {
-        if (!$user->userTermConfirmation && in_array($user->application->appType->name, AppType::$agentAppTypes)) {
-            return true;
-        }
-
-        return false;
-    }
-
-    public function confirm_referral_regulation(User $user): bool
-    {
-        if (!$user->userTermConfirmation && $user->application->appType->name == 'referral') {
-            return true;
-        }
-
-        return false;
-    }
-
-    public function confirm_cpa_regulation(User $user): bool
-    {
-        if (!$user->userTermConfirmation && $user->application->appType->name == 'affiliate') {
-            return true;
-        }
-
-        return false;
-    }
-
     public function withdraw_payment($user, $key): bool
     {
         $payment_gateway = PaymentGateway::query()->where('name', $key)->first();
@@ -888,7 +856,7 @@ class UserPolicy
             if (!$user) {
                 return true;
             } elseif ($user && in_array($user->role->name, Role::$client_roles)) {
-                return !in_array($user->application->appType->name, $this->ignoredAppTypes)
+                return !in_array($user->application?->appType?->name, $this->ignoredAppTypes)
                 && !in_array($user->country?->country_code, $this->ignoredCountries);
             }
         }
@@ -994,7 +962,7 @@ class UserPolicy
             $user->loadMissing('application');
         }
 
-        return $user->application->approved >= 1 && $user->application->completed >= 1;
+        return $user->application?->approved >= 1 && $user->application?->completed >= 1;
     }
 
     public function payment_timeframe(User $user): bool
@@ -1011,7 +979,7 @@ class UserPolicy
     {
         $user->loadMissing('application.mainAppWallet');
 
-        return $this->access_app_wallet($user) && $user->application->mainAppWallet->balance > 0;
+        return $this->access_app_wallet($user) && $user->application?->mainAppWallet->balance > 0;
     }
 
     public function agent_have_ib_offer(User $user, $application_id)
@@ -1197,7 +1165,7 @@ class UserPolicy
 
         // 3. Check if user has any MT account in predefined groups
         $eligibleGroupNames = array_merge(InternalEvent::CHANGE_STOP_OUT_ELIGIBLE_GROUPS_MANUAL, array_keys(InternalEvent::CHANGE_STOP_OUT_ELIGIBLE_GROUPS_AUTOMATIC));
-        $hasEligibleGroups = $user->application->realMtAccount()
+        $hasEligibleGroups = $user->application?->realMtAccount()
             ->whereHas('mtGroup', function ($mtGroup) use ($eligibleGroupNames) {
                 $mtGroup->whereIn('name', $eligibleGroupNames);
             })
@@ -1235,7 +1203,7 @@ class UserPolicy
             $user->loadMissing('role');
         }
 
-        return $user->application?->appType->name == AppType::EMPLOYEE;
+        return $user->application?->appType?->name == AppType::EMPLOYEE;
     }
 
     public function access_newsletter(User $user): bool
@@ -1250,5 +1218,32 @@ class UserPolicy
             'access-jsc-regulation',
             'access-africa-regulation'
         ]);
+    }
+
+    public function confirm_partnership_registration(User $user): bool
+    {
+        if (!$user->userTermConfirmation && in_array($user->application?->appType?->name, AppType::$agentAppTypes)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public function confirm_referral_regulation(User $user): bool
+    {
+        if (!$user->userTermConfirmation && $user->application?->appType?->name == 'referral') {
+            return true;
+        }
+
+        return false;
+    }
+
+    public function confirm_cpa_regulation(User $user): bool
+    {
+        if (!$user->userTermConfirmation && $user->application?->appType?->name == 'affiliate') {
+            return true;
+        }
+
+        return false;
     }
 }

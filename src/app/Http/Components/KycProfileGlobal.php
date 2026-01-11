@@ -2,57 +2,48 @@
 
 namespace App\Http\Components;
 
-use App\Repositories\Interfaces\CountryRepositoryInterface;
-use Exception;
-use App\Models\Role;
-use App\Models\User;
-use App\Models\Gender;
-use App\Models\Country;
-use Livewire\Component;
-use App\Models\UserExtra;
-use App\Rules\UniquePhone;
-use App\Models\Application;
-use App\Models\CompanyType;
-use App\Models\UserDocument;
-use App\Rules\StrongPassword;
-use App\Rules\WithoutNumbers;
-use App\Rules\UnsignedInteger;
-use Illuminate\Validation\Rule;
 use App\Jobs\UpdateMtAccountInfoJob;
-use App\Mail\ChangePasswordNofityCS;
-use App\Models\CompanyHoldersOwners;
+use App\Mail\ChangePasswordNotifyCS;
+use App\Models\Application;
+use App\Models\CountryEntityRiskLevel;
+use App\Models\Gender;
+use App\Repositories\Interfaces\CountryRepositoryInterface;
+use App\Traits\KYCSubmission;
+use App\Models\Role;
 use App\Models\SourceOfFundQuestion;
-use Illuminate\Support\Facades\Mail;
-use App\Rules\EnglishAlphaNumberDash;
-use App\Traits\WithCustomFileUploads;
-use App\Models\UserSourceOfFundAnswer;
+use App\Models\User;
+use App\Models\UserDocument;
+use App\Models\UserExtra;
 use App\Rules\AcceptedRegulationCountry;
+use App\Rules\EnglishAlphaNumberDash;
+use App\Rules\StrongPassword;
+use App\Rules\UniquePhone;
+use App\Rules\UnsignedInteger;
+use App\Rules\WithoutNumbers;
 use App\Traits\RedirectsImpersonationUser;
-use App\Libraries\ServicesApi\Sumsub\Sumsub;
-use App\Models\CompanyHoldersOwnersDocument;
+use App\Traits\WithCustomFileUploads;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
+use Livewire\Component;
+use Throwable;
 
 /*
-Account type: Individual
+Account type: Individual && Demo
 Entities: Global
 */
 class KycProfileGlobal extends Component
 {
     use WithCustomFileUploads;
     use RedirectsImpersonationUser;
+    use KYCSubmission;
 
     public $user;
 
     public $data;
 
-    public $company;
-
-    public $company_types;
-
     public $birthdate;
 
     public $app_strength;
-
-    public $company_holders_owners;
 
     public $genders;
 
@@ -78,7 +69,6 @@ class KycProfileGlobal extends Component
 
     public $today_trials;
 
-    // user variables
     public $password = '';
 
     public $first_name;
@@ -89,9 +79,9 @@ class KycProfileGlobal extends Component
 
     public $gender_id;
 
-    public $country;
+    public $country_id;
 
-    public $citizenship;
+    public $citizenship_id;
 
     public $address;
 
@@ -113,19 +103,9 @@ class KycProfileGlobal extends Component
 
     public $post_code;
 
-    public $user_as_holder;
-
-    public $affiliate_company;
-
     public $affiliate_website;
 
     public $affiliate_additional_info;
-
-    public $company_name;
-
-    public $company_type;
-
-    public $company_type_id;
 
     public $id_card_number;
 
@@ -133,76 +113,8 @@ class KycProfileGlobal extends Component
 
     public $user_extra_id;
 
-    public $company_no;
-
-    public $company_type_other_id;
-
-    public $company_lei;
-
-    public $company_country;
-
     public $source_of_answers;
 
-    public $company_address;
-
-    public $company_post_code;
-
-    public $company_phone_number;
-
-    // holder variables
-    public $new_holder_name;
-
-    public $new_holder_email;
-
-    public $new_holder_post_code;
-
-    public $new_holder_phone;
-
-    public $new_holder_gender_id;
-
-    public $new_holder_birthdate;
-
-    public $new_holder_citizenship_id;
-
-    public $new_holder_country_id;
-
-    public $new_holder_address;
-
-    public $new_holder_percentage_shareholding;
-
-    public $new_holder_documents = [];
-
-    public $new_holder_documents_container = [];
-
-    public $is_edit_holder = false;
-
-    public $holder;
-
-    public $holder_id;
-
-    public $edit_holder_name;
-
-    public $edit_holder_email;
-
-    public $edit_holder_post_code;
-
-    public $edit_holder_phone;
-
-    public $edit_holder_gender_id;
-
-    public $edit_holder_birthdate;
-
-    public $edit_holder_citizenship_id;
-
-    public $edit_holder_country_id;
-
-    public $edit_holder_address;
-
-    public $edit_holder_percentage_shareholding;
-
-    public $edit_holder_documents = [];
-
-    // documents
     public $apiUrl;
 
     public $externalUserId;
@@ -210,12 +122,6 @@ class KycProfileGlobal extends Component
     public $accessToken;
 
     public $certificate_of_incorporation;
-
-    public $company_operational_document;
-
-    public $company_proof_address;
-
-    public $company_authorization;
 
     public $opened_modal = false;
 
@@ -253,10 +159,6 @@ class KycProfileGlobal extends Component
 
     public $upload_type;
 
-    public $ignored_proof_residence_ctes;
-
-    public $show_residence = true;
-
     public $docs_uploaded = false;
 
     public $docs_saved = false;
@@ -271,164 +173,263 @@ class KycProfileGlobal extends Component
 
     public $last_name_en;
 
-    public function updatedDocsUploaded()
+    public $proof_of_residence_types = [];
+
+    public $proof_of_residence_type;
+
+    public $name_as_per_id;
+
+    public $residence_address;
+
+    public $apartment;
+
+    public $street;
+
+    public $town;
+
+    public $country;
+
+    public $signature;
+
+    public $address_confirm;
+
+    public $date;
+
+    private function stepRules($tab)
     {
-        $this->docs_uploaded = true;
-    }
+        $userPhone = $this->post_code . '-' . $this->phone_number;
+        $userPhone = convert_to_e164_with_hyphen($this->phone_number, $this->post_code);
 
-    public function toggle()
-    {
-        $this->is_edit_holder = false;
-        $this->new_holder_name = '';
-        $this->new_holder_email = '';
-        $this->new_holder_post_code = '';
-        $this->new_holder_phone = '';
-        $this->new_holder_gender_id = '';
-        $this->new_holder_birthdate = '';
-        $this->new_holder_citizenship_id = '';
-        $this->new_holder_country_id = '';
-        $this->new_holder_address = '';
-        $this->new_holder_percentage_shareholding = '';
-        $this->new_holder_documents_container = [];
-        $this->new_holder_documents = [];
-
-        $this->dispatch('openModal');
-    }
-
-    public function deleteToggle($id)
-    {
-        $this->holder_id = $id;
-        $this->dispatch('openDeleteModal');
-    }
-
-    public function addHolder()
-    {
-        $this->validate([
-            'new_holder_name' => 'required|string|max:191',
-            'new_holder_gender_id' => 'required|numeric|exists:genders,id,deleted_at,NULL',
-            'new_holder_birthdate' => 'required|date|max:191',
-            'new_holder_country_id' => 'required|numeric|exists:countries,id,deleted_at,NULL',
-            'new_holder_address' => 'required|string|max:191',
-            'new_holder_citizenship_id' => 'required|numeric|exists:countries,id,deleted_at,NULL',
-            'new_holder_post_code' => 'required|numeric',
-            'new_holder_phone' => 'required|numeric|min:12',
-            'new_holder_percentage_shareholding' => 'required|numeric',
-            'new_holder_email' => 'required|max:191|email:rfc,spoof,filter|unique:company_holders_owners,email,NULL,id,deleted_at,NULL',
-            'new_holder_documents.id_card_1' => 'required|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
-            'new_holder_documents.id_card_2' => 'required|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
-            'new_holder_documents.utility_bill' => 'required|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
-        ]);
-
-        $companyHolder = [
-            'company_id' => $this->user->application->company()->first()->id,
-            'name' => $this->new_holder_name,
-            'email' => $this->new_holder_email,
-            'phone' => $this->new_holder_post_code . '-' . $this->new_holder_phone,
-            'gender_id' => $this->new_holder_gender_id,
-            'birthdate' => $this->new_holder_birthdate,
-            'citizenship_id' => $this->new_holder_citizenship_id,
-            'country_id' => $this->new_holder_country_id,
-            'address' => $this->new_holder_address,
-            'percentage_shareholding' => $this->new_holder_percentage_shareholding,
+        $rules = [
+            'seych-personal-information' => [
+                // user Profile
+                'first_name' => 'required|string|alpha_spaces|max:50',
+                'last_name' => 'required|string|alpha_spaces|max:50',
+                'first_name_en' => [
+                    'nullable',
+                    'string',
+                    'max:191',
+                    new EnglishAlphaNumberDash(),
+                    new WithoutNumbers(),
+                ],
+                'second_name_en' => [
+                    'nullable',
+                    'string',
+                    'max:191',
+                    new EnglishAlphaNumberDash(),
+                    new WithoutNumbers(),
+                ],
+                'third_name_en' => [
+                    'nullable',
+                    'string',
+                    'max:191',
+                    new EnglishAlphaNumberDash(),
+                    new WithoutNumbers(),
+                ],
+                'last_name_en' => [
+                    'nullable',
+                    'string',
+                    'max:191',
+                    new EnglishAlphaNumberDash(),
+                    new WithoutNumbers(),
+                ],
+                'email' => 'required|max:191|email:rfc,spoof,filter|unique:users,email,' . $this->user->id . ',id,deleted_at,NULL',
+                'post_code' => [
+                    'required',
+                    'string',
+                    'regex:/^\+?[0-9]{1,5}$/',
+                ],
+                'phone_number' => [
+                    'required',
+                    'string',
+                    'between:8,11',
+                    new UnsignedInteger(),
+                    new UniquePhone($userPhone, $this->user->id),
+                ],
+                'gender_id' => 'nullable|exists:genders,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps),
+                'birthdate' => [
+                    'nullable',
+                    'date',
+                    'date_format:Y-m-d',
+                    'before:-18 years',
+                    Rule::requiredIf($this->multiSteps),
+                ],
+                'country_id' => [
+                    'required',
+                    'numeric',
+                    'exists:countries,id,deleted_at,NULL',
+                    new AcceptedRegulationCountry(application: $this->user->application),
+                ],
+                'citizenship_id' => [
+                    'nullable',
+                    'numeric',
+                    'exists:countries,id,deleted_at,NULL',
+                    new AcceptedRegulationCountry(application: $this->user->application),
+                    Rule::requiredIf($this->multiSteps)
+                ],
+                'city' => 'nullable|string|max:191|' . Rule::requiredIf($this->multiSteps),
+                'address' => 'nullable|string|max:191|' . Rule::requiredIf($this->multiSteps),
+                'affiliate_website' => 'nullable|url|max:191',
+                'affiliate_additional_info' => 'nullable|string|max:191',
+                'password' => [
+                    'nullable',
+                    'min:8',
+                    new StrongPassword($this->user)
+                ],
+                'front_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->is_user && (!array_key_exists('id_card_1', $this->user_documents) && $this->user->can('access-corporate-account'))),
+                'back_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->is_user && !array_key_exists('id_card_2', $this->user_documents) && $this->user->can('access-corporate-account')),
+                'utility_bills' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' .
+                    Rule::requiredIf($this->is_user
+                        && $this->user->userCitizenship?->country_code != 'TH'
+                        && !array_key_exists('utility_bill', $this->user_documents)
+                        && $this->user->can('access-corporate-account')),
+            ],
+            'seych-source-of-income' => [
+                'source_of_fund_answers.*' => 'nullable',
+            ],
+            'upload-options' => [
+                'upload_type' => $this->id_wise_enabled && $this->multiSteps && !array_key_exists('id_card_1', $this->user_documents) && !array_key_exists('id_card_2', $this->user_documents) ? ['required', Rule::in(['upload', 'scan_qr'])] : 'nullable',
+            ],
+            'seych-documents' => [
+                // front and back if id wise is disabled
+                'front_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' .
+                    Rule::requiredIf(
+                        !$this->id_wise_enabled
+                        && $this->is_user
+                        && !$this->user->can('access-corporate-account')
+                        && !array_key_exists('id_card_1', $this->user_documents)
+                    ),
+                'back_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' .
+                    Rule::requiredIf(
+                        !$this->id_wise_enabled &&
+                        $this->is_user
+                        && !$this->user->can('access-corporate-account')
+                        && !array_key_exists('id_card_2', $this->user_documents)
+                    ),
+                // individual documents
+                'utility_bills' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' .
+                    Rule::requiredIf(
+                        $this->is_user && !array_key_exists('utility_bill', $this->user_documents)
+                        && $this->user->userCitizenship?->country_code != 'TH'
+                    ),
+                'other_document' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
+                'optional_utility_bills' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
+                'proof_of_residence_type' => 'nullable' ,
+                'name_as_per_id' => 'nullable|' .
+                    Rule::requiredIf(
+                        $this->multiSteps
+                        && $this->proof_of_residence_type == 'declaration_of_address'
+                    ),
+                'residence_address' => 'nullable|string|max:255|' .
+                    Rule::requiredIf(
+                        $this->multiSteps
+                        && $this->proof_of_residence_type == 'declaration_of_address'
+                    ),
+                'apartment' => 'nullable|' .
+                    Rule::requiredIf(
+                        $this->multiSteps
+                        && $this->proof_of_residence_type == 'declaration_of_address'
+                    ),
+                'street' => 'nullable|' .
+                    Rule::requiredIf(
+                        $this->multiSteps
+                        && $this->proof_of_residence_type == 'declaration_of_address'
+                    ),
+                'town' => 'nullable|string|max:255|' .
+                    Rule::requiredIf(
+                        $this->multiSteps
+                        && $this->proof_of_residence_type == 'declaration_of_address'
+                    ),
+                'country' => 'nullable|string|max:255|' .
+                    Rule::requiredIf(
+                        $this->multiSteps
+                        && $this->proof_of_residence_type == 'declaration_of_address'
+                    ),
+                'signature' => 'nullable|string|max:255|' .
+                    Rule::requiredIf(
+                        $this->multiSteps
+                        && $this->proof_of_residence_type == 'declaration_of_address'
+                    ),
+                'address_confirm' => 'nullable',
+            ],
+            'seych-terms-and-conditions' => [
+                'citizenship_confirmed_at' => [
+                    Rule::when($this->multiSteps, [
+                        'required',
+                        'accepted',
+                    ]),
+                ],
+                'politically_person' => 'nullable|in:0,1|' . Rule::requiredIf($this->multiSteps),
+                'trading_on_behalf' => 'nullable|in:0,1|' . Rule::requiredIf($this->multiSteps),
+                'real_beneficiary_name' => 'nullable|' . Rule::requiredIf($this->trading_on_behalf == '1'),
+                'political_position' => 'nullable|' . Rule::requiredIf($this->politically_person == '1'),
+                'politically_exposed_confirm' => 'nullable',
+            ],
         ];
 
-        $user_holder = CompanyHoldersOwners::query()->create($companyHolder);
+        if ($this->multiSteps) {
+            if (count($this->proof_of_residence_types) > 1) {
+                $rules['seych-documents']['proof_of_residence_type'] = 'required|in:' . implode(',', (array) $this->proof_of_residence_types);
+            }
 
-        // prepare documents to insert into database
-        foreach ($this->new_holder_documents as $type => $uploaded_file) {
-            $path = $this->storeFile($uploaded_file, 'storage/user-documents');
-            $user_documents[] = [
-                'type' => $type,
-                'path' => $path,
-            ];
+            if ($this->proof_of_residence_type == 'declaration_of_address') {
+                $rules['seych-documents']['address_confirm'] = 'required|accepted';
+            }
         }
 
-        // insert documents
-        $user_holder->userDocument()->createMany($user_documents);
+        if ($tab == 'seych-source-of-income' || !$this->multiSteps) {
+            foreach ($this->source_of_fund_questions as $question) {
+                if ($question['type'] == 'checkbox') {
+                    $rules['seych-source-of-income']['source_of_fund_multi_answers.' . $question['id']] = null;
+                    if ($question['is_required']) {
+                        $rules['seych-source-of-income']['source_of_fund_multi_answers.' . $question['id']] .= 'required|';
+                    }
 
-        //update profile strength
-        Application::updateApplicationStrength('company_holders', $this->user);
+                    # remove false values from request
+                    if ($this->source_of_fund_multi_answers) {
+                        foreach ($this->source_of_fund_multi_answers as $question_id => $answers) {
+                            foreach ($answers as $answer_id => $answer) {
+                                if ($answer === false) {
+                                    unset($this->source_of_fund_multi_answers[$question_id][$answer_id]);
+                                }
+                            }
+                        }
+                    }
 
-        $this->company_holders_owners[] = $user_holder;
-        $this->dispatch('closeModal');
-    }
-
-    public function editHolder($id)
-    {
-        $this->holder = CompanyHoldersOwners::with('userDocument')->find($id);
-
-        $this->is_edit_holder = true;
-
-        if ($this->holder->user_id) {
-            $this->currentStep = 0;
-            $this->getData($this->currentStep);
-            $this->dispatch('scroolTo', 'personal_information');
-        } else {
-            $this->new_holder_name = $this->holder->name;
-            $this->new_holder_email = $this->holder->email;
-            $this->new_holder_post_code = explode('-', $this->holder->phone)[0];
-            $this->new_holder_phone = explode('-', $this->holder->phone)[1];
-            $this->new_holder_gender_id = $this->holder->gender_id;
-            $this->new_holder_birthdate = $this->holder->birthdate;
-            $this->new_holder_citizenship_id = $this->holder->citizenship_id;
-            $this->new_holder_country_id = $this->holder->country_id;
-            $this->new_holder_address = $this->holder->address;
-            $this->new_holder_percentage_shareholding = $this->holder->percentage_shareholding;
-            $this->new_holder_documents_container = $this->holder->userDocument->pluck('path', 'type')->toArray();
-            $this->dispatch('openModal');
-        }
-    }
-
-    public function updateHolder()
-    {
-        $this->validate([
-            'new_holder_name' => 'required|string|max:191',
-            'new_holder_gender_id' => 'required|numeric|exists:genders,id,deleted_at,NULL',
-            'new_holder_birthdate' => 'required|date|max:191',
-            'new_holder_country_id' => 'required|numeric|exists:countries,id,deleted_at,NULL',
-            'new_holder_address' => 'required|string|max:191',
-            'new_holder_citizenship_id' => 'required|numeric|exists:countries,id,deleted_at,NULL',
-            'new_holder_post_code' => 'required|numeric',
-            'new_holder_phone' => 'required|numeric|min:12',
-            'new_holder_email' => 'required|max:191|email:rfc,spoof,filter|unique:company_holders_owners,email,' . $this->holder->id . ',id,deleted_at,NULL',
-            'new_holder_percentage_shareholding' => 'nullable|numeric',
-            'new_holder_documents.id_card_1' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
-            'new_holder_documents.id_card_2' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
-            'new_holder_documents.utility_bill' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
-        ]);
-
-        $this->holder->name = $this->new_holder_name;
-        $this->holder->email = $this->new_holder_email;
-        $this->holder->phone = $this->new_holder_post_code . '-' . $this->new_holder_phone;
-        $this->holder->gender_id = $this->new_holder_gender_id;
-        $this->holder->birthdate = $this->new_holder_birthdate;
-        $this->holder->citizenship_id = $this->new_holder_citizenship_id;
-        $this->holder->country_id = $this->new_holder_country_id;
-        $this->holder->address = $this->new_holder_address;
-        $this->holder->percentage_shareholding = $this->new_holder_percentage_shareholding;
-        $this->holder->save();
-
-        foreach ($this->new_holder_documents as $type => $uploaded_file) {
-            $path = $this->storeFile($uploaded_file, 'storage/user-documents');
-            CompanyHoldersOwnersDocument::query()
-                ->where('type', $type)->where('company_holders_owners_id', $this->holder->id)
-                ->update(['path' => $path]);
+                    $rules['seych-source-of-income']['source_of_fund_multi_answers.' . $question['id']] .= 'exists:source_of_fund_answers,id,deleted_at,NULL';
+                } else {
+                    $variable_name = 'source_of_fund_answers.' . ($question['has_answer'] ? 'source_of_fund_answer_id-' : 'answer_text-') . $question['id'];
+                    $rules_text = $question['is_required'] ? 'required' : 'nullable';
+                    if ($question['has_answer']) {
+                        $rules_text .= '|exists:source_of_fund_answers,id,deleted_at,NULL';
+                    } else {
+                        $rules_text .= $question['type'] == 'text' ? '|string|max:191' : '|numeric|min:1';
+                    }
+                    $rules['seych-source-of-income'][$variable_name] = $rules_text;
+                }
+            }
         }
 
-        $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with('userDocument')->get();
-        $this->dispatch('closeModal');
-    }
+        if ($tab == 'seych-terms-and-conditions' || !$this->multiSteps) {
+            if ($this->politically_person == '0') {
+                $rules['seych-terms-and-conditions']['politically_exposed_confirm'] = 'required|in:1';
+            }
+        }
 
-    public function deleteHolder()
-    {
-        $companyHolder = CompanyHoldersOwners::query()->where('id', $this->holder_id)->where('company_id', $this->user->application->company->id)->first();
-        $companyHolder->delete();
+        if (!$this->multiSteps) {
+            $oneStepRules = [];
+            foreach ($rules as $tab => $value) {
+                if (in_array(str_replace('-', '_', $tab), $this->tabs) || $tab == 'seych-personal-information') {
+                    foreach ($value as $k => $r) {
+                        $oneStepRules[$k] = $r;
+                    }
+                }
+            }
 
-        $this->company_holders_owners = $this->company_holders_owners->filter(function ($value) {
-            return $value->id != $this->holder_id;
-        });
+            return $oneStepRules;
+        }
 
-        $this->dispatch('closeDeleteModal');
+        return $rules[$tab];
     }
 
     public function validation($tab)
@@ -441,9 +442,12 @@ class KycProfileGlobal extends Component
         $this->tab = str_replace('_', '-', $this->tabs[$step]);
 
         $user = $this->user;
+
         $user->loadMissing([
-            'userExtra', 'companyHolder', 'application'
+            'userExtra', 'application'
         ]);
+
+        $userExtra = $user->userExtra;
 
         $this->affiliate_website_id = $this->user->application->affiliate_website_id;
 
@@ -453,8 +457,8 @@ class KycProfileGlobal extends Component
             $this->email = $user->email;
             $this->gender_id = $user->gender_id;
             $this->birthdate = $user->birthdate;
-            $this->country = $user->country_id;
-            $this->citizenship = $user->citizenship_id;
+            $this->country_id = $user->country_id;
+            $this->citizenship_id = $user->citizenship_id;
             $this->address = $user->address;
             $this->city = $user->city;
             $this->first_name_en = $user->userExtra?->first_name_en;
@@ -468,12 +472,9 @@ class KycProfileGlobal extends Component
                 $this->phone_number = $phone[1] ?? '';
             }
 
-            $this->shareholding_percentage = $user->companyHolder->percentage_shareholding ?? '';
-            $this->user_as_holder = $user->companyHolder ? true : false;
-
             try {
                 $this->completed_profile = $this->app_strength['strength_data']['profile_information'][$this->user->id] == 1 ?? false;
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
                 // if the profile strength get error, re-prepare it
                 $profile_strength = Application::prepareProfileStrength($this->user->application->appType->name, $this->user);
 
@@ -483,12 +484,7 @@ class KycProfileGlobal extends Component
                 $this->completed_profile = $profile_strength['profile_information'][$this->user->id] == 1 ?? false;
             }
 
-            if ($this->user->can('access-corporate-account')) {
-                $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with('userDocument')->get();
-            }
-
             if ($this->user->can('access-affiliate-account')) {
-                $this->affiliate_company = $user->userExtra->company ?? null;
                 $this->affiliate_website = $user->userExtra->website ?? null;
                 $this->affiliate_additional_info = $user->userExtra->additional_info ?? null;
             }
@@ -497,16 +493,15 @@ class KycProfileGlobal extends Component
         }
 
         if ($this->tab == 'seych-source-of-income' || !$this->multiSteps) {
+            $this->source_of_fund_questions = [];
+
             $source_of_fund = SourceOfFundQuestion::getTranslatedContent(SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), session('locale'));
             foreach ($source_of_fund as $question) {
                 $question->answers = $question->getTranslatedAnswers(session('locale'))->toArray();
-                $questionExists = collect($this->source_of_fund_questions)->firstWhere('id', $question->id);
-                if (!$questionExists) {
-                    $this->source_of_fund_questions[] = $question->toArray();
-                }
+                $this->source_of_fund_questions[] = $question->toArray();
             }
 
-            $user_answers = UserSourceOfFundAnswer::with(['sourceOfFundQuestion'])->where('user_id', $this->user->id)->get()->groupBy('source_of_fund_question_id');
+            $user_answers = $this->user->userSourceOfFundAnswers()->with(['sourceOfFundQuestion'])->get()->groupBy('source_of_fund_question_id');
             if ($user_answers) {
                 foreach ($user_answers as $question_id => $answers) {
                     if (count($answers) == 1 && $answers[0]->sourceOfFundQuestion?->type != 'checkbox') {
@@ -519,44 +514,60 @@ class KycProfileGlobal extends Component
                     }
                 }
             }
+
+            // to fill the gap for not answered questions
+            if ($source_of_fund->count() != $user_answers->count() && !$this->multiSteps) {
+                $user_not_answered = SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->whereNotIn('id', $user_answers->keys())->get();
+                foreach ($user_not_answered as $question) {
+                    if ($question->type == 'checkbox') {
+                        // multiple answers
+                        $this->source_of_fund_multi_answers[$question->id][] = null;
+                    } else {
+                        $key = $question->type == 'number' ? 'answer_text' : 'source_of_fund_answer_id';
+                        $this->source_of_fund_answers[$key . '-' . $question->id] = null;
+                    }
+                }
+            }
         }
 
         if ($this->tab == 'seych-documents' || ($this->multiSteps == false && in_array('seych-documents', $this->tabs))) {
-            if (!Application::isAppType('corporate', $this->user)) {
-                if (!is_local_env() && site_config('sumsub', $this->user->application->affiliateWebsite?->name) == 'true') {
-                    $sumsubService = new Sumsub();
-                    // make an applicant request
-                    $this->apiUrl = $sumsubService->uriService;
-                    $this->externalUserId = $sumsubService->getExternalUserId();
-                    $this->accessToken = $sumsubService->getAccessToken($this->externalUserId);
+            // in case proof_of_residence_types = declaration_of_address
+            $this->name_as_per_id = $userExtra?->name_as_per_id;
+            $this->residence_address = $userExtra?->residence_address;
+            $this->apartment = $userExtra?->apartment;
+            $this->street = $userExtra?->street;
+            $this->town = $userExtra?->town;
+            $this->country = $userExtra?->country;
+            $this->signature = $userExtra?->signature;
+            $this->address_confirm = isset($userExtra?->address_confirm) && $userExtra->address_confirm == '1' ? true : false;
+            $this->date = $userExtra?->date;
+
+            // default proof_of_residence_type
+            $this->proof_of_residence_type = 'proof_of_residence';
+            if (!empty($this->name_as_per_id)) {
+                // it means, user has filled declaration_of_address before and declaration_of_address selected
+                $this->proof_of_residence_type = 'declaration_of_address';
+            }
+
+            // declaration_of_address if only not in high risk country
+            $this->proof_of_residence_types = UserDocument::$proof_of_residence_types;
+
+            if ($this->user->country_id && $this->user->application->affiliate_website_id) {
+                $risk_rating = CountryEntityRiskLevel::query()
+                    ->where('country_id', $this->user->country_id)
+                    ->where('affiliate_website_id', $this->user->application->affiliate_website_id)
+                    ->value('risk_level');
+
+                if ($risk_rating && in_array(CountryEntityRiskLevel::RISK_RATING[$risk_rating], ['medium_risk', 'high_risk', 'enhanced_high_risk'])) {
+                    $key = array_search('declaration_of_address', $this->proof_of_residence_types);
+                    if ($key !== false) {
+                        unset($this->proof_of_residence_types[$key]);
+
+                        // set default proof of residence type if the current one is declaration_of_address
+                        $this->proof_of_residence_type = 'proof_of_residence';
+                    }
                 }
-            } else {
-                $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with('userDocument')->get();
             }
-        }
-
-        if ($this->tab == 'company-profile' || ($this->multiSteps == false && in_array('company_profile', $this->tabs))) {
-            $company_details = $this->user->application->company()->first();
-            $this->company_types = CompanyType::getCompanyTypes();
-            $this->company_type_other_id = $this->company_types->where('key', 'other')->value('id');
-            $this->company_name = $company_details->company_name;
-            $this->company_type = $company_details->company_type;
-            $this->company_type_id = $company_details->company_type_id;
-            $this->company_no = $company_details->company_number;
-            $this->company_lei = $company_details->lei_number;
-            $this->company_country = $company_details->country_id;
-            $this->company_address = $company_details->registered_address;
-            if ($company_details->business_phone) {
-                $phone = explode('-', $company_details->business_phone);
-                $this->company_post_code = $phone[0] ?? '';
-                $this->company_phone_number = $phone[1] ?? '';
-            }
-        }
-
-        if ($this->tab == 'company-holders' || ($this->multiSteps == false && in_array('company_holders', $this->tabs))) {
-            $company = $this->user->application->company()->first();
-            $this->company = $company;
-            $this->company_holders_owners = $company->companyHoldersOwners()->with('user')->get();
         }
 
         if ($this->tab == 'upload-options' && $this->multiSteps) {
@@ -577,10 +588,10 @@ class KycProfileGlobal extends Component
                 $this->political_position = $userExtra->political_position;
                 $this->id_card_number = $userExtra->document_number;
                 $this->place_of_issue = $userExtra->place_of_issue;
-                $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? true : false;
+                $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? 1 : 0;
 
                 if ($userExtra->politically_person == '0') {
-                    $this->politically_exposed_confirm = true;
+                    $this->politically_exposed_confirm = '1';
                 } else {
                     $this->politically_exposed_confirm = false;
                 }
@@ -588,29 +599,6 @@ class KycProfileGlobal extends Component
                 $userExtra->save();
                 $this->user_extra_id = $userExtra->id;
             }
-        }
-    }
-
-    public function submit()
-    {
-        $this->store();
-
-        $this->clearTemp();
-
-        if (auth()->user()?->can('access-user-account')) {
-            if (has_mobile_token()) {
-                $this->dispatch('onboardingCompleted');
-
-                session()->flash('info', trans('content.updated_successfully'));
-
-                return;
-            }
-
-            return redirect(route('dashboard'));
-        } else {
-            session()->flash('success', trans('content.profile_info_updated_successfully'));
-
-            return redirect()->route('manage-applications.show', [$this->user->application_id, 'application-information']);
         }
     }
 
@@ -640,6 +628,8 @@ class KycProfileGlobal extends Component
         $this->validation($this->tab);
 
         $user = $this->user;
+        $userExtra = UserExtra::firstOrNew(['user_id' => $user->id]);
+
         if ($this->tab == 'seych-personal-information' || !$this->multiSteps) {
             // store personal information
             $user = $this->user;
@@ -649,17 +639,15 @@ class KycProfileGlobal extends Component
             $user->gender_id = $this->gender_id;
             $user->birthdate = $this->birthdate;
             $user->phone = implode('-', [$this->post_code, $this->phone_number]);
-            $user->country_id = $this->country;
-            $user->citizenship_id = $this->citizenship;
+            $user->country_id = $this->country_id;
+            $user->citizenship_id = $this->citizenship_id;
             $user->address = $this->address;
             $user->city = $this->city;
 
-            $userExtra = UserExtra::firstOrNew(['user_id' => $user->id]);
             $userExtra->first_name_en = $this->first_name_en;
             $userExtra->second_name_en = $this->second_name_en;
             $userExtra->third_name_en = $this->third_name_en;
             $userExtra->last_name_en = $this->last_name_en;
-
             $userExtra->save();
 
             if (trim($this->password) != '') {
@@ -670,9 +658,9 @@ class KycProfileGlobal extends Component
                     // notify CS department
                     $cs_role = Role::roleAffiliateBased('jr-customer-service');
                     if ($cs_role->department_email) {
-                        Mail::to($cs_role->department_email)->locale('en')->send(new ChangePasswordNofityCS($user));
+                        Mail::to($cs_role->department_email)->locale('en')->send(new ChangePasswordNotifyCS($user));
                     }
-                } catch (Exception $e) {
+                } catch (Throwable $e) {
                 }
             }
 
@@ -686,7 +674,6 @@ class KycProfileGlobal extends Component
                 'country_id' => $user->country_id,
                 'city' => $user->city,
                 'address' => $user->address,
-                'company' => $user->application->company?->lei_number,
             ], $user->application));
 
             if (!$this->multiSteps) {
@@ -699,24 +686,8 @@ class KycProfileGlobal extends Component
             } else {
                 Application::updateApplicationStrength('profile_information->' . $this->user->id, $this->user);
             }
-
-            if (Application::isAppType('corporate', $this->user)) {
-                if ($this->user_as_holder) {
-                    CompanyHoldersOwners::updateOrCreate(['user_id' => $user->id], [
-                        'percentage_shareholding' => $this->shareholding_percentage,
-                        'company_id' => $user->application->company->id,
-                    ]);
-                    Application::updateApplicationStrength('company_holders', $user);
-                } else {
-                    CompanyHoldersOwners::query()->where('user_id', $user->id)->delete();
-                    if (count($user->application->company->companyHoldersOwners) == 0) {
-                        Application::updateApplicationStrength('company_holders', $user, 0);
-                    }
-                }
-            }
         }
 
-        $answers_data = true;
         if ($this->tab == 'seych-source-of-income' || !$this->multiSteps) {
             if ($this->source_of_fund_answers) {
                 foreach ($this->source_of_fund_answers as $key => $value) {
@@ -765,48 +736,6 @@ class KycProfileGlobal extends Component
                 ]);
 
                 $this->user_documents['certificate_of_incorporation'] = $path;
-            }
-
-            if ($this->company_operational_document) {
-                $path = $this->storeFile($this->company_operational_document, 'storage/user-documents');
-                UserDocument::query()->updateOrCreate(
-                    [
-                        'user_id' => $this->user->id,
-                        'type' => 'company_operational_document',
-                    ],
-                    [
-                        'path' => $path,
-                    ]
-                );
-                $this->user_documents['company_operational_document'] = $path;
-            }
-
-            if ($this->company_proof_address) {
-                $path = $this->storeFile($this->company_proof_address, 'storage/user-documents');
-                UserDocument::query()->updateOrCreate(
-                    [
-                        'user_id' => $this->user->id,
-                        'type' => 'company_proof_address',
-                    ],
-                    [
-                        'path' => $path,
-                    ]
-                );
-                $this->user_documents['company_proof_address'] = $path;
-            }
-
-            if ($this->company_authorization) {
-                $path = $this->storeFile($this->company_authorization, 'storage/user-documents');
-                UserDocument::query()->updateOrCreate(
-                    [
-                        'user_id' => $this->user->id,
-                        'type' => 'company_authorization',
-                    ],
-                    [
-                        'path' => $path,
-                    ]
-                );
-                $this->user_documents['company_authorization'] = $path;
             }
 
             if ($this->front_id) {
@@ -876,6 +805,34 @@ class KycProfileGlobal extends Component
                 $this->user_documents['other_document'] = $path;
             }
 
+            if ($this->proof_of_residence_type && $this->proof_of_residence_type == 'declaration_of_address') {
+                // store declaration of address fields
+                $userExtra->name_as_per_id = $this->name_as_per_id;
+                $userExtra->residence_address = $this->residence_address;
+                $userExtra->apartment = $this->apartment;
+                $userExtra->street = $this->street;
+                $userExtra->town = $this->town;
+                $userExtra->country = $this->country;
+                $userExtra->signature = $this->signature;
+                $userExtra->date = now();
+                $userExtra->address_confirm = isset($this->address_confirm) && $this->address_confirm ? '1' : null;
+
+                // delete the optional_utility_bills and other_document if exist
+                UserDocument::query()->where('user_id', $this->user->id)->where('type', 'others')->delete();
+            } else {
+                $userExtra->name_as_per_id = null;
+                $userExtra->residence_address = null;
+                $userExtra->apartment = null;
+                $userExtra->street = null;
+                $userExtra->town = null;
+                $userExtra->country = null;
+                $userExtra->signature = null;
+                $userExtra->date = null;
+                $userExtra->address_confirm = null;
+            }
+
+            $userExtra->save();
+
             $required_documents = [
                 'id_card_1',
                 'utility_bill',
@@ -900,7 +857,7 @@ class KycProfileGlobal extends Component
             $userExtra->political_position = $this->political_position;
             $userExtra->citizenship_confirmed_at = $this->citizenship_confirmed_at ? now() : null;
             if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = true;
+                $this->politically_exposed_confirm = '1';
             } else {
                 $this->politically_exposed_confirm = false;
             }
@@ -919,16 +876,6 @@ class KycProfileGlobal extends Component
             'utility_bill',
         ];
 
-        // re fill required docs
-        if (in_array($this->user->userCitizenship?->country_code, ['TH']) || $this->citizenship == $this->thailand) {
-            if (($key = array_search('id_card_2', $required_documents)) !== false) {
-                unset($required_documents[$key]);
-            }
-            if (($key = array_search('utility_bill', $required_documents)) !== false) {
-                unset($required_documents[$key]);
-            }
-        }
-
         // return true if all required documents is uploaded
         if (!array_diff_key(array_flip($required_documents), $this->user_documents)) {
             Application::updateApplicationStrength('documents->' . $this->user->id, $user);
@@ -942,10 +889,6 @@ class KycProfileGlobal extends Component
         $this->id_wise_enabled = current_affiliate_config_key('id_wise', $user->application->affiliateWebsite?->iso);
 
         $this->user_documents = $this->user->userDocument()->pluck('path', 'type')->toArray();
-
-        $this->thailand = Country::query()->where('name', 'thailand')->value('id');
-
-        $this->ignored_proof_residence_ctes = UserDocument::$ignored_proof_residence_ctes;
 
         if (!in_array(auth()->user()?->role?->name, Role::$client_roles)
             && (auth()->user()?->cannot('edit-manage_application')
@@ -962,7 +905,7 @@ class KycProfileGlobal extends Component
             all: !$this->multiSteps
         );
 
-        $this->nationalities = resolve(CountryRepositoryInterface::class)->  getAllActiveCitizenshipsPluckNameAndId(
+        $this->nationalities = resolve(CountryRepositoryInterface::class)->getAllActiveCitizenshipsPluckNameAndId(
             all: !$this->multiSteps
         );
 
@@ -1014,7 +957,7 @@ class KycProfileGlobal extends Component
 
     public function render()
     {
-        $this->dispatch('DocumentReady');
+        $this->dispatchBrowserEvent('DocumentReady');
 
         return view('components.kyc-profile-global');
     }
@@ -1040,22 +983,6 @@ class KycProfileGlobal extends Component
         }
     }
 
-    public function updatedCitizinship($id)
-    {
-        $nationality_code = Country::query()->where('id', $id)->pluck('country_code')->first();
-        if ($nationality_code) {
-            $is_admin = auth()->user()?->isAdmin();
-            $nationality_allowed = !in_array($nationality_code, $this->ignored_proof_residence_ctes);
-            $not_allowed_nationality_and_admin = !$nationality_allowed && $is_admin;
-
-            if ($nationality_allowed || $not_allowed_nationality_and_admin) {
-                $this->show_residence = true;
-            } elseif (!$nationality_allowed && !$is_admin) {
-                $this->show_residence = false;
-            }
-        }
-    }
-
     public function checkRequiredFields($form)
     {
         $this->multiSteps = true;
@@ -1071,7 +998,6 @@ class KycProfileGlobal extends Component
 
             // matching keys with db
             $keys = [
-                'country' => 'country_id',
                 'birthdate' => 'birthdate',
             ];
 
@@ -1091,10 +1017,7 @@ class KycProfileGlobal extends Component
 
             if (!empty($this->$form_required_field) || !empty($this->$form_mapping_field) &&
                 ($this->user->$form_mapping_field ||
-                    $this->user->userExtra?->$form_mapping_field ||
-                    isset($this->company?->$form_mapping_field) ||
-                    isset($this->user?->companyHolder?->$form_mapping_field) ||
-                    isset($this->user->companyHolder?->companyHoldersOwnersExtra?->$form_mapping_field))) {
+                 $this->user->userExtra?->$form_mapping_field)) {
                 $count++;
             }
         }
@@ -1111,182 +1034,8 @@ class KycProfileGlobal extends Component
         $this->next();
     }
 
-    private function stepRules($tab)
+    public function updatedDocsUploaded()
     {
-        $user_as_holder = $this->user_as_holder ? true : false;
-        $userPhone = $this->post_code . '-' . $this->phone_number;
-        $userPhone = convert_to_e164_with_hyphen($this->phone_number, $this->post_code);
-
-        $rules = [
-            'seych-personal-information' => [
-                // user Profile
-                'first_name' => 'required|string|alpha_spaces|max:50',
-                'last_name' => 'required|string|alpha_spaces|max:50',
-                'first_name_en' => ['nullable', 'string', 'max:191', new EnglishAlphaNumberDash(), new WithoutNumbers()],
-                'second_name_en' => ['nullable', 'string', 'max:191', new EnglishAlphaNumberDash(), new WithoutNumbers()],
-                'third_name_en' => ['nullable', 'string', 'max:191', new EnglishAlphaNumberDash(), new WithoutNumbers()],
-                'last_name_en' => ['nullable', 'string', 'max:191', new EnglishAlphaNumberDash(), new WithoutNumbers()],
-                'email' => 'required|max:191|email:rfc,spoof,filter|unique:users,email,' . $this->user->id . ',id,deleted_at,NULL',
-                'post_code' => [
-                    'required',
-                    'string',
-                    'regex:/^\+?[0-9]{1,5}$/',
-                ],
-                'phone_number' => [
-                    'required',
-                    'string',
-                    'between:8,11',
-                    new UnsignedInteger(),
-                    new UniquePhone($userPhone, $this->user->id),
-                ],
-                'gender_id' => 'nullable|exists:genders,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps),
-                'birthdate' => [
-                    'nullable',
-                    'date',
-                    'date_format:Y-m-d',
-                    'before:-18 years',
-                    Rule::requiredIf($this->multiSteps),
-                ],
-                'country' => [
-                    'required',
-                    'numeric',
-                    'exists:countries,id,deleted_at,NULL',
-                    new AcceptedRegulationCountry(application: $this->user->application),
-
-                ],
-                'citizenship' => [
-                    'nullable',
-                    'numeric',
-                    'exists:countries,id,deleted_at,NULL',
-                    new AcceptedRegulationCountry(application: $this->user->application),
-                    Rule::requiredIf($this->multiSteps)
-                ],
-                'city' => 'nullable|string|max:191|' . Rule::requiredIf($this->multiSteps),
-                'address' => 'nullable|string|max:191|' . Rule::requiredIf($this->multiSteps),
-                //holder details
-                'user_as_holder' => 'nullable',
-                'affiliate_company' => 'nullable|string|max:191',
-                'affiliate_website' => 'nullable|url|max:191',
-                'affiliate_additional_info' => 'nullable|string|max:191',
-                'password' => [
-                    'nullable',
-                    'min:8',
-                    new StrongPassword($this->user)
-                ],
-                'shareholding_percentage' => 'nullable|numeric|' . Rule::requiredIf($user_as_holder && $this->multiSteps),
-                'front_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->is_user && (!array_key_exists('id_card_1', $this->user_documents) && $this->user->can('access-corporate-account'))),
-                'back_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->is_user && !array_key_exists('id_card_2', $this->user_documents) && $this->user->can('access-corporate-account')),
-                'utility_bills' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' .
-                    Rule::requiredIf($this->is_user
-                        && $this->user->userCitizenship?->country_code != 'TH'
-                        && !array_key_exists('utility_bill', $this->user_documents)
-                        && $this->user->can('access-corporate-account')),
-            ],
-            'seych-source-of-income' => [
-                'source_of_fund_answers.*' => 'nullable',
-            ],
-            'upload-options' => [
-                'upload_type' => $this->id_wise_enabled && $this->multiSteps && !array_key_exists('id_card_1', $this->user_documents) && !array_key_exists('id_card_2', $this->user_documents) ? ['required', Rule::in(['upload', 'scan_qr'])] : 'nullable',
-            ],
-            'seych-documents' => [
-                'front_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' .
-                    Rule::requiredIf(
-                        !$this->id_wise_enabled &&
-                            $this->is_user
-                            && !array_key_exists('id_card_1', $this->user_documents)
-                            && !$this->user->can('access-corporate-account')
-                    ),
-                'back_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf(
-                    !$this->id_wise_enabled &&
-                        $this->is_user
-                        &&
-                        !array_key_exists('id_card_2', $this->user_documents)
-                        &&
-                        !$this->user->can('access-corporate-account')
-                        &&
-                        $this->user->citizenship_id != $this->thailand
-                ),
-                'certificate_of_incorporation' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' .
-                    Rule::requiredIf($this->is_user && !array_key_exists('certificate_of_incorporation', $this->user_documents) && $this->user->can('access-corporate-account')),
-                'company_operational_document' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->is_user && !array_key_exists('company_operational_document', $this->user_documents) && $this->user->can('access-corporate-account')),
-                'company_proof_address' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->is_user && !array_key_exists('company_proof_address', $this->user_documents) && $this->user->can('access-corporate-account')),
-                'company_authorization' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->is_user && !array_key_exists('company_authorization', $this->user_documents) && $this->user->can('access-corporate-account') && count($this->company_holders_owners) > 1),
-                'utility_bills' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|'
-                    . Rule::requiredIf(
-                        $this->is_user
-                            && $this->user->userCitizenship?->country_code != 'TH'
-                            && !array_key_exists('utility_bill', $this->user_documents)
-                    ),
-                'other_document' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
-                'optional_utility_bills' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
-            ],
-            'seych-terms-and-conditions' => [
-                'citizenship_confirmed_at' => [
-                    Rule::when($this->multiSteps, [
-                        'required',
-                        'accepted',
-                    ]),
-                ],
-                'politically_person' => 'nullable|in:0,1|' . Rule::requiredIf($this->multiSteps),
-                'trading_on_behalf' => 'nullable|in:0,1|' . Rule::requiredIf($this->multiSteps),
-                'real_beneficiary_name' => 'nullable|' . Rule::requiredIf($this->trading_on_behalf == '1'),
-                'political_position' => 'nullable|' . Rule::requiredIf($this->politically_person == '1'),
-                'politically_exposed_confirm' => 'nullable',
-            ],
-        ];
-
-        if ($tab == 'seych-source-of-income' || !$this->multiSteps) {
-            foreach ($this->source_of_fund_questions as $question) {
-                if ($question['type'] == 'checkbox') {
-                    $rules['seych-source-of-income']['source_of_fund_multi_answers.' . $question['id']] = null;
-                    if ($question['is_required']) {
-                        $rules['seych-source-of-income']['source_of_fund_multi_answers.' . $question['id']] .= 'required|';
-                    }
-
-                    # remove false values from request
-                    if ($this->source_of_fund_multi_answers) {
-                        foreach ($this->source_of_fund_multi_answers as $question_id => $answers) {
-                            foreach ($answers as $answer_id => $answer) {
-                                if ($answer === false) {
-                                    unset($this->source_of_fund_multi_answers[$question_id][$answer_id]);
-                                }
-                            }
-                        }
-                    }
-
-                    $rules['seych-source-of-income']['source_of_fund_multi_answers.' . $question['id']] .= 'exists:source_of_fund_answers,id,deleted_at,NULL';
-                } else {
-                    $variable_name = 'source_of_fund_answers.' . ($question['has_answer'] ? 'source_of_fund_answer_id-' : 'answer_text-') . $question['id'];
-                    $rules_text = $question['is_required'] ? 'required' : 'nullable';
-                    if ($question['has_answer']) {
-                        $rules_text .= '|exists:source_of_fund_answers,id,deleted_at,NULL';
-                    } else {
-                        $rules_text .= $question['type'] == 'text' ? '|string|max:191' : '|numeric|min:1';
-                    }
-                    $rules['seych-source-of-income'][$variable_name] = $rules_text;
-                }
-            }
-        }
-
-        if ($tab == 'seych-terms-and-conditions' || !$this->multiSteps) {
-            if ($this->politically_person == '0') {
-                $rules['seych-terms-and-conditions']['politically_exposed_confirm'] = 'required|in:1';
-            }
-        }
-
-        if (!$this->multiSteps) {
-            $oneStepRules = [];
-            foreach ($rules as $tab => $value) {
-                if (in_array(str_replace('-', '_', $tab), $this->tabs) || $tab == 'seych-personal-information') {
-                    foreach ($value as $k => $r) {
-                        $oneStepRules[$k] = $r;
-                    }
-                }
-            }
-
-            return $oneStepRules;
-        }
-
-        return $rules[$tab];
+        $this->docs_uploaded = true;
     }
 }

@@ -26,7 +26,7 @@ class ManafIntegrationJob implements ShouldQueue
         protected $method,
         protected $determine_by_method = false
     ) {
-        $this->onQueue(config('queue.connections.database.queue_third_party'));
+        $this->onQueue(config('queue.queues_names.web.third_party'));
     }
 
     /**

@@ -40,7 +40,7 @@ class EducationalMaterialController extends Controller
 
         $educational_materials = $educational_materials->withAggregate('educationalMaterialCategory', 'name')->latest('id')->paginate();
 
-        $affiliateWebsiteArr = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $affiliateWebsiteArr = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view('templates.crm.admin.educational_material.index', compact('educational_materials', 'material_categories', 'request', 'affiliateWebsiteArr'));
     }
@@ -126,7 +126,7 @@ class EducationalMaterialController extends Controller
             'websites' => 'nullable|array',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['educational_material_category_id'] .= '|required';
             $rules['websites'] .= '|required';
         }

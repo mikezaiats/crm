@@ -86,7 +86,7 @@ class ProfessionalismController extends Controller
             'key' => 'nullable|max:191|string|unique:professionalisms,key,'.$id.',id,deleted_at,NULL',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['key'] .= '|required';
         }
 

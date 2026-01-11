@@ -547,7 +547,7 @@
 
         <div class="col-xl-3 col-lg-4 col-12 order-3 order-lg-3">
             @can('view-manage_application')
-                @include('templates.crm.partials.quick-actions', ['application' => $transaction->application])
+                @include('templates.crm.partials.quick-actions', ['application' => $transaction->application, 'transaction' => $transaction])
             @endcan
  
             @can('view-fraud_dashboard')

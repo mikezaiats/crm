@@ -45,7 +45,7 @@ class RegisterWelcome extends Mailable
         $this->user = $user;
         $this->user_name = $user->getUserHolderName();
 
-        if ($this->user->can('access-jsc-domain') && locale() == 'en') {
+        if ($this->user->can('access-jsc-regulation') && locale() == 'en') {
             $this->legal_notice_acknowledged_at = true;
         }
 

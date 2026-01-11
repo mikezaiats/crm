@@ -12,7 +12,7 @@
             <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                 x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                 <input type="file" id="{{ $company_doc }}" name="{{ $company_doc }}"
-                    wire:model.blur="{{ $company_doc }}" class="custom-file-input animated">
+                    wire:model.lazy="{{ $company_doc }}" class="custom-file-input animated">
                 <label class="custom-file-label" for="company_documents[$company_doc]">
                     <div style="display: none" x-show="state==2">
                         <i class="las la-check text-success"></i>

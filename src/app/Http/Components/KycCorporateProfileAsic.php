@@ -4,7 +4,7 @@ namespace App\Http\Components;
 
 use App\Jobs\UpdateMtAccountInfoJob;
 use App\Libraries\ServicesApi\Sumsub\Sumsub;
-use App\Mail\ChangePasswordNofityCS;
+use App\Mail\ChangePasswordNotifyCS;
 use App\Models\AccountForm;
 use App\Models\Application;
 use App\Models\AppType;
@@ -13,7 +13,6 @@ use App\Models\AsicQuestion;
 use App\Models\CompanyHoldersOwners;
 use App\Models\CompanyHoldersOwnersDocument;
 use App\Models\CompanyType;
-use App\Models\Country;
 use App\Models\Gender;
 use App\Models\Order;
 use App\Models\OrderType;
@@ -36,7 +35,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Component;
 
 /*
-    Account type: Corporate && Agent
+    Account type: Corporate && Agent (Individual, Corporate)
     Entities: Asic
 */
 class KycCorporateProfileAsic extends Component
@@ -86,7 +85,6 @@ class KycCorporateProfileAsic extends Component
 
     public $today_trials;
 
-    // user variables
     public $password = '';
 
     public $first_name;
@@ -161,7 +159,6 @@ class KycCorporateProfileAsic extends Component
 
     public $pass = true;
 
-    // holder variables
     public $new_holder_name;
 
     public $new_holder_email;
@@ -214,7 +211,6 @@ class KycCorporateProfileAsic extends Component
 
     public $edit_holder_documents = [];
 
-    // documents
     public $apiUrl;
 
     public $externalUserId;
@@ -234,8 +230,6 @@ class KycCorporateProfileAsic extends Component
     public $opened_modal = false;
 
     public $app_verification = 1;
-
-    public $ignored_proof_residence_ctes = [];
 
     public $docs_uploaded = false;
 
@@ -340,13 +334,13 @@ class KycCorporateProfileAsic extends Component
         $this->new_holder_documents_container = [];
         $this->new_holder_documents = [];
 
-        $this->dispatch('openModal', 'holder');
+        $this->dispatchBrowserEvent('openModal', 'holder');
     }
 
     public function deleteToggle($id)
     {
         $this->holder_id = $id;
-        $this->dispatch('openDeleteModal');
+        $this->dispatchBrowserEvent('openDeleteModal');
     }
 
     public function addHolder()
@@ -398,7 +392,7 @@ class KycCorporateProfileAsic extends Component
         Application::updateApplicationStrength('company_holders', $this->user);
 
         $this->company_holders_owners[] = $user_holder;
-        $this->dispatch('closeModal');
+        $this->dispatchBrowserEvent('closeModal');
     }
 
     public function editHolder($id)
@@ -410,7 +404,7 @@ class KycCorporateProfileAsic extends Component
         if ($this->holder->user_id) {
             $this->currentStep = 0;
             $this->fetch($this->currentStep);
-            $this->dispatch('scroolTo', 'personal_information');
+            $this->dispatchBrowserEvent('scroolTo', 'personal_information');
         } else {
             $this->new_holder_name = $this->holder->name;
             $this->new_holder_email = $this->holder->email;
@@ -423,7 +417,7 @@ class KycCorporateProfileAsic extends Component
             $this->new_holder_address = $this->holder->address;
             $this->new_holder_percentage_shareholding = $this->holder->percentage_shareholding;
             $this->new_holder_documents_container = $this->holder->userDocument->pluck('path', 'type')->toArray();
-            $this->dispatch('openModal', 'holder');
+            $this->dispatchBrowserEvent('openModal', 'holder');
         }
     }
 
@@ -463,8 +457,8 @@ class KycCorporateProfileAsic extends Component
                 ->update(['path' => $path]);
         }
 
-        $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with('userDocument')->get();
-        $this->dispatch('closeModal');
+        $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with('user', 'userDocument')->get();
+        $this->dispatchBrowserEvent('closeModal');
     }
 
     public function deleteHolder()
@@ -475,7 +469,7 @@ class KycCorporateProfileAsic extends Component
         $this->company_holders_owners = $this->company_holders_owners->filter(function ($value) {
             return $value->id != $this->holder_id;
         });
-        $this->dispatch('closeDeleteModal');
+        $this->dispatchBrowserEvent('closeDeleteModal');
     }
 
     public function validation($form)
@@ -514,11 +508,12 @@ class KycCorporateProfileAsic extends Component
             }
 
             $this->shareholding_percentage = $user->companyHolder->percentage_shareholding ?? '';
-            $this->user_as_holder = $user->companyHolder ? true : false;
+            $this->user_as_holder = $user->companyHolder ? 1 : null;
 
             $this->completed_profile = $this->app_strength['strength_data']['profile_information'][$this->user->id] == 1 ?? false;
             if ($this->user->can('access-corporate-account')) {
                 $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with([
+                    'user',
                     'userDocument',
                 ])->get();
             }
@@ -546,6 +541,7 @@ class KycCorporateProfileAsic extends Component
                 }
             } else {
                 $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with([
+                    'user',
                     'userDocument',
                 ])->get();
             }
@@ -578,7 +574,7 @@ class KycCorporateProfileAsic extends Component
                 $this->signature = $userExtra->signature;
                 $this->date = $userExtra->date;
                 $this->address_confirm = isset($userExtra->address_confirm) && $userExtra->address_confirm == '1' ? true : false;
-                $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? true : false;
+                $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at;
             }
         }
 
@@ -821,10 +817,10 @@ class KycCorporateProfileAsic extends Component
             $this->show_political_position_confirm = isset($userExtra->politically_person) && $userExtra->politically_person == '0' ? true : false;
             $this->politically_person = $userExtra->politically_person;
             $this->political_position = $userExtra->political_position;
-            $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? true : false;
+            $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at;
 
             if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = true;
+                $this->politically_exposed_confirm = '1';
             } else {
                 $this->politically_exposed_confirm = false;
             }
@@ -843,17 +839,6 @@ class KycCorporateProfileAsic extends Component
 
         if (!$this->id_wise_enabled) {
             $required_documents[] = 'id_card_2';
-        }
-
-        // re fill required docs
-        if (in_array($this->user->userCitizenship?->country_code, ['TH'])) {
-            if (($key = array_search('id_card_2', $required_documents)) !== false) {
-                unset($required_documents[$key]);
-            }
-
-            if (($key = array_search('utility_bill', $required_documents)) !== false) {
-                unset($required_documents[$key]);
-            }
         }
 
         if ($this->user->can('access-africa-regulation')) {
@@ -875,7 +860,7 @@ class KycCorporateProfileAsic extends Component
 
         if (auth()->user()?->can('access-user-account')) {
             if (has_mobile_token()) {
-                $this->dispatch('onboardingCompleted');
+                $this->dispatchBrowserEvent('onboardingCompleted');
 
                 session()->flash('info', trans('content.updated_successfully'));
 
@@ -979,7 +964,7 @@ class KycCorporateProfileAsic extends Component
                     // notify CS department
                     $cs_role = Role::roleAffiliateBased('jr-customer-service');
                     if ($cs_role->department_email) {
-                        Mail::to($cs_role->department_email)->locale('en')->send(new ChangePasswordNofityCS($user));
+                        Mail::to($cs_role->department_email)->locale('en')->send(new ChangePasswordNotifyCS($user));
                     }
                 } catch (Exception $e) {
                 }
@@ -1656,7 +1641,7 @@ class KycCorporateProfileAsic extends Component
             $userExtra->political_position = $this->political_position;
             $userExtra->citizenship_confirmed_at = $this->citizenship_confirmed_at ? now() : null;
             if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = true;
+                $this->politically_exposed_confirm = '1';
             } else {
                 $this->politically_exposed_confirm = false;
             }
@@ -1690,8 +1675,6 @@ class KycCorporateProfileAsic extends Component
 
         $this->user_documents = $this->user->userDocument()->pluck('path', 'type')->toArray();
 
-        $this->ignored_proof_residence_ctes = UserDocument::$ignored_proof_residence_ctes;
-
         if (!in_array(auth()->user()?->role?->name, Role::$client_roles)
             && (auth()->user()?->cannot('edit-manage_application')
                 || (in_array(auth()->user()?->role?->name, Role::$account_manager_roles) && !$user->application->canBeEditable()))
@@ -1709,7 +1692,7 @@ class KycCorporateProfileAsic extends Component
             all: !$this->multiSteps
         );
 
-        $this->nationalities = resolve(CountryRepositoryInterface::class)->  getAllActiveCitizenshipsPluckNameAndId(
+        $this->nationalities = resolve(CountryRepositoryInterface::class)->getAllActiveCitizenshipsPluckNameAndId(
             all: !$this->multiSteps
         );
 
@@ -1767,9 +1750,7 @@ class KycCorporateProfileAsic extends Component
 
             rsort($this->tabs);
 
-            if (!in_array($this->user?->userCitizenship?->country_code, $this->ignored_proof_residence_ctes)) {
-                $this->tabs[] = 'documents-residence-indv';
-            }
+            $this->tabs[] = 'documents-residence-indv';
             $this->tabs[] = 'terms_and_conditions';
         }
 
@@ -1818,7 +1799,7 @@ class KycCorporateProfileAsic extends Component
 
     public function render()
     {
-        $this->dispatch('DocumentReady');
+        $this->dispatchBrowserEvent('DocumentReady');
 
         return view('components.kyc-corporate-profile-asic');
     }
@@ -1829,42 +1810,22 @@ class KycCorporateProfileAsic extends Component
             return;
         }
 
-        $nationality_code = Country::query()->where('id', $id)->pluck('country_code')->first();
-        if ($nationality_code) {
-            $is_admin = auth()->user()?->isAdmin();
-            $nationality_allowed = !in_array($nationality_code, $this->ignored_proof_residence_ctes);
-
-            // check if residence is required
-            if (!$is_admin) {
-                if (!$nationality_allowed) {
-                    $tab_exists = in_array('documents-residence-indv', $this->tabs);
-                    if ($tab_exists) {
-                        unset($this->tabs[array_search('documents-residence-indv', $this->tabs)]);
-                        rsort($this->tabs);
-                        unset($this->tabs[array_search('terms_and_conditions', $this->tabs)]);
-                        rsort($this->tabs);
-                        $this->tabs[] = 'terms_and_conditions';
-                    }
-                } elseif ($nationality_allowed) {
-                    if (array_search('terms_and_conditions', $this->tabs)) {
-                        unset($this->tabs[array_search('terms_and_conditions', $this->tabs)]);
-                    }
-                    rsort($this->tabs);
-
-                    if (!in_array('documents-residence-indv', $this->tabs)) {
-                        $this->tabs[] = 'documents-residence-indv';
-                        $this->totalStep++;
-                    } else {
-                        unset($this->tabs[array_search('documents-residence-indv', $this->tabs)]);
-                        rsort($this->tabs);
-                        $this->tabs[] = 'documents-residence-indv';
-                    }
-                    $this->tabs[] = 'terms_and_conditions';
-                }
-
-                $this->totalStep = count($this->tabs) - 1;
-            }
+        if (array_search('terms_and_conditions', $this->tabs)) {
+            unset($this->tabs[array_search('terms_and_conditions', $this->tabs)]);
         }
+        rsort($this->tabs);
+
+        if (!in_array('documents-residence-indv', $this->tabs)) {
+            $this->tabs[] = 'documents-residence-indv';
+            $this->totalStep++;
+        } else {
+            unset($this->tabs[array_search('documents-residence-indv', $this->tabs)]);
+            rsort($this->tabs);
+            $this->tabs[] = 'documents-residence-indv';
+        }
+        $this->tabs[] = 'terms_and_conditions';
+
+        $this->totalStep = count($this->tabs) - 1;
     }
 
     public function checkRequiredFields($form)

@@ -1,6 +1,4 @@
 @php
-    $can_access_user_account = auth()?->user()?->can('access-user-account');
-    $can_access_user_deposit = auth()?->user()?->can('access-deposit-account');
     $site_langs = site_langs();
 @endphp
 
@@ -33,28 +31,6 @@
                                 <div class="header-item">
                                     <small class="header-item-title text-secondary">{{ __('content.wallet_balance') }}</small>
                                     <b>{{ number_format($user_wallet_details['balance'], 4) }}</b>
-                                </div>
-                            </li>
-                        @endif
-
-                        @if ($has_mt_accounts)
-                            @if ($user_wallet_details && !empty($user_wallet_details))
-                                <li class="divider vertical mx-05 d-none d-md-block"></li>
-                            @endif
-
-                            <li class="nav-item d-none d-md-block">
-                                <div class="header-item">
-                                    <small class="header-item-title text-secondary">{{ __('content.mt_balance') }}</small>
-                                    <b>{{ number_format($mt_accounts_balance, 4) }} </b>
-                                </div>
-                            </li>
-
-                            <li class="divider vertical mx-05 d-none d-md-block"></li>
-
-                            <li class="nav-item d-none d-md-block">
-                                <div class="header-item">
-                                    <small class="header-item-title text-secondary">{{ __('content.total_balance') }}</small>
-                                    <b>{{ number_format($total_balance, 2) }} </b>
                                 </div>
                             </li>
                         @endif
@@ -129,44 +105,22 @@
                                     <ul class="nav justify-content-between">
                                         <li class="nav-item">
                                             <div class="header-item">
-                                                <small
-                                                    class="header-item-title">{{ __('content.wallet_balance') }}</small>
+                                                <small class="header-item-title">{{ __('content.wallet_balance') }}</small>
                                                 <b>{{ number_format($user_wallet_details['balance'], 4) }}</b>
                                             </div>
                                         </li>
-
-                                        @if ($has_mt_accounts)
-                                            <li class="divider vertical mx-1"></li>
-
-                                            <li class="nav-item">
-                                                <div class="header-item">
-                                                    <small
-                                                        class="header-item-title">{{ __('content.mt_balance') }}</small>
-                                                    <b>{{ number_format($mt_accounts_balance, 4) }} </b>
-                                                </div>
-                                            </li>
-
-                                            <li class="divider vertical mx-1"></li>
-
-                                            <li class="nav-item">
-                                                <div class="header-item">
-                                                    <small
-                                                        class="header-item-title">{{ __('content.total_balance') }}</small>
-                                                    <b>{{ number_format($total_balance, 4) }} </b>
-                                                </div>
-                                            </li>
-                                        @endif
                                     </ul>
                                 </div>
+
                                 <div class="divider my-1 d-md-none"></div>
                             @endif
 
-                            <a class="dropdown-item"
-                                href="{{ route('profile-information') }}">{{ __('content.profile_information') }}
+                            <a class="dropdown-item"  href="{{ route('profile-information') }}">
+                                {{ __('content.profile_information') }}
                             </a>
 
-                            <a class="dropdown-item"
-                                href="{{ route('profile-password') }}">{{ __('content.change_password') }}
+                            <a class="dropdown-item" href="{{ route('profile-password') }}">
+                                {{ __('content.change_password') }}
                             </a>
 
                             @canany(['access-deposit-account', 'access-withdraw-account', 'access-transfer-account'])

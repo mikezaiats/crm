@@ -29,7 +29,7 @@ class SendWalletTransferWithdrawEmailJob implements ShouldQueue
         $this->user = $user;
         $this->withdrawTx = $withdrawTx;
 
-        $this->onQueue(config('queue.connections.database.queue_notify'));
+        $this->onQueue(config('queue.queues_names.web.notify'));
     }
 
     /**

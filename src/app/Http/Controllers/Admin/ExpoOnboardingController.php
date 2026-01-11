@@ -206,7 +206,7 @@ class ExpoOnboardingController extends Controller
             $mailerBcc,
             $application->appType->name,
             $formKeys
-        ))->onQueue(config('queue.connections.database.queue_notify'));
+        ))->onQueue(config('queue.queues_names.web.notify'));
     }
 
     /**

@@ -1,0 +1,47 @@
+name: Ansible Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Which environment to use (DEV, PROD)'
+        required: false
+        type: choice
+        options:
+          - DEV
+          - PROD    
+      run_migrate:
+        description: 'Run php artisan migrate?'
+        required: false
+        type: boolean
+        default: false
+      run_seed:
+        description: 'Run php artisan db:seed?'
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  deploy:
+    runs-on: [ win-deployment ]
+    environment: ${{ inputs.environment }}
+    env:
+      INGOT_GITBOT_USER: ${{ vars.INGOT_GITBOT_USER }}
+      INGOT_GITBOT_PASS: ${{ secrets.INGOT_GITBOT_PASS }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Get current branch
+        id: get_branch
+        run: |
+          echo "branch_name=${GITHUB_REF#refs/heads/}" >> $GITHUB_OUTPUT
+
+      - name: Run Ansible playbook
+        uses: dawidd6/action-ansible-playbook@v4
+        with:
+          playbook: /home/ubuntu/ansible/playbook-portal.yml
+          options: |
+            --inventory /home/ubuntu/ansible/inventory-portal.yml
+            --extra-vars "branch_name=${{ steps.get_branch.outputs.branch_name }} run_migrate=${{ github.event.inputs.run_migrate }} run_seed=${{ github.event.inputs.run_seed }}"
+            --verbose

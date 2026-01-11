@@ -17,6 +17,10 @@ class EnableTradingAccountTradeRight implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
+    public $tries = 3;
+
+    public $backoff = [60, 120, 180];
+
     /**
      * Create a new job instance.
      */

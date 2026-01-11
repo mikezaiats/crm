@@ -370,7 +370,7 @@ if (!function_exists('supported_locales')) {
         $supportedLocales = LaravelLocalization::getSupportedLocales();
 
         $defaultLang = config('app.fallback_locale');
-        $locales = array_keys(config('app.locales'));
+        $locales = array_keys(config('laravellocalization.supportedLocales'));
         array_unshift($locales, $defaultLang);
 
         if (!empty($supportedLocales)) {
@@ -391,11 +391,15 @@ if (!function_exists('site_langs')) {
     {
         $locales = supported_locales();
         $abbreviations = array_keys($locales);
+        $currentSiteId = site_current()?->id ?? null;
+        $cacheKey = "lang_country_site_{$currentSiteId}";
 
-        return Language::getTranslatedContent(Language::getData(new Language(), [
-            'where_in_arr' => ['abbreviation' => $abbreviations],
-            'with_relations' => ['translations'],
-        ]), session('locale'))->pluck('name', 'abbreviation')->toArray();
+        return Cache::remember($cacheKey, now()->addWeek(), function () use ($abbreviations) {
+            return Language::getTranslatedContent(Language::getData(new Language(), [
+                'where_in_arr' => ['abbreviation' => $abbreviations],
+                'with_relations' => ['translations'],
+            ]), session('locale'))->pluck('name', 'abbreviation')->toArray();
+        });
     }
 }
 
@@ -885,8 +889,8 @@ if (!function_exists('geo_location')) {
         $location = LocationHelper::get($ip_address);
 
         if ($location && isset($location->country_code2)) {
-            $geoCacheKey = 'geo_country_' . strtolower($location->country_code2);
-            $country = Cache::remember($geoCacheKey, now()->addDay(), function () use ($location) {
+            $cacheKey = 'geo_country_' . strtolower($location->country_code2);
+            $country = Cache::remember($cacheKey, now()->addDay(), function () use ($location) {
                 return (object) Country::query()
                     ->where('country_code', $location->country_code2)
                     ->first(['id', 'timezone_id', 'country_code', 'nationality'])

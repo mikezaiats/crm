@@ -16,7 +16,7 @@ class CountryEntityRiskLevel extends Model
 
     public const RISK_RATING = [
         '1' => 'low_risk',
-        '2' => 'meduim_risk',
+        '2' => 'medium_risk',
         '3' => 'high_risk',
         '4' => 'enhanced_high_risk',
         '5' => 'black_listed_risk',

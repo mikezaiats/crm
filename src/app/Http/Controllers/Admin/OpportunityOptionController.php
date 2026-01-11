@@ -41,12 +41,14 @@ class OpportunityOptionController extends Controller
             'display_name' => 'required|string|max:191',
             'slug' => 'required|string|max:191|unique:opportunity_options,name,NULL,id,deleted_at,NULL',
             'active' => 'required|in:0,1',
+            'comment_required' => 'required|in:0,1',
         ]);
 
         OpportunityOption::query()->create([
             'name' => $opportunity_option['slug'],
             'display_name' => $opportunity_option['display_name'],
             'active' => $opportunity_option['active'],
+            'comment_required' => $opportunity_option['comment_required'],
         ]);
 
         $request->session()->flash('success', trans('content.added_successfully'));
@@ -85,14 +87,16 @@ class OpportunityOptionController extends Controller
 
         $rules['display_name'] = 'required|string|max:191';
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['active'] = 'required|in:0,1';
+            $rules['comment_required'] = 'required|in:0,1';
         }
 
         $this->validate(request(), $rules);
 
         $opportunity_option->display_name = $request->get('display_name');
         $opportunity_option->active = $request->get('active');
+        $opportunity_option->comment_required = $request->get('comment_required');
         $opportunity_option->locale = $request->get('locale');
         $opportunity_option->save();
 

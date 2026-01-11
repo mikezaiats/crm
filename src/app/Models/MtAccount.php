@@ -32,6 +32,8 @@ class MtAccount extends Model
 
     public const MAX_NUM_ACCOUNTS = 5;
 
+    public const MAX_ACCOUNTS_BEFORE_ORDER_OPEN = 3;
+
     public const MAX_LIMIT_DYNAMIC_LEVERAGE = 500;
 
     public const MAX_COUNT_DYNAMIC_LEVERAGE_ACCOUNTS = 1;
@@ -190,41 +192,39 @@ class MtAccount extends Model
         return $accounts;
     }
 
-    public static function getMtAvailableMargin($mt_account_id)
+    public static function getMtAvailableMargin(int $mt_account_id)
     {
-        $free_margin = 0;
+        $freeMargin = 0;
 
-        $mtAccount = MtAccount::query()->where('id', $mt_account_id)->with([
-            'mtGroup.tradingPlatform',
-        ])->first();
+        $mtAccount = MtAccount::query()->with('mtGroup.tradingPlatform:id,name')->find($mt_account_id);
 
-        if ($mtAccount) {
-            if ($mtAccount->mtGroup->tradingPlatform->name == 'mt4') {
-                $mt4 = new MetaTrader4();
-                $result = $mt4->getAccountInformation($mtAccount->login, $mtAccount->mtGroup);
-                $result = json_decode((string) $result, true);
-                if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
-                    $free_margin = $result['data']['freemargin'];
-                }
-            } else {
-                $mt5 = new MetaTrader5();
-                $result = $mt5->getAccountInformation($mtAccount->login, $mtAccount->mtGroup);
-                $result = json_decode((string) $result, true);
-                if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
-                    $free_margin = $result['data']['MarginFree'];
-                }
-            }
+        if (!$mtAccount) {
+            return $freeMargin;
         }
 
-        return $free_margin;
+        $platform = $mtAccount->mtGroup->tradingPlatform->name;
+
+        $client = $platform === 'mt4' ? new MetaTrader4() : new MetaTrader5();
+
+        $marginKey = $platform === 'mt4' ? 'freemargin' : 'MarginFree';
+
+        $response = $client->getAccountInformation(
+            $mtAccount->login,
+            $mtAccount->mtGroup
+        );
+
+        $data = json_decode((string) $response, true);
+
+        if (isset($data['status'], $data['data']) && $data['status'] === 'success') {
+            $freeMargin = (float) ($data['data'][$marginKey] ?? 0);
+        }
+
+        return $freeMargin;
     }
 
     public static function getMtAvailableEquityWithCurrency($mt_account_id)
     {
-        $mtAccount = MtAccount::query()
-            ->where('id', $mt_account_id)->with([
-                'mtGroup.tradingPlatform',
-            ])->first();
+        $mtAccount = MtAccount::query()->where('id', $mt_account_id)->with(['mtGroup.tradingPlatform:id,name'])->first();
 
         if ($mtAccount) {
             if ($mtAccount->mtGroup->tradingPlatform->name == 'mt4') {
@@ -285,6 +285,7 @@ class MtAccount extends Model
         $user = User::query()->with('application.mainAppWallet')->findOrFail(auth()->id());
 
         $fundTransferRestriction = MtAgentRestriction::isAuthorized('fund_transfer', $user);
+
         abort_if(!$fundTransferRestriction['authorized'], 403);
 
         $isFundTransferRestricted = in_array('fund_transfer', $fundTransferRestriction['ib_restrictions']);
@@ -498,7 +499,9 @@ class MtAccount extends Model
         }
 
         $trading_platforms = TradingPlatform::getUserAvailablePlatforms();
+
         $account_referral = User::getAccountReferral($user->application_id);
+
         if ($account_referral) {
             $parent_app_id = $account_referral->application_id;
             $mam_accounts = MtAccount::query()
@@ -507,7 +510,8 @@ class MtAccount extends Model
                 ->whereHas('mtGroup', function ($g) use ($trading_platforms) {
                     $g->whereIn('account_type', ['mam', 'pamm', 'lamm'])
                         ->whereIn('trading_platform_id', array_keys($trading_platforms));
-                })->whereHas('mtAccountMamAttachs')->get();
+                })
+                ->whereHas('mtAccountMamAttachs')->get();
         }
 
         return $mam_accounts;
@@ -815,9 +819,9 @@ class MtAccount extends Model
             $user = auth()->user();
         }
 
-        return ($user->application?->mtAccountLimit?->mt_account_limit
-        ?? $user->application?->AppRelation?->parentApplication?->mtAccountLimit?->mt_account_limit)
-        ?? self::MAX_NUM_ACCOUNTS;
+        return ($user->application?->mtAccountLimit?->mt_account_limit // for agents
+            ?? $user->application?->appRelation?->parentApplication?->mtAccountLimit?->mt_account_limit) // for clients under agents
+            ?? self::MAX_NUM_ACCOUNTS; // for regular users
     }
 
     public static function getMtRealAccountsPlatformBased($user = null)
@@ -1088,7 +1092,7 @@ class MtAccount extends Model
                 return false;
             }
 
-            return $accountLeverage >= self::MAX_LIMIT_DYNAMIC_LEVERAGE;
+            return $accountLeverage > self::MAX_LIMIT_DYNAMIC_LEVERAGE;
         } catch (Exception $exception) {
             return false;
         }

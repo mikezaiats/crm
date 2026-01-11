@@ -836,4 +836,5 @@ return [
     'successful_inserts' => 'Successful Inserts',
     'failed_rows' => 'Failed Rows',
     'failed_rows_details' => 'Details of Failed Rows',
+    'user_information_updated_content' => 'This is to let you know that, a :role_name has updated the profile information for the following client.',
 ];

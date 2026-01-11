@@ -8,7 +8,7 @@
         <div class="heading-elements">
             <ul class="list-inline mb-0">
                 <li>
-                    <a class="charts active" onclick="clientLocationsMap()" data-canvas-id="deposit-transactions">
+                    <a class="charts active px-0" onclick="clientLocationsMap()" data-canvas-id="deposit-transactions">
                         <i data-placement="top" data-title="tooltip" title="{{ __('content.reload') }}" class="la la-redo-alt"></i>
                     </a>
                 </li>

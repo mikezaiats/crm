@@ -14,7 +14,6 @@
                 </thead>
                 <tbody>
                     @foreach ($app_payment_gateways as $app_payment_gateway)
-
                         @if (in_array(get_class($app_payment_gateway), [
                             'App\Models\AppPaymentGateway',
                             'App\Models\AppPaymentBank'
@@ -85,7 +84,7 @@
                                     <a href="{{ route('view-financial-information-changes', ['payment_type' => $app_payment_gateway->getPaymentGateway()->slug, 'id' => $app_payment_gateway->id]) }}"
                                         data-placement="top" data-title="tooltip"
                                         title="{{ __('content.show') }}">
-                                        <i class="las la-eye la-2x mr-1 text-danger"></i>
+                                        <i class="las la-eye la-2x mr-1 text-white"></i>
                                     </a>
                                 </td>
                             </tr>
@@ -121,7 +120,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button id="verifyBtn" onclick=verifyApi() type="button" class="btn btn-dark">{{ __('content.save') }}
+                    <button id="verifyBtn" onclick=verifyApi() type="button" class="btn btn-dark">
+                        {{ __('content.save') }}
                     </button>
                 </div>
             </div>

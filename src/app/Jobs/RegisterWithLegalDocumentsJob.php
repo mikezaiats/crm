@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Helpers\DocumentHelper;
 use App\Mail\NotifyJobFailed;
+use App\Models\AccountForm;
 use App\Models\Role;
 use Exception;
 use Illuminate\Bus\Queueable;
@@ -77,15 +78,39 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
         }
 
         if (!blank($signedForms)) {
+            // Get English names for storage only if locale is not English
+            $englishNames = [];
+            if ($this->lang !== 'en') {
+                $formKeys = array_map(fn ($filePath) => pathinfo($filePath, PATHINFO_FILENAME), $signedForms);
+                $websiteId = (string) $this->userObj->application->affiliate_website_id;
+                $countryId = (string) $this->userObj->country_id;
+
+                $englishNames = AccountForm::query()
+                    ->whereIn('key', $formKeys)
+                    ->where(function ($query) use ($websiteId) {
+                        $query->whereJsonContains('websites', $websiteId)
+                            ->orWhereJsonContains('websites', 'all');
+                    })
+                    ->where(function ($query) use ($countryId) {
+                        $query->whereJsonContains('countries', $countryId)
+                            ->orWhereJsonContains('countries', 'all');
+                    })
+                    ->pluck('name', 'key')
+                    ->toArray();
+            }
+
             $storagePath = 'storage/signed-legal-forms/' . $this->userObj->application_id;
             foreach ($signedForms as $name => $filePath) {
                 if (!File::exists($filePath)) {
                     continue;
                 }
 
+                $formKey = pathinfo($filePath, PATHINFO_FILENAME);
+                $englishName = $englishNames[$formKey] ?? $name;
+
                 $fileContent = File::get($filePath);
-                $sanitizedName = preg_replace('/[^a-zA-Z0-9_\-\(\) ]/', '', "{$name} ( V1 )");
                 $extension = File::extension($filePath);
+                $sanitizedName = preg_replace('/[^\p{L}\p{N}_\-\(\) ]/u', '', "{$englishName}");
                 $fileName = "{$sanitizedName}.{$extension}";
 
                 Storage::put("{$storagePath}/{$fileName}", $fileContent);

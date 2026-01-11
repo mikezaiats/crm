@@ -2,17 +2,18 @@
 
 namespace App\Jobs;
 
+use App\Helpers\ExchangeRateHelper;
 use App\Models\Comment;
 use App\Models\Transaction;
+use App\Services\HedgingAutomation\HedgingAutomationService;
 use App\Services\TransactionService;
 use Illuminate\Bus\Queueable;
-use App\Helpers\ExchangeRateHelper;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Queue\SerializesModels;
-use Illuminate\Queue\InteractsWithQueue;
-use App\Models\MTSync\Real\MTRealAccount;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class InternalTransferCashAccountJob implements ShouldQueue
 {
@@ -27,7 +28,7 @@ class InternalTransferCashAccountJob implements ShouldQueue
     {
         $this->transaction = $transaction;
 
-        $this->onQueue(config('queue.connections.database.queue_transaction'));
+        $this->onQueue(config('queue.queues_names.web.transaction'));
     }
 
     public $tries = 1;
@@ -63,16 +64,6 @@ class InternalTransferCashAccountJob implements ShouldQueue
         $senderMtAccount = $transaction->senderMtAccount;
         $recMtAccount = $transaction->recMtAccount;
 
-        if ($senderMtAccount->mtGroup->account_type === 'cash') {
-            $user = $transaction->recMtAccount->application->mainUser;
-        } elseif ($recMtAccount->mtGroup->account_type === 'cash') {
-            $user = $transaction->senderMtAccount->application->mainUser;
-        } else {
-            return;
-        }
-
-        $transactionType = 'internal_transfer';
-
         $recCurrency = $recMtAccount->mtGroup->currency;
         $reqCurrencyCode = $transaction->reqCurrency->code;
         $recCurrencyCode = $recCurrency->code;
@@ -86,69 +77,42 @@ class InternalTransferCashAccountJob implements ShouldQueue
             ]);
 
             if ($exchangeRate['status'] !== 'success') {
-                $this->failTransaction('Cannot get exchange rate for ' . $reqCurrencyCode . ' to ' . $recCurrencyCode . ' currency.');
+                $this->failTransaction('Cannot get exchange rate for '.$reqCurrencyCode.' to '.$recCurrencyCode.' currency.');
 
                 return;
             }
 
-            $reCAmount = $exchangeRate['data']['net_amount'];
+            $recAmount = $exchangeRate['data']['net_amount'];
 
             Log::channel('metatrader')->info("Transaction {$transaction->id}: Exchange rate for {$reqCurrencyCode} to {$recCurrencyCode} is {$exchangeRate['data']['exchange_rate']}");
         } else {
-            $reCAmount = $reqAmount;
+            $recAmount = $reqAmount;
         }
 
-        if ($reqAmount > 25000) {
-            $this->failTransaction('The client requests to withdraw more than 25,000 USD');
+        $shouldBePending = false;
+
+        try {
+            // Instantiate the checker and processor for hedging automation
+            $shouldBePending = resolve(HedgingAutomationService::class)->evaluate(
+                transaction: $this->transaction,
+                amount: $recAmount,
+                currencyId: $recCurrency->id,
+            );
+        } catch (Throwable) {
+            $this->failTransaction('Hedging automation evaluation failed.');
 
             return;
         }
 
-        if ($senderMtAccount->mtGroup->account_type != 'cash') {
-            // except if sender is cash account
-            $userFlag = $user->application->latestFlag;
-            if ($userFlag) {
-                $this->failTransaction('The account exhibits suspicious trading behavior, which the Hedging/Payment team marks as a red flag');
-
-                return;
-            }
-
-            // except if sender is cash account
-            if ($this->hasExceededWithdrawalLimit($user->application_id, 1, $transactionType, 3)) {
-                $this->failTransaction('Client\'s third withdrawal within the last 24 hours');
-
-                return;
-            }
-
-            // except if sender is cash account
-            if ($this->hasExceededWithdrawalLimit($user->application_id, 7, $transactionType, 7)) {
-                $this->failTransaction('The client\'s seventh withdrawal within the last 7 working days');
-
-                return;
-            }
-
-            // except if sender is cash account
-            $totalProfit = MTRealAccount::accountsTotalProfit($user->application_id);
-            $totalDeposits = Transaction::totalDeposits($user->application_id);
-
-            if ($totalProfit > ($totalDeposits * 0.2)) {
-                $this->failTransaction('The client\'s profit exceeds 20% of the total portal deposits');
-
-                return;
-            }
-
-            if ($totalProfit > 10000) {
-                $this->failTransaction('The client\'s profit exceeds 10,000 USD across all accounts');
-
-                return;
-            }
+        if ($shouldBePending) {
+            return;
         }
 
         // execute transfer
         $senderPlatformName = strtoupper($senderMtAccount->mtGroup->tradingPlatform->name);
         $receiverPlatformName = strtoupper($recMtAccount->mtGroup->tradingPlatform->name);
 
-        $fromComment = 'To ' . $recMtAccount->login . ' #' . $receiverPlatformName;
+        $fromComment = 'To '.$recMtAccount->login.' #'.$receiverPlatformName;
         $conductFreeMargin = $senderMtAccount->mtGroup->account_type === 'cash';
 
         Log::channel('metatrader')->info("Transaction {$transaction->id}: Withdraw from {$senderMtAccount->login} Amount: $reqAmount");
@@ -161,14 +125,14 @@ class InternalTransferCashAccountJob implements ShouldQueue
         }
 
         $withdrawTicketNumber = $withdrawResponse['ticket'];
-        $toComment = 'From ' . $senderMtAccount->login . ' #' . $senderPlatformName . ' #' . $withdrawTicketNumber;
+        $toComment = 'From '.$senderMtAccount->login.' #'.$senderPlatformName.' #'.$withdrawTicketNumber;
 
-        Log::channel('metatrader')->info("Transaction {$transaction->id}: Deposit to {$recMtAccount->login} Amount: $reCAmount");
-        $depositResponse = TransactionService::mtDeposit($this->transaction->rec_mt_account_id, $reCAmount, $toComment);
+        Log::channel('metatrader')->info("Transaction {$transaction->id}: Deposit to {$recMtAccount->login} Amount: $recAmount");
+        $depositResponse = TransactionService::mtDeposit($this->transaction->rec_mt_account_id, $recAmount, $toComment);
 
         if ($depositResponse['status'] !== 'success') {
             $this->failTransaction($depositResponse['message']);
-            $refundComment = 'Refund #' . $senderPlatformName . ' #' . $withdrawTicketNumber;
+            $refundComment = 'Refund #'.$senderPlatformName.' #'.$withdrawTicketNumber;
 
             Log::channel('metatrader')->warning("Transaction {$transaction->id}: Refund to {$senderMtAccount->login} Amount: {$reqAmount}");
 
@@ -182,7 +146,7 @@ class InternalTransferCashAccountJob implements ShouldQueue
             return;
         }
 
-        $this->transaction->rec_amount = $reCAmount;
+        $this->transaction->rec_amount = $recAmount;
         $this->transaction->rec_currency = $recCurrency->id;
         $this->transaction->status = Transaction::STATUS_APPROVED;
         $this->transaction->save();

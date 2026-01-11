@@ -3,9 +3,9 @@
     <div class="card-body">
       <div class="row">
         <div class="col col-12 col-md-6 border-md-end">
-          <h3 class="mb-3">
-            <b>{{ trans.dynamicLeverageTitle }}</b>
-          </h3>
+          <h1 class="mb-3">
+            {{ trans.dynamicLeverageTitle }}
+          </h1>
           <div>
             <button
               text

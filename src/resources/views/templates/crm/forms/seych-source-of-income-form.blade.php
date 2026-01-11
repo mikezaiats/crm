@@ -12,7 +12,7 @@
         </div>
 
         @foreach ($source_of_fund_questions ?? [] as $question)
-            <div class="form-group row" wire:key="question-{{$question['id']}}">
+            <div class="form-group row">
                 <label class="col-md-9 offset-md-3 font-weight-bold" for="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}">
                     {{ $question['name'] }}
                 </label>
@@ -27,7 +27,7 @@
                 @elseif(in_array($question['type'] , ['radio' , 'checkbox']))
                     <div class="col-md-9 offset-md-3 col-12">
                         @foreach ($question['answers'] as $answer)
-                            <div class="custom-control @if ($question['type'] =='checkbox') col-4 @endif custom-{{ $question['type'] }} custom-control-inline" wire:key="answer-{{ $answer['id'] }}">
+                            <div class="custom-control @if ($question['type'] =='checkbox') col-4 @endif custom-{{ $question['type'] }} custom-control-inline">
                                 <input  id="source_of_fund_{{ $answer['id'] }}"
                                         class="custom-control-input @error("source_of_fund_answers.source_of_fund_answer_id-$question[id]") is-invalid @enderror"
                                         type="{{ $question['type'] }}" @if ($question['type'] == 'radio') wire:model.lazy="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}" @else wire:model.lazy="source_of_fund_multi_answers.{{ $question['id'] }}.{{ $answer['id'] }}" @endif value="{{ $answer['id'] }}" />
@@ -59,5 +59,5 @@
                 @endif
             </div>
         @endforeach
-</div>
+    </div>
 </form>

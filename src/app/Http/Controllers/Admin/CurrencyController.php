@@ -42,7 +42,7 @@ class CurrencyController extends Controller
 
         $currencies = $currencies->latest('id')->paginate();
 
-        $affiliateWebsiteArr = AffiliateWebsite::query()->pluck('name', 'id')->toArray();
+        $affiliateWebsiteArr = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view('templates.crm.admin.currency.index', compact('currencies', 'request', 'affiliateWebsiteArr'));
     }
@@ -115,7 +115,7 @@ class CurrencyController extends Controller
         $rules = [
             'currency' => 'required|string|max:191',
         ];
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules = [
                 'code' => 'required|unique:currencies,code,'.$id.',id,deleted_at,NULL',
                 'type' => 'required|string|max:191|in:'.implode(',', (array) $currency_types),

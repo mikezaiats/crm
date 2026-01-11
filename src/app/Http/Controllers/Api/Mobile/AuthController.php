@@ -2,26 +2,26 @@
 
 namespace App\Http\Controllers\Api\Mobile;
 
-use Exception;
-use Throwable;
-use App\Models\User;
-use App\Models\Referral;
-use App\Rules\ValidEmail;
-use App\Rules\UniquePhone;
-use App\Models\AccountForm;
-use App\Models\Application;
-use Illuminate\Http\Request;
-use App\Rules\StrongPassword;
-use App\Rules\UnsignedInteger;
-use App\Services\TwilioService;
 use App\Events\User\UserOTPSent;
-use App\Models\AffiliateWebsite;
-use App\Rules\ValidCombinedPhone;
-use Illuminate\Support\Facades\URL;
 use App\Http\Controllers\Controller;
+use App\Models\AccountForm;
+use App\Models\AffiliateWebsite;
+use App\Models\Application;
+use App\Models\Referral;
+use App\Models\User;
+use App\Rules\StrongPassword;
+use App\Rules\UniquePhone;
+use App\Rules\UnsignedInteger;
+use App\Rules\ValidCombinedPhone;
+use App\Rules\ValidEmail;
+use App\Services\TwilioService;
+use Exception;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 class AuthController extends Controller
 {
@@ -296,6 +296,7 @@ class AuthController extends Controller
         }
 
         $token = Password::broker()->createToken($user);
+
         $user->sendPasswordResetNotification($token);
 
         return response()->json([

@@ -32,7 +32,7 @@ class ProductCategoryController extends Controller
         }
         $product_categories = $product_categories->latest('id')->with(['parent'])->paginate();
 
-        $affiliateWebsiteArr = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $affiliateWebsiteArr = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view('templates.crm.admin.product_category.index', compact('product_categories', 'request', 'affiliateWebsiteArr'));
     }
@@ -145,7 +145,7 @@ class ProductCategoryController extends Controller
             'body_content' => 'nullable|string|max:5000',
             'footer_content' => 'nullable|string|max:5000',
         ];
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules = [
                 'slug' => 'required|unique:product_categories,slug,' . $id . ',id,deleted_at,NULL',
                 'parent_category_id' => 'nullable|integer|exists:product_categories,id,deleted_at,NULL',

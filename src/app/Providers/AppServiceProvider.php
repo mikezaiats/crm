@@ -76,21 +76,18 @@ class AppServiceProvider extends ServiceProvider
             return preg_match('/^[\pL\s]+$/u', $value);
         });
 
-        // PASS PRODUCT CATEGORIES TO THE HEADER TO DRAW MENU
         view()->composer([
             'templates.site.layout',
         ], function ($view) {
             $view->with($this->getEntities());
         });
 
-        // PASS LEGAL DOCUMENTS TO THE FOOTER
         view()->composer([
             'templates.crm.partials.modals',
         ], function ($view) {
             $view->with($this->getLegalData());
         });
 
-        // IF MOBILE MODE, HIDE ELEMENTS
         Blade::if('hideOnMobileMode', function () {
             return !has_mobile_token();
         });
@@ -162,8 +159,20 @@ class AppServiceProvider extends ServiceProvider
 
         if ($currentAffiliateId) {
             $form_keys = [
+                // shared with all
                 'privacy-policy',
                 'terms-and-conditions',
+                'best-execution-policy',
+                'complaint-handling-policy',
+                'client-service-agreement',
+                // Referral clients
+                'referral-agreement',
+                // IB clients
+                'ib-agreement',
+                // CPA clients
+                'cost-per-acquisition-agreement',
+                // AE entity
+                'client-referral-agreement-ae',
                 // JSC additional forms
                 'financial-brokerage-agreement-for-foreign-exchanges',
                 'annex-1-online-trading-agreement',
@@ -187,20 +196,13 @@ class AppServiceProvider extends ServiceProvider
                 'tmd',
                 'fsg',
                 'client-agreement',
-                'ib-agreement',
                 'ib-rules-and-conditions',
-                'client-service-agreement',
-                'complaint-handling-policy',
-                'best-execution-policy',
-                'referral-agreement',
                 'leverage-change-terms',
-                'cost-per-acquisition-agreement',
                 'addendum-to-the-ib-agreement',
                 'risk-disclosure-notice',
                 'summary-of-best-execution-policy',
                 'summary-of-conflicts-of-interest-policy',
                 'stop-out-five-percent',
-                'client-referral-agreement-ae',
             ];
 
             $cacheKey = "legal_forms_aff_{$currentAffiliateId}_country_{$countryId}_lang_{$lang}";

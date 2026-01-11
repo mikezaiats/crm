@@ -145,4 +145,8 @@ return [
         'api_key' => env('TRADING_CENTRAL_API_KEY'),
         'base_url' => env('TRADING_CENTRAL_BASE_URL'),
     ],
+
+    'idwise_corporate' => [
+        'enabled' => env('IDWISE_CORPORATE_ENABLED', false),
+    ],
 ];

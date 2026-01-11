@@ -31,7 +31,6 @@ use App\Models\UserDocument;
 use App\Models\UserEligibilityTrial;
 use App\Models\UserPhone;
 use App\Models\UserPreference;
-use App\Models\UserTermConfirmation;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 use App\Repositories\Interfaces\UserPreferenceRepositoryInterface;
 use App\Rules\AcceptedRegulationCountry;
@@ -268,7 +267,7 @@ class ProfileController extends Controller
                     );
 
                     if ($notify_roles) {
-                        Mail::to($notify_roles)->locale('en')->send(new UserInformationUpdated($user, 'en'));
+                        Mail::to($notify_roles)->locale('en')->send(new UserInformationUpdated($user, authUser: auth()->user(), lang: 'en'));
                     }
                 } catch (Throwable $e) {
                 }
@@ -690,7 +689,7 @@ class ProfileController extends Controller
 
         $user_documents = $user->userDocument()->pluck('path', 'type')->toArray();
         if ($user->can('access-corporate-account')) {
-            $company_holders_owners = $user->application->company->companyHoldersOwners()->with('userDocument')->whereNull('user_id')->get();
+            $company_holders_owners = $user->application->company->companyHoldersOwners()->with('user', 'userDocument')->whereNull('user_id')->get();
         }
 
         return view('templates.crm.members.update-documents', compact('user', 'user_documents', 'company_holders_owners'));
@@ -741,7 +740,7 @@ class ProfileController extends Controller
                 $rules['confirm2'] = 'required|accepted';
             }
 
-            if (auth()->user()->can('access-jsc-domain')) {
+            if ($user->can('access-jsc-regulation')) {
                 $rules['confirm3'] = 'required|accepted';
                 $rules['confirm4'] = 'required|accepted';
                 $rules['confirm5'] = 'required|accepted';
@@ -786,7 +785,7 @@ class ProfileController extends Controller
                     $registrationMailer,
                     null,
                     $appType
-                ))->onQueue(config('queue.connections.database.queue_notify'));
+                ))->onQueue(config('queue.queues_names.web.notify'));
 
                 IngotAeRegistration::createNewRegistration($user->application);
 
@@ -802,73 +801,6 @@ class ProfileController extends Controller
                 'success' => false,
                 'message' => 'Unable to save user data.',
             ], Response::HTTP_INTERNAL_SERVER_ERROR);
-        } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Something went wrong. Please try again.',
-            ], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
-    }
-
-    public function storePartnerStepTowRegistration(Request $request)
-    {
-        try {
-            $user = auth()->user();
-            $locale = locale() ?? 'en';
-            $appType = $user->application->appType->name;
-
-            switch ($request->type) {
-                case 'agent':
-                case 'hybrid':
-                    $rules = [
-                        'introducing_broker_agreement' => 'required',
-                        'ib_client_agreement' => 'required',
-                    ];
-
-                    break;
-
-                case 'referral':
-                    $rules = [
-                        'referral_agreement' => 'required',
-                        'referral_client_agreement' => 'required',
-                    ];
-
-                    break;
-
-                case 'affiliate':
-                    $rules = [
-                        'cpa_agreement' => 'required',
-                        'cpa_client_agreement' => 'required',
-                    ];
-
-                    break;
-            }
-
-            $request->validate($rules);
-
-            $registrationMailer = new RegisterWelcome(
-                user: $user,
-                userLocale: $locale
-            );
-
-            dispatch(new RegisterWithLegalDocumentsJob(
-                $user,
-                $registrationMailer,
-                null,
-                $appType
-            ))->onQueue(config('queue.connections.database.queue_notify'));
-
-            // to disable the terms and conditions popup
-            UserTermConfirmation::query()->updateOrCreate([
-                'user_id' => $user->id,
-            ], [
-                'ip_address' => ip_address(),
-            ]);
-
-            return response()->json([
-                'success' => true,
-                'message' => trans('content.updated_successfully')
-            ], 200);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,

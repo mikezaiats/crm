@@ -230,7 +230,7 @@ class PromotionController extends Controller
             'terms_and_conditions' => 'file|mimes:pdf'
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['image'] = 'image|mimes:jpeg,png,jpg,gif|max:1024';
             $rules['email_banner'] = 'image|mimes:jpeg,png,jpg,gif|max:1024';
             $rules['entity_id'] = 'nullable|numeric|exists:regulation_entities,id,deleted_at,NULL';

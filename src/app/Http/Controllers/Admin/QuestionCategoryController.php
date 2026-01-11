@@ -86,7 +86,7 @@ class QuestionCategoryController extends Controller
             'status' => 'nullable|max:191|in:0,1',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['key'] .= '|required';
             $rules['status'] .= '|required';
         }

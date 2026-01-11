@@ -90,7 +90,7 @@ class DynamicEmailTemplateController extends Controller
             'banner' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:4096',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['title'] = 'required|string|max:191';
             $rules['description'] = 'required|string|max:50000';
             $rules['status'] = 'required|in:1,0';

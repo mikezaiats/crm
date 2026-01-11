@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\MTSync\Real\MT5Deal;
 use Illuminate\Support\Facades\App;
 use App\Http\Controllers\Controller;
+use App\Models\Complaint;
 use App\Models\MTSync\Real\MT4Trade;
 use App\Models\TemporaryAssignedLead;
 use App\Models\WhitelabelTransaction;
@@ -310,6 +311,8 @@ class DashboardController extends Controller
                         ->limit($limit)
                         ->get();
                     }
+
+                    $chart_count++;
                 }
 
                 if ($this->user->can('view-manage_ticket')) {
@@ -325,7 +328,20 @@ class DashboardController extends Controller
                     ->get();
                 }
 
-                if ($this->user->can('view-manage_transaction') || $this->user->can('view-transaction')) {
+                if ($this->user->can('view-manage_complaint')) {
+                    $view_data['latest_complaints'] = Complaint::query()->whereHas('user.application', function ($q) {
+                        $q->userApplications();
+                    })
+                    ->with([
+                        'user:id,application_id,first_name,last_name',
+                        'subject:id,subject'
+                    ])
+                    ->latest('id')
+                    ->limit($limit)
+                    ->get();
+                }
+
+                if ($this->user->can('view-manage_transaction')) {
                     $view_data['transactions'] = Transaction::query()
                         ->whereHas('application', function ($a) {
                             $a->userApplications();
@@ -394,10 +410,6 @@ class DashboardController extends Controller
                     $chart_count++;
                 }
 
-                if ($user->canany(['view-manage_application', 'view-application'])) {
-                    $chart_count++;
-                }
-
                 if ($this->user->can('view-user_login_log')) {
                     $chart_count++;
                 }
@@ -419,7 +431,11 @@ class DashboardController extends Controller
                         $u->where('expiry_date', '<=', now()->addDays(7));
                     })->whereHas('application', function ($a) {
                         $a->userApplications();
-                    })->with(['userExtra', 'application.appType'])->latest('id')->limit($limit)->get();
+                    })
+                    ->with(['userExtra', 'application.appType'])
+                    ->latest('id')
+                    ->limit($limit)
+                    ->get();
                 }
 
                 if ($user->can('lead-dashboard-widget-leads_report')) {

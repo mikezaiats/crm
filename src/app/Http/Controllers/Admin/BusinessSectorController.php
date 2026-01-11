@@ -96,7 +96,7 @@ class BusinessSectorController extends Controller
             'risk_rate' => 'nullable|max:191|in:'.implode(',', (array) $this->risk_rates),
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['risk_rate'] .= '|required';
         }
 

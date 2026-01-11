@@ -39,8 +39,7 @@
                     <div class="form-group row {{ $errors->has('terms2') ? ' has-error' : '' }}">
                         <div class="offset-md-3 col-md-6">
                             <div class="custom-control custom-checkbox">
-                                <input type="checkbox" value="1" class="custom-control-input font-weight-bold"
-                                       name="terms2" id="terms2" @if (old('terms2')) checked @endif>
+                                <input type="checkbox" value="1" class="custom-control-input font-weight-bold" name="terms2" id="terms2" @if (old('terms2')) checked @endif>
                                 @php
                                     $leverage_ackn = null;
 									if (in_array('leverage-acknowledgement', $leverage_terms)) {
@@ -69,7 +68,7 @@
                                 <label class="custom-control-label" for="terms">
                                     <ul class="mb-0 pl-2">
                                         <li>
-                                            <p class="small">
+                                            <p>
                                                 {!! __('content.dynamic_leverage_disclaimer_request_change_1', [
 												'TERMS_LINK' => array_key_exists('dynamic-leverage-terms-and-conditions', $leverage_terms)
 													? asset('storage/account-forms/' . $leverage_terms['dynamic-leverage-terms-and-conditions'])
@@ -78,7 +77,7 @@
                                             </p>
                                         </li>
                                         <li>
-                                            <p class="small">
+                                            <p>
                                                 {!! __('content.dynamic_leverage_disclaimer_request_change_2', [
 												'TERMS_LINK' => array_key_exists('dynamic-leverage-terms-and-conditions', $leverage_terms)
 													? asset('storage/account-forms/' . $leverage_terms['dynamic-leverage-terms-and-conditions'])

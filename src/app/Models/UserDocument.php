@@ -17,10 +17,6 @@ class UserDocument extends Model
     use TimezoneAware;
     use ActivityLog;
 
-    public static $ignored_proof_residence_ctes = [
-        'TH',
-    ];
-
     public static $document_types = [
         'id_card_1' => 'Front ID',
         'id_card_2' => 'Back ID',
@@ -63,6 +59,11 @@ class UserDocument extends Model
         'accountant_certificate_whole_doc',
         'wholesale_information_whole_doc',
         'wholesale_acknowledgment_whole_doc',
+    ];
+
+    public static $proof_of_residence_types = [
+        'proof_of_residence',
+        'declaration_of_address',
     ];
 
     protected $guarded = ['id'];

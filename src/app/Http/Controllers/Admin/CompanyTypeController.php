@@ -31,14 +31,14 @@ class CompanyTypeController extends Controller
         }
 
         $company_types = $company_types->latest('id')->paginate();
-        $websites = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view('templates.crm.admin.company_type.index', compact('company_types', 'request', 'websites'));
     }
 
     public function create()
     {
-        $websites = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view('templates.crm.admin.company_type.create', compact('websites'));
     }
@@ -80,7 +80,7 @@ class CompanyTypeController extends Controller
     {
         $translatable_fields = $company_type->getTranslatable();
         $company_type->translationObject($locale);
-        $websites = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $websites = AffiliateWebsite::getActiveAffiliateWebsites();
         $enabled_websites = $company_type->websites ?? [];
 
         return view('templates.crm.admin.company_type.edit', compact('websites', 'company_type', 'translatable_fields', 'readonly', 'enabled_websites'));

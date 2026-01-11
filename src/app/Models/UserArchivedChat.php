@@ -31,4 +31,11 @@ class UserArchivedChat extends Model
     {
         return $this->hasOne(UserArchivedChatConversation::class)->latestOfMany();
     }
+
+    public function threadMessages(string $threadId): HasMany
+    {
+        return $this->hasMany(UserArchivedChatConversation::class)
+            ->where('thread_id', $threadId)
+            ->orderBy('created_at');
+    }
 }

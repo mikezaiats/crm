@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Payments\DeusXPayCrypto;
-use Exception;
 use Carbon\Carbon;
 use App\Models\Role;
 use App\Payments\Ozow;
@@ -60,6 +59,7 @@ use App\Libraries\PaymentsApi\BscScan\MetaMask;
 use App\Payments\EfawateercomNew as Efawateercom;
 use App\Libraries\PaymentsApi\Zotapay\Deposit as ZotapayDeposit;
 use App\Libraries\PaymentsApi\Zotapay\DepositOrder as ZotapayDepositOrder;
+use Throwable;
 
 class UserPaymentController extends Controller
 {
@@ -1187,7 +1187,6 @@ class UserPaymentController extends Controller
             $cellulant = new Cellulant($payment_config);
             $cellulant->setCountry(Cellulant::$countries[$currencyCode]);
             $cellulant->setCurrency($currencyCode);
-
             $redirectUrl = $cellulant->expressCheckout();
 
             if ($redirectUrl === false) {
@@ -1202,9 +1201,9 @@ class UserPaymentController extends Controller
                 'req_currency' => $currency,
                 'ip_address' => ip_address(),
                 'fund_token' => $cellulant->getAccountNumber(),
+                'order_id' => $cellulant->getMerchantTransactionId(),
                 'rec_mt_account_id' => $validated['mt_account'] ?? null,
                 'status' => '0',
-                'order_id' => $cellulant->getMerchantTransactionId(),
             ];
 
             TemporaryFund::query()->create($tempData);
@@ -1272,21 +1271,23 @@ class UserPaymentController extends Controller
                 'curr' => $pay_currency_code, //currency
                 'p1' => $order_id, //order id as optional parameter
                 'p2' => $fund_token, //fund token as optional parameter
-                'cbk' => route('ipay-status-check'),
+                'p3' => '', //optional parameter
+                'p4' => '', //optional parameter
+                'cbk' => route('ipay-status-check'), //webhook
+                'lbk' => route('view-success-deposit'), //redirect_url
                 'cst' => '1',
-                'crl' => '0',
-                // 'cst' => '0',
-                // 'crl' => '2',
+                'crl' => '2',
+                'autopay' => '1',
             ];
 
-            $data['hsh'] = hash_hmac('sha1', implode('', $data), $hash_key);
-            $data['bonga'] = 1;
-            $data['mobilebanking'] = 1;
-            $data['creditcard'] = 1;
-            $data['mkoporahisi'] = 1;
-            $data['saida'] = 1;
-            $data['vooma'] = 1;
-            $data['pesalink'] = 1;
+            $data_string = implode('', [
+                $data['live'], $data['oid'], $data['inv'], $data['ttl'], $data['tel'],
+                $data['eml'], $data['vid'], $data['curr'],
+                $data['p1'], $data['p2'], $data['p3'], $data['p4'],
+                $data['cbk'], $data['cst'], $data['crl']
+            ]);
+
+            $data['hsh'] = hash_hmac('sha1', $data_string, $hash_key);
 
             TemporaryFund::query()->create([
                 'user_id' => $user->id,
@@ -3187,87 +3188,68 @@ class UserPaymentController extends Controller
     {
         $user = $this->user;
 
-        if ($user->can('auth-deposit')) {
-            $validated = $request->validated();
-
-            # getting requested data
-            $amount = floatval($validated['amount']);
-            $currency = $validated['currency'];
-            $pay_currency = Currency::query()->where('id', $currency)->value('code');
-
-            if ($validated['type'] == 'mobile') {
-                $raliasValue = $validated['phone_number'];
-            } else {
-                $raliasValue = $validated['alias_name'];
-            }
-
-            $transactionId = uniqid(random_int(0, getrandmax()), true);
-
-            $tempFund = TemporaryFund::query()->create([
-                'user_id' => $user->id,
-                'application_id' => $user->application_id,
-                'payment_gateway_id' => $validated['payment_gateway_id'],
-                'req_amount' => $amount,
-                'req_currency' => $currency,
-                'ip_address' => ip_address(),
-                'status' => '0',
-                'fund_token' => $transactionId,
-                'order_id' => null,
-            ]);
-
-            $u_wallet = new UWallet();
-
-            try {
-                $purchase = $u_wallet->purchase([
-                    'user' => $user,
-                    'amount' => $amount,
-                    'currency' => $pay_currency,
-                    'alias' => $validated['alias'],
-                    'raliasType' => $validated['type'],
-                    'raliasValue' => $raliasValue,
-                    'transactionId' => $transactionId,
-                ]);
-            } catch (Exception $e) {
-                // timeout
-                session()->flash('status', __('content.uwallet_timeout_msg'));
-
-                return redirect()->back()->withInput();
-            }
-
-            if (!array_key_exists('errorCode', $purchase)) {
-                session()->flash('status', __('content.cant_transfer_now'));
-
-                return redirect()->back()->withInput();
-            }
-
-            if ($purchase['errorCode'] == UWallet::SUCCESS) {
-                // if responce is success, we need to check the tranascation status again
-                $merchant = $u_wallet->merchantPayment($transactionId);
-
-                if ($merchant['errorCode'] == UWallet::SUCCESS) {
-                    $tempFund->extra_transaction_id = $merchant['MSGID'] ?? null;
-
-                    TransactionHelper::approve($tempFund);
-
-                    return redirect()->route('view-success-deposit');
-                } else {
-                    TransactionHelper::reject($tempFund);
-
-                    return redirect()->route('view-failed-deposit');
-                }
-            } else {
-                $messages = $u_wallet->getMessagespurchase($purchase['errorCode']);
-
-                $tempFund->comment = $messages;
-                TransactionHelper::reject($tempFund);
-
-                return redirect()->route('view-failed-deposit');
-            }
-        } else {
+        if (!$user->can('auth-deposit')) {
             $request->session()->flash('info', trans('content.cant_transfer_now'));
+
+            return redirect()->back();
         }
 
-        return redirect()->back();
+        $validated = $request->validated();
+
+        # getting requested data
+        $amount = floatval($validated['amount']);
+        $currency = $validated['currency'];
+        $pay_currency = Currency::query()->where('id', $currency)->value('code');
+
+        if ($validated['type'] == 'mobile') {
+            $raliasValue = $validated['phone_number'];
+        } else {
+            $raliasValue = $validated['alias_name'];
+        }
+
+        $transactionId = uniqid(random_int(0, getrandmax()), true);
+
+        TemporaryFund::query()->create([
+            'user_id' => $user->id,
+            'application_id' => $user->application_id,
+            'payment_gateway_id' => $validated['payment_gateway_id'],
+            'req_amount' => $amount,
+            'req_currency' => $currency,
+            'ip_address' => ip_address(),
+            'status' => '0',
+            'fund_token' => $transactionId,
+            'order_id' => null,
+        ]);
+
+        $u_wallet = new UWallet();
+
+        try {
+            $purchase = $u_wallet->purchase([
+                'user' => $user,
+                'amount' => $amount,
+                'currency' => $pay_currency,
+                'raliasType' => $validated['type'] == 'mobile' ? 'MOBL' : 'ALIAS',
+                'raliasValue' => $raliasValue,
+                'transactionId' => $transactionId,
+            ]);
+        } catch (Throwable $e) {
+            // timeout
+            session()->flash('status', __('content.uwallet_timeout_msg'));
+
+            return redirect()->back()->withInput();
+        }
+
+        if (!array_key_exists('errorCode', $purchase)) {
+            session()->flash('status', __('content.cant_transfer_now'));
+
+            return redirect()->back()->withInput();
+        }
+
+        if ($purchase['errorCode'] == UWallet::SUCCESS) {
+            return redirect()->route('view-success-deposit');
+        }
+
+        return redirect()->route('view-failed-deposit');
     }
 
     public function storeSkrillDeposit(UserPaymentRequest $request)

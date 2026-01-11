@@ -80,14 +80,25 @@ class DocumentHelper
                     'ib-agreement',
                     'privacy-policy',
                     'terms-and-conditions',
+                    'best-execution-policy',
+                    'complaint-handling-policy',
+                    'client-service-agreement',
                 ],
                 'referral' => [
                     'referral-agreement',
-                    'referral-client-agreement',
+                    'privacy-policy',
+                    'terms-and-conditions',
+                    'best-execution-policy',
+                    'complaint-handling-policy',
+                    'client-service-agreement',
                 ],
                 'affiliate' => [
-                    'cpa-agreement',
-                    'cpa-client-agreement',
+                    'cost-per-acquisition-agreement',
+                    'privacy-policy',
+                    'terms-and-conditions',
+                    'best-execution-policy',
+                    'complaint-handling-policy',
+                    'client-service-agreement',
                 ]
             };
         } else {
@@ -124,15 +135,15 @@ class DocumentHelper
                 ],
                 3 => [ // global
                     'privacy-policy',
-                    'client-service-agreement',
                     'terms-and-conditions',
+                    'client-service-agreement',
                     'complaint-handling-policy',
                     'best-execution-policy',
                 ],
                 4 => [ // africa
                     'privacy-policy',
-                    'client-agreement',
                     'terms-and-conditions',
+                    'client-agreement',
                     'pds',
                     'fsg',
                 ],

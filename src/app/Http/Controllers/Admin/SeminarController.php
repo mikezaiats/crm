@@ -42,7 +42,7 @@ class SeminarController extends Controller
 
     public function create()
     {
-        $websites = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         $languages = Language::query()->whereJsonLength('websites', '>', 0)->pluck('name', 'id')->toArray();
 
@@ -93,7 +93,7 @@ class SeminarController extends Controller
 
     public function edit($seminar, $locale = 'en', $readonly = null)
     {
-        $websites = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         $languages = Language::query()->whereJsonLength('websites', '>', 0)->pluck('name', 'id')->toArray();
 
@@ -122,7 +122,7 @@ class SeminarController extends Controller
             'agenda' => 'nullable|string',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules = [
                 'name' => 'required|string|max:191',
                 'start_time' => 'required|date',

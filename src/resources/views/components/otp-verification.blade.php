@@ -20,7 +20,7 @@
             </p>
 
             <div class="form-floating">
-                <input type="number" class="form-control @error('otp') is-invalid @enderror" wire:model.blur="otp"
+                <input type="number" class="form-control @error('otp') is-invalid @enderror" wire:model.lazy="otp"
                     wire:key="item-otp" placeholder="{{ __('content.otp') }}">
                 <label class="text-igray-500 text-base" for="email">{{ __('content.otp') }} </label>
                 @error('otp')

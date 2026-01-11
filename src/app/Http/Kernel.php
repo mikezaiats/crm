@@ -23,7 +23,6 @@ class Kernel extends HttpKernel
         \App\Http\Middleware\ClientOriginalIpMiddleware::class,
         \App\Http\Middleware\SetAppTimezoneMiddleware::class,
         \App\Http\Middleware\MobileAppParamsMiddleware::class,
-        \App\Http\Middleware\SetLocaleMiddleware::class,
         \App\Http\Middleware\GlobalConfigMiddleware::class,
         \App\Http\Middleware\IngotbrokersMiddleware::class,
         \App\Http\Middleware\StripEmptyParams::class,
@@ -101,5 +100,6 @@ class Kernel extends HttpKernel
         'verifyDocumentsUpload' => \App\Http\Middleware\VerifyDocumentsUploadMiddleware::class,
         'logRequest' => \App\Http\Middleware\LogRequestMiddleware::class,
         'updateAdjustDevices' => \App\Http\Middleware\UpdateUserMobileDevicesMiddleware::class,
+        'localizationRedirectIfNotEnabled' => \App\Http\Middleware\LocalizationRedirectIfNotEnabled::class,
     ];
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessDataExportJob;
 use App\Models\Application;
+use App\Models\AppType;
 use App\Models\Comment;
 use App\Models\Country;
 use App\Models\Currency;
@@ -326,8 +327,8 @@ class OrderController extends Controller
                 if ($order->extra_data) {
                     append_attributes($order, $order->extra_data);
                 }
-                $trading_platform = TradingPlatform::query()->where('id', $order->trading_platform_id)->pluck('name')->first();
-                $product_category = ProductCategory::query()->where('id', $order->product_category_id)->pluck('name')->first();
+                $trading_platform = TradingPlatform::query()->where('id', $order->trading_platform_id)->value('name');
+                $product_category = ProductCategory::query()->where('id', $order->product_category_id)->value('name');
 
                 break;
 
@@ -362,6 +363,26 @@ class OrderController extends Controller
                 if ($extra_data) {
                     append_attributes($order, $extra_data);
                 }
+                $readonly = 'disabled';
+
+                break;
+
+            case 'change_application_type':
+                $extra_data = $order->extra_data;
+
+                if ($extra_data) {
+                    $appTypes = AppType::query()
+                        ->translated()
+                        ->whereIn('id', [$extra_data['old_app_type_id'], $extra_data['new_app_type_id']])
+                        ->pluck('display_name', 'id')
+                        ->toArray();
+
+                    append_attributes($order, [
+                        'old_app_type' => $appTypes[$extra_data['old_app_type_id']] ?? '',
+                        'new_app_type' => $appTypes[$extra_data['new_app_type_id']] ?? '',
+                    ]);
+                }
+
                 $readonly = 'disabled';
 
                 break;

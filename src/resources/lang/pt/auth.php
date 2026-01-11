@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'email' => 'Email address not found',
+    'email' => 'The email address is invalid or not found.',
     'password' => 'Incorrect password',
     'failed' => 'As credencias indicadas não coincidem com as registadas no sistema.',
     'account_disabled' => 'Your account is temporarily disabled. Kindly contact our customer service team.',

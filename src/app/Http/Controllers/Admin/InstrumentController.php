@@ -127,7 +127,7 @@ class InstrumentController extends Controller
             'name' => 'nullable|string|max:191|unique:instruments,name,'.$id.',id,deleted_at,NULL',
             'description' => 'nullable|string',
         ];
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['product_category_id'] = 'required|exists:product_categories,id,deleted_at,NULL';
             $rules['instrument_category_id'] = 'required|exists:instrument_categories,id,deleted_at,NULL';
             $rules['stop_level'] = 'required|numeric';

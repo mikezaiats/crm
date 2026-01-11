@@ -31,7 +31,7 @@ class AccountTypeController extends Controller
 
         $accountTypes = $accountTypes->with('affiliateWebsite')->latest('id')->paginate();
 
-        $affiliate_websites = AffiliateWebsite::query()->pluck('name', 'id')->toArray();
+        $affiliate_websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view(
             'templates.crm.admin.account_type.index',
@@ -45,7 +45,7 @@ class AccountTypeController extends Controller
 
     public function create()
     {
-        $all_websites = AffiliateWebsite::query()->pluck('name', 'id')->toArray();
+        $all_websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         $account_types = AccountType::withAggregate('affiliateWebsite', 'name')->get();
 
@@ -108,7 +108,7 @@ class AccountTypeController extends Controller
     {
         $accountType = AccountType::findOrFail($id);
 
-        $all_websites = AffiliateWebsite::query()->pluck('name', 'id')->toArray();
+        $all_websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view(
             'templates.crm.admin.account_type.edit',

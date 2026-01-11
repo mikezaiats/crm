@@ -22,7 +22,7 @@ class TradingServerConfigController extends Controller
     {
         $trading_server_id = $request->get('trading_server_id');
 
-        $websites = AffiliateWebsite::query()->pluck('name', 'id')->toArray();
+        $websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         $server_configs = TradingServerConfig::query();
 
@@ -61,7 +61,7 @@ class TradingServerConfigController extends Controller
 
     public function create(Request $request)
     {
-        $websites = AffiliateWebsite::query()->pluck('name', 'id')->toArray();
+        $websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         $trading_server = null;
 

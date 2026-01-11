@@ -23,7 +23,7 @@ class BulkRemoveReferralJob implements ShouldQueue
      */
     public function __construct(public $app_ids, public $comment, public $user)
     {
-        $this->onQueue((string) config('queue.connections.database.queue_long_run'));
+        $this->onQueue((string) config('queue.queues_names.web.long_run'));
     }
 
     /**

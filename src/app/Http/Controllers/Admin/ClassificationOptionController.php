@@ -85,7 +85,7 @@ class ClassificationOptionController extends Controller
             'display_name' => 'required|string|max:255',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['status'] = 'required|between:0,1';
         }
         $this->validate($request, $rules);

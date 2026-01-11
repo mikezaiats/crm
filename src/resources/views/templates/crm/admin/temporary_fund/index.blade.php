@@ -14,8 +14,7 @@
         </a>
         <div class="card-content card-filters collapse {{ collapsed_filter() }}">
             <div class="card-body">
-                <form class="form-horizontal" action="{{ route('temporary-funds.index') }}" method="GET"
-                    class="form-horizontal">
+                <form class="form-horizontal" action="{{ route('temporary-funds.index') }}" method="GET" class="form-horizontal">
                     <div class="form-group row mb-0">
                         <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
                             <input type="text" value="{{ $request->application_id ?? '' }}" name="application_id"
@@ -71,6 +70,16 @@
                             </div>
                         @endif
                     </div>
+
+                    <div class="form-group row mb-0">
+                        <div class="col-xl-2 col-lg-3 col-md-12 mb-1">
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" value="1" class="custom-control-input" id="with_executed" name="with_executed" @if ($request->get('with_executed')) checked @endif>
+                                <label class="custom-control-label text-capitalize" for="with_executed">{{ __('content.with_executed') }}</label>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="form-group row mb-0">
                         <div class="col-xl-12 col-lg-12 col-md-12">
                             <button type="submit" class="btn btn-md btn-outline-dark btn-loading">
@@ -97,17 +106,21 @@
                         <thead>
                             <tr>
                                 <th>#</th>
+                                <th>{{ __('content.app_id') }}</th>
                                 <th>{{ __('content.user_name') }}</th>
                                 <th>{{ __('content.type') }}</th>
                                 <th>{{ __('content.payments_gateway') }}</th>
-                                <th>{{ __('content.req_amount') }}</th>
+                                <th>{{ __('content.requested_amount') }}</th>
+                                <th>{{ __('content.received_amount') }}</th>
                                 <th>{{ __('content.exchange_rate') }}</th>
                                 <th>{{ __('content.mt_sender') }}</th>
                                 <th>{{ __('content.mt_receiver') }}</th>
+                                <th>{{ __('content.tx_reference_id') }}</th>
                                 <th>{{ __('content.attempts') }}</th>
                                 <th>{{ __('content.status') }}</th>
                                 <th>{{ __('content.created_at') }}</th>
                                 <th>{{ __('content.updated_at') }}</th>
+                                <th>{{ __('content.executed_at') }}</th>
                                 <th>{{ __('content.action') }}</th>
                             </tr>
                         </thead>
@@ -115,8 +128,14 @@
                             @if (count($temporaryFunds) > 0)
                                 @php $counter = ($temporaryFunds->currentpage()-1) * $temporaryFunds->perpage() + 1; @endphp
                                 @foreach ($temporaryFunds as $temporaryFund)
+                                    @php
+                                        $status = $temporaryFund::$statuses[$temporaryFund->status];
+                                        $can_view_transactions = auth()->user()->can('view-transaction');
+                                    @endphp
+
                                     <tr>
                                         <td>{{ $counter++ }}</td>
+                                        <td>{{ $temporaryFund->application->appIdentifierId() ?? '-' }}</td>
                                         <td>
                                             @can('view-manage_application')
                                                 <a target="_blank" class="border-dashed" href="{{ route('manage-applications.show', $temporaryFund->application_id) }}">
@@ -129,22 +148,41 @@
                                         <td class="text-uppercase">{{ $temporaryFund->type ?? '-' }}</td>
                                         <td>{{ $temporaryFund->payment_gateway_name }}</td>
                                         <td>
-                                            {{ $temporaryFund->req_amount }}
-                                            {{ $temporaryFund->req_currency ? $temporaryFund->req_currency_code : '' }}
+                                            @if ($temporaryFund->req_amount && $temporaryFund->req_currency)
+                                                {{ $temporaryFund->req_amount }} {{ $temporaryFund->req_currency_code }}
+                                            @else 
+                                                -
+                                            @endif
+                                        </td>
+                                        <td>
+                                            @if ($temporaryFund->rec_amount && $temporaryFund->rec_currency)
+                                                {{ $temporaryFund->rec_amount }} {{ $temporaryFund->rec_currency_code }}
+                                            @else 
+                                                -
+                                            @endif
                                         </td>
                                         <td>{{ $temporaryFund->exchange_rate ?? '-' }}</td>
                                         <td>{{ $temporaryFund->sender_mt_account_login ?? '-' }}</td>
                                         <td>{{ $temporaryFund->rec_mt_account_login ?? '-' }}</td>
+                                        <td>
+                                            @if($can_view_transactions && !empty($temporaryFund->transaction_id))
+                                                <a target="_blank" class="border-dashed" href="{{ route('transactions.show', $temporaryFund->transaction_id) }}">
+                                                    {{ $temporaryFund->transaction_id  ?? '-' }}
+                                                </a>
+                                            @else
+                                                -
+                                            @endif
+                                        </td>
                                         <td>{{ $temporaryFund->attempts ?? 0 }}</td>
                                         <td>
                                             <div class="status badge 
-                                                @if ($temporaryFund::$statuses[$temporaryFund->status] == 'Pending') 
+                                                @if ($status == 'Pending') 
                                                     badge-outline-warning
-                                                @elseif($temporaryFund::$statuses[$temporaryFund->status] == 'Approved')
+                                                @elseif($status == 'Approved')
                                                     badge-outline-success
-                                                @elseif($temporaryFund::$statuses[$temporaryFund->status] == 'Rejected')
+                                                @elseif($status == 'Rejected')
                                                     badge-outline-danger @endif">
-                                                {{ $temporaryFund::$statuses[$temporaryFund->status] }}
+                                                {{ $status }}
 
                                                 @if (!empty($temporaryFund->comment))
                                                     <i class="las la-question" data-title="tooltip" data-placement="top" title="{{ rip_tags($temporaryFund->comment) }}"></i>
@@ -153,6 +191,7 @@
                                         </td>
                                         <td>{{ $temporaryFund->created_at ?? '-' }}</td>
                                         <td>{{ $temporaryFund->updated_at ?? '-' }}</td>
+                                        <td>{{ $temporaryFund->deleted_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
@@ -178,7 +217,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="13">{{ __('content.no_data_available') }}</td>
+                                    <td colspan="17">{{ __('content.no_data_available') }}</td>
                                 </tr>
                             @endif
                         </tbody>

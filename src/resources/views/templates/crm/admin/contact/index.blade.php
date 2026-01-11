@@ -190,7 +190,7 @@
             <h4 class="card-title">{{ __('content.contacts_rate') }}</h4>
             <div class="heading-elements">
                 <ul class="list-inline mb-0">
-                    <li><a class="charts active" data-url="{{ route('charts.contacts') }}" data-canvas-id="contacts"><i
+                    <li><a class="charts active px-0" data-url="{{ route('charts.contacts') }}" data-canvas-id="contacts"><i
                                 data-placement="top" data-title="tooltip" title="{{ __('content.reload') }}"
                                 class="la la-redo-alt"></i>
                         </a>

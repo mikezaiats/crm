@@ -2,7 +2,7 @@
     <div class="card-body bgi country">
         <ul class="list-inline mb-0 text-right custom-position">
             <li>
-                <a class="charts active" onclick="registeredCountry()">
+                <a class="charts active px-0" onclick="registeredCountry()">
                     <i data-placement="top" data-title="tooltip" title="{{ __('content.reload') }}" class="la la-redo-alt"></i>
                 </a>
             </li>

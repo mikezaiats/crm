@@ -46,7 +46,7 @@ class NotifyAccountManagerForChange extends Mailable
 
         $countries = Country::query()->pluck('country_code', 'id')->toArray();
         $currencies = Currency::query()->pluck('code', 'id')->toArray();
-        $websites = AffiliateWebsite::query()->pluck('name', 'id')->toArray();
+        $websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         if (array_key_exists('icon', $new_data)) {
             unset($new_data['icon']);

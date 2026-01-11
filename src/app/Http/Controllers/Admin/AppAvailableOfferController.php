@@ -20,6 +20,7 @@ class AppAvailableOfferController extends Controller
 
     public function index(Request $request)
     {
+        abort(404);
     }
 
     public function create(Request $request)

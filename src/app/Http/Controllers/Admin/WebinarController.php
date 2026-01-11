@@ -216,7 +216,7 @@ class WebinarController extends Controller
             'agenda' => 'nullable|string|max:50000',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules += [
                 'banner' => 'mimes:png,jpeg,jpg|max:6000',
                 'speaker_avatar' => 'nullable|mimes:png,jpeg,jpg|max:6000',
@@ -410,7 +410,7 @@ class WebinarController extends Controller
     {
         $webinar = Webinar::findOrFail($id);
         $countries = Country::query()->pluck('name', 'id')->toArray();
-        $affiliate_websites = AffiliateWebsite::query()->pluck('name', 'id')->toArray();
+        $affiliate_websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view('templates.crm.admin.webinar.register-new-user', compact('webinar', 'countries', 'affiliate_websites'));
     }

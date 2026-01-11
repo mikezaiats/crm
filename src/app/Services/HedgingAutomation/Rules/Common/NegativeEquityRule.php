@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Services\HedgingAutomation\Rules\Common;
+
+use App\Models\MtAccount;
+use App\Models\MTSync\Real\MTRealAccount;
+use App\Models\Transaction;
+use App\Models\User;
+use App\Services\HedgingAutomation\Rules\BaseHedgingRule;
+
+class NegativeEquityRule extends BaseHedgingRule
+{
+    private const ASSIGNEE_ROLE = 'hedging';
+
+    public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
+    {
+        $applicationId = $user->application_id;
+
+        $mtAccounts = MtAccount::query()
+            ->realAccounts()
+            ->where('application_id', $applicationId)
+            ->pluck('id')
+            ->toArray();
+
+        $hasNegativeEquity = MTRealAccount::query()
+            ->whereIn('mt_account_id', $mtAccounts)
+            ->where('equity', '<', 0)
+            ->exists();
+
+        if ($hasNegativeEquity) {
+            return $this->fail(self::ASSIGNEE_ROLE, 'Account shows negative equity');
+        }
+
+        return false;
+    }
+}

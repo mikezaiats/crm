@@ -697,16 +697,17 @@ class FraudManagementController extends Controller
             ], 422);
         }
 
-        $user = User::query()->where('application_id', $app_id)->with([
-            'application.appMtWallet.currency',
+        $user = User::query()->where('application_id', $app_id)
+        ->with([
             'application.mainAppWallet.currency',
+            'application.appMtWallet.mtGroup.currency',
         ])->first();
 
         $transactionType = TransactionType::query()->where('key', 'held')->first();
 
         if ($user->can('access-jsc-regulation')) {
             $wallet = $user->application->appMtWallet;
-            $currency = $wallet->currency;
+            $currency = $wallet->mtGroup->currency;
             $account_balance = MtAccount::getMtAvailableMargin($wallet->id);
         } else {
             $wallet = $user->application->mainAppWallet;
@@ -853,14 +854,15 @@ class FraudManagementController extends Controller
             ], 422);
         }
 
-        $user = User::query()->where('application_id', $app_id)->with([
-            'application.appMtWallet.currency',
+        $user = User::query()->where('application_id', $app_id)
+        ->with([
+            'application.appMtWallet.mtGroup.currency',
             'application.mainAppWallet.currency',
         ])->first();
 
         if ($user->can('access-jsc-regulation')) {
             $wallet = $user->application->appMtWallet;
-            $currency = $wallet->currency;
+            $currency = $wallet->mtGroup->currency;
         } else {
             $wallet = $user->application->mainAppWallet;
             $currency = $wallet->currency;

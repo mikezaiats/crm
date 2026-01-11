@@ -91,7 +91,7 @@ class DynamicEmailContentController extends Controller
             'subject' => 'required|string|max:50000',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['template_id'] = 'required|integer|exists:dynamic_email_templates,id,deleted_at,NULL';
         }
 

@@ -22,7 +22,7 @@ class BranchController extends Controller
     {
         $branches = Branch::with('subBranches')->latest()->paginate();
 
-        $affiliateWebsiteArr = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $affiliateWebsiteArr = AffiliateWebsite::getActiveAffiliateWebsites();
 
         foreach ($branches->items() as $branch) {
             $coordinates = [];
@@ -152,7 +152,7 @@ class BranchController extends Controller
             'name' => ['required', 'string', 'max:191'],
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['websites'] = ['nullable', 'array', 'exists:affiliate_websites,id,deleted_at,NULL'];
         }
 

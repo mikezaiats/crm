@@ -29,7 +29,7 @@
 			<div class="form-floating">
 				<input type="text"
 					   id="{{ $inputName }}"
-					   wire:model.blur="{{ $inputName }}"
+					   wire:model.lazy="{{ $inputName }}"
 					   class="form-control @error($inputName) is-invalid @enderror"
 					   placeholder="{{ __('content.enter_captcha') }}"
 				/>
@@ -44,7 +44,7 @@
 	@else
 		<div>
 			<div wire:ignore
-				 x-data="{state: $wire.entangle('{{ $inputName }}')}"
+				 x-data="{state: $wire.entangle('{{ $inputName }}').defer}"
 				 x-ref="turnstile"
 				 data-sitekey="{{ config('cloudflare.site_key') }}"
 				 data-input-name="{{ $inputName }}"

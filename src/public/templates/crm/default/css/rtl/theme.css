@@ -529,7 +529,7 @@ body.vertical-layout.vertical-menu-modern.menu-collapsed .main-menu .navigation>
 }
 
 @media (max-width: 767px) {
-    form.form-horizontal .form-group .label-control {
+    .form-horizontal .form-group .label-control {
         text-align: right !important;
     }
 }

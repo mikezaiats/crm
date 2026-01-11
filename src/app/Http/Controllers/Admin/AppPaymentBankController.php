@@ -220,10 +220,12 @@ class AppPaymentBankController extends Controller
 
     public function edit($id, $readonly = null)
     {
-        $app_payment_bank = AppPaymentBank::query()->with([
+        $app_payment_bank = AppPaymentBank::query()
+        ->with([
             'application.mainUser',
             'paymentGateway'
-        ])->findOrFail($id);
+        ])
+        ->findOrFail($id);
 
         abort_if(!Application::isMyApplication($app_payment_bank->application_id), 403);
 

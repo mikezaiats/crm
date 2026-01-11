@@ -25,6 +25,7 @@ class TemporaryFundController extends Controller
     public function index(Request $request)
     {
         $user = $this->user;
+
         $statuses = TemporaryFund::$statuses;
 
         $temporaryFunds = TemporaryFund::query();
@@ -67,11 +68,16 @@ class TemporaryFundController extends Controller
         $payment_methods = PaymentGateway::query()->pluck('name', 'id')->toArray();
 
         $temporaryFunds = $temporaryFunds
+            ->when($request->has('with_executed'), function ($q) {
+                $q->withTrashed();
+            })
             ->with([
                 'user.application.appType',
+                'application'
             ])
             ->withAggregate('paymentGateway', 'name')
             ->withAggregate('reqCurrency', 'code')
+            ->withAggregate('recCurrency', 'code')
             ->withAggregate('senderMtAccount', 'login')
             ->withAggregate('recMtAccount', 'login')
             ->latest('id')
@@ -97,7 +103,10 @@ class TemporaryFundController extends Controller
 
     public function show($id)
     {
-        $temporaryFund = TemporaryFund::with(['user', 'paymentGateway', 'reqCurrency'])->findOrFail($id);
+        $temporaryFund = TemporaryFund::query()
+            ->with(['user', 'paymentGateway', 'reqCurrency'])
+            ->withTrashed()
+            ->findOrFail($id);
 
         abort_if(!Application::isMyApplication($temporaryFund->application_id), 403);
 

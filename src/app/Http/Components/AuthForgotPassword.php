@@ -3,13 +3,14 @@
 namespace App\Http\Components;
 
 use App\Models\User;
-use Livewire\Component;
-
-use Illuminate\Http\Request;
 use App\Traits\LivewireComponent;
-use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Facades\Password;
+
 use Illuminate\Foundation\Auth\SendsPasswordResetEmails;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Validation\ValidationException;
+use Livewire\Component;
 
 class AuthForgotPassword extends Component
 {
@@ -44,6 +45,12 @@ class AuthForgotPassword extends Component
             ->with(['application.disabledApplication'])
             ->first();
 
+        if (!$userObj) {
+            throw ValidationException::withMessages([
+                'email' => [trans('auth.email')],
+            ]);
+        }
+
         if ($userObj && isset($userObj->application) && $userObj->application->disabledApplication) {
             return back()->with('status', trans('auth.account_disabled'));
         } elseif ($userObj) {
@@ -52,8 +59,8 @@ class AuthForgotPassword extends Component
             );
 
             return $response == Password::RESET_LINK_SENT
-            ? $this->sendResetLinkResponse($request, $response)
-            : $this->sendResetLinkFailedResponse($request, $response);
+                ? $this->sendResetLinkResponse($request, $response)
+                : $this->sendResetLinkFailedResponse($request, $response);
         }
 
         $this->resetInputFields();

@@ -2,7 +2,7 @@
     <div class="card-body bgi ip-address">
         <ul class="list-inline mb-0 text-right custom-position">
             <li>
-                <a class="charts active" onclick="registeredIpAddress()">
+                <a class="charts active px-0" onclick="registeredIpAddress()">
                     <i data-placement="top" data-title="tooltip" title="{{ __('content.reload') }}" class="la la-redo-alt"></i>
                 </a>
             </li>

@@ -221,7 +221,7 @@
                             <ul class="list-inline mb-0">
                                 @if (!empty($mtAccountIds))
                                     <li>
-                                        <a class="charts active"
+                                        <a class="charts active px-0"
                                             data-url="{{ route('charts.accounts-most-traded-instruments', implode(',', (array) $mtAccountIds)) }}"
                                             data-canvas-id="most_traded_inst">
                                             <i data-placement="top" data-title="tooltip"
@@ -281,7 +281,7 @@
                             <ul class="list-inline mb-0">
                                 @if (!empty($mtAccountIds))
                                     <li>
-                                        <a class="charts active" data-canvas-id="positions_by_sentiment"
+                                        <a class="charts active px-0" data-canvas-id="positions_by_sentiment"
                                             data-url="{{ route('charts.accounts-positions-by-sentiment', implode(',', (array) $mtAccountIds)) }}">
                                             <i data-placement="top" data-title="tooltip"
                                                 title="{{ __('content.reload') }}" class="la la-redo-alt"></i>

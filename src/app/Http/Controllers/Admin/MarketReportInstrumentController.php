@@ -198,7 +198,7 @@ class MarketReportInstrumentController extends Controller
             'outlook_analysis.*.value' => 'nullable|string|required_if:report_type,'.$technical_extra_sections,
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules += [
                 'product_category_id' => '|required_if:report_type,'.$technical_extra_sections,
                 'market_report_id' => '|required_if:report_type,'.$technical_extra_sections,

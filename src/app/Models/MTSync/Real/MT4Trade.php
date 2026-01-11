@@ -316,26 +316,6 @@ class MT4Trade extends Model
             ->get();
     }
 
-    public static function getTotalVolumes($logins)
-    {
-        return self::query()
-            ->select(DB::raw('SUM(volume) AS volumes'))
-            ->whereIntegerInRaw('login', $logins)
-            ->pluck('volumes')
-            ->first();
-    }
-
-    public static function getVolumes($logins, $year, $month)
-    {
-        return self::query()
-            ->select(DB::raw('SUM(volume) AS volumes'))
-            ->whereIntegerInRaw('login', $logins)
-            ->whereIn(DB::raw('MONTH(open_time)'), (array) $month)
-            ->whereYear('open_time', $year)
-            ->pluck('volumes')
-            ->toArray();
-    }
-
     public static function getAgentFirstLevelRebate($login, $request)
     {
         $obj = new self();
@@ -549,5 +529,14 @@ class MT4Trade extends Model
                 'position.profit as profit'
             )
             ->get();
+    }
+
+    public static function getTotalVolumes($logins)
+    {
+        return self::query()
+            ->select(DB::raw('SUM(volume) AS volumes'))
+            ->whereIntegerInRaw('login', $logins)
+            ->whereIn('action', ['0', '1'])
+            ->value('volumes');
     }
 }

@@ -34,8 +34,6 @@ class AccountForm extends TranslationModel
 
     protected $perPage = 50;
 
-    public static $userEsignCutOff = '2024-01-01';
-
     public function AccountFormCategory()
     {
         return $this->belongsTo(AccountFormCategory::class);
@@ -116,8 +114,7 @@ class AccountForm extends TranslationModel
             ->translated()
             ->whereIn('key', (array) $keys)
             ->where(function (Builder $query) use ($currentAffiliateId) {
-                $query->whereJsonContains('websites', ['all'])
-                    ->orWhereJsonContains('websites', (string) $currentAffiliateId);
+                $query->whereJsonContains('websites', ['all'])->orWhereJsonContains('websites', (string) $currentAffiliateId);
             })
             ->get()
             ->pluck('file', 'key')

@@ -117,6 +117,8 @@ use App\Models\UserExtra;
 use App\Models\UserSourceOfFundAnswer;
 use App\Models\UserTitle;
 use App\Payments\CliQGate2Pay;
+use App\Models\PoliticallyPersonQuestion;
+use App\Models\UserPoliticallyPersonAnswer;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 use App\Repositories\Interfaces\OrderTypeRepositoryInterface;
 use App\Repositories\Interfaces\RegulationEntityRepositoryInterface;
@@ -506,21 +508,29 @@ class OrderManagementController extends Controller
                 }
 
                 if ($extra_data && is_array($extra_data) && array_key_exists('trading_platform_id', $extra_data)) {
-                    $trading_platform = TradingPlatform::query()->where('id', $extra_data['trading_platform_id'])->pluck('name')->first();
+                    $trading_platform = TradingPlatform::query()->where('id', $extra_data['trading_platform_id'])->value('name');
                 }
 
                 break;
             case 'update_profile_information':
                 $tempUserInformation = TemporaryData::query()
+                    ->where('order_id', $order->id)
                     ->where(['user_id' => $order->user_id, 'application_id' => $order->application_id, 'table_name' => 'profile_information'])
                     ->first();
 
                 $tempUserDocuments = TemporaryData::query()
+                    ->where('order_id', $order->id)
                     ->where(['user_id' => $order->user_id, 'application_id' => $order->application_id, 'table_name' => 'user_documents'])
                     ->first();
 
                 $tempUserSourceOfIncome = TemporaryData::query()
+                    ->where('order_id', $order->id)
                     ->where(['user_id' => $order->user_id, 'application_id' => $order->application_id, 'table_name' => 'source_of_income'])
+                    ->first();
+
+                $tempPoliticallyPerson = TemporaryData::query()
+                    ->where('order_id', $order->id)
+                    ->where(['user_id' => $order->user_id, 'application_id' => $order->application_id, 'table_name' => 'politically_person'])
                     ->first();
 
                 // Mapping new and old user information data
@@ -530,6 +540,7 @@ class OrderManagementController extends Controller
                     $old_data[$name] = json_decode($tempUserInformation->old, true);
 
                     $countries = $place_of_birth = $business_country = Country::query()->pluck('name', 'id')->toArray();
+                    $nationalities = Country::query()->pluck('nationality', 'id')->toArray();
                     $genders = Gender::query()->pluck('name', 'id')->toArray();
                     $maritalStatuses = MaritalStatus::query()->pluck('status', 'id')->toArray();
                     $user_titles = UserTitle::query()->pluck('name', 'id')->toArray();
@@ -546,7 +557,8 @@ class OrderManagementController extends Controller
                     }
 
                     foreach ($new_data[$name] as $k => &$item) {
-                        $item = ($k == 'country_id' || $k == 'citizenship_id' || $k == 'business_country_id') ? ($countries[$item] ?? $item) : $item;
+                        $item = ($k == 'country_id' || $k == 'business_country_id') ? ($countries[$item] ?? $item) : $item;
+                        $item = ($k == 'citizenship_id') ? ($nationalities[$item] ?? $item) : $item;
                         $item = ($k == 'gender_id') ? ($genders[$item] ?? $item) : $item;
                         $item = ($k == 'marital_status_id') ? ($maritalStatuses[$item] ?? $item) : $item;
                         $item = ($k == 'user_title_id') ? ($user_titles[$item] ?? $item) : $item;
@@ -563,7 +575,8 @@ class OrderManagementController extends Controller
                     }
 
                     foreach ($old_data[$name] as $k => &$item) {
-                        $item = ($k == 'country_id' || $k == 'citizenship_id' || $k == 'business_country_id') ? ($countries[$item] ?? $item) : $item;
+                        $item = ($k == 'country_id' || $k == 'business_country_id') ? ($countries[$item] ?? $item) : $item;
+                        $item = ($k == 'citizenship_id') ? ($nationalities[$item] ?? $item) : $item;
                         $item = ($k == 'gender_id') ? ($genders[$item] ?? $item) : $item;
                         $item = ($k == 'marital_status_id') ? ($maritalStatuses[$item] ?? $item) : $item;
                         $item = ($k == 'user_title_id') ? ($user_titles[$item] ?? $item) : $item;
@@ -636,12 +649,57 @@ class OrderManagementController extends Controller
                                     $answer = $source_of_fund_answers->whereIn('id', $value)->pluck('name')->implode(', ');
                                     $oldAnswer = $source_of_fund_answers->whereIn('id', $oldAnswer)->pluck('name')->implode(', ');
                                 } else {
-                                    $answer = $source_of_fund_answers->where('id', $value)->pluck('name')->first();
-                                    $oldAnswer = $source_of_fund_answers->where('id', $oldAnswer)->pluck('name')->first();
+                                    $answer = $source_of_fund_answers->where('id', $value)->value('name');
+                                    $oldAnswer = $source_of_fund_answers->where('id', $oldAnswer)->value('name');
                                 }
                             }
 
                             $newQuestions[$question->name] = $answer ?? '-';
+                            $oldQuestions[$question->name] = $oldAnswer;
+                        }
+                    }
+
+                    $new_data[$name] = $newQuestions;
+                    $old_data[$name] = $oldQuestions;
+                }
+
+                // Mapping new and old politically exposed person data
+                if ($tempPoliticallyPerson) {
+                    $name = trans('content.client_eligibility');
+
+                    $politically_person_questions = PoliticallyPersonQuestion::query()
+                        ->translated()
+                        ->where('affiliate_website_id', $order->application->affiliate_website_id)
+                        ->get();
+
+                    $new_data_political = json_decode($tempPoliticallyPerson->new, true);
+                    $old_data_political = json_decode($tempPoliticallyPerson->old, true);
+
+                    $newQuestions = $oldQuestions = [];
+
+                    foreach ($new_data_political as $type => $values) {
+                        $allKeys = array_unique(
+                            array_merge(
+                                array_keys($values),
+                                array_keys($old_data_political[$type] ?? [])
+                            )
+                        );
+
+                        foreach ($allKeys as $key) {
+                            $questionId = abs(filter_var($key, FILTER_SANITIZE_NUMBER_INT));
+                            $question = $politically_person_questions->firstWhere('id', $questionId);
+
+                            if (!$question) {
+                                continue;
+                            }
+
+                            $oldValue = $old_data_political[$type][$key] ?? 0;
+                            $newValue = $new_data_political[$type][$key] ?? 0;
+
+                            $oldAnswer = $oldValue ? 'Yes' : ($oldValue == null ? '-' : 'No');
+                            $newAnswer = $newValue ? 'Yes' : ($newValue == null ? '-' : 'No');
+
+                            $newQuestions[$question->name] = $newAnswer;
                             $oldQuestions[$question->name] = $oldAnswer;
                         }
                     }
@@ -707,7 +765,7 @@ class OrderManagementController extends Controller
                 }
 
                 if ($extra_data && is_array($extra_data) && array_key_exists('trading_platform_id', $extra_data)) {
-                    $trading_platform = TradingPlatform::query()->where('id', $extra_data['trading_platform_id'])->pluck('name')->first();
+                    $trading_platform = TradingPlatform::query()->where('id', $extra_data['trading_platform_id'])->value('name');
                 }
 
                 break;
@@ -767,8 +825,8 @@ class OrderManagementController extends Controller
                     $show_instrument_details = true;
                 }
 
-                $trading_platform = TradingPlatform::query()->where('id', $order->trading_platform_id)->pluck('name')->first();
-                $product_category = ProductCategory::query()->where('id', $order->product_category_id)->pluck('name')->first();
+                $trading_platform = TradingPlatform::query()->where('id', $order->trading_platform_id)->value('name');
+                $product_category = ProductCategory::query()->where('id', $order->product_category_id)->value('name');
 
                 break;
             case 'request_new_report':
@@ -1545,21 +1603,34 @@ class OrderManagementController extends Controller
                     break;
                 case 'update_profile_information':
                     $tempUserInformation = TemporaryData::query()
+                        ->where('order_id', $order->id)
                         ->where(['user_id' => $order->user_id, 'application_id' => $order->application_id, 'table_name' => 'profile_information'])
                         ->first();
 
                     $tempUserDocuments = TemporaryData::query()
+                        ->where('order_id', $order->id)
                         ->where(['user_id' => $order->user_id, 'application_id' => $order->application_id, 'table_name' => 'user_documents'])
                         ->first();
 
                     $tempUserSourceOfIncome = TemporaryData::query()
+                        ->where('order_id', $order->id)
                         ->where(['user_id' => $order->user_id, 'application_id' => $order->application_id, 'table_name' => 'source_of_income'])
+                        ->first();
+
+                    $tempPoliticallyPerson = TemporaryData::query()
+                        ->where('order_id', $order->id)
+                        ->where(['user_id' => $order->user_id, 'application_id' => $order->application_id, 'table_name' => 'politically_person'])
                         ->first();
 
                     if ($tempUserInformation) {
                         $data_to_edit = json_decode($tempUserInformation->new, true);
                         $user = User::query()->with(['userExtra'])->find($order->user_id);
                         $userAttributes = $user->getAttributes();
+
+                        if (!$user->userExtra) {
+                            UserExtra::query()->create(['user_id' => $user->id]);
+                            $user->load('userExtra');
+                        }
 
                         if (array_key_exists('show_political_position_confirm', $data_to_edit) || array_key_exists('politically_exposed_confirm', $data_to_edit)) {
                             unset($data_to_edit['show_political_position_confirm'], $data_to_edit['politically_exposed_confirm']);
@@ -1569,6 +1640,12 @@ class OrderManagementController extends Controller
                             $data_to_edit['politically_person'] = '1';
                         } elseif (isset($data_to_edit['politically_person']) && $data_to_edit['politically_person'] == false) {
                             $data_to_edit['politically_person'] = '0';
+                        }
+
+                        if (isset($data_to_edit['us_citizen']) && $data_to_edit['us_citizen'] == false) {
+                            $data_to_edit['citizenship_confirmed_at'] = now();
+                        } elseif (isset($data_to_edit['us_citizen']) && $data_to_edit['us_citizen'] == true) {
+                            $data_to_edit['citizenship_confirmed_at'] = null;
                         }
 
                         if (isset($data_to_edit['citizenship_confirmed_at']) && $data_to_edit['citizenship_confirmed_at'] == false) {
@@ -1584,6 +1661,9 @@ class OrderManagementController extends Controller
                         }
 
                         foreach ($data_to_edit as $key => $value) {
+                            if ($key == 'address_confirm' && $value == false) {
+                                $value = '0';
+                            }
                             if (array_key_exists($key, $userAttributes)) {
                                 $user->{$key} = $value;
                             } else {
@@ -1655,6 +1735,40 @@ class OrderManagementController extends Controller
                         }
 
                         $tempUserSourceOfIncome->delete();
+                    }
+
+                    if ($tempPoliticallyPerson) {
+                        $political_questions = PoliticallyPersonQuestion::query()
+                            ->where('affiliate_website_id', $order->application->affiliate_website_id)
+                            ->get();
+
+                        $newChanges = json_decode($tempPoliticallyPerson->new, true);
+
+                        foreach ($newChanges as $type => $values) {
+                            foreach ($values as $key => $value) {
+                                $questionId = abs(filter_var($key, FILTER_SANITIZE_NUMBER_INT));
+
+                                $lastQuestion = UserPoliticallyPersonAnswer::query()
+                                    ->where('user_id', $order->user_id)
+                                    ->where('kyc_questionnaire_id', $questionId)
+                                    ->latest()
+                                    ->first();
+
+                                if ($lastQuestion && $key == $lastQuestion->kyc_questionnaire_id) {
+                                    UserPoliticallyPersonAnswer::query()
+                                        ->where('user_id', $order->user_id)
+                                        ->where('kyc_questionnaire_id', '!=', $lastQuestion->id)
+                                        ->delete();
+                                }
+
+                                UserPoliticallyPersonAnswer::query()->updateOrCreate([
+                                    'user_id' => $order->user_id,
+                                    'kyc_questionnaire_id' => $questionId,
+                                ], [
+                                    'answer_text' => $value
+                                ]);
+                            }
+                        }
                     }
 
                     try {

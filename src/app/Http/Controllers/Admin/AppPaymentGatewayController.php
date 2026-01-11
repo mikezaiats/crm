@@ -139,6 +139,7 @@ class AppPaymentGatewayController extends Controller
         if ($request->hasFile('id_card')) {
             $attachment = file_upload('storage/payments', $request->file('id_card'));
         }
+
         if ($slugname == 'cliq-g2p') {
             $response = resolve(CliQGate2Pay::class)->checkUserData($app_payment_gateway, $application->mainUser);
 
@@ -191,7 +192,6 @@ class AppPaymentGatewayController extends Controller
             $linkedWalletResponse = $deusXPay->createLinkedWallet([
                 'address' => $app_payment_gateway['account_number'],
                 'coin' => $coin,
-                'alias' => $application->appIdentifierId(),
             ]);
 
             if ($linkedWalletResponse->status !== 'success') {
@@ -216,6 +216,7 @@ class AppPaymentGatewayController extends Controller
                 'coin' => $coin,
                 'linked_wallet_id' => $linkedWalletResponse->linked_wallet_id,
             ];
+
             $app_payment_gateway['verified'] = false;
             unset($app_payment_gateway['coin']);
         }
@@ -319,10 +320,12 @@ class AppPaymentGatewayController extends Controller
         $slugname = $app_payment_gateway->paymentGateway->slug;
 
         $application = Application::query()
-            ->where('id', $validated_data['application_id'])->with([
+            ->where('id', $validated_data['application_id'])
+            ->with([
                 'mainUser.language:id,abbreviation',
                 'affiliateWebsite:id,name',
-            ])->first();
+            ])
+            ->first();
 
         $financial_info_request = site_config('financial_info_request', $application->affiliateWebsite->name);
 
@@ -389,7 +392,6 @@ class AppPaymentGatewayController extends Controller
                 $linkedWalletResponse = $deusXPay->createLinkedWallet([
                     'address' => $validated_data['account_number'],
                     'coin' => $coin,
-                    'alias' => $application->appIdentifierId(),
                 ]);
 
                 if ($linkedWalletResponse->status !== 'success') {

@@ -9,11 +9,11 @@ class Kernel extends ConsoleKernel
 {
     protected function schedule(Schedule $schedule): void
     {
-        $transactionQueue = (string) config('queue.connections.database.queue_transaction');
-        $notifyQueue = (string) config('queue.connections.database.queue_notify');
+        $transactionQueue = (string) config('queue.queues_names.web.transaction');
+        $notifyQueue = (string) config('queue.queues_names.web.notify');
         $defaultQueue = (string) config('queue.connections.database.queue');
-        $thirdPartyQueue = (string) config('queue.connections.database.queue_third_party');
-        $longRunQueue = (string) config('queue.connections.database.queue_long_run');
+        $thirdPartyQueue = (string) config('queue.queues_names.web.third_party');
+        $longRunQueue = (string) config('queue.queues_names.web.long_run');
 
         // Keep this if your cache store supports atomic locks (Redis/Memcached)
         $schedule->command('queue:restart')->hourly()->onOneServer();

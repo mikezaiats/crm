@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__laravel-boost__application-info",
+      "mcp__laravel-boost__database-schema",
+      "mcp__laravel-boost__database-query",
+      "Bash(php artisan make:request:*)",
+      "Bash(php artisan route:list:*)",
+      "mcp__laravel-boost__browser-logs",
+      "mcp__laravel-boost__last-error",
+      "mcp__laravel-boost__tinker",
+      "mcp__laravel-boost__read-log-entries",
+      "Bash(php artisan make:migration:*)",
+      "Bash(php artisan make:model:*)",
+      "Bash(php artisan make:class:*)",
+      "Bash(php artisan make:controller:*)",
+      "Bash(php artisan migrate:*)",
+      "Bash(php artisan tinker --execute=\"DB::statement(''DROP TABLE IF EXISTS payment_gateway_withdrawal_limits'');\")",
+      "Bash(php artisan db:seed:*)",
+      "Bash(php artisan migrate:rollback:*)",
+      "mcp__laravel-boost__list-routes",
+      "Bash(php artisan tinker:*)",
+      "Bash(php artisan:*)",
+      "Bash(php artisan cache:clear:*)",
+      "Bash(cp:*)",
+      "Bash(vendor/bin/pint:*)",
+      "Bash(dir:*)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "laravel-boost"
+  ]
+}

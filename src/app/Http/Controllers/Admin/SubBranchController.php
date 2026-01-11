@@ -119,7 +119,7 @@ class SubBranchController extends Controller
             'name' => ['required', 'string', 'max:191'],
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['branch_id'] = ['required', 'numeric', 'exists:branches,id,deleted_at,NULL'];
             $rules['lat'] = ['required'];
             $rules['lng'] = ['required'];

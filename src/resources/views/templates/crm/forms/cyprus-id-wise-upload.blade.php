@@ -19,14 +19,12 @@
                 </x-button>
             </div>
 
-            @hideOnMobileMode
-                <div class="col">
-                    <x-button type="submit" class="text-uppercase" block wire:click="uploadOptions('scan_qr')">
-                        <span class="mr-1"><i class="las la-4x la-qrcode align-middle"></i></span>
-                        {{ __('content.qr_scan') }}
-                    </x-button>
-                </div>
-            @endhideOnMobileMode
+            <div class="col">
+                <x-button type="submit" class="text-uppercase" block wire:click="uploadOptions('scan_qr')">
+                    <span class="mr-1"><i class="las la-4x la-qrcode align-middle"></i></span>
+                    {{ __('content.qr_scan') }}
+                </x-button>
+            </div>
         </div>
     </div>
 </form>

@@ -132,7 +132,7 @@ class PromotionSliderController extends Controller
     {
         $sliders = PromotionSlider::findOrFail($id);
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules = [
                 'attachment' => 'nullable|file|image|mimes:jpeg,png,jpg,gif|max:3072',
                 'title' => 'nullable|string|max:191',

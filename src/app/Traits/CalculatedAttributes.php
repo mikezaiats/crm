@@ -84,60 +84,6 @@ trait CalculatedAttributes
         return $model->select($query)->first();
     }
 
-    public function mt4TradedLotsByTime()
-    {
-        $model = $this->mt4Trades();
-
-        return $model->select(
-            DB::raw("SUM(CASE WHEN open_time >= DATE_FORMAT(open_time, '%Y-%m-%d 00:00:00') and open_time <= DATE_FORMAT(open_time, '%Y-%m-%d 08:00:00') THEN VOLUME ELSE 0 END) AS OPEN_TRADED_LOTS_SHIFT_1"),
-            DB::raw("SUM(CASE WHEN open_time >= DATE_FORMAT(open_time, '%Y-%m-%d 00:00:00') and open_time <= DATE_FORMAT(open_time, '%Y-%m-%d 08:00:00') THEN 1 ELSE 0 END) AS OPEN_TRADED_COUNT_SHIFT_1"),
-            DB::raw("SUM(CASE WHEN open_time >= DATE_FORMAT(open_time, '%Y-%m-%d 08:00:01') and open_time <= DATE_FORMAT(open_time, '%Y-%m-%d 16:00:00') THEN VOLUME ELSE 0 END) AS OPEN_TRADED_LOTS_SHIFT_2"),
-            DB::raw("SUM(CASE WHEN open_time >= DATE_FORMAT(open_time, '%Y-%m-%d 08:00:01') and open_time <= DATE_FORMAT(open_time, '%Y-%m-%d 16:00:00') THEN 1 ELSE 0 END) AS OPEN_TRADED_COUNT_SHIFT_2"),
-            DB::raw("SUM(CASE WHEN open_time >= DATE_FORMAT(open_time, '%Y-%m-%d 16:00:01') and open_time <= DATE_FORMAT(open_time, '%Y-%m-%d 23:59:59') THEN VOLUME ELSE 0 END) AS OPEN_TRADED_LOTS_SHIFT_3"),
-            DB::raw("SUM(CASE WHEN open_time >= DATE_FORMAT(open_time, '%Y-%m-%d 16:00:01') and open_time <= DATE_FORMAT(open_time, '%Y-%m-%d 23:59:59') THEN 1 ELSE 0 END) AS OPEN_TRADED_COUNT_SHIFT_3"),
-            DB::raw("SUM(CASE WHEN close_time >= DATE_FORMAT(close_time, '%Y-%m-%d 00:00:00') and close_time <= DATE_FORMAT(close_time, '%Y-%m-%d 08:00:00') THEN VOLUME ELSE 0 END) AS CLOSE_TRADED_LOTS_SHIFT_1"),
-            DB::raw("SUM(CASE WHEN close_time >= DATE_FORMAT(close_time, '%Y-%m-%d 00:00:00') and close_time <= DATE_FORMAT(close_time, '%Y-%m-%d 08:00:00') THEN 1 ELSE 0 END) AS CLOSE_TRADED_COUNT_SHIFT_1"),
-            DB::raw("SUM(CASE WHEN close_time >= DATE_FORMAT(close_time, '%Y-%m-%d 08:00:01') and close_time <= DATE_FORMAT(close_time, '%Y-%m-%d 16:00:00') THEN VOLUME ELSE 0 END) AS CLOSE_TRADED_LOTS_SHIFT_2"),
-            DB::raw("SUM(CASE WHEN close_time >= DATE_FORMAT(close_time, '%Y-%m-%d 08:00:01') and close_time <= DATE_FORMAT(close_time, '%Y-%m-%d 16:00:00') THEN 1 ELSE 0 END) AS CLOSE_TRADED_COUNT_SHIFT_2"),
-            DB::raw("SUM(CASE WHEN close_time >= DATE_FORMAT(close_time, '%Y-%m-%d 16:00:01') and close_time <= DATE_FORMAT(close_time, '%Y-%m-%d 23:59:59') THEN VOLUME ELSE 0 END) AS CLOSE_TRADED_LOTS_SHIFT_3"),
-            DB::raw("SUM(CASE WHEN close_time >= DATE_FORMAT(close_time, '%Y-%m-%d 16:00:01') and close_time <= DATE_FORMAT(close_time, '%Y-%m-%d 23:59:59') THEN 1 ELSE 0 END) AS CLOSE_TRADED_COUNT_SHIFT_3"),
-        )->where('close_time', '>', '1970-01-01 00:00:00')
-            ->whereIn('action', ['0', '1'])
-            ->first();
-    }
-
-    public function mt5TradedLotsByTime()
-    {
-        return $this->mt5Deals()->select(
-            DB::raw("SUM(CASE WHEN time >= DATE_FORMAT(time, '%Y-%m-%d 00:00:00') and time <= DATE_FORMAT(time, '%Y-%m-%d 08:00:00') and entry = '0'
-                THEN volume ELSE 0 END) AS OPEN_TRADED_LOTS_SHIFT_1"),
-            DB::raw("SUM(CASE WHEN time >= DATE_FORMAT(time, '%Y-%m-%d 00:00:00') and time <= DATE_FORMAT(time, '%Y-%m-%d 08:00:00') and entry = '0'
-                THEN 1 ELSE 0 END) AS OPEN_TRADED_COUNT_SHIFT_1"),
-            DB::raw("SUM(CASE WHEN time >= DATE_FORMAT(time, '%Y-%m-%d 08:00:01') and time <= DATE_FORMAT(time, '%Y-%m-%d 16:00:00') and entry = '0'
-                THEN volume ELSE 0 END) AS OPEN_TRADED_LOTS_SHIFT_2"),
-            DB::raw("SUM(CASE WHEN time >= DATE_FORMAT(time, '%Y-%m-%d 08:00:01') and time <= DATE_FORMAT(time, '%Y-%m-%d 16:00:00') and entry = '0'
-                THEN 1 ELSE 0 END) AS OPEN_TRADED_COUNT_SHIFT_2"),
-            DB::raw("SUM(CASE WHEN time >= DATE_FORMAT(time, '%Y-%m-%d 16:00:01') and time <= DATE_FORMAT(time, '%Y-%m-%d 23:59:59') and entry = '0'
-                THEN volume ELSE 0 END) AS OPEN_TRADED_LOTS_SHIFT_3"),
-            DB::raw("SUM(CASE WHEN time >= DATE_FORMAT(time, '%Y-%m-%d 16:00:01') and time <= DATE_FORMAT(time, '%Y-%m-%d 23:59:59') and entry = '0'
-                THEN 1 ELSE 0 END) AS OPEN_TRADED_COUNT_SHIFT_3"),
-            DB::raw("SUM(CASE WHEN time >= DATE_FORMAT(time, '%Y-%m-%d 00:00:00') and time <= DATE_FORMAT(time, '%Y-%m-%d 08:00:00') and entry = '1'
-                THEN volume ELSE 0 END) AS CLOSE_TRADED_LOTS_SHIFT_1"),
-            DB::raw("SUM(CASE WHEN time >= DATE_FORMAT(time, '%Y-%m-%d 00:00:00') and time <= DATE_FORMAT(time, '%Y-%m-%d 08:00:00') and entry = '1'
-                THEN 1 ELSE 0 END) AS CLOSE_TRADED_COUNT_SHIFT_1"),
-            DB::raw("SUM(CASE WHEN time >= DATE_FORMAT(time, '%Y-%m-%d 08:00:01') and time <= DATE_FORMAT(time, '%Y-%m-%d 16:00:00') and entry = '1'
-                THEN volume ELSE 0 END) AS CLOSE_TRADED_LOTS_SHIFT_2"),
-            DB::raw("SUM(CASE WHEN time >= DATE_FORMAT(time, '%Y-%m-%d 08:00:01') and time <= DATE_FORMAT(time, '%Y-%m-%d 16:00:00') and entry = '1'
-                THEN 1 ELSE 0 END) AS CLOSE_TRADED_COUNT_SHIFT_2"),
-            DB::raw("SUM(CASE WHEN time >= DATE_FORMAT(time, '%Y-%m-%d 16:00:01') and time <= DATE_FORMAT(time, '%Y-%m-%d 23:59:59') and entry = '1'
-                THEN volume ELSE 0 END) AS CLOSE_TRADED_LOTS_SHIFT_3"),
-            DB::raw("SUM(CASE WHEN time >= DATE_FORMAT(time, '%Y-%m-%d 16:00:01') and time <= DATE_FORMAT(time, '%Y-%m-%d 23:59:59') and entry = '1'
-                THEN 1 ELSE 0 END) AS CLOSE_TRADED_COUNT_SHIFT_3"),
-        )
-        ->where('symbol', '!=', '')
-        ->first();
-    }
-
     public function mt4AccountTradesSummary($data = [])
     {
         $query = [];
@@ -182,32 +128,33 @@ trait CalculatedAttributes
             $query[] = DB::raw('COUNT(Deal) as total_trades_count');
         }
         if (array_intersect(['all', 'thirty_days_trades_count'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN time >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN 1 ELSE 0 END) AS thirty_days_trades_count');
+            $query[] = DB::raw('ROUND(SUM(CASE WHEN time >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN 1 ELSE 0 END), 2) AS thirty_days_trades_count');
         }
         if (array_intersect(['all', 'seven_days_trades_count'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN time >= DATE_SUB(NOW(), INTERVAL 7 DAY) THEN 1 ELSE 0 END) AS seven_days_trades_count');
+            $query[] = DB::raw('ROUND(SUM(CASE WHEN time >= DATE_SUB(NOW(), INTERVAL 7 DAY) THEN 1 ELSE 0 END), 2) AS seven_days_trades_count');
         }
         if (array_intersect(['all', 'total_wining_trades_count'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN profit >= 0 THEN 1 ELSE 0 END) AS total_wining_trades_count');
+            $query[] = DB::raw('ROUND(SUM(CASE WHEN profit >= 0 THEN 1 ELSE 0 END), 2) AS total_wining_trades_count');
         }
         if (array_intersect(['all', 'total_losing_trades_count'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN profit < 0 THEN 1 ELSE 0 END) AS total_losing_trades_count');
+            $query[] = DB::raw('ROUND(SUM(CASE WHEN profit < 0 THEN 1 ELSE 0 END), 2) AS total_losing_trades_count');
         }
         if (array_intersect(['all', 'avg_profitable_trades'], $data)) {
-            $query[] = DB::raw('AVG(CASE WHEN profit >= 0 THEN profit ELSE 0 END) AS avg_profitable_trades');
+            $query[] = DB::raw('ROUND(AVG(CASE WHEN profit >= 0 THEN profit ELSE 0 END), 2) AS avg_profitable_trades');
         }
         if (array_intersect(['all', 'avg_losing_trades'], $data)) {
-            $query[] = DB::raw('AVG(CASE WHEN profit < 0 THEN profit ELSE 0 END) AS avg_losing_trades');
+            $query[] = DB::raw('ROUND(AVG(CASE WHEN profit < 0 THEN profit ELSE 0 END), 2) AS avg_losing_trades');
         }
-
         if (array_intersect(['all', 'total_closed_trades_vol'], $data)) {
-            $query[] = DB::raw('SUM(volume) AS total_closed_trades_vol');
+            $query[] = DB::raw('ROUND((SUM(CASE WHEN entry = 1 THEN volume ELSE 0 END) + SUM(CASE WHEN entry = 3 THEN volume ELSE 0 END)/2), 2) as total_closed_trades_vol');
         }
 
         $open_positions = $this->getTotalMt5OpenPositions($this->login);
 
-        $positions = $this->mt5Deals()->select($query)
-            ->whereIn('entry', ['1'])->first();
+        $positions = $this->mt5Deals()
+            ->select($query)
+            ->whereIn('entry', ['1', '3'])
+            ->first();
 
         if ($positions) {
             $positions->total_open_trades_vol = $open_positions->total;
@@ -229,8 +176,7 @@ trait CalculatedAttributes
             $model = $this->mt4Trades();
         }
 
-        return $model->whereIn('action', ['0', '1'])
-            ->orderBy('profit', 'Desc')->first();
+        return $model->whereIn('action', ['0', '1'])->orderBy('profit', 'Desc')->first();
     }
 
     public function accountHighestLosingTrade()
@@ -273,7 +219,8 @@ trait CalculatedAttributes
             $query[] = DB::raw('SUM(CASE WHEN open_time >= DATE_SUB(NOW(), INTERVAL 7 DAY) and profit < 0 AND comment LIKE \'Withdrawal%\' THEN profit ELSE 0 END) AS seven_days_withdraws');
         }
 
-        $obj = $this->mt4Trades()->where('action', '6')
+        $obj = $this->mt4Trades()
+            ->where('action', '6')
             ->where('comment', 'not like', '%' . 'agent' . '%')
             ->where('comment', 'not like', '%' . 'rebate' . '%')
             ->select($query);

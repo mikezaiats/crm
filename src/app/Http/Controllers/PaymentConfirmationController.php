@@ -16,6 +16,7 @@ use App\Payments\NewMepsPay;
 use App\Payments\Ozow;
 use App\Payments\Praxis;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
@@ -411,7 +412,9 @@ class PaymentConfirmationController extends Controller
 
     public function ipay(Request $request)
     {
-        $paymentGateway = PaymentGateway::query()->where('slug', 'ipay')->first();
+        $paymentGateway = PaymentGateway::query()
+            ->where('slug', 'ipay')
+            ->first();
 
         PaymentMethodWebhookLog::query()->create([
             'payment_gateway_id' => $paymentGateway?->id,
@@ -419,13 +422,15 @@ class PaymentConfirmationController extends Controller
                 'request' => $request->all(),
                 'header' => $request->headers->all(),
                 'method' => $request->method(),
-                'type' => 'return',
+                'type' => 'webhook',
             ],
         ]);
 
         // Hard fail if gateway missing
         if (!$paymentGateway) {
-            return redirect()->route('view-failed-deposit');
+            return response()->json([
+                'message' => 'Payment gateway not found',
+            ]);
         }
 
         // Load config and validate required keys
@@ -433,7 +438,9 @@ class PaymentConfirmationController extends Controller
         if (empty($config['IPAY_VENDOR_ID']) ||
             empty($config['IPAY_IPN_URL'])
         ) {
-            return redirect()->route('view-failed-deposit');
+            return response()->json([
+                'message' => 'Payment gateway configuration incomplete',
+            ], Response::HTTP_BAD_REQUEST);
         }
 
         $vendorId = $config['IPAY_VENDOR_ID'];
@@ -446,7 +453,9 @@ class PaymentConfirmationController extends Controller
 
         // Guard: must have order id and fund token to proceed later
         if (empty($data['id']) || empty($data['p2'])) {
-            return redirect()->route('view-failed-deposit');
+            return response()->json([
+                'message' => 'Invalid callback data',
+            ]);
         }
 
         // 1) Validate callback authenticity with iPay IPN
@@ -473,7 +482,7 @@ class PaymentConfirmationController extends Controller
             // iPay returns a status code string (e.g., 'aei7p7yrx4ae34').
             $status = is_array($ipnResponse->json())
                 ? ($ipnResponse->json()['status'] ?? $ipnResponse->body())
-                : trim((string) $ipnResponse->body());
+                : trim($ipnResponse->body());
         } catch (Throwable $e) {
             // On any connectivity/timeout error, fail closed
             $status = null;
@@ -493,8 +502,7 @@ class PaymentConfirmationController extends Controller
 
         $transactionStatus = match ($status) {
             'aei7p7yrx4ae34' => 'approve',
-            'fe2707etr5s4wq', 'cr5i3pgy9867e1', 'dtfi4p7yty45wq', 'eq3i7p5yt7645e' => 'reject',
-            default => 'reject', // includes pending/unknown => we reject (fail-closed)
+            default => 'reject',
         };
 
         // 2) Locate the pending temp fund using order + gateway + token
@@ -513,34 +521,31 @@ class PaymentConfirmationController extends Controller
                 'paymentGateway',
                 'recMtAccount.mtGroup.currency',
             ])
+            ->withTrashed() // it might get the response before the return URL is hit
             ->first();
 
         if (!$tempFund) {
-            return redirect()->route('view-failed-deposit');
+            return response()->json([
+                'message' => 'Temporary fund not found',
+            ], Response::HTTP_BAD_REQUEST);
         }
 
-        // Attach external transaction code (if provided)
-        if (!empty($data['txncd'])) {
-            $tempFund->extra_transaction_id = $data['txncd'];
-        }
-
-        // 3) Approve/Reject and redirect
         if ($transactionStatus === 'approve') {
             TransactionHelper::approve($tempFund);
-            $redirectRoute = 'view-success-deposit';
-        } else {
-            if ($comment) {
-                $tempFund->comment = $comment;
-            }
-            TransactionHelper::reject($tempFund);
-            $redirectRoute = 'view-failed-deposit';
+
+            return response()->json([
+                'message' => 'Deposit approved',
+            ]);
         }
 
-        // Ensure user is logged in before redirecting to UX pages
-        if (!auth()->check()) {
-            auth()->loginUsingId($tempFund->user_id);
+        if ($comment) {
+            $tempFund->comment = $comment;
         }
 
-        return redirect()->route($redirectRoute);
+        TransactionHelper::reject($tempFund);
+
+        return response()->json([
+            'message' => 'Deposit rejected',
+        ]);
     }
 }

@@ -34,7 +34,7 @@ class NotifyActionAssignUpdate extends Mailable implements ShouldQueue
     {
         $this->lang = $lang;
 
-        $this->onQueue(config('queue.connections.database.queue_notify'));
+        $this->onQueue(config('queue.queues_names.web.notify'));
 
         // get first user domain in the role
         $domain = AffiliateWebsite::query()

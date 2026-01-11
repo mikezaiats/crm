@@ -476,7 +476,7 @@ nav.navbar.navbar-expand-md.profile-nav {
 }
 
 @media (max-width: 767px) {
-    form.form-horizontal .form-group .label-control {
+    .form-horizontal .form-group .label-control {
         text-align: left !important;
     }
 

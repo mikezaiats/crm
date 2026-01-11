@@ -19,7 +19,9 @@ class SyncContactToGetResponseJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
-    public $tries = 2;
+    public $tries = 3;
+
+    public $backoff = [60, 120, 180];
 
     /**
      * Create a new job instance.
@@ -28,7 +30,7 @@ class SyncContactToGetResponseJob implements ShouldQueue
      */
     public function __construct(public User $user)
     {
-        $this->onQueue(config('queue.connections.database.queue_third_party'));
+        $this->onQueue(config('queue.queues_names.web.third_party'));
     }
 
     /**

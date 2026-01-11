@@ -46,6 +46,18 @@
                         <i class="las la-file-invoice-dollar la-2x align-self-center w-100 text-white"></i>
                     </a>
                 </li>
+                @can('view-payment_method_webhook_log')
+                    @if (isset($transaction) && $transaction->extra_transaction_id)
+                        <li class="action-icon-3 bg-warning rounded text-center">
+                            <a target="_blank"
+                               href="{{ route('payment-method-webhook-logs.index', ['content' => $transaction->extra_transaction_id, 'payment_gateway' => $transaction->source]) }}"
+                               class="h-100 d-flex" data-placement="top" data-title="tooltip"
+                               title="{{ __('content.webhook_logs') }}">
+                                <i class="las la-history la-2x align-self-center w-100 text-white"></i>
+                            </a>
+                        </li>
+                    @endif
+                @endcan
             </ul>
         </div>
     </div>

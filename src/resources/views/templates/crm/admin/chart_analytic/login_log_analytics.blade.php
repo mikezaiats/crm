@@ -4,7 +4,7 @@
     <div class="heading-elements">
         <ul class="list-inline mb-0">
             <li>
-                <a class="charts active" data-url="{{ route('charts.login-log') }}" data-canvas-id="login_log">
+                <a class="charts active px-0" data-url="{{ route('charts.login-log') }}" data-canvas-id="login_log">
                     <i data-placement="top" data-title="tooltip"  title="{{ __('content.reload')}}" class="la la-redo-alt"></i>
                 </a>
             </li>

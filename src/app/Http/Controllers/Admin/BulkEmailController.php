@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Models\User;
 use App\Models\AppType;
 use App\Models\Country;
 use App\Models\Language;
+use App\Models\OpportunityOption;
 use App\Models\Transaction;
+use App\Models\User;
 use Illuminate\Http\Request;
 use App\Mail\AnnouncementEmails;
 use App\Models\RegulationEntity;
@@ -111,7 +112,9 @@ class BulkEmailController extends Controller
             });
         }
 
-        $users = $users->withAggregate('application', 'affiliate_website_id')->with(['application.affiliateWebsite'])->get();
+        $users = $users
+            ->whereDoesntHave('application.appOpportunityOption.opportunityOption', fn ($q) => $q->where('name', OpportunityOption::DO_NOT_CONTACT))
+            ->withAggregate('application', 'affiliate_website_id')->with(['application.affiliateWebsite'])->get();
 
         $users_array = [];
         foreach ($users as $user) {

@@ -22,7 +22,7 @@ class CellxpertCreateMtAccountJob implements ShouldQueue
      */
     public function __construct(protected $account)
     {
-        $this->onQueue(config('queue.connections.database.queue_third_party'));
+        $this->onQueue(config('queue.queues_names.web.third_party'));
     }
 
     /**

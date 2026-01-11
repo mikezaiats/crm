@@ -41,6 +41,28 @@ enum OrderEnum
                     ],
                     'notification' => [],
                 ],
+                'expired_poi' => [
+                    'assign_to_role' => 'jr-customer-service',
+                    'departments' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'approval_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'rejectal_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'notification' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                    ],
+                ],
                 'documents_verification' => [
                     'assign_to_role' => 'jr-customer-service',
                     'departments' => [
@@ -426,7 +448,9 @@ enum OrderEnum
                     'rejectal_role' => [
                         'partnership-product',
                     ],
-                    'notification' => [],
+                    'notification' => [
+                        'partnership-product',
+                    ],
                 ],
                 'update_financial_information' => [
                     'assign_to_role' => 'client',
@@ -504,6 +528,25 @@ enum OrderEnum
                     ],
                     'rejectal_role' => [
                         'sr-payment-analyst',
+                    ],
+                    'notification' => [],
+                ],
+                'change_application_type' => [
+                    'assign_to_role' => 'jr-customer-service',
+                    'departments' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'approval_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'rejectal_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
                     ],
                     'notification' => [],
                 ],
@@ -542,6 +585,28 @@ enum OrderEnum
                     ],
                     'notification' => [],
                 ],
+                'expired_poi' => [
+                    'assign_to_role' => 'jr-customer-service',
+                    'departments' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'approval_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'rejectal_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'notification' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                    ],
+                ],
                 'documents_verification' => [
                     'assign_to_role' => 'jr-customer-service',
                     'departments' => [
@@ -802,7 +867,7 @@ enum OrderEnum
                     'notification' => [],
                 ],
                 'open_a_real_account' => [
-                    'assign_to_role' => 'jr-customer-service',
+                    'assign_to_role' => 'partnership-product',
                     'departments' => [
                         'jr-customer-service',
                         'sr-customer-service',
@@ -926,7 +991,9 @@ enum OrderEnum
                     'rejectal_role' => [
                         'partnership-product',
                     ],
-                    'notification' => [],
+                    'notification' => [
+                        'partnership-product',
+                    ],
                 ],
                 'update_financial_information' => [
                     'assign_to_role' => 'client',
@@ -1004,6 +1071,25 @@ enum OrderEnum
                     ],
                     'rejectal_role' => [
                         'sr-payment-analyst',
+                    ],
+                    'notification' => [],
+                ],
+                'change_application_type' => [
+                    'assign_to_role' => 'jr-customer-service',
+                    'departments' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'approval_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'rejectal_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
                     ],
                     'notification' => [],
                 ],
@@ -1042,6 +1128,28 @@ enum OrderEnum
                     ],
                     'notification' => [],
                 ],
+                'expired_poi' => [
+                    'assign_to_role' => 'jr-customer-service',
+                    'departments' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'approval_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'rejectal_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'notification' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                    ],
+                ],
                 'documents_verification' => [
                     'assign_to_role' => 'jr-customer-service',
                     'departments' => [
@@ -1427,7 +1535,9 @@ enum OrderEnum
                     'rejectal_role' => [
                         'partnership-product',
                     ],
-                    'notification' => [],
+                    'notification' => [
+                        'partnership-product',
+                    ],
                 ],
                 'update_financial_information' => [
                     'assign_to_role' => 'client',
@@ -1505,6 +1615,25 @@ enum OrderEnum
                     ],
                     'rejectal_role' => [
                         'sr-payment-analyst',
+                    ],
+                    'notification' => [],
+                ],
+                'change_application_type' => [
+                    'assign_to_role' => 'jr-customer-service',
+                    'departments' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'approval_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'rejectal_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
                     ],
                     'notification' => [],
                 ],
@@ -1543,6 +1672,28 @@ enum OrderEnum
                     ],
                     'notification' => [],
                 ],
+                'expired_poi' => [
+                    'assign_to_role' => 'jr-customer-service',
+                    'departments' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'approval_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'rejectal_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'notification' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                    ],
+                ],
                 'documents_verification' => [
                     'assign_to_role' => 'jr-customer-service',
                     'departments' => [
@@ -1928,7 +2079,9 @@ enum OrderEnum
                     'rejectal_role' => [
                         'partnership-product',
                     ],
-                    'notification' => [],
+                    'notification' => [
+                        'partnership-product',
+                    ],
                 ],
                 'update_financial_information' => [
                     'assign_to_role' => 'client',
@@ -2006,6 +2159,25 @@ enum OrderEnum
                     ],
                     'rejectal_role' => [
                         'sr-payment-analyst',
+                    ],
+                    'notification' => [],
+                ],
+                'change_application_type' => [
+                    'assign_to_role' => 'jr-customer-service',
+                    'departments' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'approval_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'rejectal_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
                     ],
                     'notification' => [],
                 ],
@@ -2038,6 +2210,28 @@ enum OrderEnum
                     ],
                     'notification' => [],
                 ],
+                'expired_poi' => [
+                    'assign_to_role' => 'jr-customer-service',
+                    'departments' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'approval_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'rejectal_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'notification' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                    ],
+                ],
                 'documents_verification' => [
                     'assign_to_role' => 'bo-operations',
                     'departments' => [
@@ -2339,7 +2533,9 @@ enum OrderEnum
                     'rejectal_role' => [
                         'partnership-product',
                     ],
-                    'notification' => [],
+                    'notification' => [
+                        'partnership-product',
+                    ],
                 ],
                 'update_financial_information' => [
                     'assign_to_role' => 'client',
@@ -2405,6 +2601,25 @@ enum OrderEnum
                     ],
                     'rejectal_role' => [
                         'sr-payment-analyst',
+                    ],
+                    'notification' => [],
+                ],
+                'change_application_type' => [
+                    'assign_to_role' => 'jr-customer-service',
+                    'departments' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'approval_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'rejectal_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
                     ],
                     'notification' => [],
                 ],

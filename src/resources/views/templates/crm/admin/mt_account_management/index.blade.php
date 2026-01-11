@@ -656,14 +656,14 @@
                                                                 {{ __('content.advanced_report') }}
                                                             </a>
 
-                                                            @if (!in_array($account_type, ['demo', 'agent', 'cash']))
+                                                            @if (!in_array($mt_account->mtGroup?->account_type, ['demo']))
                                                                 <a href="{{ route('manage-mt-accounts.transactions', $mt_account->id) }}"
                                                                     class="dropdown-item" data-placement="top">
                                                                     {{ __('content.transactions') }}
                                                                 </a>
                                                             @endif
 
-                                                            @if (in_array($account_type, ['agent', 'cash']))
+                                                            @if (in_array($mt_account->mtGroup?->account_type, $mt_account->mtGroup::AGENT_ACCOUNT_TYPES))
                                                                 @if ($platform == 'mt4')
                                                                     <a href="{{ route('manage-mt-accounts.commissions', $mt_account->id) }}"
                                                                         class="dropdown-item" data-placement="top">
@@ -682,12 +682,12 @@
                                                                     class="dropdown-item" data-placement="top">
                                                                     {{ __('content.open_positions') }}
                                                                 </a>
-
-                                                                <a href="{{ route('manage-mt-accounts.history', $mt_account->id) }}"
-                                                                    class="dropdown-item" data-placement="top">
-                                                                    {{ __('content.history') }}
-                                                                </a>
                                                             @endif
+
+                                                            <a href="{{ route('manage-mt-accounts.history', $mt_account->id) }}"
+                                                                class="dropdown-item" data-placement="top">
+                                                                {{ __('content.history') }}
+                                                            </a>
                                                         @endcan
                                                     </span>
                                                 </div>

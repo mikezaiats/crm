@@ -66,8 +66,7 @@ class CellulantController
                 !isset($data['merchantTransactionID']) ||
                 !isset($data['checkoutRequestID']) ||
                 !isset($data['requestStatusCode']) ||
-                !isset($data['amountPaid']) ||
-                !isset($data['payments'])) {
+                !isset($data['amountPaid'])) {
                 return response()->json($webhookResponse);
             }
 
@@ -77,17 +76,19 @@ class CellulantController
             $tempFundsObj = TemporaryFund::query()
                 ->where([
                     'order_id' => $data['merchantTransactionID'],
-                    'payment_gateway_id' => $this->paymentGateway->id,
                     'fund_token' => $data['accountNumber'],
+                    'payment_gateway_id' => $this->paymentGateway->id,
                     'status' => '0',
-                ])->with([
+                ])
+                ->with([
                     'user.language',
                     'application.appWallet',
                     'application.affiliateWebsite',
                     'reqCurrency',
                     'paymentGateway',
                     'recMtAccount.mtGroup.currency',
-                ])->first();
+                ])
+                ->first();
 
             if (!$tempFundsObj) {
                 return response()->json($webhookResponse);
@@ -109,7 +110,9 @@ class CellulantController
                 }
 
                 // only success request state
-                if ($response = $this->cellulant->capturePayments($data['merchantTransactionID'], $data['checkoutRequestID'], $data['requestStatusCode'])) {
+                $response = $this->cellulant->capturePayments($data['merchantTransactionID'], $data['checkoutRequestID'], $data['requestStatusCode']);
+
+                if ($response && isset($data['payments']) && count($data['payments']) > 0) {
                     $tempFundsObj->extra_transaction_id = $data['payments'][0]['cpgTransactionID'] ?? null;
 
                     // partial payment
@@ -136,8 +139,10 @@ class CellulantController
                     TransactionHelper::approve($tempFundsObj);
 
                     $webhookResponse['statusCode'] = Cellulant::$approvedWebhookStatues;
+                } else {
+                    $webhookResponse['statusCode'] = Cellulant::$errorWebhookStatues;
 
-                    return response()->json($webhookResponse);
+                    TransactionHelper::reject($tempFundsObj);
                 }
             }
 

@@ -247,7 +247,7 @@
                     ></i>
                   </a>
                   <a
-                    class="charts active"
+                    class="charts active px-0"
                     @click="transactionsPerMonth()"
                     data-canvas-id="login_log"
                     data-limit="14"
@@ -289,7 +289,7 @@
               <ul class="list-inline mb-0">
                 <li>
                   <a
-                    class="charts active"
+                    class="charts active px-0"
                     @click="transactionsPercentage()"
                     data-canvas-id="login_log"
                     data-limit="14"
@@ -348,7 +348,7 @@
                     ></i>
                   </a>
                   <a
-                    class="charts active"
+                    class="charts active px-0"
                     @click="netDepositPerEntityMonthly()"
                     data-canvas-id="login_log"
                     data-limit="14"
@@ -395,7 +395,7 @@
               <ul class="list-inline mb-0">
                 <li>
                   <a
-                    class="charts active"
+                    class="charts active px-0"
                     @click="netDepositPerEntity()"
                     data-canvas-id="login_log"
                     data-limit="14"
@@ -465,7 +465,7 @@
                   </a>
 
                   <a
-                    class="charts active"
+                    class="charts active px-0"
                     @click="transactionsPerClient()"
                     data-canvas-id="login_log"
                     data-limit="14"
@@ -519,7 +519,7 @@
                     ></i>
                   </a>
                   <a
-                    class="charts active"
+                    class="charts active px-0"
                     @click="netDepositPerMonth()"
                     data-canvas-id="login_log"
                     data-limit="14"
@@ -582,7 +582,7 @@
                     ></i>
                   </a>
                   <a
-                    class="charts active"
+                    class="charts active px-0"
                     @click="transactionsPerAccountManager()"
                     data-canvas-id="login_log"
                     data-limit="14"

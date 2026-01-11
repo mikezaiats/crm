@@ -229,7 +229,7 @@ class RoleController extends Controller
             'ip_addresses' => 'nullable|string',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['name'] = 'required|string|max:191';
             $rules['department_email'] = 'nullable|email';
             $rules['settings'] = 'nullable';

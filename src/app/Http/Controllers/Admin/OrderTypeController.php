@@ -101,7 +101,7 @@ class OrderTypeController extends Controller
             'name' => 'required|max:191|unique:order_types,name,' . $id . ',id,deleted_at,NULL',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['key'] = 'required|max:191|unique:order_types,key,' . $id . ',id,deleted_at,NULL';
             $rules['cancelable'] = 'required|integer|in:' . implode(',', array_keys($cancelables));
         }

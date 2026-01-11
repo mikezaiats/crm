@@ -83,7 +83,7 @@ class OfferTermController extends Controller
             'status' => 'required|in:0,1',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['name'] .= '|required';
         }
 

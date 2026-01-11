@@ -22,7 +22,7 @@ class ApproveWithdrawalCheque extends Mailable implements ShouldQueue
 
     public function __construct($user, $comment, $lang = 'en')
     {
-        $this->onQueue(config('queue.connections.database.queue_notify'));
+        $this->onQueue(config('queue.queues_names.web.notify'));
 
         $this->subject = trans('emails.general_success_withdrawal', [], $lang);
         $this->lang = $lang;

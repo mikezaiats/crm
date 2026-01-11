@@ -28,9 +28,9 @@ abstract class CountrySelect2Component extends Component
 
     public function hydrate()
     {
-        $this->dispatch('parentSelect');
-        $this->dispatch('childSelect');
-        $this->dispatch('select2CompanyType');
+        $this->emit('parentSelect');
+        $this->emit('childSelect');
+        $this->emit('select2CompanyType');
     }
 
     public function parentSelectItem($id)

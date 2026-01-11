@@ -82,6 +82,14 @@ class AffiliateWebsite extends Model
         });
     }
 
+    public static function getActiveAffiliateWebsites()
+    {
+        return self::query()
+            ->whereNotNull('regulation_entity_id')
+            ->pluck('name', 'id')
+            ->toArray();
+    }
+
     public static function getDefaultAffiliateWebsiteName()
     {
         $env = config('app.env');

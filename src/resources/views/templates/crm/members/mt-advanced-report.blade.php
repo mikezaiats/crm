@@ -1,3 +1,4 @@
+
 @extends('templates.crm.client-layout')
 @section('content')
 
@@ -777,7 +778,7 @@
                         <div class="heading-elements">
                             <ul class="list-inline mb-0">
                                 <li>
-                                    <a class="charts active" data-url="{{ route('charts.accounts-most-traded-instruments', $mt_account->id) }}" data-canvas-id="most_traded_inst">
+                                    <a class="charts active px-0" data-url="{{ route('charts.accounts-most-traded-instruments', $mt_account->id) }}" data-canvas-id="most_traded_inst">
                                         <i data-placement="top" data-title="tooltip"  title="{{ __('content.reload')}}" class="la la-redo-alt"></i>
                                     </a>
                                 </li>
@@ -800,7 +801,7 @@
                         <div class="heading-elements">
                             <ul class="list-inline mb-0">
                                 <li>
-                                    <a class="charts active" data-url="{{ route('charts.accounts-positions-by-sentiment', $mt_account->id) }}" data-canvas-id="positions_by_sentiment">
+                                    <a class="charts active px-0" data-url="{{ route('charts.accounts-positions-by-sentiment', $mt_account->id) }}" data-canvas-id="positions_by_sentiment">
                                         <i data-placement="top" data-title="tooltip"  title="{{ __('content.reload')}}" class="la la-redo-alt"></i>
                                     </a>
                                 </li>
@@ -832,7 +833,7 @@
                                         data-canvas-id="commissions"
                                         class="nav-link charts active"
                                         data-url="{{ route('charts.commissions', [
-                                            'login' => $mt_account->id,
+                                            'login_id' => $mt_account->id,
                                             'interval' => 'daily'
                                             ]) }}"
                                         >{{ __('content.daily') }}
@@ -843,7 +844,7 @@
                                     data-canvas-id="commissions"
                                     class="nav-link charts"
                                     data-url="{{ route('charts.commissions', [
-                                        'login'=> $mt_account->id,
+                                        'login_id'=> $mt_account->id,
                                         'interval' => 'monthly'
                                         ]) }}"
                                     >{{ __('content.monthly') }}</a>
@@ -853,7 +854,7 @@
                                     data-canvas-id="commissions"
                                     class="nav-link charts"
                                     data-url="{{ route('charts.commissions', [
-                                        'login' => $mt_account->id,
+                                        'login_id' => $mt_account->id,
                                         'interval' => 'yearly'
                                     ]) }}"
                                     >{{ __('content.yearly') }}</a>

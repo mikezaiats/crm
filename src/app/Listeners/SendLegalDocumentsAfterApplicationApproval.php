@@ -14,7 +14,7 @@ class SendLegalDocumentsAfterApplicationApproval implements ShouldQueueAfterComm
 
     public function viaQueue(): string
     {
-        return config('queue.connections.database.queue_notify');
+        return config('queue.queues_names.web.notify');
     }
 
     /**

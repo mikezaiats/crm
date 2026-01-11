@@ -93,11 +93,7 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('auth-open-demo-account', 'App\Policies\UserPolicy@auth_open_demo_account');
         Gate::define('auth-fund-transfer', 'App\Policies\UserPolicy@auth_fund_transfer');
         Gate::define('auth-wallet', 'App\Policies\UserPolicy@auth_wallet');
-        Gate::define('country-exceptions', 'App\Policies\UserPolicy@country_exceptions');
         Gate::define('confirm-new-license', 'App\Policies\UserPolicy@confirm_new_license');
-        Gate::define('confirm-partnership-registration', 'App\Policies\UserPolicy@confirm_partnership_registration');
-        Gate::define('confirm-cpa-regulation', 'App\Policies\UserPolicy@confirm_cpa_regulation');
-        Gate::define('confirm-referral-regulation', 'App\Policies\UserPolicy@confirm_referral_regulation');
         Gate::define('access-cpa-program', 'App\Policies\UserPolicy@access_cpa_program');
         Gate::define('cpa-program-enabled', 'App\Policies\UserPolicy@is_cpa_program_enabled');
         Gate::define('join-cpa-program', 'App\Policies\UserPolicy@join_cpa_program');
@@ -156,5 +152,9 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('is-account-manager', 'App\Policies\UserPolicy@is_account_manager');
         Gate::define('show-whatsapp-icon-for-client', 'App\Policies\UserPolicy@show_whatsapp_icon_for_client');
         Gate::define('show-whatsapp-icon-for-account-manager', 'App\Policies\UserPolicy@show_whatsapp_icon_for_account_manager');
+
+        Gate::define('confirm-partnership-registration', 'App\Policies\UserPolicy@confirm_partnership_registration');
+        Gate::define('confirm-cpa-regulation', 'App\Policies\UserPolicy@confirm_cpa_regulation');
+        Gate::define('confirm-referral-regulation', 'App\Policies\UserPolicy@confirm_referral_regulation');
     }
 }

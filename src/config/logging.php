@@ -31,12 +31,6 @@ return [
     | regarding deprecated PHP and library features. This allows you to get
     | your application ready for upcoming major versions of dependencies.
     |
-    */
-
-    'deprecations' => [
-        'channel' => env('LOG_DEPRECATIONS_CHANNEL', 'null'),
-        'trace' => env('LOG_DEPRECATIONS_TRACE', false),
-    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -75,7 +69,7 @@ return [
 
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single')),
+            'channels' => ['single'],
             'ignore_exceptions' => false,
         ],
 
@@ -90,7 +84,7 @@ return [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
-            'days' => env('LOG_DAILY_DAYS', 14),
+            'days' => 15,
             'permission' => '0755',
         ],
 
@@ -151,6 +145,14 @@ return [
         'metatrader' => [
             'driver' => 'daily',
             'path' => storage_path('logs/metatrader/log.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'days' => 7,
+            'permission' => '0755',
+        ],
+
+        'mt_automation' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/mt_automation/log.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => 7,
             'permission' => '0755',

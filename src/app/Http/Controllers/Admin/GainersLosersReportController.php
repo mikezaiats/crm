@@ -55,7 +55,7 @@ class GainersLosersReportController extends Controller
 
         // check if there is a filtered data / selected login
         if (($trading_platform_selected && array_key_exists($trading_platform_selected, $trading_platforms)) || $login_selected) {
-            $platform = TradingPlatform::query()->where('id', $trading_platform_selected)->pluck('name')->first();
+            $platform = TradingPlatform::query()->where('id', $trading_platform_selected)->value('name');
 
             $mt_accounts_list = MtAccount::query();
 

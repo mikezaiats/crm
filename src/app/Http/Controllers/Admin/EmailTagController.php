@@ -20,7 +20,7 @@ class EmailTagController extends Controller
 {
     public function index(Request $request, $export = 0, $language = null)
     {
-        $affiliate_websites = AffiliateWebsite::query()->pluck('name', 'id')->toArray();
+        $affiliate_websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         $email_tags = EmailTag::query();
 
@@ -171,7 +171,7 @@ class EmailTagController extends Controller
 
         $rules['text'] = 'required|string|max:15000';
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules += [
                 'key' => 'required|string|max:191|unique:email_tags,key,'.$id.',id,deleted_at,NULL',
                 'type' => 'required|string|max:191',
@@ -191,7 +191,7 @@ class EmailTagController extends Controller
         $email->locale = $request->get('locale');
         $email->save();
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             if ($request->type_id) {
                 if ($request->type == 'order') {
                     $model_name = OrderType::class;
@@ -239,7 +239,7 @@ class EmailTagController extends Controller
         $type_class = null;
         $type_id = optional($typeObj)->id;
         if ($type_id) {
-            $type_class = $typeObj !== null ? get_class($typeObj) : self::class;
+            $type_class = get_class($typeObj);
         }
 
         $email_tags = EmailTag::query()

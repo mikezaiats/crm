@@ -93,7 +93,7 @@ class ContactRequestSubjectController extends Controller
             'subject' => 'required|string|max:191|unique:contact_request_subjects,subject,'.$id.',id,deleted_at,NULL',
         ]);
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $this->validate(request(), [
                 'subject' => 'required|string|max:191',
                 'types' => 'required|array',

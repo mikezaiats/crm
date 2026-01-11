@@ -56,7 +56,7 @@ $mt5_chart_data = in_array('mt5', $platforms);
                     <div class="heading-elements">
                         <ul class="list-inline mb-0">
                             <li>
-                                <a class="charts active" data-url="{{ route('charts.equity', ['platform' => 'mt5']) }}"
+                                <a class="charts active px-0" data-url="{{ route('charts.equity', ['platform' => 'mt5']) }}"
                                     data-canvas-id="mt5_chart" data-limit="14">
                                     <i data-placement="top" data-title="tooltip" title="{{ __('content.reload') }}"
                                         class="la la-redo-alt"></i>
@@ -89,7 +89,7 @@ $mt5_chart_data = in_array('mt5', $platforms);
                     <div class="heading-elements">
                         <ul class="list-inline mb-0">
                             <li>
-                                <a class="charts active" data-url="{{ route('charts.equity', ['platform' => 'mt4']) }}"
+                                <a class="charts active px-0" data-url="{{ route('charts.equity', ['platform' => 'mt4']) }}"
                                     data-canvas-id="mt4_chart" data-limit="14"><i data-placement="top"
                                         data-title="tooltip" title="{{ __('content.reload') }}"
                                         class="la la-redo-alt"></i></a>

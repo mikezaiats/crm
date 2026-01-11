@@ -3,7 +3,7 @@
         <h4 class="card-title">{{ __('content.logins_by_platform') }}</h4>
         <div class="heading-elements">
             <div class="btn-group" role="group">
-                <a class="charts active"
+                <a class="charts active px-0"
                     data-url="{{ route('charts.app-logins-platform') }}"
                     data-canvas-id="app_platform" >
                     <i data-placement="top" data-title="tooltip" class="la la-redo-alt" data-original-title="{{ __('content.reload') }}"></i>

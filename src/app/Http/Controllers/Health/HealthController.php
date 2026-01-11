@@ -4,224 +4,533 @@ namespace App\Http\Controllers\Health;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
-use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 final class HealthController extends Controller
 {
-    // Liveness: PHP process is up.
-    public function live(): Response
+    /*
+     LIVENESS
+     - Must be FAST
+     - Must not depend on DB/Redis/etc
+     */
+    public function live(Request $request): Response|JsonResponse
     {
-        return response('OK', Response::HTTP_OK);
-    }
-
-    // Readiness: DB, cache, (optional) Redis, storage.
-    public function ready(): Response
-    {
-        try {
-            DB::select('SELECT 1');
-
-            Cache::put('_ready', '1', 1);
-            if (Cache::get('_ready') !== '1') {
-                throw new RuntimeException('Cache read/write failed');
-            }
-
-            if ($this->shouldCheckRedis()) {
-                $this->assertRedisPing();
-            }
-
-            $disk = (string) config('filesystems.default');
-            $tmp = '_ready_' . uniqid('', true) . '.txt';
-            if (!Storage::disk($disk)->put($tmp, now()->toISOString())) {
-                throw new RuntimeException('Storage write failed');
-            }
-            Storage::disk($disk)->delete($tmp);
-
-            return response('OK', Response::HTTP_OK);
-        } catch (Throwable $e) {
-            return response('NOT_READY: ' . $e->getMessage(), Response::HTTP_SERVICE_UNAVAILABLE);
+        if ($this->wantsJson($request)) {
+            return response()->json([
+                'status' => 'ok',
+                'time' => now()->toISOString(),
+            ], 200);
         }
+
+        return $this->promResponse([
+            '# HELP ingot_health_live Liveness probe (1=alive)',
+            '# TYPE ingot_health_live gauge',
+            'ingot_health_live 1',
+        ]);
     }
 
-    // Status: dependency results + small metrics.
-    public function status(): JsonResponse
+    /*
+     READINESS
+     - Return 200 if ready
+     - Return 503 if NOT ready (K8s removes pod from Service endpoints)
+     */
+    public function ready(Request $request): Response|JsonResponse
     {
         $t0 = microtime(true);
-        $checks = $errors = [];
-        $sessionDriver = (string) config('session.driver');
-        $activeSessions = null;
 
-        // DB
-        try {
-            DB::select('SELECT 1');
-            $checks['rds_select'] = ['ok' => true];
-        } catch (Throwable $e) {
-            $checks['rds_select'] = ['ok' => false, 'error' => $e->getMessage()];
-            $errors[] = 'rds_select';
-        }
+        $deps = [];
+        $failed = [];
 
-        // Redis
-        if ($this->shouldCheckRedis()) {
-            try {
-                $this->assertRedisPing();
-                $checks['redis_ping'] = ['ok' => true];
+        foreach ($this->readinessChecks() as $name => $fn) {
+            [$ok, $info] = $this->runCheck($fn);
+            $deps[$name] = array_merge(['ok' => $ok], $info);
 
-                if ($sessionDriver === 'redis') {
-                    [$cnt, $method] = $this->countRedisSessions();
-                    $activeSessions = $cnt;
-                    $checks['redis_sessions'] = ['ok' => $cnt !== null, 'count' => $cnt, 'method' => $method];
-                } else {
-                    $checks['redis_sessions'] = ['ok' => true, 'skipped' => true];
-                }
-            } catch (Throwable $e) {
-                $checks['redis_ping'] = ['ok' => false, 'error' => $e->getMessage()];
-                $errors[] = 'redis';
-            }
-        } else {
-            $checks['redis'] = ['ok' => true, 'skipped' => true];
-        }
-
-        // Sessions for non-redis drivers
-        if ($sessionDriver !== 'redis') {
-            try {
-                $mins = (int) config('session.lifetime', 120);
-                if ($sessionDriver === 'database') {
-                    $threshold = now()->subMinutes($mins)->timestamp;
-                    $table = (string) config('session.table', 'sessions');
-                    $activeSessions = DB::table($table)->where('last_activity', '>=', $threshold)->count();
-                    $checks['sessions'] = [
-                        'ok' => true,
-                        'driver' => 'database',
-                        'count' => $activeSessions
-                    ];
-                } elseif ($sessionDriver === 'file') {
-                    [$cnt] = $this->countFileSessions($mins);
-                    $activeSessions = $cnt;
-                    $checks['sessions'] = ['ok' => $cnt !== null, 'driver' => 'file', 'count' => $cnt];
-                } else {
-                    $checks['sessions'] = ['ok' => true, 'skipped' => true, 'driver' => $sessionDriver];
-                }
-            } catch (Throwable $e) {
-                $checks['sessions'] = ['ok' => false, 'driver' => $sessionDriver, 'error' => $e->getMessage()];
+            if (!$ok) {
+                $failed[] = $name;
             }
         }
 
-        // Cache
-        try {
-            Cache::put('_status', '1', 1);
-            $checks['cache'] = ['ok' => Cache::get('_status') === '1'];
-        } catch (Throwable $e) {
-            $checks['cache'] = ['ok' => false, 'error' => $e->getMessage()];
-            $errors[] = 'cache';
+        $ready = empty($failed);
+        $latencyMs = $this->msSince($t0);
+
+        if ($this->wantsJson($request)) {
+            return response()->json([
+                'status' => $ready ? 'ok' : 'not_ready',
+                'time' => now()->toISOString(),
+                'latency_ms' => $latencyMs,
+                'dependencies' => $deps,
+                'message' => $ready ? 'OK' : ('NOT_READY: ' . implode(',', $failed)),
+            ], $ready ? 200 : 503);
         }
 
-        // Storage
-        try {
-            $disk = (string) config('filesystems.default');
-            $tmp = '_status_' . uniqid('', true) . '.txt';
-            if (!Storage::disk($disk)->put($tmp, now()->toISOString())) {
-                throw new RuntimeException('Storage write failed');
+        $labels = $this->appLabels();
+
+        $lines = [];
+        $lines[] = '# HELP ingot_health_ready Readiness (1=ready, 0=not ready)';
+        $lines[] = '# TYPE ingot_health_ready gauge';
+        $lines[] = $this->promLine('ingot_health_ready', $ready ? 1 : 0, $labels);
+
+        $lines[] = '# HELP ingot_health_ready_latency_ms Readiness execution time in milliseconds';
+        $lines[] = '# TYPE ingot_health_ready_latency_ms gauge';
+        $lines[] = $this->promLine('ingot_health_ready_latency_ms', $latencyMs, $labels);
+
+        $lines[] = '# HELP ingot_dependency_up Dependency check result (1=ok, 0=fail)';
+        $lines[] = '# TYPE ingot_dependency_up gauge';
+
+        foreach ($deps as $name => $info) {
+            $ok = (int) (($info['ok'] ?? false) ? 1 : 0);
+            $l = array_merge($labels, ['dependency' => (string) $name]);
+
+            // keep low-cardinality labels
+            if ($ok === 0 && isset($info['reason'])) {
+                $l['reason'] = (string) $info['reason'];
             }
-            Storage::disk($disk)->delete($tmp);
-            $checks['storage'] = ['ok' => true];
-        } catch (Throwable $e) {
-            $checks['storage'] = ['ok' => false, 'error' => $e->getMessage()];
-            $errors[] = 'storage';
+
+            $lines[] = $this->promLine('ingot_dependency_up', $ok, $l);
+        }
+
+        return $this->promResponse($lines);
+    }
+
+    /*
+     STATUS
+     - Operational info for monitoring
+     - Prometheus should return 200 always (degraded via metrics)
+     */
+    public function status(Request $request): Response|JsonResponse
+    {
+        $t0 = microtime(true);
+
+        $checks = [];
+        $failed = [];
+
+        foreach ($this->statusChecks() as $name => $fn) {
+            [$ok, $info] = $this->runCheck($fn);
+            $checks[$name] = array_merge(['ok' => $ok], $info);
+
+            if (!$ok) {
+                $failed[] = $name;
+            }
         }
 
         $payload = [
-            'status' => empty($errors) ? 'ok' : 'degraded',
+            'status' => empty($failed) ? 'ok' : 'degraded',
             'time' => now()->toISOString(),
-            'latency_ms' => round((microtime(true) - $t0) * 1000, 2),
-            'app' => ['env' => app()->environment(), 'debug' => (bool) config('app.debug')],
-            'php' => ['version' => PHP_VERSION, 'memory_usage_bytes' => memory_get_usage(true)],
+            'latency_ms' => $this->msSince($t0),
+
+            'app' => [
+                'name' => (string) config('app.name'),
+                'env' => (string) app()->environment(),
+                'debug' => (bool) config('app.debug'),
+            ],
+
+            'php' => [
+                'version' => PHP_VERSION,
+                'memory_usage_bytes' => memory_get_usage(true),
+                'memory_peak_bytes' => memory_get_peak_usage(true),
+            ],
+
+            // On Ubuntu/K8s these populate. On Windows they will be null (fine).
+            'system' => [
+                'cpu' => $this->cpuMetrics(),
+                'memory' => $this->memoryMetrics(),
+            ],
+
             'dependencies' => $checks,
-            'metrics' => ['active_sessions_estimate' => $activeSessions],
         ];
 
-        return response()->json($payload, empty($errors) ? 200 : 206);
+        if ($this->wantsJson($request)) {
+            return response()->json($payload, empty($failed) ? 200 : 206);
+        }
+
+        $labels = $this->appLabels();
+
+        $lines = [];
+        $lines[] = '# HELP ingot_health_status Overall health (1=ok, 0=degraded)';
+        $lines[] = '# TYPE ingot_health_status gauge';
+        $lines[] = $this->promLine('ingot_health_status', empty($failed) ? 1 : 0, $labels);
+
+        $lines[] = '# HELP ingot_health_status_latency_ms Status endpoint execution time in milliseconds';
+        $lines[] = '# TYPE ingot_health_status_latency_ms gauge';
+        $lines[] = $this->promLine('ingot_health_status_latency_ms', (float) ($payload['latency_ms'] ?? 0), $labels);
+
+        $lines[] = '# HELP ingot_dependency_up Dependency check result (1=ok, 0=fail)';
+        $lines[] = '# TYPE ingot_dependency_up gauge';
+
+        foreach ($checks as $name => $info) {
+            $ok = (int) (($info['ok'] ?? false) ? 1 : 0);
+            $l = array_merge($labels, ['dependency' => (string) $name]);
+
+            if ($ok === 0 && isset($info['reason'])) {
+                $l['reason'] = (string) $info['reason'];
+            }
+
+            $lines[] = $this->promLine('ingot_dependency_up', $ok, $l);
+        }
+
+        // Active clients estimate (status only)
+        if (isset($checks['active_clients']['count'])) {
+            $lines[] = '# HELP ingot_active_clients_estimate Estimated active sessions in window';
+            $lines[] = '# TYPE ingot_active_clients_estimate gauge';
+
+            $driver = (string) ($checks['active_clients']['driver'] ?? config('session.driver'));
+            $count = (int) ($checks['active_clients']['count'] ?? -1);
+
+            $lines[] = $this->promLine('ingot_active_clients_estimate', $count, array_merge($labels, ['driver' => $driver]));
+        }
+
+        // PHP memory
+        $lines[] = '# HELP ingot_php_memory_usage_bytes PHP process memory usage (bytes)';
+        $lines[] = '# TYPE ingot_php_memory_usage_bytes gauge';
+        $lines[] = $this->promLine('ingot_php_memory_usage_bytes', (int) ($payload['php']['memory_usage_bytes'] ?? 0), $labels);
+
+        $lines[] = '# HELP ingot_php_memory_peak_bytes PHP process peak memory usage (bytes)';
+        $lines[] = '# TYPE ingot_php_memory_peak_bytes gauge';
+        $lines[] = $this->promLine('ingot_php_memory_peak_bytes', (int) ($payload['php']['memory_peak_bytes'] ?? 0), $labels);
+
+        // System metrics
+        $lines = array_merge($lines, $this->systemPromLines($payload, $labels));
+
+        return response(implode("\n", $lines) . "\n", 200)
+          ->header('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
     }
 
-    public function geoLocation(): ?object
+    /*
+     CHECK LISTS
+     * Minimal checks needed to accept traffic.
+     * - DB
+     * - Cache store validity + RW
+     * - Redis only if it is actively used by cache/session
+     */
+    private function readinessChecks(): array
     {
-        return geo_location();
+        $checks = [
+            'db' => fn () => $this->checkDb(),
+            'cache' => fn () => $this->checkCache(), // includes validation + RW
+        ];
+
+        if ($this->shouldCheckRedis()) {
+            $checks['redis'] = fn () => $this->checkRedis();
+        }
+
+        return $checks;
     }
 
+    /**
+     * Additional info for monitoring / “inactive” signals.
+     */
+    private function statusChecks(): array
+    {
+        return array_merge(
+            $this->readinessChecks(),
+            [
+                'active_clients' => fn () => $this->activeClientsInfo(),
+            ]
+        );
+    }
+
+    /*
+     RUNNER (void OR array)
+     */
+    private function runCheck(callable $fn): array
+    {
+        try {
+            $ret = $fn();
+
+            return [true, is_array($ret) ? $ret : []];
+        } catch (Throwable $e) {
+            return [
+                false,
+                [
+                    'reason' => $this->reasonCode($e),
+                    'error' => $this->truncate($e->getMessage(), 300), // JSON only
+                ],
+            ];
+        }
+    }
+
+    /*
+     DEPENDENCY CHECKS
+     */
+    private function checkDb(): void
+    {
+        DB::selectOne('SELECT 1');
+    }
+
+    /**
+     * Cache validation is important because Laravel might fallback silently.
+     * This will FAIL if cache.default points to an undefined store (example: "log").
+     */
+    private function checkCache(): array
+    {
+        $default = (string) config('cache.default');
+        $stores = (array) config('cache.stores', []);
+
+        if ($default === '' | !array_key_exists($default, $stores)) {
+            throw new RuntimeException("Cache store '{$default}' is not defined in config('cache.stores').");
+        }
+
+        // RW test
+        $key = '_health:' . $default . ':' . bin2hex(random_bytes(8));
+        Cache::put($key, '1', now()->addSeconds(5));
+
+        if (Cache::get($key) !== '1') {
+            throw new RuntimeException('Cache read/write failed');
+        }
+
+        Cache::forget($key);
+
+        return ['store' => $default];
+    }
+
+    /**
+     * We check Redis only when you actually use it (sometimes you do).
+     */
     private function shouldCheckRedis(): bool
     {
-        return in_array(config('session.driver'), ['redis'], true)
-            || in_array(config('cache.default'), ['redis'], true);
+        $cacheDefault = (string) config('cache.default');
+        $sessionDriver = (string) config('session.driver');
+
+        return $cacheDefault === 'redis' | $sessionDriver === 'redis';
     }
 
-    private function assertRedisPing(): void
+    private function checkRedis(): void
     {
-        $pong = null;
+        $pong = Redis::connection()->ping();
+        if (!is_string($pong) | stripos($pong, 'PONG') === false) {
+            throw new RuntimeException('Redis ping failed');
+        }
+    }
+
+    /*
+     ACTIVE CLIENTS (Status only)
+     */
+    private function activeClientsInfo(): array
+    {
+        return [
+            'count' => $this->estimateActiveClients() ?? -1,
+            'driver' => (string) config('session.driver'),
+            'timeout' => (int) config('session.lifetime', 120),
+        ];
+    }
+
+    private function estimateActiveClients(): ?int
+    {
+        $mins = (int) config('session.lifetime', 120);
+        $driver = (string) config('session.driver');
 
         try {
-            // Works for both PhpRedis and Predis via Laravel's Redis connection
-            $pong = Redis::command('PING');
+            if ($driver === 'database') {
+                return (int) DB::table((string) config('session.table', 'sessions'))
+                  ->where('last_activity', '>=', now()->subMinutes($mins)->timestamp)
+                  ->count();
+            }
+
+            if ($driver === 'file') {
+                return $this->countFileSessions($mins);
+            }
+
+            // For redis sessions: do NOT SCAN in health endpoints (expensive).
+            // Use status as "unknown" (-1) unless you implement a counter elsewhere.
+            return null;
         } catch (Throwable) {
-            // ignore
-        }
-        $ok = is_string($pong) ? stripos($pong, 'PONG') !== false : (bool) $pong;
-        if (!$ok) {
-            throw new RuntimeException('Redis PING failed');
+            return null;
         }
     }
 
-    // Count sessions using SCAN via Redis facade. Returns [count|null, 'SCAN'|'KEYS']
-    private function countRedisSessions(): array
+    private function countFileSessions(int $mins): ?int
     {
-        // Laravel uses prefix, no colon required, but safe either way
-        $prefix = (string) config('session.prefix');
-        $pattern = rtrim($prefix, ':') . ':*';
-        $cursor = '0';
+        $path = storage_path('framework/sessions');
+        if (!is_dir($path)) {
+            return null;
+        }
+
+        $threshold = time() - ($mins * 60);
         $count = 0;
 
-        try {
-            do {
-                $resp = Redis::command('SCAN', [$cursor, 'MATCH', $pattern, 'COUNT', 1000]);
-                // Both clients return: [$nextCursor, $keys]
-                $cursor = is_array($resp) && isset($resp[0]) ? (string) $resp[0] : '0';
-                $keys = is_array($resp) && isset($resp[1]) && is_array($resp[1]) ? $resp[1] : [];
-                $count += count($keys);
-            } while ($cursor !== '0');
-
-            return [$count, 'SCAN'];
-        } catch (Throwable) {
-            try {
-                $keys = Redis::command('KEYS', [$pattern]); // last resort
-
-                return [is_array($keys) ? count($keys) : null, 'KEYS'];
-            } catch (Throwable) {
-                return [null, 'KEYS'];
+        foreach (glob($path . '/*') ?: [] as $file) {
+            $mtime = @filemtime($file);
+            if ($mtime !== false && $mtime >= $threshold) {
+                $count++;
             }
         }
+
+        return $count;
     }
 
-    private function countFileSessions(int $lifetimeMinutes): array
+    /*
+     SYSTEM METRICS (Ubuntu/K8s)
+     */
+    private function cpuMetrics(): array
     {
-        $dir = storage_path('framework/sessions');
-        $threshold = time() - ($lifetimeMinutes * 60);
+        $load = function_exists('sys_getloadavg') ? sys_getloadavg() : null;
 
-        if (!is_dir($dir) || !is_readable($dir)) {
-            return [null];
+        return [
+            'loadavg_1m' => is_array($load) ? ($load[0] ?? null) : null,
+            'loadavg_5m' => is_array($load) ? ($load[1] ?? null) : null,
+            'loadavg_15m' => is_array($load) ? ($load[2] ?? null) : null,
+        ];
+    }
+
+    private function memoryMetrics(): array
+    {
+        $meminfo = $this->readLinuxMemInfo();
+
+        return [
+            'system_total_bytes' => $meminfo['MemTotal'] ?? null,
+            'system_available_bytes' => $meminfo['MemAvailable'] ?? null,
+            'system_free_bytes' => $meminfo['MemFree'] ?? null,
+            'process_rss_bytes' => $this->readLinuxProcessRssBytes(),
+        ];
+    }
+
+    private function readLinuxMemInfo(): array
+    {
+        $path = '/proc/meminfo';
+        if (!is_readable($path)) {
+            return [];
         }
 
-        $files = glob($dir . '/*') ?: [];
-        $active = 0;
-        foreach ($files as $f) {
-            $mtime = is_file($f) ? @filemtime($f) : false;
-            if ($mtime !== false && $mtime >= $threshold) {
-                $active++;
+        $out = [];
+        foreach (file($path) as $line) {
+            if (preg_match('/^(\w+):\s+(\d+)\s+kB$/', $line, $m)) {
+                $out[$m[1]] = (int) $m[2] * 1024;
             }
         }
 
-        return [$active];
+        return $out;
+    }
+
+    private function readLinuxProcessRssBytes(): ?int
+    {
+        $path = '/proc/self/status';
+        if (!is_readable($path)) {
+            return null;
+        }
+
+        foreach (file($path) as $line) {
+            if (preg_match('/^VmRSS:\s+(\d+)\s+kB$/', $line, $m)) {
+                return (int) $m[1] * 1024;
+            }
+        }
+
+        return null;
+    }
+
+    private function systemPromLines(array $payload, array $labels): array
+    {
+        $lines = [];
+
+        $sys = (array) ($payload['system'] ?? []);
+        $cpu = (array) ($sys['cpu'] ?? []);
+        $mem = (array) ($sys['memory'] ?? []);
+
+        $lines[] = '# HELP ingot_system_loadavg System load average (Linux/K8s)';
+        $lines[] = '# TYPE ingot_system_loadavg gauge';
+
+        foreach (['loadavg_1m' => '1m', 'loadavg_5m' => '5m', 'loadavg_15m' => '15m'] as $k => $w) {
+            $val = $cpu[$k] ?? null;
+            if ($val !== null) {
+                $lines[] = $this->promLine('ingot_system_loadavg', (float) $val, array_merge($labels, ['window' => $w]));
+            }
+        }
+
+        $lines[] = '# HELP ingot_system_memory_bytes System memory fields (Linux/K8s)';
+        $lines[] = '# TYPE ingot_system_memory_bytes gauge';
+
+        foreach ([
+            'system_total_bytes' => 'total',
+            'system_available_bytes' => 'available',
+            'system_free_bytes' => 'free',
+            'process_rss_bytes' => 'process_rss',
+        ] as $k => $kind) {
+            $val = $mem[$k] ?? null;
+            if ($val !== null) {
+                $lines[] = $this->promLine('ingot_system_memory_bytes', (int) $val, array_merge($labels, ['kind' => $kind]));
+            }
+        }
+
+        return $lines;
+    }
+
+    /*
+     HELPERS
+     */
+    private function wantsJson(Request $request): bool
+    {
+        return strtolower((string) $request->query('format', '')) === 'json';
+    }
+
+    private function promResponse(array $lines): Response
+    {
+        return response(implode("\n", $lines) . "\n", 200)
+          ->header('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
+    }
+
+    private function promLine(string $metric, int|float $value, array $labels = []): string
+    {
+        if (empty($labels)) {
+            return $metric . ' ' . $value;
+        }
+
+        $pairs = [];
+        foreach ($labels as $k => $v) {
+            $pairs[] = $k . '="' . $this->promEscape((string) $v) . '"';
+        }
+
+        return $metric . '{' . implode(',', $pairs) . '} ' . $value;
+    }
+
+    private function promEscape(string $s): string
+    {
+        $s = str_replace('\\', '\\\\', $s);
+        $s = str_replace('"', '\\"', $s);
+        $s = str_replace("\n", '\\n', $s);
+        $s = str_replace("\r", '\\r', $s);
+
+        return $s;
+    }
+
+    private function appLabels(): array
+    {
+        return [
+            'app' => (string) config('app.name'),
+            'env' => (string) app()->environment(),
+        ];
+    }
+
+    private function msSince(float $t0): float
+    {
+        return round((microtime(true) - $t0) * 1000, 2);
+    }
+
+    private function truncate(string $s, int $max): string
+    {
+        return mb_strlen($s) > $max ? mb_substr($s, 0, $max) . '…' : $s;
+    }
+
+    private function reasonCode(Throwable $e): string
+    {
+        $m = strtolower($e->getMessage());
+
+        if (strpos($m, 'timeout') !== false || strpos($m, 'timed out') !== false) {
+            return 'timeout';
+        }
+
+        if (strpos($m, 'connect') !== false || strpos($m, 'connection') !== false) {
+            return 'connection';
+        }
+
+        if (strpos($m, 'permission') !== false || strpos($m, 'access denied') !== false) {
+            return 'permission';
+        }
+
+        return 'error';
     }
 }

@@ -38,7 +38,7 @@ class SendMtAccountWithdrawEmailJob implements ShouldQueue
         $this->fromLogin = $fromLogin;
         $this->transferTo = $transferTo;
 
-        $this->onQueue(config('queue.connections.database.queue_notify'));
+        $this->onQueue(config('queue.queues_names.web.notify'));
     }
 
     /**

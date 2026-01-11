@@ -33,7 +33,7 @@ class EducationalArticleController extends Controller
         }
         $educational_rticles = $educational_rticles->latest('id')->paginate();
 
-        $affiliateWebsiteArr = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $affiliateWebsiteArr = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view('templates.crm.admin.educational_article.index', compact('educational_rticles', 'request', 'affiliateWebsiteArr'));
     }
@@ -106,7 +106,7 @@ class EducationalArticleController extends Controller
             'outcome' => 'required|string|max:20000',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['reding_time'] = 'required|numeric';
             $rules['experience_level'] = 'required|string|max:191';
             $rules['websites'] = 'nullable|array';

@@ -79,7 +79,7 @@ class DeusXPayCrypto
 
     private function generateAuthHeader(string $requestPath, string $payload = ''): array
     {
-        $nonce = (string) round(microtime(true) * 1000);
+        $nonce = bin2hex(random_bytes(16));
 
         $signatureData = [
             'path' => $requestPath,
@@ -229,7 +229,7 @@ class DeusXPayCrypto
     /**
      * Create a linked wallet in Deus X Pay.
      *
-     * @param  array{address: string, currency: string, network: string, alias?: string}  $data
+     * @param array{address: string, currency: string, network: string, alias?: string} $data
      */
     public function createLinkedWallet(array $data): Fluent
     {
@@ -245,11 +245,8 @@ class DeusXPayCrypto
                 'address' => $data['address'],
                 'currency' => $currency,
                 'network' => $network,
+                'alias' => $data['address'],
             ];
-
-            if ($data['alias']) {
-                $payload['alias'] = $data['alias'];
-            }
 
             $stringPayload = json_encode($payload, JSON_UNESCAPED_SLASHES);
 
@@ -276,9 +273,14 @@ class DeusXPayCrypto
                 'response' => $responseArray,
             ]);
         } catch (Throwable $e) {
-            $response = $e->response;
-            $reason = $response->json()['reason'] ?? $e->getMessage();
-            $message = $response->json()['message'] ?? 'Unknown error occurred';
+            $reason = $e->getMessage();
+            $message = 'Unknown error occurred';
+
+            if (property_exists($e, 'response')) {
+                $response = $e->response;
+                $reason = $response->json()['reason'] ?? $e->getMessage();
+                $message = $response->json()['message'] ?? 'Unknown error occurred';
+            }
 
             $mappedReason = match (true) {
                 $reason == 'duplicate_wallet' => 'duplicate_wallet',
@@ -313,8 +315,8 @@ class DeusXPayCrypto
     /**
      * Update a linked wallet in Deus X Pay.
      *
-     * @param  string  $linkedWalletId
-     * @param  array{alias?: string, inactive?: bool}  $data
+     * @param string $linkedWalletId
+     * @param array{alias?: string, inactive?: bool} $data
      */
     public function updateLinkedWallet(string $linkedWalletId, array $data): Fluent
     {
@@ -353,10 +355,14 @@ class DeusXPayCrypto
                 'response' => $responseArray,
             ]);
         } catch (Throwable $e) {
-            $response = $e->response ?? null;
-            $reason = $response?->json()['reason'] ?? $e->getMessage();
-            $message = $response?->json()['message'] ?? 'Unknown error occurred';
+            $reason = $e->getMessage();
+            $message = 'Unknown error occurred';
 
+            if (property_exists($e, 'response')) {
+                $response = $e->response;
+                $reason = $response->json()['reason'] ?? $e->getMessage();
+                $message = $response->json()['message'] ?? 'Unknown error occurred';
+            }
             ErrorLog::query()->create([
                 'user_id' => auth()->user()?->id,
                 'application_id' => auth()->user()?->application_id,
@@ -428,12 +434,13 @@ class DeusXPayCrypto
 
             $responseArray = $response->json();
 
-            $withdrawalData = data_get($responseArray, 'result.0'); // First item in result array
-            $status = data_get($withdrawalData, 'result.status');
+            $withdrawalData = data_get($responseArray, 'result'); // First item in result array
+            $status = data_get($withdrawalData, 'status');
+            $reason = data_get($withdrawalData, 'result.reason', data_get($responseArray, 'reason'));
 
             return new Fluent([
                 'status' => in_array($status, array_keys(static::$successStatuses)) ? 'success' : 'failed',
-                'message' => static::$successStatuses[$status] ?? static::$failedStatuses[$status] ?? 'Withdrawal created successfully',
+                'message' => static::$successStatuses[$status] ?? static::$failedStatuses[$status] ?? 'Withdrawal failed : ' . $reason,
                 'withdrawal_id' => data_get($withdrawalData, 'result.id'),
                 'reference' => data_get($withdrawalData, 'result.reference'),
                 'currency' => data_get($withdrawalData, 'result.currency'),

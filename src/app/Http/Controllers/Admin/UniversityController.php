@@ -115,7 +115,7 @@ class UniversityController extends Controller
             'name' => 'required|string|max:191',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['country_id'] = 'required|integer|exists:countries,id';
         }
 

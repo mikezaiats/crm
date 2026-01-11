@@ -74,21 +74,39 @@ class RouteServiceProvider extends ServiceProvider
 
     protected function mapWebsitesRoutes()
     {
-        Route::middleware(['web', 'localeSessionRedirect', 'localizationRedirect', 'localeViewPath'])
+        Route::middleware([
+            'web',
+            'localizationRedirectIfNotEnabled',
+            'localeSessionRedirect',
+            'localeViewPath'
+        ])
             ->namespace($this->namespace)
             ->group(base_path('routes/web.php'));
     }
 
     protected function mapAuthRoutes()
     {
-        Route::middleware(['web', 'localeSessionRedirect', 'localizationRedirect', 'localeViewPath' , 'setUtmDataToCookie'])
+        Route::middleware([
+            'web',
+            'localizationRedirectIfNotEnabled',
+            'localeSessionRedirect',
+            'localeViewPath' ,
+            'setUtmDataToCookie'
+        ])
             ->namespace($this->namespace)
             ->group(base_path('routes/auth.php'));
     }
 
     protected function mapPortalRoutes()
     {
-        Route::middleware(['web', 'auth', 'password.expiry', 'localeSessionRedirect', 'localizationRedirect', 'localeViewPath'])
+        Route::middleware([
+            'web',
+            'auth',
+            'password.expiry',
+            'localizationRedirectIfNotEnabled',
+            'localeSessionRedirect',
+            'localeViewPath'
+        ])
             ->namespace($this->namespace)
             ->group(base_path('routes/portal.php'));
     }

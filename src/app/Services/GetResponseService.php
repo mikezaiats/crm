@@ -2,9 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\User;
+use Exception;
 use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Cache;
-use Exception;
 
 class GetResponseService
 {
@@ -14,9 +15,9 @@ class GetResponseService
 
     private $http;
 
-    private $acceptedStatusCodes ;
+    private $acceptedStatusCodes;
 
-    private $status ;
+    private $status;
 
     public function __construct()
     {
@@ -95,7 +96,22 @@ class GetResponseService
     // create a new contact
     public function createContact($data)
     {
+        // Check if email is on DNC list for marketing
+        if (isset($data['email']) && $this->isEmailBlockedForMarketing($data['email'])) {
+            return ['blocked' => true, 'reason' => 'DNC restriction'];
+        }
+
         return $this->action('POST', '/contacts', $data);
+    }
+
+    protected function isEmailBlockedForMarketing(string $email): bool
+    {
+        $user = User::query()
+            ->where('email', $email)
+            ->whereNotNull('application_id')
+            ->first();
+
+        return $user && $user?->application?->isDoNotContact();
     }
 
     public function deleteContactById($contactId)

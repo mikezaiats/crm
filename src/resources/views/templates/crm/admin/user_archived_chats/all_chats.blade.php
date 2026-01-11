@@ -79,87 +79,92 @@
                             <tr>
                                 <th>#</th>
                                 <th>{{ __('content.chat_id') }}</th>
+                                <th>{{ __('content.thread_id') }}</th>
                                 <th>{{ __('content.app_id') }} / {{ __('content.email') }}</th>
                                 <th>{{ __('content.name') }}</th>
                                 <th>{{ __('content.entity') }}</th>
                                 <th>{{ __('content.ip_address') }}</th>
-                                <th>{{ __('content.timeframe') }}</th>
                                 <th>{{ __('content.replies_number') }}</th>
                                 <th>{{ __('content.created_at') }}</th>
-                                <th>{{ __('content.updated_at') }}</th>
                                 <th>{{ __('content.action') }}</th>
                             </tr>
                         </thead>
                         <tbody>
-                        @if (count($chats) > 0)
-                        @php $counter = ($chats->currentpage()-1) * $chats->perpage() + 1; @endphp
-                            @foreach ($chats as $c)
-                            @php 
-                                $app_id = $c->application?->appIdentifierId();
-                            @endphp
-                                <tr>
-                                    <td>{{ $counter++ }}</td>
-                                    <td>{{ $c->chat_id ?? '-' }}</td>
-                                    @if ($app_id )
-                                        <td>{{ $app_id ?? '-' }}</td>
+                            @if (count($threads) > 0)
+                                @php $counter = ($threads->currentPage() - 1) * $threads->perPage() + 1; @endphp
+                                @foreach ($threads as $thread)
+                                @php
+                                    $c = $thread->userArchivedChat;
+                                    $app_id = $c->application?->appIdentifierId();
+                                @endphp
+                                    <tr>
+                                        <td>{{ $counter++ }}</td>
+                                        <td>{{ $c->chat_id ?? '-' }}</td>
                                         <td>
-                                            @can('view-manage_application')
-                                                <a target="_blank" class="border-dashed" href="{{ route('manage-applications.show', $c->application_id) }}">
-                                            @endcan
+                                            @if ($thread->thread_id)
+                                                <a href="{{ route('user-archived-chats.show', [$c->id, $thread->thread_id]) }}" class="border-dashed" target="_blank">
+                                            @endif
 
-                                            {{ $c->application?->mainUser->getUserHolderName() }}
+                                            {{ $thread->thread_id ?? '-' }}
 
-                                            @can('view-manage_application')
+                                            @if ($thread->thread_id)
                                                 </a>
-                                            @endcan
+                                            @endif
                                         </td>
-                                        <td>
-                                            <div class="status badge badge-light-{{ $c->application?->affiliateWebsite?->getBadgeClass() ?? 'primary' }}">
-                                                {{ $c->application?->getRegulatedEntity() ?? '-' }}
-                                            </div>
-                                        </td>
-                                    @else 
-                                        <td>{{ $c->email ?? __('content.anonymous') }}</td>
-                                        <td>{{ $c->name ?? __('content.anonymous') }}</td>
-                                        <td>{{ __('content.not_allocated') }}</td>
-                                    @endif
-                                    <td>{{ $c->ip_address ?? '-' }}</td>
-                                    <td>
-                                        <div class="status badge badge-outline-danger">
-                                            {{ $c->created_at->diffForHumans() }}
-                                        </div>
-                                    </td>
-                                    <td>{{ trans_choice('content.replies_count', $c->userArchivedChatConversations) }}</td>
-                                    <td>{{ $c->created_at ?? '-' }}</td>
-                                    <td>{{ $c->updated_at ?? '-' }}</td>
-                                    <td>
-                                        <div class="dropdown">
-                                            <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                <i class="la la-ellipsis-v la-2x align-middle"></i></a>
-                                            </a>
-                                            <span aria-labelledby="ActionNav" class="dropdown-menu">
-                                                <a class="dropdown-item" href="{{ route('user-archived-chats.show', $c->id) }}">{{ __('content.show') }}</a>
+                                        @if ($app_id )
+                                            <td>{{ $app_id ?? '-' }}</td>
+                                            <td>
+                                                @can('view-manage_application')
+                                                    <a target="_blank" class="border-dashed" href="{{ route('manage-applications.show', $c->application_id) }}">
+                                                @endcan
 
-                                                @can('delete-user_archived_chats')
-                                                    <a class="confirmation_dialog dropdown-item"
-                                                        data-url="{{ route('user-archived-chats.destroy', $c->id) }}"
-                                                        data-method="DELETE">
-                                                        {{ __('content.delete') }}
+                                                {{ $c->application?->mainUser->getUserHolderName() }}
+
+                                                @can('view-manage_application')
                                                     </a>
                                                 @endcan
-                                            </span>
-                                        </div>
-                                    </td>
+                                            </td>
+                                            <td>
+                                                <div class="status badge badge-light-{{ $c->application?->affiliateWebsite?->getBadgeClass() ?? 'primary' }}">
+                                                    {{ $c->application?->getRegulatedEntity() ?? '-' }}
+                                                </div>
+                                            </td>
+                                        @else
+                                            <td>{{ $c->email ?? __('content.anonymous') }}</td>
+                                            <td>{{ $c->name ?? __('content.anonymous') }}</td>
+                                            <td>{{ __('content.not_allocated') }}</td>
+                                        @endif
+                                        <td>{{ $c->ip_address ?? '-' }}</td>
+                                        <td>{{ trans_choice('content.replies_count', $thread->replies_count) }}</td>
+                                        <td>{{ $thread->created_at ?? '-' }}</td>
+                                        <td>
+                                            <div class="dropdown">
+                                                <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                    <i class="la la-ellipsis-v la-2x align-middle"></i></a>
+                                                </a>
+                                                <span aria-labelledby="ActionNav" class="dropdown-menu">
+                                                    <a class="dropdown-item" href="{{ route('user-archived-chats.show', [$c->id, $thread->thread_id]) }}">{{ __('content.show') }}</a>
+
+                                                    @can('delete-user_archived_chats')
+                                                        <a class="confirmation_dialog dropdown-item"
+                                                            data-url="{{ route('user-archived-chats.destroy', [$c->id, $thread->thread_id]) }}"
+                                                            data-method="DELETE">
+                                                            {{ __('content.delete') }}
+                                                        </a>
+                                                    @endcan
+                                                </span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            @else
+                                <tr>
+                                    <td colspan="11">{{ __('content.no_data_available') }}</td>
                                 </tr>
-                            @endforeach
-                        @else
-                            <tr>
-                                <td colspan="11">{{ __('content.no_data_available') }}</td>
-                            </tr>
-                        @endif
+                            @endif
                         </tbody>
                     </table>
-                    @include('templates.pub.paginator', ['model' => $chats])
+                    @include('templates.pub.paginator', ['model' => $threads])
                 </div>
             </div>
         </div>

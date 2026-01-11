@@ -109,7 +109,7 @@ class TutorialVideoController extends Controller
             'featured' => 'nullable',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules += [
                 'key' => 'required|string|max:191',
                 'websites' => 'nullable|array',

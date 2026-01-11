@@ -54,12 +54,14 @@ class DocumentService
         if (!$journeyResult->getFinalStatus()) {
             throw new Exception('Invalid verification status.');
         }
+
         // for Individual Users
         if ($model instanceof User) {
             $this->storeAmlResults($model, $journeyResult);
             $this->updateUserExtraData($model, $journeyResult);
             $this->reviewDocuments($model, $journeyResult, $event);
             $this->storeIndividualDocuments($model, $journeyResult);
+
             StoreIDWiseMissingProfileInfoJob::dispatch($model->id, $journeyResult);
             IDWiseJourneyCompleted::dispatch($model, $journeyResult->toArray());
         } else {
@@ -245,7 +247,8 @@ class DocumentService
      */
     private function isUserApproved(User $user): bool
     {
-        return $user->application->approved == '2' && $user->application->completed == '2';
+        return $user->application->approved == Application::APPROVED
+            && $user->application->completed == Application::COMPLETED;
     }
 
     /**
@@ -347,7 +350,7 @@ class DocumentService
         };
 
         return match ($document->stepTitle) {
-            'ID Document' => match ($documentType) {
+            'ID Document', 'Document' => match ($documentType) {
                 'Passport' => [
                     'passport' => $document->frontImagePath,
                     'back_of_the_proof_of_identification_holders' => $document->backImagePath,

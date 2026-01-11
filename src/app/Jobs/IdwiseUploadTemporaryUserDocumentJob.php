@@ -53,7 +53,7 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
     public function __construct(
         private User $user,
     ) {
-        $this->onQueue(config('queue.connections.database.queue_third_party'));
+        $this->onQueue(config('queue.queues_names.web.third_party'));
     }
 
     public function handle(): void
@@ -155,6 +155,10 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
 
     private function processDocument(TemporaryUserDocument $document): ?DocumentAttachment
     {
+        if ($document->documentType === null) {
+            return null;
+        }
+
         $imagePath = $this->buildDocumentPath($document->path);
 
         if (!Storage::exists($imagePath)) {

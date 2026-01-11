@@ -53,6 +53,28 @@
                         </div>
                     @endif
 
+                    @if(in_array('comment_required', $translatable_fields ?? []) || $opportunity_option->locale == 'en')
+                        <div class="form-group row {{ $errors->has('comment_required') ? ' has-error' : '' }}">
+                            <label class="col-md-3 label-control" for="comment_required">{{__('content.comment_required')}}</label>
+                            <div class="col-md-9">
+                                @foreach(['0' => 'No', '1' => 'Yes'] as $value => $label)
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                        <input {{ $readonly ?? '' }} id="comment_required_{{ $value }}" class="custom-control-input" type="radio" name="comment_required" value="{{ $value }}"
+                                        @if(old('comment_required') == $value || (empty(old('comment_required')) && $opportunity_option->comment_required == $value))
+                                        checked
+                                    @endif>
+                                        <label class="custom-control-label" for="comment_required_{{ $value }}"> {{ $label }}</label>
+                                    </div>
+                                @endforeach
+                                @if ($errors->has('comment_required'))
+                                    <span class="help-block">
+                                        <strong>{{ $errors->first('comment_required') }}</strong>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+
                     @if (!$readonly)
                         <div class="form-actions">
                             <div class="row">

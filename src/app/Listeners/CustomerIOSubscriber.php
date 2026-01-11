@@ -24,7 +24,7 @@ class CustomerIOSubscriber implements ShouldQueue
 
     public function viaQueue(): string
     {
-        return config('queue.connections.database.queue_third_party');
+        return config('queue.queues_names.web.third_party');
     }
 
     public function __construct(protected CustomerIoService $customerIoService)

@@ -860,25 +860,26 @@ class Transaction extends Model implements CommentInterface
         $balance = $currency = null;
 
         # balance of app wallet
-        $this->loadMissing('application.mainAppWallet');
+        $this->loadMissing([
+            'application.mainAppWallet',
+            'application.appMtWallet',
+        ]);
 
         if ($this->application->mainAppWallet) {
-            $app_wallet = DB::table('app_wallets')
+            $e_wallet = DB::table('app_wallets')
                 ->select('balance', 'currency_id')
                 ->where('application_id', $this->application_id)
                 ->whereNull('deleted_at')
                 ->first();
 
-            $balance = $app_wallet->balance ?? null;
-            $currency = $app_wallet->currency_id ?? null;
-        } else {
+            $balance = $e_wallet->balance ?? null;
+            $currency = $e_wallet->currency_id ?? null;
+        } elseif ($this->application->appMtWallet) {
             # balance of mt account
-            $mtAccounts = MtAccount::getUserMtWalletAccount($this->user)->first();
-            if ($mtAccounts) {
-                $mt_account_info = MtAccount::getMtAvailableEquityWithCurrency($mtAccounts->id);
-                $balance = $mt_account_info['balance'] ?? false;
-                $currency = Currency::query()->where('id', $mt_account_info['currency'])->value('id') ?? null;
-            }
+            $mt_wallet = $this->application->appMtWallet;
+            $mt_account_info = MtAccount::getMtAvailableEquityWithCurrency($mt_wallet->id);
+            $balance = $mt_account_info['balance'] ?? null;
+            $currency = Currency::query()->where('id', $mt_account_info['currency'])->value('id') ?? null;
         }
 
         return [
@@ -1067,5 +1068,10 @@ class Transaction extends Model implements CommentInterface
             self::STATUS_CANCELED => 'badge-outline-secondary',
             default => 'bg-primary',
         };
+    }
+
+    public function isSenderCashAccount(): bool
+    {
+        return $this->senderMtAccount->mtGroup->account_type == 'cash';
     }
 }

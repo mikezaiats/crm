@@ -52,7 +52,7 @@ class OfferAccountTypeController extends Controller
 
         $trading_platforms = TradingPlatform::query()->pluck('name', 'id')->toArray();
 
-        $affiliate_websites = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $affiliate_websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         $all_countries = Country::getCountries(true)->toArray();
 
@@ -83,7 +83,7 @@ class OfferAccountTypeController extends Controller
 
         $all_countries = resolve(CountryRepositoryInterface::class)->getAllCountriesGroupedByRegion();
 
-        $all_websites = AffiliateWebsite::query()->pluck('name', 'id')->toArray();
+        $all_websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         $classifications = OfferAccountType::$classifications;
 
@@ -181,7 +181,7 @@ class OfferAccountTypeController extends Controller
 
         $all_countries = resolve(CountryRepositoryInterface::class)->getAllCountriesGroupedByRegion();
 
-        $all_websites = AffiliateWebsite::query()->pluck('name', 'id')->toArray();
+        $all_websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view(
             'templates.crm.admin.mt_group_spec.edit',
@@ -213,7 +213,7 @@ class OfferAccountTypeController extends Controller
             'internal_account_name' => 'nullable|string|max:191',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['account_type'] = 'nullable|string|max:191';
             $rules['account_name'] = 'required|string|max:191';
             $rules['min_deposit'] = 'required|numeric|min:0';

@@ -1,14 +1,27 @@
 <template>
   <div>
-    <scroll-tab ref="scrollTab" class="tabs mb-1" @getActiveTab="handleTabChange">
-      <tab-item v-for="(item, index) in tabs" :key="index" :index="index" :data="{ item, index }">
+    <scroll-tab
+      ref="scrollTab"
+      class="tabs mb-1"
+      @getActiveTab="handleTabChange"
+    >
+      <tab-item
+        v-for="(item, index) in tabs"
+        :key="index"
+        :index="index"
+        :data="{ item, index }"
+      >
         <div class="tab" :class="{ active: item.tab === currentTab }">
           {{ item.name }}
         </div>
       </tab-item>
     </scroll-tab>
 
-    <component :trans="translations" :is="currentTabObject.component" v-bind="currentTabObject.props" />
+    <component
+      :trans="translations"
+      :is="currentTabObject.component"
+      v-bind="currentTabObject.props"
+    />
   </div>
 </template>
 
@@ -16,7 +29,8 @@
 import Calculator from "./MarketAnalysis/Calculator.vue";
 import EconomicsCalendar from "./MarketAnalysis/EconomicsCalendar.vue";
 import TechnicalViews from "./MarketAnalysis/TechnicalViews.vue";
-import axios from 'axios';
+import AlphaGenerator from "./MarketAnalysis/AlphaGenerator.vue";
+import axios from "axios";
 
 export default {
   name: "MarketAnalysis",
@@ -45,11 +59,15 @@ export default {
     EconomicCalendarTitle: { type: String, default: null },
     EconomicCalendarUrlParam: { type: String, default: null },
     TechnicalViewsUrlParam: { type: String, default: null },
+    alphaImg: { type: String, default: null },
+    hasDeposited: { type: Boolean, default: false },
+    alphaGenerationManual: { type: String, default: null },
   },
   components: {
     TechnicalViews,
     EconomicsCalendar,
     Calculator,
+    AlphaGenerator,
   },
   data() {
     return {
@@ -60,17 +78,23 @@ export default {
   },
   computed: {
     technicalViewsURL() {
-      return `${this.regeneratedTechnicalViewsUrl ?
-        this.regeneratedTechnicalViewsUrl : this.TechnicalViewsUrlParam}&lang=${this.locale}`;
+      return `${
+        this.regeneratedTechnicalViewsUrl
+          ? this.regeneratedTechnicalViewsUrl
+          : this.TechnicalViewsUrlParam
+      }&lang=${this.locale}`;
     },
     economicCalendarURL() {
-      return `${this.regeneratedEconomicCalendarUrl ?
-        this.regeneratedEconomicCalendarUrl : this.EconomicCalendarUrlParam}&lang=${this.locale}`;
+      return `${
+        this.regeneratedEconomicCalendarUrl
+          ? this.regeneratedEconomicCalendarUrl
+          : this.EconomicCalendarUrlParam
+      }&lang=${this.locale}`;
     },
     tabs() {
       return [
         {
-          tab: 'technical_views',
+          tab: "technical_views",
           name: this.TechnicalViewsTitle,
           component: "TechnicalViews",
           active: !!this.TechnicalViewsUrlParam,
@@ -79,7 +103,7 @@ export default {
           },
         },
         {
-          tab: 'economic_calendar',
+          tab: "economic_calendar",
           name: this.EconomicCalendarTitle,
           component: "EconomicsCalendar",
           active: true,
@@ -88,13 +112,24 @@ export default {
           },
         },
         {
-          tab: 'calculator',
+          tab: "calculator",
           name: this.calculator,
           component: "Calculator",
           active: true,
           props: {
             isJSC: this.isJSC,
             dynamicCalculatorTitle: this.dynamicCalculatorTitle,
+          },
+        },
+        {
+          name: this.translations.alphaTitle,
+          component: "AlphaGenerator",
+          active: true,
+          props: {
+            alphaImg: this.alphaImg,
+            translations: this.translations,
+            hasDeposited: this.hasDeposited,
+            alphaGenerationManual: this.alphaGenerationManual,
           },
         },
       ];
@@ -104,7 +139,7 @@ export default {
     },
     currentTabObject() {
       return this.activeTabs.find((tab) => tab.tab === this.currentTab);
-    }
+    },
   },
   methods: {
     handleTabChange(tab) {
@@ -112,25 +147,31 @@ export default {
       window.location.hash = tab.item.tab;
     },
     regenerateUrls() {
-      this.regeneratedTechnicalViewsUrl = this.regenerateUrlByPage('av_ideas').then(url => {
+      this.regeneratedTechnicalViewsUrl = this.regenerateUrlByPage(
+        "av_ideas"
+      ).then((url) => {
         this.regeneratedTechnicalViewsUrl = url;
       });
-      this.regeneratedEconomicCalendarUrl = this.regenerateUrlByPage('economic_calendar').then(url => {
+      this.regeneratedEconomicCalendarUrl = this.regenerateUrlByPage(
+        "economic_calendar"
+      ).then((url) => {
         this.regeneratedEconomicCalendarUrl = url;
       });
     },
     regenerateUrlByPage(page) {
-      return axios.get('/api/generate-trading-central-url', {
-        params: {
-          is_dark: this.isDark ? true : undefined,
-          page: `${page}`
-        },
-        withCredentials: true
-      }).then(resp => {
-        console.log("🚀 ~ resp:", resp)
-        return resp.data.url;
-      })
-    }
+      return axios
+        .get("/api/generate-trading-central-url", {
+          params: {
+            is_dark: this.isDark ? true : undefined,
+            page: `${page}`,
+          },
+          withCredentials: true,
+        })
+        .then((resp) => {
+          console.log("🚀 ~ resp:", resp);
+          return resp.data.url;
+        });
+    },
   },
   created() {
     const hash = window.location.hash.replace("#", "");
@@ -153,18 +194,17 @@ export default {
       // Only proceed if the dark mode state actually changed
       if (this.isDark !== newIsDark) {
         this.isDark = newIsDark;
-        this.regenerateUrls()
+        this.regenerateUrls();
       }
     });
 
-    observer.observe(body, { attributes: true, });
+    observer.observe(body, { attributes: true });
 
     // Clean up the observer when the component is destroyed
     this.$once("hook:beforeDestroy", () => {
       observer.disconnect();
     });
-
-  }
+  },
 };
 </script>
 

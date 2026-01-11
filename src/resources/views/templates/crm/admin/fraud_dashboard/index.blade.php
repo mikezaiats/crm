@@ -150,7 +150,7 @@
                         <div class="heading-elements">
                             <ul class="list-inline mb-0">
                                 <li>
-                                    <a class="charts active"
+                                    <a class="charts active px-0"
                                         data-url="{{ route('charts.deposit-and-withdrawal-volumes') . '?application_id=' . $app_id }}"
                                         data-canvas-id="login_log">
                                         <i data-placement="top" data-title="tooltip" title="{{ __('content.reload') }}"
@@ -178,7 +178,7 @@
                         <div class="heading-elements">
                             <ul class="list-inline mb-0">
                                 <li>
-                                    <a class="charts active"
+                                    <a class="charts active px-0"
                                         data-url="{{ route('charts.deposits-transactions') . '?application_id=' . $app_id }}"
                                         data-canvas-id="deposit-transactions">
                                         <i data-placement="top" data-title="tooltip" title="{{ __('content.reload') }}" class="la la-redo-alt"></i>
@@ -217,7 +217,7 @@
                         <div class="heading-elements">
                             <ul class="list-inline mb-0">
                                 <li>
-                                    <a class="charts active"
+                                    <a class="charts active px-0"
                                         data-url="{{ route('charts.deposit-attempts') . '?application_id=' . $app_id }}"
                                         data-canvas-id="deposit-attempts">
                                         <i data-placement="top" data-title="tooltip" title="{{ __('content.reload') }}"

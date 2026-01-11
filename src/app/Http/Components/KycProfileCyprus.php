@@ -18,7 +18,7 @@ use App\Rules\StrongPassword;
 use App\Rules\UnsignedInteger;
 use Illuminate\Validation\Rule;
 use App\Jobs\UpdateMtAccountInfoJob;
-use App\Mail\ChangePasswordNofityCS;
+use App\Mail\ChangePasswordNotifyCS;
 use App\Models\SourceOfFundQuestion;
 use Illuminate\Support\Facades\Mail;
 use App\Traits\WithCustomFileUploads;
@@ -26,6 +26,7 @@ use App\Rules\AcceptedRegulationCountry;
 use App\Models\SourceOfFundAnswer;
 use App\Traits\RedirectsImpersonationUser;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
+use App\Traits\KYCSubmission;
 
 /*
 Account type: Individual
@@ -35,6 +36,7 @@ class KycProfileCyprus extends Component
 {
     use WithCustomFileUploads;
     use RedirectsImpersonationUser;
+    use KYCSubmission;
 
     public $currentStep = 0;
 
@@ -69,8 +71,6 @@ class KycProfileCyprus extends Component
     public $countries;
 
     public $genders;
-
-    public $ignored_proof_residence_ctes;
 
     public $docs_saved = false;
 
@@ -168,7 +168,6 @@ class KycProfileCyprus extends Component
 
     public $upload_type;
 
-    // documents
     public $front_id;
 
     public $back_id;
@@ -178,8 +177,6 @@ class KycProfileCyprus extends Component
     public $optional_passport;
 
     public $other_docs;
-
-    public $show_residence = true;
 
     public $id_number;
 
@@ -449,9 +446,9 @@ class KycProfileCyprus extends Component
                 $this->real_beneficiary_name = $this->user->userExtra?->real_beneficiary_name;
                 $this->politically_person = $this->user->userExtra?->politically_person;
                 $this->political_position = $this->user->userExtra?->political_position;
-                $this->citizenship_confirmed_at = $this->user->userExtra?->citizenship_confirmed_at ? true : false;
+                $this->citizenship_confirmed_at = $this->user->userExtra?->citizenship_confirmed_at ? 1 : 0;
                 if ($this->user->userExtra?->politically_person == '0') {
-                    $this->politically_exposed_confirm = true;
+                    $this->politically_exposed_confirm = '1';
                 } else {
                     $this->politically_exposed_confirm = false;
                 }
@@ -504,8 +501,6 @@ class KycProfileCyprus extends Component
             $this->document_type = 'residence_permit';
         }
 
-        $this->ignored_proof_residence_ctes = UserDocument::$ignored_proof_residence_ctes;
-
         if (!in_array(auth()->user()?->role?->name, Role::$client_roles)
             && (auth()->user()?->cannot('edit-manage_application')
                 || (in_array(auth()->user()?->role?->name, Role::$account_manager_roles) && !$user->application->canBeEditable()))
@@ -521,7 +516,7 @@ class KycProfileCyprus extends Component
             all: !$this->multiSteps
         );
 
-        $this->nationality = resolve(CountryRepositoryInterface::class)->  getAllActiveCitizenshipsPluckNameAndId(
+        $this->nationality = resolve(CountryRepositoryInterface::class)->getAllActiveCitizenshipsPluckNameAndId(
             all: !$this->multiSteps
         );
 
@@ -573,6 +568,11 @@ class KycProfileCyprus extends Component
         $this->form = $this->forms[$this->currentStep];
         $this->numberOfSteps = count($this->forms);
 
+        $this->initUserValues($user);
+    }
+
+    private function initUserValues($user): void
+    {
         // step 1  users table
         $this->first_name = $user->isAnonymous() ? null : $user->first_name;
         $this->second_name_en = $user->userExtra?->second_name_en;
@@ -590,10 +590,10 @@ class KycProfileCyprus extends Component
         $this->has_ssn_tin_number = $user->userExtra?->ssn_tin_number ? true : false;
         $this->ssn_tin_number = $user->userExtra?->ssn_tin_number;
         $this->no_ssn_tin_reason = $user->userExtra?->no_ssn_tin_reason;
-        $this->info_declaration = (bool) $user->userExtra?->info_declaration;
-        $this->contact_consent = (bool) $user->userExtra?->contact_consent;
-        $this->acknowledgment_of_risk = (bool) $user->userExtra?->acknowledgment_of_risk;
-        $this->sustainability_acknowledgment = (bool) $user->userExtra?->sustainability_acknowledgment;
+        $this->info_declaration = $user->userExtra?->info_declaration;
+        $this->contact_consent = $user->userExtra?->contact_consent;
+        $this->acknowledgment_of_risk = $user->userExtra?->acknowledgment_of_risk;
+        $this->sustainability_acknowledgment = $user->userExtra?->sustainability_acknowledgment;
 
         // step 2  users table
         $this->place_of_residence = $user->country_id;
@@ -626,7 +626,7 @@ class KycProfileCyprus extends Component
             $this->user_extra_id = $this->user->userExtra?->id;
         }
 
-        $this->dispatch('DocumentReady');
+        $this->dispatchBrowserEvent('DocumentReady');
 
         return view('components.kyc-profile-cyprus');
     }
@@ -677,7 +677,7 @@ class KycProfileCyprus extends Component
                     // notify CS department
                     $cs_role = Role::roleAffiliateBased('jr-customer-service');
                     if ($cs_role->department_email) {
-                        Mail::to($cs_role->department_email)->locale('en')->send(new ChangePasswordNofityCS($user));
+                        Mail::to($cs_role->department_email)->locale('en')->send(new ChangePasswordNotifyCS($user));
                     }
                 } catch (Exception $e) {
                 }
@@ -988,7 +988,7 @@ class KycProfileCyprus extends Component
             $this->user->userExtra->place_of_issue = $this->place_of_issue;
             $this->user->userExtra->citizenship_confirmed_at = $this->citizenship_confirmed_at ? now() : null;
             if ($this->user->userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = true;
+                $this->politically_exposed_confirm = '1';
             } else {
                 $this->politically_exposed_confirm = false;
             }
@@ -998,29 +998,6 @@ class KycProfileCyprus extends Component
                 Application::updateApplicationStrength('terms_and_conditions', $this->user);
             }
         }
-    }
-
-    public function submit()
-    {
-        $this->store();
-
-        $user = $this->user;
-
-        session()->flash('success', trans('content.profile_info_updated_successfully'));
-
-        $this->clearTemp();
-
-        if (in_array(auth()->user()?->role?->name, Role::$client_roles)) {
-            if (has_mobile_token()) {
-                $this->dispatch('onboardingCompleted');
-
-                return;
-            }
-
-            return redirect()->route('dashboard');
-        }
-
-        return redirect()->route('manage-applications.show', [$user->application_id, 'application-information']);
     }
 
     public function updatedTradingExperienceAnswers($value)
@@ -1134,7 +1111,7 @@ class KycProfileCyprus extends Component
         return $count >= count($form_required_fields);
     }
 
-    private function stepRules()
+    private function stepRules($tab = null)
     {
         $userPhone = $this->post_code . '-' . $this->phone_number;
         $userPhone = convert_to_e164_with_hyphen($this->phone_number, $this->post_code);

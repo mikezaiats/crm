@@ -20,6 +20,10 @@ class UpdateMtAccountInfoJob implements ShouldQueue
 
     protected $application;
 
+    public $tries = 3;
+
+    public $backoff = [60, 120, 180];
+
     /**
      * Create a new job instance.
      *

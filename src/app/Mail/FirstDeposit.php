@@ -31,7 +31,7 @@ class FirstDeposit extends Mailable implements ShouldQueue
      */
     public function __construct($userObj, $transaction, $lang = 'en')
     {
-        $this->onQueue(config('queue.connections.database.queue_notify'));
+        $this->onQueue(config('queue.queues_names.web.notify'));
 
         $this->subject = trans('emails.first_deposit_subject', [], $lang);
 

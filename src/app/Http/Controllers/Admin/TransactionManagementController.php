@@ -91,7 +91,7 @@ class TransactionManagementController extends Controller
             $name_selected = $request->get('name');
             $transactions->where(function ($q) use ($name_selected) {
                 $q->whereHas('user', fn ($q) => $q->name($name_selected))
-                  ->orWhereHas('application', fn ($q) => $q->whereHas('company', fn ($q) => $q->name($name_selected)));
+                    ->orWhereHas('application', fn ($q) => $q->whereHas('company', fn ($q) => $q->name($name_selected)));
             });
         }
 
@@ -103,7 +103,7 @@ class TransactionManagementController extends Controller
             $mt_account_selected = $request->get('mt_account');
             $transactions->where(function ($q) use ($mt_account_selected) {
                 $q->whereHas('senderMtAccount', fn ($q) => $q->where('login', $mt_account_selected))
-                  ->orWhereHas('recMtAccount', fn ($q) => $q->where('login', $mt_account_selected));
+                    ->orWhereHas('recMtAccount', fn ($q) => $q->where('login', $mt_account_selected));
             });
         }
 
@@ -168,6 +168,10 @@ class TransactionManagementController extends Controller
         }
 
         $transactions->whereIn('status', [Transaction::STATUS_PENDING, Transaction::STATUS_PROCESSING])
+            ->when($request->get('sort_by') == 'entity', fn ($q) => $q->orderBy('application.affiliateWebsite.regulationEntity.name', 'DESC'))
+            ->when($request->get('sort_by') == 'payment_method', fn ($q) => $q->orderBy('paymentGateway.name', 'DESC'))
+            ->when($request->get('sort_by') == 'created_at', fn ($q) => $q->orderBy('created_at', 'DESC'))
+            ->when(!$request->has('sort_by'), fn ($q) => $q->latest('id'))
             ->with([
                 'user.application.appType',
                 'user.country.riskLevels',
@@ -175,20 +179,16 @@ class TransactionManagementController extends Controller
                 'application.appRelation.followerApplication.mainUser',
                 'application.appRelation.closerApplication.mainUser',
                 'application.affiliateWebsite.regulationEntity',
+                'application.lastFlagType.commenter',
                 'lastViewer.user.application.appType',
                 'accountManager.mainUser',
-                'application.lastFlagType.commenter',
                 'lastFlagType.commenter',
                 'paymentGateway:id,name',
                 'role:id,display_name',
                 'transactionType:id,name',
                 'reqCurrency:id,code',
                 'transactionLogs.role'
-            ])
-            ->when($request->get('sort_by') == 'entity', fn ($q) => $q->orderBy('application.affiliateWebsite.regulationEntity.name', 'DESC'))
-            ->when($request->get('sort_by') == 'payment_method', fn ($q) => $q->orderBy('paymentGateway.name', 'DESC'))
-            ->when($request->get('sort_by') == 'created_at', fn ($q) => $q->orderBy('created_at', 'DESC'))
-            ->when(!$request->has('sort_by'), fn ($q) => $q->latest('id'));
+            ]);
 
         if ($export) {
             return $transactions;
@@ -511,7 +511,7 @@ class TransactionManagementController extends Controller
                     ->toArray();
                 foreach ($checkListItems as $checkListItem) {
                     if (in_array($application->affiliate_website_id, $checkListItem->entities)
-                        && in_array($application->user()->first()->country_id, $checkListItem->countries)
+                        && in_array($application->mainUser->country_id, $checkListItem->countries)
                     ) {
                         if (!in_array($checkListItem->id, $transactionItems) && $checkListItem->mandatory) {
                             $request->session()->flash('fail', trans('content.checklist_item_not_completed'));
@@ -846,6 +846,10 @@ class TransactionManagementController extends Controller
 
                             $status = $withdrawResponse['status'];
                             $status_message = $withdrawResponse['message'];
+
+                            if ($status == 'success') {
+                                $transaction->status = Transaction::STATUS_PROCESSING;
+                            }
                         } elseif ($slug == 'cliq-g2p') {
                             $response = resolve(CliQGate2Pay::class)->processTransfer(
                                 transaction: $transaction,
@@ -1222,7 +1226,7 @@ class TransactionManagementController extends Controller
                         $whitelabel_id = $extra_details['whitelabel_id'];
                         $whitelabel = Whitelabel::query()->where('id', $whitelabel_id)->first();
                         if ($whitelabel) {
-                            $tradingPlatformName = TradingPlatform::query()->where('id', $extra_details['trading_platform_id'])->pluck('name')->first();
+                            $tradingPlatformName = TradingPlatform::query()->where('id', $extra_details['trading_platform_id'])->value('name');
 
                             $transfer = TransactionService::mtWhitelabelInternalTransfer(
                                 whitelabelId: $whitelabel_id,
@@ -1546,8 +1550,8 @@ class TransactionManagementController extends Controller
                 if ($transaction->status == Transaction::STATUS_APPROVED) {
                     // exchange from requested currency to meta trader currency (always USD)
                     $exchange_data = ExchangeRateHelper::getExchangeRate([
-                        'transfer_amount' => $transaction->req_amount,
-                        'from_currency' => $transaction->reqCurrency?->code,
+                        'transfer_amount' => $transaction->rec_amount,
+                        'from_currency' => $transaction->recCurrency?->code,
                         'to_currency' => $transaction->recMtAccount->mtGroup->currency->code,
                     ]);
 
@@ -1563,7 +1567,7 @@ class TransactionManagementController extends Controller
                     $depositStatus = TransactionService::mtDeposit(
                         mt_account_id: $transaction->rec_mt_account_id,
                         amount: $reFundAmount,
-                        comment: 'Refund Free First Trade',
+                        comment: 'Refund Secure Start by INGOT',
                         type: MTEnDealAction::DEAL_CORRECTION,
                     );
 

@@ -3,6 +3,7 @@
 namespace App\Http\Components;
 
 use App\Repositories\Interfaces\CountryRepositoryInterface;
+use App\Traits\KYCSubmission;
 use Exception;
 use App\Models\Role;
 use App\Models\User;
@@ -23,7 +24,7 @@ use App\Rules\UnsignedInteger;
 use App\Models\Professionalism;
 use Illuminate\Validation\Rule;
 use App\Jobs\UpdateMtAccountInfoJob;
-use App\Mail\ChangePasswordNofityCS;
+use App\Mail\ChangePasswordNotifyCS;
 use App\Models\SourceOfFundQuestion;
 use App\Models\UserEligibilityTrial;
 use Illuminate\Support\Facades\Mail;
@@ -39,13 +40,14 @@ use App\Models\QuestionDependency;
 use Carbon\Carbon;
 
 /*
-    Account type: Individual
+    Account type: Individual && Demo
     Entities: Asic
 */
 class KycProfileAsic extends Component
 {
     use WithCustomFileUploads;
     use RedirectsImpersonationUser;
+    use KYCSubmission;
 
     public $currentStep = 0;
 
@@ -79,7 +81,7 @@ class KycProfileAsic extends Component
 
     public $professionalisms;
 
-    public $professionalism_titels;
+    public $professionalism_titles;
 
     public $employment_data;
 
@@ -224,10 +226,6 @@ class KycProfileAsic extends Component
 
     public $app_verification = 1;
 
-    public $ignored_proof_residence_ctes = [];
-
-    public $show_residence = true;
-
     public $id_wise_enabled = false;
 
     public $order_documents = [];
@@ -258,6 +256,10 @@ class KycProfileAsic extends Component
 
     public $cfd_trading_knowledge = null;
 
+    public $ignored_proof_residence_ctes = [];
+
+    public $show_residence = true;
+
     public function fetch()
     {
         // fetch data based on step
@@ -268,7 +270,7 @@ class KycProfileAsic extends Component
                     all: !$this->multiSteps
                 );
 
-                $this->nationalities = resolve(CountryRepositoryInterface::class)->  getAllActiveCitizenshipsPluckNameAndId(
+                $this->nationalities = resolve(CountryRepositoryInterface::class)->getAllActiveCitizenshipsPluckNameAndId(
                     all: !$this->multiSteps
                 );
 
@@ -277,7 +279,7 @@ class KycProfileAsic extends Component
 
             if ($this->form == 'employment_information' || !$this->multiSteps) {
                 $this->professionalisms = Professionalism::getProfessionalisms()->toArray();
-                $this->professionalism_titels = Professionalism::$titles[$this->affiliate_website_id];
+                $this->professionalism_titles = Professionalism::$titles[$this->affiliate_website_id];
 
                 if ($this->business_country) {
                     $this->business_provinces_ids = Province::getTranslatedContent(Province::query()->where('country_id', $this->business_country)->get(), session('locale'))->toArray();
@@ -296,7 +298,7 @@ class KycProfileAsic extends Component
                     });
 
                     $key = $professionalism['key'];
-                    $this->professionalism_fields = $this->professionalism_titels[$key];
+                    $this->professionalism_fields = $this->professionalism_titles[$key];
                 }
             }
 
@@ -661,7 +663,6 @@ class KycProfileAsic extends Component
         $this->is_user = auth()->user()?->can('access-user-account');
         $this->app_strength = Application::getApplicationStrength($this->user);
         $this->auCountryId = Country::query()->where('country_code', 'AU')->value('id');
-        $this->ignored_proof_residence_ctes = UserDocument::$ignored_proof_residence_ctes;
 
         $this->order_documents = UserDocument::query()
             ->where('user_id', $this->user->id)
@@ -679,7 +680,7 @@ class KycProfileAsic extends Component
             $this->app_verification = 0;
         }
 
-        $strength_data = $this->app_strength['strength_data'];
+        $strength_data = $this->app_strength['strength_data'] ?? [];
 
         // base forms
         $this->forms = [
@@ -777,6 +778,11 @@ class KycProfileAsic extends Component
             ],
         ]), session('locale'))->pluck('file', 'name')->first();
 
+        $this->initUserValues($user);
+    }
+
+    private function initUserValues($user)
+    {
         // step 1  users table
         $this->first_name = $user->isAnonymous() ? null : $user->first_name;
         $this->last_name = $user->last_name;
@@ -817,10 +823,10 @@ class KycProfileAsic extends Component
             $this->real_beneficiary_name = $userExtraDetails->real_beneficiary_name;
             $this->show_political_position_name = $userExtraDetails->politically_person == '1' ? true : false;
             $this->political_position = $userExtraDetails->political_position;
-            $this->citizenship_confirmed_at = $userExtraDetails->citizenship_confirmed_at ? true : false;
+            $this->citizenship_confirmed_at = $userExtraDetails->citizenship_confirmed_at ? 1 : 0;
             $this->contact_method = $userExtraDetails->contact_method ?? [];
             if ($userExtraDetails->politically_person == '0') {
-                $this->politically_exposed_confirm = true;
+                $this->politically_exposed_confirm = '1';
             } else {
                 $this->politically_exposed_confirm = false;
             }
@@ -839,7 +845,7 @@ class KycProfileAsic extends Component
         if (isset($this->user->userExtra->professionalism_id)) {
             // map it with professionalisms array start from 0 and values received from 1
             $key = $this->user->userExtra->professionalism_id - 1;
-            $old_prof_titles = $this->professionalism_titels[$this->professionalisms[$key]['key']];
+            $old_prof_titles = $this->professionalism_titles[$this->professionalisms[$key]['key']];
 
             if ($old_prof_titles) {
                 foreach ($old_prof_titles as $old_prof_key => $old_prof_title) {
@@ -852,12 +858,12 @@ class KycProfileAsic extends Component
             return $x['id'] == $value;
         })['key'];
 
-        $this->professionalism_fields = $this->professionalism_titels[$key] ?? [];
+        $this->professionalism_fields = $this->professionalism_titles[$key] ?? [];
     }
 
     public function render()
     {
-        $this->dispatch('DocumentReady');
+        $this->dispatchBrowserEvent('DocumentReady');
 
         return view('components.kyc-profile-asic');
     }
@@ -889,7 +895,7 @@ class KycProfileAsic extends Component
                     // notify CS department
                     $cs_role = Role::roleAffiliateBased('jr-customer-service');
                     if ($cs_role->department_email) {
-                        Mail::to($cs_role->department_email)->locale('en')->send(new ChangePasswordNofityCS($user));
+                        Mail::to($cs_role->department_email)->locale('en')->send(new ChangePasswordNotifyCS($user));
                     }
                 } catch (Exception $e) {
                 }
@@ -1611,29 +1617,6 @@ class KycProfileAsic extends Component
         }
     }
 
-    public function submit()
-    {
-        $this->store();
-
-        $user = $this->user;
-
-        session()->flash('success', trans('content.profile_info_updated_successfully'));
-
-        $this->clearTemp();
-
-        if (in_array(auth()->user()?->role?->name, Role::$client_roles)) {
-            if (has_mobile_token()) {
-                $this->dispatch('onboardingCompleted');
-
-                return;
-            }
-
-            return redirect()->route('dashboard');
-        }
-
-        return redirect()->route('manage-applications.show', [$user->application_id, 'application-information']);
-    }
-
     public function updatedCitizinship($id)
     {
         $nationality_code = Country::query()->where('id', $id)->pluck('country_code')->first();
@@ -1797,7 +1780,7 @@ class KycProfileAsic extends Component
             })->toArray();
     }
 
-    private function stepRules()
+    private function stepRules($tab = null)
     {
         $userPhone = $this->post_code . '-' . $this->phone_number;
         $userPhone = convert_to_e164_with_hyphen($this->phone_number, $this->post_code);
@@ -1910,7 +1893,7 @@ class KycProfileAsic extends Component
                 $rules['employment_information'][$key] = ($field['is_required'] ? 'required' : 'nullable') . '|max:191' . ($key == 'business_province_id' && $this->business_provinces_ids ? '|in:' . implode(',', Arr::pluck($this->business_provinces_ids, 'id')) : null);
             }
 
-            foreach ($this->professionalism_titels as $fields) {
+            foreach ($this->professionalism_titles as $fields) {
                 foreach ($fields as $key => $value) {
                     if (!array_key_exists($key, $this->professionalism_fields)) {
                         $this->$key = null;

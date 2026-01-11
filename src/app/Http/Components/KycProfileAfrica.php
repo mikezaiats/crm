@@ -4,7 +4,8 @@ namespace App\Http\Components;
 
 use App\Helpers\DocumentHelper;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
-use Exception;
+use App\Traits\KYCSubmission;
+use Throwable;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Gender;
@@ -23,7 +24,7 @@ use App\Rules\UnsignedInteger;
 use App\Models\Professionalism;
 use Illuminate\Validation\Rule;
 use App\Jobs\UpdateMtAccountInfoJob;
-use App\Mail\ChangePasswordNofityCS;
+use App\Mail\ChangePasswordNotifyCS;
 use App\Mail\RiskWarningDisclosureNotify;
 use App\Models\AccountForm;
 use App\Models\SourceOfFundQuestion;
@@ -37,13 +38,14 @@ use App\Traits\RedirectsImpersonationUser;
 use Carbon\Carbon;
 
 /*
-Account type: Individual
+Account type: Individual && Demo
 Entities: Africa
 */
 class KycProfileAfrica extends Component
 {
     use WithCustomFileUploads;
     use RedirectsImpersonationUser;
+    use KYCSubmission;
 
     public $currentStep = 0;
 
@@ -85,7 +87,7 @@ class KycProfileAfrica extends Component
 
     public $professionalisms;
 
-    public $professionalism_titels;
+    public $professionalism_titles;
 
     public $employment_data;
 
@@ -300,102 +302,6 @@ class KycProfileAfrica extends Component
             $this->forms = array_merge(array_slice($this->forms, 0, 4), ['upload-options'], array_slice($this->forms, 4));
         }
 
-        $this->form = $this->forms[$this->currentStep];
-        $this->numberOfSteps = count($this->forms);
-
-        // step 1  users table
-        $this->first_name = $user->isAnonymous() ? null : $user->first_name;
-        $this->last_name = $user->last_name;
-        $this->gender_id = $user->gender_id;
-        $this->email = $user->email;
-        $this->citizenship_id = $user->citizenship_id;
-        $this->city = $user->city;
-
-        $this->user_identity_documents = $this->user->userDocument->map(function ($item) {
-            return [
-                'type' => $item->type == 'others' ? ($item->type . '-' . $item->id) : $item->type,
-                'path' => $item->path,
-            ];
-        })->pluck('path', 'type')->toArray();
-
-        // step 2  users table
-        $this->place_of_residence = $user->country_id;
-        $this->address = $this->user->address;
-        $this->birthdate = $this->user->birthdate;
-
-        // step 3 users table
-        $phone = explode('-', $this->user->phone);
-        $this->post_code = $phone[0] ?? '';
-        $this->phone_number = $phone[1] ?? '';
-
-        $userExtra = $this->user->userExtra;
-        $this->user_extra_id = $userExtra ? $userExtra->id : null;
-
-        // check if user uploaded his docs
-        if ($this->user->userDocumentReviews()->count() > 0 || count($this->user_identity_documents) > 0) {
-            $this->docs_saved = true;
-        }
-
-        if ($userExtra) {
-            $this->user_title_id = $userExtra->user_title_id;
-            $this->first_name_en = $userExtra->first_name_en;
-            $this->second_name_en = $userExtra->second_name_en;
-            $this->third_name_en = $userExtra->third_name_en;
-            $this->last_name_en = $userExtra->last_name_en;
-            $this->residence_address = $userExtra->residence_address;
-            $this->town = $userExtra->town;
-            $this->country = $userExtra->country;
-            $this->signature = $userExtra->signature;
-            $this->date = $userExtra->date;
-            $this->address_confirm = isset($userExtra->address_confirm) && $userExtra->address_confirm == '1' ? true : false;
-            $this->passport_number = $userExtra->passport_id;
-            $this->expiry_date = $userExtra->expiry_date ?? null;
-            $this->id_number = $userExtra->id_number;
-            $this->job_title = $userExtra->job_title;
-            $this->business_sector = $userExtra->business_sector_id;
-            $this->business_facility_name = $userExtra->institution_name;
-            $this->business_nature = $userExtra->business_nature;
-            $this->business_address = $userExtra->business_address;
-            $this->business_country = $userExtra->business_country_id;
-            $this->business_province_id = $userExtra->business_province_id;
-            $this->business_city = $userExtra->business_city;
-            $this->educational_major = $userExtra->educational_major;
-            $this->place_of_birth = $userExtra->place_of_birth;
-            $this->professionalism = $userExtra->professionalism_id ?? ($this->professionalisms[0]['id'] ?? null);
-            $this->employment_source_of_fund = $userExtra->employment_source_of_fund;
-            $this->show_political_position_name = $userExtra->politically_person == '1' ? true : false;
-            $this->show_political_position_confirm = isset($userExtra->politically_person) && $userExtra->politically_person == '0' ? true : false;
-            $this->politically_person = $userExtra->politically_person;
-            $this->political_position = $userExtra->political_position;
-            $this->id_card_number = $userExtra->document_number;
-            $this->place_of_issue = $userExtra->place_of_issue;
-            $this->citizenship_confirmed_at = isset($userExtra->citizenship_confirmed_at) ? true : false;
-            $this->show_us_citizen_confirm = isset($userExtra->citizenship_confirmed_at) ? true : false;
-
-            $this->us_citizen = isset($userExtra->citizenship_confirmed_at) ? false : null;
-
-            if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = true;
-            } else {
-                $this->politically_exposed_confirm = false;
-            }
-
-            // handle proof_of_residence_type section
-            if (array_key_exists('kra', $this->user_identity_documents)) {
-                $this->proof_of_residence_type = 'kra';
-                $this->show_kra = true;
-                $this->show_affidavit = false;
-            } elseif (isset($userExtra->residence_address) ||
-                isset($userExtra->town) ||
-                isset($userExtra->country) ||
-                isset($userExtra->signature) ||
-                isset($userExtra->date)) {
-                $this->proof_of_residence_type = 'affidavit';
-                $this->show_affidavit = true;
-                $this->show_kra = false;
-            }
-        }
-
         if (has_mobile_token()) {
             $this->forms = array_values(
                 collect($this->forms)
@@ -406,9 +312,11 @@ class KycProfileAfrica extends Component
             );
         }
 
-        $this->totalStep = count($this->forms) - 1;
+        $this->form = $this->forms[$this->currentStep];
+        $this->numberOfSteps = count($this->forms);
 
-        $this->fetch();
+        // step 1  users table
+        $this->initUserValues($user);
     }
 
     public function fetch()
@@ -421,7 +329,7 @@ class KycProfileAfrica extends Component
                     all: !$this->multiSteps
                 );
 
-                $this->nationalities = resolve(CountryRepositoryInterface::class)->  getAllActiveCitizenshipsPluckNameAndId(
+                $this->nationalities = resolve(CountryRepositoryInterface::class)->getAllActiveCitizenshipsPluckNameAndId(
                     all: !$this->multiSteps
                 );
 
@@ -440,7 +348,7 @@ class KycProfileAfrica extends Component
                         return [$key => $value];
                     })->toArray();
 
-                $this->professionalism_titels = Professionalism::$titles[$this->affiliate_website_id];
+                $this->professionalism_titles = Professionalism::$titles[$this->affiliate_website_id];
 
                 $this->employment_data = [
                     'business_sector' => BusinessSector::getBusinessSectors()->toArray(),
@@ -455,7 +363,7 @@ class KycProfileAfrica extends Component
                     });
 
                     $key = $professionalism['key'];
-                    $this->professionalism_fields = $this->professionalism_titels[$key] ?? [];
+                    $this->professionalism_fields = $this->professionalism_titles[$key] ?? [];
                 }
             }
 
@@ -513,7 +421,7 @@ class KycProfileAfrica extends Component
                     $this->signature = $userExtra->signature;
                     $this->date = $userExtra->date;
                     $this->address_confirm = isset($userExtra->address_confirm) && $userExtra->address_confirm == '1' ? true : false;
-                    $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? true : false;
+                    $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at;
                 }
             }
 
@@ -544,7 +452,7 @@ class KycProfileAfrica extends Component
 
     public function render()
     {
-        $this->dispatch('DocumentReady');
+        $this->dispatchBrowserEvent('DocumentReady');
 
         return view('components.kyc-profile-africa');
     }
@@ -592,9 +500,9 @@ class KycProfileAfrica extends Component
                 // notify CS department
                 $cs_role = Role::roleAffiliateBased('jr-customer-service');
                 if ($cs_role->department_email) {
-                    Mail::to($cs_role->department_email)->locale('en')->send(new ChangePasswordNofityCS($user));
+                    Mail::to($cs_role->department_email)->locale('en')->send(new ChangePasswordNotifyCS($user));
                 }
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
             }
         }
 
@@ -643,14 +551,15 @@ class KycProfileAfrica extends Component
         $userExtra->age_risk_acknowledged_at = $this->client_is_in_advanced_age ? now() : null;
 
         $professionalisms_data = true;
-        if ($this->professionalism && !$this->multiSteps) {
+
+        if ($this->multiSteps) {
             $value = $this->professionalism;
-            $professionalism = Arr::first($this->professionalisms, function ($x) use ($value) {
+            $professionalism = Arr::first($this->professionalisms ?? [], function ($x) use ($value) {
                 return $x['id'] == $value;
             });
 
-            $key = $professionalism['key'];
-            $this->professionalism_fields = $this->professionalism_titels[$key] ?? [];
+            $key = $professionalism['key'] ?? null;
+            $this->professionalism_fields = $this->professionalism_titles[$key] ?? [];
             $answers = 0;
 
             foreach ($this->professionalism_fields as $key => $professionalism_field) {
@@ -750,7 +659,7 @@ class KycProfileAfrica extends Component
             });
 
             $key = $professionalism['key'];
-            $this->professionalism_fields = $this->professionalism_titels[$key] ?? [];
+            $this->professionalism_fields = $this->professionalism_titles[$key] ?? [];
             $answers = 0;
 
             foreach ($this->professionalism_fields as $key => $professionalism_field) {
@@ -835,8 +744,8 @@ class KycProfileAfrica extends Component
                     'type' => 'others',
                 ]);
             }
-            $userExtra = UserExtra::firstOrNew(['user_id' => $user->id]);
 
+            $userExtra = UserExtra::firstOrNew(['user_id' => $user->id]);
             $userExtra->residence_address = $this->residence_address;
             $userExtra->town = $this->town;
             $userExtra->country = $this->country;
@@ -865,8 +774,7 @@ class KycProfileAfrica extends Component
             if (array_key_exists('id_card_1', $this->user_identity_documents)
                 && array_key_exists('id_card_2', $this->user_identity_documents)
                 && ($this->kra_completed || $this->affidavit_completed)
-                ||
-                array_key_exists('passport', $this->user_identity_documents) && ($this->kra_completed || $this->affidavit_completed)) {
+                || array_key_exists('passport', $this->user_identity_documents) && ($this->kra_completed || $this->affidavit_completed)) {
                 Application::updateApplicationStrength('documents->' . $user->id, $user);
             }
         }
@@ -882,60 +790,9 @@ class KycProfileAfrica extends Component
             if (isset($userExtra->politically_person, $userExtra->citizenship_confirmed_at)) {
                 Application::updateApplicationStrength('terms_and_conditions', $this->user);
             }
-        }
-    }
-
-    public function updatedProfessionalism($value)
-    {
-        if (isset($this->user->userExtra->professionalism_id)) {
-            // map it with professionalisms array start from 0 and values received from 1
-            $key = $this->user->userExtra->professionalism_id - 1;
-            $old_prof_titles = $this->professionalism_titels[$this->professionalisms[$key]['key']];
-
-            if ($old_prof_titles) {
-                foreach ($old_prof_titles as $old_prof_key => $old_prof_title) {
-                    $this->$old_prof_key = null;
-                }
-            }
-        }
-
-        $key = Arr::first($this->professionalisms, function ($x) use ($value) {
-            return $x['id'] == $value;
-        })['key'];
-
-        $this->professionalism_fields = $this->professionalism_titels[$key] ?? [];
-    }
-
-    public function updatedPoliticallyPerson()
-    {
-        if (isset($this->politically_person) && $this->politically_person == '0') {
-            $this->show_political_position_name = false;
-            $this->show_political_position_confirm = true;
-        } else {
-            $this->show_political_position_name = true;
-            $this->show_political_position_confirm = false;
-        }
-    }
-
-    public function submit()
-    {
-        $this->store();
-
-        $user = $this->user;
-
-        session()->flash('success', trans('content.profile_info_updated_successfully'));
-
-        $this->clearTemp();
-
-        if (in_array(auth()->user()?->role?->name, Role::$client_roles)) {
-            if (has_mobile_token()) {
-                $this->dispatch('onboardingCompleted');
-
-                return;
-            }
 
             // in case the age of the client is above 50, then he should be confirmed the age_risk_acknowledged_at, then an email will receive to him
-            if ($this->send_extra_signed_doc) {
+            if ($this->send_extra_signed_doc && in_array(auth()->user()?->role?->name, Role::$client_roles) && !has_mobile_token()) {
                 try {
                     $signedForms = DocumentHelper::getUserSignedForms(
                         user: $this->user,
@@ -956,11 +813,39 @@ class KycProfileAfrica extends Component
                 } catch (Throwable $e) {
                 }
             }
+        }
+    }
 
-            return redirect()->route('dashboard');
+    public function updatedProfessionalism($value)
+    {
+        if (isset($this->user->userExtra->professionalism_id)) {
+            // map it with professionalisms array start from 0 and values received from 1
+            $key = $this->user->userExtra->professionalism_id - 1;
+            $old_prof_titles = $this->professionalism_titles[$this->professionalisms[$key]['key']];
+
+            if ($old_prof_titles) {
+                foreach ($old_prof_titles as $old_prof_key => $old_prof_title) {
+                    $this->$old_prof_key = null;
+                }
+            }
         }
 
-        return redirect()->route('manage-applications.show', [$user->application_id, 'application-information']);
+        $key = Arr::first($this->professionalisms, function ($x) use ($value) {
+            return $x['id'] == $value;
+        })['key'];
+
+        $this->professionalism_fields = $this->professionalism_titles[$key] ?? [];
+    }
+
+    public function updatedPoliticallyPerson()
+    {
+        if (isset($this->politically_person) && $this->politically_person == '0') {
+            $this->show_political_position_name = false;
+            $this->show_political_position_confirm = true;
+        } else {
+            $this->show_political_position_name = true;
+            $this->show_political_position_confirm = false;
+        }
     }
 
     public function updatedProofOfResidenceType()
@@ -1094,7 +979,103 @@ class KycProfileAfrica extends Component
         $this->next();
     }
 
-    private function stepRules()
+    private function initUserValues($user)
+    {
+        $this->first_name = $user->isAnonymous() ? null : $user->first_name;
+        $this->last_name = $user->last_name;
+        $this->gender_id = $user->gender_id;
+        $this->email = $user->email;
+        $this->citizenship_id = $user->citizenship_id;
+        $this->city = $user->city;
+
+        $this->user_identity_documents = $this->user->userDocument->map(function ($item) {
+            return [
+                'type' => $item->type == 'others' ? ($item->type . '-' . $item->id) : $item->type,
+                'path' => $item->path,
+            ];
+        })->pluck('path', 'type')->toArray();
+
+        // step 2  users table
+        $this->place_of_residence = $user->country_id;
+        $this->address = $this->user->address;
+        $this->birthdate = $this->user->birthdate;
+
+        // step 3 users table
+        $phone = explode('-', $this->user->phone);
+        $this->post_code = $phone[0] ?? '';
+        $this->phone_number = $phone[1] ?? '';
+
+        $userExtra = $this->user->userExtra;
+        $this->user_extra_id = $userExtra ? $userExtra->id : null;
+
+        // check if user uploaded his docs
+        if ($this->user->userDocumentReviews()->count() > 0 || count($this->user_identity_documents) > 0) {
+            $this->docs_saved = true;
+        }
+
+        $this->user_title_id = $userExtra?->user_title_id;
+        $this->first_name_en = $userExtra?->first_name_en;
+        $this->second_name_en = $userExtra?->second_name_en;
+        $this->third_name_en = $userExtra?->third_name_en;
+        $this->last_name_en = $userExtra?->last_name_en;
+        $this->residence_address = $userExtra?->residence_address;
+        $this->town = $userExtra?->town;
+        $this->country = $userExtra?->country;
+        $this->signature = $userExtra?->signature;
+        $this->date = $userExtra?->date;
+        $this->address_confirm = isset($userExtra?->address_confirm) && $userExtra?->address_confirm == '1' ? true : false;
+        $this->passport_number = $userExtra?->passport_id;
+        $this->expiry_date = $userExtra?->expiry_date ?? null;
+        $this->id_number = $userExtra?->id_number;
+        $this->job_title = $userExtra?->job_title;
+        $this->business_sector = $userExtra?->business_sector_id;
+        $this->business_facility_name = $userExtra?->institution_name;
+        $this->business_nature = $userExtra?->business_nature;
+        $this->business_address = $userExtra?->business_address;
+        $this->business_country = $userExtra?->business_country_id;
+        $this->business_province_id = $userExtra?->business_province_id;
+        $this->business_city = $userExtra?->business_city;
+        $this->educational_major = $userExtra?->educational_major;
+        $this->place_of_birth = $userExtra?->place_of_birth;
+        $this->professionalism = $userExtra->professionalism_id ?? ($this->professionalisms[0]['id'] ?? null);
+        $this->employment_source_of_fund = $userExtra?->employment_source_of_fund;
+        $this->show_political_position_name = $userExtra?->politically_person == '1' ? true : false;
+        $this->show_political_position_confirm = isset($userExtra?->politically_person) && $userExtra?->politically_person == '0' ? true : false;
+        $this->politically_person = $userExtra?->politically_person;
+        $this->political_position = $userExtra?->political_position;
+        $this->id_card_number = $userExtra?->document_number;
+        $this->place_of_issue = $userExtra?->place_of_issue;
+        $this->citizenship_confirmed_at = isset($userExtra?->citizenship_confirmed_at) ? true : false;
+        $this->show_us_citizen_confirm = isset($userExtra?->citizenship_confirmed_at) ? true : false;
+
+        $this->us_citizen = isset($userExtra?->citizenship_confirmed_at) ? '0' : null;
+
+        if ($userExtra?->politically_person == '0') {
+            $this->politically_exposed_confirm = '1';
+        } else {
+            $this->politically_exposed_confirm = false;
+        }
+
+        if (array_key_exists('kra', $this->user_identity_documents)) {
+            $this->proof_of_residence_type = 'kra';
+            $this->show_kra = true;
+            $this->show_affidavit = false;
+        } elseif (isset($userExtra?->residence_address) ||
+            isset($userExtra?->town) ||
+            isset($userExtra?->country) ||
+            isset($userExtra?->signature) ||
+            isset($userExtra?->date)) {
+            $this->proof_of_residence_type = 'affidavit';
+            $this->show_affidavit = true;
+            $this->show_kra = false;
+        }
+
+        $this->totalStep = count($this->forms) - 1;
+
+        $this->fetch();
+    }
+
+    private function stepRules($tab = null)
     {
         $userPhone = $this->post_code . '-' . $this->phone_number;
         $userPhone = convert_to_e164_with_hyphen($this->phone_number, $this->post_code);
@@ -1182,12 +1163,7 @@ class KycProfileAfrica extends Component
                 'optional_passport' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
                 'expiry_date' => 'nullable|date|date_format:Y-m-d|after_or_equal:' .  now()->addMonths(6)->format('Y-m-d'),
                 'id_number' => 'nullable|unique:user_extras,id_number,' . $this->user_extra_id . ',id,deleted_at,NULL|'
-                    . Rule::requiredIf(
-                        !$this->id_wise_enabled
-                            && array_key_exists('id_card_1', $this->user_identity_documents)
-                            && array_key_exists('id_card_2', $this->user_identity_documents)
-                            || ($this->front_id && $this->back_id)
-                    ),
+                    . Rule::requiredIf(!$this->id_wise_enabled),
                 'passport_number' => 'nullable|unique:user_extras,passport_id,' . $this->user_extra_id . ',id,deleted_at,NULL|max:10|'
                     . Rule::requiredIf(
                         !$this->id_wise_enabled
@@ -1221,7 +1197,7 @@ class KycProfileAfrica extends Component
                 $rules['africa-employment-information'][$key] = ($field['is_required'] ? 'required' : 'nullable') . '|max:191' . ($key == 'business_province_id' && $this->business_provinces_ids ? '|in:' . implode(',', Arr::pluck($this->business_provinces_ids, 'id')) : null);
             }
 
-            foreach ($this->professionalism_titels as $fields) {
+            foreach ($this->professionalism_titles as $fields) {
                 foreach ($fields as $key => $value) {
                     if (!array_key_exists($key, $this->professionalism_fields)) {
                         $this->$key = null;
@@ -1278,7 +1254,7 @@ class KycProfileAfrica extends Component
                 $rules['africa-terms-and-conditions']['politically_exposed_confirm'] = 'required|in:1';
             }
 
-            if ($this->us_citizen === false) {
+            if ($this->us_citizen == '0') {
                 $rules['africa-terms-and-conditions']['citizenship_confirmed_at'] = 'required';
             }
         }

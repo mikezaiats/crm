@@ -14,6 +14,8 @@ class UserArchivedChatConversation extends Model
 
     protected $guarded = ['id'];
 
+    protected $perPage = 50;
+
     public function userArchivedChat(): BelongsTo
     {
         return $this->belongsTo(UserArchivedChat::class);

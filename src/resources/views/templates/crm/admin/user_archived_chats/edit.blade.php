@@ -2,20 +2,26 @@
 
     <div class="card">
         <div class="card-header">
-            <h4 class="card-title">{{ __('content.archived_chat') }} #{{$archived_chat->id}}</h4>
+            <h4 class="card-title">{{ __('content.archived_chat') }} #{{$archivedChat->id}}</h4>
         </div>
         <div class="card-content">
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-6">
                         <span class="font-weight-bold">{{ __('content.chat_id') }}:</span>
-                        {{ $archived_chat->chat_id ?? '-' }}
+                        {{ $archivedChat->chat_id ?? '-' }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <span class="font-weight-bold">{{ __('content.thread_id') }}:</span>
+                        {{ $threadId ?? '-' }}
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-md-6">
                         <span class="font-weight-bold">{{ __('content.submission_date') }}:</span>
-                        {{ $archived_chat->created_at ?? '-' }}
+                        {{ $archivedChat->created_at ?? '-' }}
                     </div>
                 </div>
             </div>
@@ -31,28 +37,25 @@
                 <div class="card-content">
                     <div class="card-body">
                         <div class="timeline-card border-grey border-lighten-2 mb-0">
-                            @foreach ($archived_chat?->userArchivedChatConversations as $conv)
+                            @forelse ($threadMessages as $conv)
                                 @php
-                                    $application_id = $archived_chat->application?->mainUser?->application_id ?? null;
-                                    $isClient = in_array($conv->user?->role?->name, $client_roles);
-                                    $profileLink = $isClient && $application_id;
+                                    $application_id = $conv->user?->application_id ?? null;
+                                    $is_client = blank($conv->user) || in_array($conv->user?->role?->name, $client_roles);
                                 @endphp
-                                <div class="media @if ($isClient) flex-row-reverse text-right @endif">
-                                    <div class="@if ($isClient) pl-1 @else pr-1 @endif">
+                                <div class="media @if ($is_client) flex-row-reverse text-right @endif">
+                                    <div class="@if ($is_client) pl-1 @else pr-1 @endif">
                                         <span class="avatar border rounded width-50 height-50">
-                                            @if ($profileLink)
-                                                <a target="_blank" href="{{ route('manage-applications.show', $archived_chat->application->mainUser->application_id) }}">
+                                            @if ($application_id)
+                                                <a target="_blank" href="{{ route('manage-applications.show', $conv->user->application_id) }}">
                                             @endif
 
                                             @isset($conv->user?->profile_pic)
-                                                <img class="rounded align-self-start" 
-                                                    src="{{ asset('storage/users/' . $conv->user?->profile_pic) }}" alt="{{ $conv->user?->first_name ?? 'User' }}">
+                                                <img class="rounded align-self-start" src="{{ asset('storage/users/' . $conv->user?->profile_pic) }}" alt="{{ $conv->user?->first_name ?? 'User' }}">
                                             @else
-                                                <img class="rounded align-self-start" 
-                                                    src="{{ asset_local('templates/pub/imgs/mini-dark-logo.png') }}" alt="User"> 
+                                                <img class="rounded align-self-start" src="{{ asset_local('templates/pub/imgs/mini-dark-logo.png') }}" alt="User">
                                             @endisset
 
-                                            @if ($profileLink)
+                                            @if ($application_id)
                                                 </a>
                                             @endif
                                         </span>
@@ -60,13 +63,13 @@
 
                                     <div class="media-body">
                                         <p class="text-dark text-bold-600">
-                                            @if ($profileLink)
-                                                <a target="_blank" href="{{ route('manage-applications.show', $archived_chat->application->mainUser->application_id) }}">
+                                            @if ($application_id)
+                                                <a target="_blank" href="{{ route('manage-applications.show', $conv->user->application_id) }}">
                                             @endif
 
-                                            {{ $conv->user?->getUserHolderName() ?? ($archived_chat?->name ?? __('content.anonymous')) }}
+                                            {{ $conv->user?->getUserHolderName() ?? ($archivedChat?->name ?? __('content.anonymous')) }}
 
-                                            @if ($profileLink)
+                                            @if ($application_id)
                                                 </a>
                                             @endif
                                         </p>
@@ -80,7 +83,9 @@
                                         <p class="text-secondary m-0">{!! $conv->description !!}</p>
                                     </div>
                                 </div>
-                            @endforeach
+                            @empty
+                                <p>{{ __('content.no_data_available') }}</p>
+                            @endforelse
                         </div>
                     </div>
                 </div>

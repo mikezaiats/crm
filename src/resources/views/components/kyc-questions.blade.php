@@ -20,7 +20,7 @@
 						<input type="{{$question['type'] }}"
 							   class="form-control @error($fieldName) is-invalid @enderror"
 							   wire:key="{{ $fieldName }}"
-							   wire:model="{{ $fieldName }}"
+							   wire:model.defer="{{ $fieldName }}"
 							   placeholder="{{ $question['name'] }}"
 								@disabled($disableInputs)
 						/>
@@ -42,9 +42,9 @@
 									   value="{{ $answer['id'] }}"
 
 									   @if($question['type'] == 'radio')
-										   wire:model="{{ $fieldName }}"
+										   wire:model.defer="{{ $fieldName }}"
 									   @else
-										   wire:model="{{ "$fieldName.{$answer['id']}" }}"
+										   wire:model.defer="{{ "$fieldName.{$answer['id']}" }}"
 										@endif
 
 										@checked(data_get($this , $fieldName) == (string)$answer['id'])
@@ -63,9 +63,9 @@
 
 					{{-- select --}}
 				@default
-					<div class="col-md-6 @error($fieldName) is-invalid @enderror" wire:ignore>
+					<div class="col-md-6 @error($fieldName) is-invalid @enderror">
 						<select class="form-control selectpicker"
-								wire:model="{{ $fieldName }}"
+								wire:model.defer="{{ $fieldName }}"
 								wire:key="{{ $fieldName }}"
 								data-live-search="true"
 								data-size="5"

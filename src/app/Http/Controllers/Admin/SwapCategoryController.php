@@ -121,7 +121,7 @@ class SwapCategoryController extends Controller
             'limit_notes' => 'nullable|string|max:10000',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['product_category_id'] = 'required|exists:product_categories,id,deleted_at,NULL';
             $rules['types'] = 'required|array';
             $rules['swap_type'] = 'required';

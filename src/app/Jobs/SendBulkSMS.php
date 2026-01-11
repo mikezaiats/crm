@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -40,6 +41,13 @@ class SendBulkSMS implements ShouldQueue
         $clients_number = explode(',', $this->payload['clients']);
 
         foreach ($clients_number as $client_number) {
+            $client_number = trim($client_number);
+
+            // Check if this phone number is on the DNC list
+            if ($this->isPhoneBlocked($client_number)) {
+                continue;
+            }
+
             try {
                 $twilio_obj->messages->create($client_number, [
                     'from' => $sender_name,
@@ -56,5 +64,15 @@ class SendBulkSMS implements ShouldQueue
                 }
             }
         }
+    }
+
+    protected function isPhoneBlocked(string $phoneNumber): bool
+    {
+        $user = User::query()
+            ->withWhereHas('application')
+            ->where('phone', 'like', "%{$phoneNumber}%")
+            ->first();
+
+        return $user && $user?->application?->isDoNotContact();
     }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Jobs;
 
-use Exception;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use App\Mail\AnnouncementEmails;
@@ -11,6 +10,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Throwable;
 
 class SendNotificationToUsersJob implements ShouldQueue
 {
@@ -61,7 +61,7 @@ class SendNotificationToUsersJob implements ShouldQueue
                 );
 
                 $this->mail_notifier->increment('sent');
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
                 continue;
             }
         }

@@ -238,7 +238,7 @@
                         <h6 class="card-title">{{ __('content.traded_lots_by_volume') }}</h6>
                         <div class="heading-elements">
                             <ul class="nav nav-pills nav-pills-rounded chart-action float-right btn-group" role="group">
-                                <a class="charts active" data-url="{{ route('charts.accounts-traded-lots-by-volume', $live_accounts_ids) }}" data-canvas-id="traded_lots">
+                                <a class="charts active px-0" data-url="{{ route('charts.accounts-traded-lots-by-volume', $live_accounts_ids) }}" data-canvas-id="traded_lots">
                                     <i data-placement="top" data-title="tooltip"  title="{{ __('content.reload')}}" class="la la-redo-alt"></i>
                                 </a>
                             </ul>
@@ -261,7 +261,7 @@
                         <div class="heading-elements">
                             <ul class="list-inline mb-0">
                                 <li>
-                                    <a class="charts active" data-url="{{ route('charts.accounts-positions-by-sentiment', $live_accounts_ids) }}" data-canvas-id="positions_by_sentiment">
+                                    <a class="charts active px-0" data-url="{{ route('charts.accounts-positions-by-sentiment', $live_accounts_ids) }}" data-canvas-id="positions_by_sentiment">
                                         <i data-placement="top" data-title="tooltip"  title="{{ __('content.reload')}}" class="la la-redo-alt"></i>
                                     </a>
                                 </li>
@@ -285,7 +285,7 @@
                         <div class="heading-elements">
                             <ul class="list-inline mb-0">
                                 <li>
-                                    <a class="charts active" data-url="{{ route('charts.accounts-most-traded-instruments', $live_accounts_ids) }}" data-canvas-id="most_traded_inst">
+                                    <a class="charts active px-0" data-url="{{ route('charts.accounts-most-traded-instruments', $live_accounts_ids) }}" data-canvas-id="most_traded_inst">
                                         <i data-placement="top" data-title="tooltip"  title="{{ __('content.reload')}}" class="la la-redo-alt"></i>
                                     </a>
                                 </li>

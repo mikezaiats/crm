@@ -24,10 +24,10 @@ class ImpersonationMiddleware
             }
 
             // ignore the rule for these routes and if the auth is CS
-            $isAuthCS = in_array(auth()->user()?->role?->name, Role::$customer_services);
+            $is_auth_cs = in_array(auth()->user()?->role?->name, Role::$customer_services);
             $route = $request->route()->getName();
 
-            if (in_array($route, ['store-demo-account', 'store-real-account']) && $isAuthCS) {
+            if (in_array($route, ['store-demo-account', 'store-real-account']) && $is_auth_cs) {
                 return $next($request);
             }
 

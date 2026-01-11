@@ -74,9 +74,10 @@
             <h4 class="card-title">{{ __('content.country_entity_risk_levels') }}</h4>
             <div class="heading-elements">
                 @can('create-country_entity_risk_level')
-                    <a class="btn btn-success" href="{{ route('country-entity-risk-levels.create') }}"><i
-                            class="la la-plus"></i> <span
-                            class="d-lg-inline-block d-none">{{ __('content.create') }}</span></a>
+                    <a class="btn btn-success" href="{{ route('country-entity-risk-levels.create') }}">
+                        <i class="la la-plus"></i> 
+                        <span class="d-lg-inline-block d-none">{{ __('content.create') }}</span>
+                    </a>
                 @endcan
             </div>
         </div>
@@ -90,6 +91,8 @@
                                 <th>{{ __('content.country') }}</th>
                                 <th>{{ __('content.website') }}</th>
                                 <th>{{ __('content.risk_level') }}</th>
+                                <th>{{ __('content.created_at') }}</th>
+                                <th>{{ __('content.updated_at') }}</th>
                                 <th>{{ __('content.action') }}</th>
                             </tr>
                         </thead>
@@ -101,11 +104,15 @@
                                         <td>{{ $counter++ }}</td>
                                         <td>{{ $item->country_name ?? '-' }}</td>
                                         <td>{{ $item->affiliate_website_name ?? '-' }}</td>
+                                        <td>{{ $item->created_at ?? '-' }}</td>
+                                        <td>{{ $item->updated_at ?? '-' }}</td>
+                                        <td>{{ $item->affiliate_website_name ?? '-' }}</td>
                                         <td>{{ $item->getRiskLevel() ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                    <i class="la la-ellipsis-v la-2x align-middle"></i></a>
+                                                    <i class="la la-ellipsis-v la-2x align-middle"></i>
+                                                </a>
                                                 <span aria-labelledby="ActionNav" class="dropdown-menu">
                                                     <a class="dropdown-item"
                                                         href="{{ route('country-entity-risk-levels.show', $item->id) }}">{{ __('content.show') }}
@@ -124,7 +131,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="8">{{ __('content.no_data_available') }}</td>
+                                    <td colspan="7">{{ __('content.no_data_available') }}</td>
                                 </tr>
                             @endif
                         </tbody>

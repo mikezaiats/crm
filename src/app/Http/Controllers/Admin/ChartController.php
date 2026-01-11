@@ -104,8 +104,7 @@ class ChartController extends Controller
         $contacts = Contact::query();
         if (!$this->user->can('view-assign-contact')) {
             $contacts->where(function ($query) {
-                $query->where('user_id', $this->user->id)
-                    ->orWhere('assigned_user_id', $this->user->id);
+                $query->where('user_id', $this->user->id)->orWhere('assigned_user_id', $this->user->id);
             });
         }
         $contacts = $contacts->withAggregate('owner', 'first_name')->get();
@@ -213,50 +212,58 @@ class ChartController extends Controller
      * @param  int  $login
      * @return void
      */
-    public function getUserCommissionsChart(Request $request, $login_id)
+    public function getAgentCommissionsChart(Request $request, $login_id, $interval = null)
     {
         $where_arr = $commissions = $data = $labels = [];
 
-        $mt_account = MtAccount::query()->where('id', $login_id)->with(['mtGroup.tradingPlatform'])->firstOrFail();
-        $check_app_auth = Application::isMyApplication($mt_account->application_id);
-        if ($check_app_auth) {
-            $platform = $mt_account->mtGroup->tradingPlatform->name;
-            $login = $mt_account->login;
+        $dataset_name = ['Commission'];
 
-            $interval = $request->get('interval');
+        $mt_account = MtAccount::query()->where('id', $login_id)->with(['mtGroup.tradingPlatform:id,name'])->first();
 
-            foreach (['from_date', 'to_date'] as $k) {
-                $where_arr[$k] = $request->get($k);
+        if ($mt_account) {
+            $check_app_auth = Application::isMyApplication($mt_account->application_id);
+            if ($check_app_auth) {
+                $platform = $mt_account->mtGroup->tradingPlatform->name;
+                $login = $mt_account->login;
+
+                foreach (['from_date', 'to_date'] as $k) {
+                    $where_arr[$k] = $request->get($k);
+                }
+
+                $limit = $this->getDaysNumber($where_arr['from_date'], $where_arr['to_date'], $interval);
+
+                $chart_dimensions = $this->prepareChartDimensions($interval, $limit);
+                $group_by_fn = $chart_dimensions['group_by_fn'];
+                $dates = $chart_dimensions['dates'];
+                $labels = $chart_dimensions['labels'];
+
+                if ($platform == 'mt5') {
+                    $commissions = MT5Deal::getCommissions($login, $where_arr, $interval, $group_by_fn);
+                } else {
+                    $commissions = MT4Trade::getCommissions($login, $where_arr, $interval, $group_by_fn);
+                }
+
+                $commission_arr = ArrayStufZerosHelper::fill($dates);
+                $rebate_arr = ArrayStufZerosHelper::fill($dates);
+
+                foreach ($commissions as $commission) {
+                    $commission_arr[$commission->date] = $commission->total_commission;
+                    $rebate_arr[$commission->date] = $commission->total_rebates;
+                }
+
+                if ($platform == 'mt4') {
+                    $dataset_name[] = 'Rebates';
+
+                    $data[] = array_values($rebate_arr);
+                }
+
+                $data[] = array_values($commission_arr);
             }
-
-            $limit = $this->getDaysNumber($where_arr['from_date'], $where_arr['to_date'], $interval);
-
-            $chart_dimensions = $this->prepareChartDimensions($interval, $limit);
-            $group_by_fn = $chart_dimensions['group_by_fn'];
-            $dates = $chart_dimensions['dates'];
-            $labels = $chart_dimensions['labels'];
-
-            if ($platform == 'mt5') {
-                $commissions = MT5Deal::getCommissions($login, $where_arr, $interval, $group_by_fn);
-            } else {
-                $commissions = MT4Trade::getCommissions($login, $where_arr, $interval, $group_by_fn);
-            }
-
-            $commission_arr = ArrayStufZerosHelper::fill($dates);
-            $rebate_arr = ArrayStufZerosHelper::fill($dates);
-
-            foreach ($commissions as $commission) {
-                $commission_arr[$commission->date] = $commission->total_commission;
-                $rebate_arr[$commission->date] = $commission->total_rebates;
-            }
-
-            $data[] = array_values($commission_arr);
-            $data[] = array_values($rebate_arr);
         }
 
         $chart_data = [
             'labels' => $labels,
-            'dataset_name' => ['Commission', 'Rebates'],
+            'dataset_name' => $dataset_name,
             'type' => 'bar',
             'data' => $data,
             'color' => ['#512382', '#328ccd'],
@@ -280,48 +287,49 @@ class ChartController extends Controller
     {
         $where_arr = $deposit_and_withdrawal = $data = $labels = [];
 
-        $mt_account = MtAccount::query()->where('id', $login_id)->with(['mtGroup.tradingPlatform'])->firstOrFail();
+        $mt_account = MtAccount::query()->where('id', $login_id)->with(['mtGroup.tradingPlatform:id,name'])->first();
+        if ($mt_account) {
+            $check_app_auth = Application::isMyApplication($mt_account->application_id);
+            if ($check_app_auth) {
+                $platform = $mt_account->mtGroup->tradingPlatform->name;
 
-        $check_app_auth = Application::isMyApplication($mt_account->application_id);
-        if ($check_app_auth) {
-            $platform = $mt_account->mtGroup->tradingPlatform->name;
+                $login = $mt_account->login;
 
-            $login = $mt_account->login;
+                $interval = $request->get('interval');
 
-            $interval = $request->get('interval');
+                foreach (['from_date', 'to_date'] as $k) {
+                    $where_arr[$k] = $request->get($k);
+                }
 
-            foreach (['from_date', 'to_date'] as $k) {
-                $where_arr[$k] = $request->get($k);
+                $limit = $this->getDaysNumber($where_arr['from_date'], $where_arr['to_date'], $interval);
+
+                $chart_dimensions = $this->prepareChartDimensions($interval, $limit);
+                $group_by_fn = $chart_dimensions['group_by_fn'];
+                $dates = $chart_dimensions['dates'];
+                $labels = $chart_dimensions['labels'];
+
+                if ($platform == 'mt5') {
+                    $deposit_and_withdrawal = MT5Deal::getMonthlyDepositAndWithdrawal($login, $where_arr, $group_by_fn);
+                } else {
+                    $deposit_and_withdrawal = MT4Trade::getMonthlyDepositAndWithdrawal($login, $where_arr, $group_by_fn);
+                }
+
+                $depsit_arr = ArrayStufZerosHelper::fill($dates);
+                $withdrawal_arr = ArrayStufZerosHelper::fill($dates);
+
+                foreach ($deposit_and_withdrawal as $item) {
+                    $depsit_arr[$item->date] = $item->deposit;
+                    $withdrawal_arr[$item->date] = $item->withdrawal;
+                }
+
+                $data[] = array_values($depsit_arr);
+                $data[] = array_values($withdrawal_arr);
             }
-
-            $limit = $this->getDaysNumber($where_arr['from_date'], $where_arr['to_date'], $interval);
-
-            $chart_dimensions = $this->prepareChartDimensions($interval, $limit);
-            $group_by_fn = $chart_dimensions['group_by_fn'];
-            $dates = $chart_dimensions['dates'];
-            $labels = $chart_dimensions['labels'];
-
-            if ($platform == 'mt5') {
-                $deposit_and_withdrawal = MT5Deal::getMonthlyDepositAndWithdrawal($login, $where_arr, $group_by_fn);
-            } else {
-                $deposit_and_withdrawal = MT4Trade::getMonthlyDepositAndWithdrawal($login, $where_arr, $group_by_fn);
-            }
-
-            $depsit_arr = ArrayStufZerosHelper::fill($dates);
-            $withdrawal_arr = ArrayStufZerosHelper::fill($dates);
-
-            foreach ($deposit_and_withdrawal as $item) {
-                $depsit_arr[$item->date] = $item->deposit;
-                $withdrawal_arr[$item->date] = $item->withdrawal;
-            }
-
-            $data[] = array_values($depsit_arr);
-            $data[] = array_values($withdrawal_arr);
         }
 
-        $deposit_name = TransactionType::query()->where('key', 'deposit')->pluck('name')->first();
+        $deposit_name = TransactionType::query()->where('key', 'deposit')->value('name');
 
-        $withdraw_name = TransactionType::query()->where('key', 'withdrawal')->pluck('name')->first();
+        $withdraw_name = TransactionType::query()->where('key', 'withdrawal')->value('name');
 
         $chart_data = [
             'labels' => $labels,
@@ -350,9 +358,10 @@ class ChartController extends Controller
             $chart_type = 'pie';
         }
 
-        $accounts = User::query()->whereHas('application', function ($a) {
-            $a->userApplications();
-        })
+        $accounts = User::query()
+            ->whereHas('application', function ($a) {
+                $a->userApplications();
+            })
             ->leftJoin('countries', 'countries.id', '=', 'users.country_id')
             ->select(DB::raw('COUNT(*) as user_count'), 'countries.name')
             ->orderBy('user_count', 'DESC')
@@ -678,7 +687,7 @@ class ChartController extends Controller
 
         foreach (['deposits' => 'Deposits', 'withdrawals' => 'Withdrawals', 'net' => 'Net Deposit'] as $array => $display_name) {
             $dataset_names[] = $display_name;
-            $dataset_values[] = array_values(${$array});
+            $dataset_values[] = array_values($$array);
             $dataset_colors[] = $colors_set[$array];
             $dataset_bg_colors[] = $colors_set[$array];
         }
@@ -911,27 +920,22 @@ class ChartController extends Controller
         $user = $this->user;
         $dataset = $colors = $mtLoginArr = [];
 
-        $chart_type = $request->get('chart_type');
-        if (!$chart_type) {
-            $chart_type = 'doughnut';
-        }
+        $chart_type = $request->get('chart_type') ?? 'doughnut';
 
-        if (is_int($mt_account_ids)) {
-            $mt_account_ids = (array) $mt_account_ids;
-        } else {
-            $mt_account_ids = explode(',', (string) $mt_account_ids);
-        }
+        $mt_account_ids = is_int($mt_account_ids)
+            ? (array) $mt_account_ids
+            : explode(',', (string) $mt_account_ids);
 
         if (!empty($mt_account_ids)) {
-            if ($user->role->name == 'client') {
-                $app_ids = (array) $user->application_id;
-            } else {
-                $app_ids = Application::activeAppIds();
-            }
+            $app_ids = $user->role->name == 'client'
+                ? (array) $user->application_id
+                : Application::activeAppIds();
 
-            $mtAccounts = MtAccount::query()->whereIn('id', $mt_account_ids)
+            $mtAccounts = MtAccount::query()
+                ->whereIntegerInRaw('id', $mt_account_ids)
                 ->whereIntegerInRaw('application_id', $app_ids)
-                ->with(['mtGroup.tradingPlatform'])->get();
+                ->with(['mtGroup.tradingPlatform:id,name'])
+                ->get();
 
             foreach ($mtAccounts as $mtAccount) {
                 $mtGroupPlatform = $mtAccount->mtGroup->tradingPlatform->name;
@@ -995,22 +999,20 @@ class ChartController extends Controller
             $chart_type = 'bar';
         }
 
-        if (is_int($mt_account_ids)) {
-            $mt_account_ids = (array) $mt_account_ids;
-        } else {
-            $mt_account_ids = explode(',', (string) $mt_account_ids);
-        }
+        $mt_account_ids = is_int($mt_account_ids)
+            ? (array) $mt_account_ids
+            : explode(',', (string) $mt_account_ids);
 
         if (!empty($mt_account_ids)) {
-            if ($user->role->name == 'client') {
-                $app_ids = (array) $user->application_id;
-            } else {
-                $app_ids = Application::activeAppIds();
-            }
+            $app_ids = $user->role->name == 'client'
+                ? (array) $user->application_id
+                : Application::activeAppIds();
 
-            $mtAccounts = MtAccount::query()->whereIn('id', $mt_account_ids)
+            $mtAccounts = MtAccount::query()
+                ->whereIntegerInRaw('id', $mt_account_ids)
                 ->whereIntegerInRaw('application_id', $app_ids)
-                ->with(['mtGroup.tradingPlatform'])->get();
+                ->with(['mtGroup.tradingPlatform:id,name'])
+                ->get();
 
             foreach ($mtAccounts as $mtAccount) {
                 $mtGroupPlatform = $mtAccount->mtGroup->tradingPlatform->name;
@@ -1086,23 +1088,19 @@ class ChartController extends Controller
             $chart_type = 'line';
         }
 
-        if (is_int($mt_account_ids)) {
-            $mt_account_ids = (array) $mt_account_ids;
-        } else {
-            $mt_account_ids = explode(',', (string) $mt_account_ids);
-        }
+        $mt_account_ids = is_int($mt_account_ids)
+            ? (array) $mt_account_ids
+            : explode(',', (string) $mt_account_ids);
 
         if (!empty($mt_account_ids)) {
-            if ($user->role->name == 'client') {
-                $app_ids = (array) $user->application_id;
-            } else {
-                $app_ids = Application::activeAppIds();
-            }
+            $app_ids = $user->role->name == 'client'
+                ? (array) $user->application_id
+                : Application::activeAppIds();
 
             $mtAccounts = MtAccount::query()
-                ->whereIn('id', $mt_account_ids)
+                ->whereIntegerInRaw('id', $mt_account_ids)
                 ->whereIntegerInRaw('application_id', $app_ids)
-                ->with(['mtGroup.tradingPlatform'])
+                ->with(['mtGroup.tradingPlatform:id,name'])
                 ->get();
 
             foreach ($mtAccounts as $mtAccount) {
@@ -1723,6 +1721,7 @@ class ChartController extends Controller
         if (empty($to_date)) {
             $to_date = date('Y-m-d H:s:i');
         }
+
         switch ($interval) {
             case 'daily':
                 $div = 60 * 60 * 24;
@@ -1743,12 +1742,17 @@ class ChartController extends Controller
 
                 break;
         }
+
         if (!empty($from_date) && !empty($to_date)) {
             $diff_date = strtotime($to_date) - strtotime($from_date);
             $diff = floor($diff_date / $div);
         } else {
             $diff = $limit;
-            $from_date = date('Y-m-d', strtotime("$diff $key ago"));
+
+            $from_date = Carbon::now()
+                ->sub($diff, $key)
+                ->{$key === 'year' ? 'startOfYear' : 'startOfMonth'}()
+                ->toDateString();
         }
 
         return $diff;

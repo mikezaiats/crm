@@ -28,7 +28,7 @@ class RejectCreditRequest extends Mailable implements ShouldQueue
 
     public function __construct($transaction, $currency, $receiver_login, $comment)
     {
-        $this->onQueue(config('queue.connections.database.queue_notify'));
+        $this->onQueue(config('queue.queues_names.web.notify'));
 
         $this->lang = $transaction->user->language->abbreviation ?? 'en';
 

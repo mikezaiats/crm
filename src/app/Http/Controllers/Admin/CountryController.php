@@ -53,7 +53,7 @@ class CountryController extends Controller
             ->latest('id')
             ->paginate();
 
-        $affiliateWebsiteArr = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $affiliateWebsiteArr = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view('templates.crm.admin.country.index', compact('countries', 'request', 'affiliateWebsiteArr'));
     }
@@ -135,7 +135,7 @@ class CountryController extends Controller
             'nationality' => 'required|string|max:191',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['country_code'] = 'required|string|max:2';
             $rules['iso_country_code'] = 'required|string|max:3';
             $rules['phone_code'] = 'required';

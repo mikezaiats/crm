@@ -34,7 +34,7 @@
             <div class="form-group row  @error('data.email') has-error @enderror">
                 <label class="col-md-3 label-control" for="data.email">{{ __('content.email') }}</label>
                 <div class="col-md-6">
-                    <input type="text" @readonly($is_user_exists) @disabled ($data_validated) wire:model="data.email" class="form-control"
+                    <input type="text" @readonly($is_user_exists) @disabled ($data_validated) wire:model.defer="data.email" class="form-control"
                         placeholder="{{ __('content.email') }}" />
 
                     @error('data.email')
@@ -54,7 +54,7 @@
             <div class="form-group row @error('data.post_code') has-error @enderror @error('data.phone_number') has-error @enderror">
                 <label class="col-md-3 label-control" for="data.post_code">{{ __('content.phone_number') }}</label>
                 <div class="col-md-2 col-6 @error('data.post_code') has-error @enderror">
-                    <input @readonly($is_user_exists) @disabled ($data_validated) type="text" wire:model="data.post_code" class="form-control"
+                    <input @readonly($is_user_exists) @disabled ($data_validated) type="text" wire:model.defer="data.post_code" class="form-control"
                         placeholder="{{ __('content.post_code') }}">
                     @error('data.post_code')
                         <span class="help-block">
@@ -63,7 +63,7 @@
                     @enderror
                 </div>
                 <div class="col-md-4 col-6 @error('data.phone_number') has-error @enderror">
-                    <input @readonly($is_user_exists) @disabled ($data_validated) type="text" wire:model="data.phone_number" class="form-control" placeholder="{{ __('content.phone_number') }}">
+                    <input @readonly($is_user_exists) @disabled ($data_validated) type="text" wire:model.defer="data.phone_number" class="form-control" placeholder="{{ __('content.phone_number') }}">
                     @error('data.phone_number')
                         <span class="help-block">
                             <strong>{{ $message }}</strong>
@@ -81,7 +81,7 @@
             <div class="form-group row @error('data.agent_number') has-error @enderror">
                 <label class="col-md-3 label-control" for="data.agent_number">{{ __('content.introducing_broker') }}</label>
                 <div class="col-md-6">
-                    <input @readonly($is_user_exists) @disabled ($data_validated) type="text" wire:model="data.agent_number" class="form-control" placeholder="{{ __('content.introducing_broker') }}"/>
+                    <input @readonly($is_user_exists) @disabled ($data_validated) type="text" wire:model.defer="data.agent_number" class="form-control" placeholder="{{ __('content.introducing_broker') }}"/>
                     @error('data.agent_number')
                         <span class="help-block">
                             <strong>{{ $message }}</strong>
@@ -102,7 +102,7 @@
                 <div class="form-group row  @error('data.first_name') has-error @enderror @error('data.last_name') has-error @enderror">
                     <label for="data.first_name" class="col-md-3 label-control">{{ __('content.name') }}</label>
                     <div class="col-md-3 col-12 mb-2 mb-md-0">
-                        <input type="text" @readonly($is_user_exists) wire:model="data.first_name" class="form-control" placeholder="{{ __('content.first_name') }}" />
+                        <input type="text" @readonly($is_user_exists) wire:model.defer="data.first_name" class="form-control" placeholder="{{ __('content.first_name') }}" />
 
                         @error('data.first_name')
                             <span class="help-block">
@@ -111,7 +111,7 @@
                         @enderror
                     </div>
                     <div class="col-md-3 col-12">
-                        <input type="text" @readonly($is_user_exists) wire:model="data.last_name" class="form-control" placeholder="{{ __('content.last_name') }}" />
+                        <input type="text" @readonly($is_user_exists) wire:model.defer="data.last_name" class="form-control" placeholder="{{ __('content.last_name') }}" />
 
                         @error('data.last_name')
                             <span class="help-block">
@@ -123,8 +123,8 @@
    
                 <div class="form-group row @error('data.trading_platform_id') has-error @enderror">
                     <label class="col-md-3 label-control" for="data.trading_platform_id">{{ __('content.trading_platform') }}</label>
-                    <div class="col-md-6" wire:ignore>
-                        <select wire:model="data.trading_platform_id" data-live-search="true" data-size="5"
+                    <div class="col-md-6">
+                        <select wire:model.defer="data.trading_platform_id" data-live-search="true" data-size="5"
                                 data-live-search-placeholder="{{ __('content.trading_platform') }}"
                                 class="form-control selectpicker">
                             <option value='' selected>{{ __('content.trading_platform') }}</option>
@@ -144,7 +144,7 @@
                     <div class="form-group row @error('data.birthdate') has-error @enderror">
                         <label class="col-md-3 label-control" for="birthdate">{{ __('content.birthdate') }}</label>
                         <div class="col-md-6">
-                            <input type="date" wire:model="data.birthdate" class="form-control" placeholder="{{ __('content.birthdate') }}">
+                            <input type="date" wire:model.defer="data.birthdate" class="form-control" placeholder="{{ __('content.birthdate') }}">
                             @error('data.birthdate')
                                 <span class="help-block">
                                     <strong>{{ $message }}</strong>
@@ -155,8 +155,8 @@
 
                     <div class="form-group row @error('data.gender_id') has-error @enderror">
                         <label class="col-md-3 label-control" for="data.gender_id">{{ __('content.gender') }}</label>
-                        <div class="col-md-6" wire:ignore>
-                            <select wire:model="data.gender_id" data-live-search="true" data-size="5"
+                        <div class="col-md-6">
+                            <select wire:model.defer="data.gender_id" data-live-search="true" data-size="5"
                                     data-live-search-placeholder="{{ __('content.gender') }}"
                                     class="form-control selectpicker">
                                 <option value='' selected>{{ __('content.gender') }}</option>
@@ -174,8 +174,8 @@
 
                     <div class="form-group row @error('data.country_id') has-error @enderror">
                         <label class="col-md-3 label-control" for="data.country_id">{{ __('content.country_of_residence') }}</label>
-                        <div class="col-md-6" wire:ignore>
-                            <select wire:model="data.country_id" data-live-search="true" data-size="5"
+                        <div class="col-md-6">
+                            <select wire:model.defer="data.country_id" data-live-search="true" data-size="5"
                                 data-live-search-placeholder="{{ __('content.country') }}"
                                 class="form-control selectpicker">
                                 <option value='' selected>{{ __('content.country_of_residence') }}</option>
@@ -193,8 +193,8 @@
 
                     <div class="form-group row @error('data.citizenship_id') has-error @enderror">
                         <label class="col-md-3 label-control" for="data.citizenship_id">{{ __('content.citizenship') }}</label>
-                        <div class="col-md-6" wire:ignore>
-                            <select wire:model="data.citizenship_id" data-live-search="true" data-size="5"
+                        <div class="col-md-6">
+                            <select wire:model.defer="data.citizenship_id" data-live-search="true" data-size="5"
                                 data-live-search-placeholder="{{ __('content.citizenship') }}"
                                 class="form-control selectpicker">
                                 <option value='' selected>{{ __('content.citizenship') }}</option>
@@ -213,7 +213,7 @@
                     <div class="form-group row @error('data.city') has-error @enderror">
                         <label class="col-md-3 label-control" for="data.city">{{ __('content.city') }}</label>
                         <div class="col-md-6">
-                            <input type="text" wire:model="data.city" class="form-control"
+                            <input type="text" wire:model.defer="data.city" class="form-control"
                                 placeholder="{{ __('content.city') }}">
                             @error('data.city')
                                 <span class="help-block">
@@ -226,7 +226,7 @@
                     <div class="form-group row @error('data.address') has-error @enderror">
                         <label class="col-md-3 label-control" for="data.address">{{ __('content.address') }}</label>
                         <div class="col-md-6">
-                            <input type="text" wire:model="data.address" class="form-control" placeholder="{{ __('content.address') }}">
+                            <input type="text" wire:model.defer="data.address" class="form-control" placeholder="{{ __('content.address') }}">
                             @error('data.address')
                                 <span class="help-block">
                                     <strong>{{ $message }}</strong>
@@ -242,7 +242,7 @@
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="data_is_us_citizen_yes" class="custom-control-input" type="radio"
                                     name="data.is_us_citizen" value="1"
-                                    wire:model.blur="data.is_us_citizen"/>
+                                    wire:model.lazy="data.is_us_citizen"/>
                                 <label class="custom-control-label" for="data_is_us_citizen_yes">
                                     {{ __('content.yes') }}
                                 </label>
@@ -251,7 +251,7 @@
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="data_is_us_citizen_no" class="custom-control-input" type="radio"
                                     name="data.is_us_citizen" value="0"
-                                    wire:model.blur="data.is_us_citizen"/>
+                                    wire:model.lazy="data.is_us_citizen"/>
                                 <label class="custom-control-label" for="data_is_us_citizen_no">
                                     {{ __('content.no') }}
                                 </label>
@@ -290,7 +290,7 @@
                             <div class="input-group @error('data.front_id') has-error @enderror">
                                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                    <input wire:model.blur="data.front_id" type="file"
+                                    <input wire:model.lazy="data.front_id" type="file"
                                         id="front_id" name="data[front_id]" class="custom-file-input animated">
                                     <label class="custom-file-label" for="front_id">
                                         <div style="display: none" x-show="state==2">
@@ -324,7 +324,7 @@
                             <div class="input-group @error('data.back_id') has-error @enderror">
                                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                    <input wire:model.blur="data.back_id" type="file"
+                                    <input wire:model.lazy="data.back_id" type="file"
                                         id="back_id" name="data[back_id]" class="custom-file-input animated">
                                     <label class="custom-file-label" for="back_id">
                                         <div style="display: none" x-show="state==2">
@@ -357,7 +357,7 @@
                             <div class="input-group @error('data.utility_bill') has-error @enderror">
                                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                    <input wire:model.blur="data.utility_bill" type="file"
+                                    <input wire:model.lazy="data.utility_bill" type="file"
                                         id="utility_bill" name="data[utility_bill]" class="custom-file-input animated">
                                     <label class="custom-file-label" for="utility_bill">
                                         <div style="display: none" x-show="state==2">
@@ -391,7 +391,7 @@
                             <div class="input-group @error('data.additional_document_one') has-error @enderror">
                                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                    <input wire:model.blur="data.additional_document_one" type="file"
+                                    <input wire:model.lazy="data.additional_document_one" type="file"
                                         id="additional_document_one" name="data[additional_document_one]" class="custom-file-input animated">
                                     <label class="custom-file-label" for="additional_document_one">
                                         <div style="display: none" x-show="state==2">
@@ -425,7 +425,7 @@
                             <div class="input-group @error('data.additional_document_two') has-error @enderror">
                                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                                      x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                    <input wire:model.blur="data.additional_document_two" type="file"
+                                    <input wire:model.lazy="data.additional_document_two" type="file"
                                            id="additional_document_two" name="data[additional_document_two]" class="custom-file-input animated">
                                     <label class="custom-file-label" for="additional_document_two">
                                         <div style="display: none" x-show="state==2">
@@ -489,7 +489,7 @@
                         <label class="col-md-3 label-control" for="data.register_new_account_agreement"></label>
                         <div class="col-md-6">
                             <div class="custom-control custom-checkbox">
-                                <input type="checkbox" wire:model="data.register_new_account_agreement" class="custom-control-input" id="register_new_account_agreement">
+                                <input type="checkbox" wire:model.defer="data.register_new_account_agreement" class="custom-control-input" id="register_new_account_agreement">
                                 <label class="custom-control-label" for="register_new_account_agreement">
                                     {{ __('content.register_new_account_agreement') }}
                                 </label>
@@ -527,4 +527,12 @@
             </div>
         </div>
     </form>
+
+    <script>
+        document.addEventListener('livewire:load', () => {
+            Livewire.hook('message.processed', () => {
+                $('.selectpicker').selectpicker('refresh');
+            });
+        });
+    </script>
 </div>

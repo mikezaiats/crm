@@ -212,7 +212,7 @@
                         <div class="col-md-9">
                             <div class="mobile_provider_name none">
                                 <input disabled type="text" name="mobile_provider" class="form-control" placeholder="{{ __('content.mobile_payment_provider') }}"
-                                    value="{{ $newData['mobile_provider'] }}"/>
+                                    value="{{ isset($newData['mobile_provider']) && $newData['mobile_provider'] ? $newData['mobile_provider'] : old('mobile_provider') }}" />
                             </div>
 
                             <div class="mobile_provider_select none">

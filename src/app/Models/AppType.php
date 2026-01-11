@@ -55,7 +55,7 @@ class AppType extends TranslationModel
 
     protected $guarded = ['id'];
 
-    public static array $partnerAppTypes = ['agent', 'affiliate', 'referral', 'hybrid', 'agent-corporate'];
+    public static array $partnerAppTypes = ['agent', 'agent-corporate', 'affiliate', 'referral', 'hybrid'];
 
     public static $walletableAppTypes = ['individual', 'corporate', 'agent', 'agent-corporate', 'affiliate', 'referral', 'hybrid', 'whitelabel'];
 

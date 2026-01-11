@@ -28,7 +28,7 @@ class RejectInternalTransfer extends Mailable implements ShouldQueue
 
     public function __construct($mt_from_login, $mt_to_login, $transfer_amount, $mt_from_curr, $transaction)
     {
-        $this->onQueue(config('queue.connections.database.queue_notify'));
+        $this->onQueue(config('queue.queues_names.web.notify'));
 
         $this->lang = $transaction->user->language->abbreviation ?? 'en';
 

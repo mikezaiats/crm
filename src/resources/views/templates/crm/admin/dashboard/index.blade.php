@@ -202,7 +202,7 @@
                         <div class="heading-elements">
                             <ul class="list-inline mb-0">
                                 <li>
-                                    <a class="charts active" data-url="{{ route('charts.app-analytics') }}"
+                                    <a class="charts active px-0" data-url="{{ route('charts.app-analytics') }}"
                                         data-canvas-id="registrants" data-limit="14">
                                         <i data-placement="top" data-title="tooltip" title="{{ __('content.reload') }}" class="la la-redo-alt"></i>
                                     </a>
@@ -229,7 +229,7 @@
                         <div class="heading-elements">
                             <ul class="list-inline mb-0">
                                 <li>
-                                    <a class="charts active" data-url="{{ route('charts.login-log') }}"
+                                    <a class="charts active px-0" data-url="{{ route('charts.login-log') }}"
                                         data-canvas-id="login_log" data-limit="14">
                                         <i data-placement="top" data-title="tooltip" title="{{ __('content.reload') }}"
                                             class="la la-redo-alt"></i>
@@ -257,7 +257,7 @@
                         <div class="heading-elements">
                             <ul class="list-inline mb-0">
                                 <li>
-                                    <a class="charts active" data-url="{{ route('charts.mt-accounts') }}"
+                                    <a class="charts active px-0" data-url="{{ route('charts.mt-accounts') }}"
                                         data-canvas-id="mt_accounts" data-limit="14">
                                         <i data-placement="top" data-title="tooltip" title="{{ __('content.reload') }}"
                                             class="la la-redo-alt"></i>
@@ -346,75 +346,7 @@
             @endif
         @endcan
 
-        @if (isset($latest_tickets) && $user->can('view-manage_ticket'))
-            <div class="col-12 col-xl-6 col-lg-6 col-md-12">
-                <div class="card">
-                    <div class="card-header">
-                        <h4 class="card-title">{{ __('content.latest_tickets') }}</h4>
-                        <div class="heading-elements">
-                            <ul class="list-inline mb-0">
-                                <li><a class="btn btn-sm btn-dark pull-right"
-                                        href="{{ route('manage-tickets.index') }}">{{ __('content.pending_tickets') }}</a>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="card-content">
-                        <div class="card-body">
-                            <div class="table-responsive min-height-200 mb-0">
-                                <table class="table table-hover mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th>{{ __('content.app_id') }}</th>
-                                            <th>{{ __('content.ticket_number') }}</th>
-                                            <th>{{ __('content.user_name') }}</th>
-                                            <th>{{ __('content.category') }}</th>
-                                            <th>{{ __('content.created_at') }}</th>
-                                            <th>{{ __('content.status') }}</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @if (count($latest_tickets) > 0)
-                                            @foreach ($latest_tickets as $ticket)
-                                                <tr
-                                                    @if (!$ticket->status) class="pointer" onclick="redirect('{{ route('manage-tickets.show', $ticket->id) }}')" @endif>
-                                                    <td>{{ "INGOT-". $ticket->user->application_id ?? '' }}</td>
-                                                    <td>{{ $ticket->number }}</td>
-                                                    <td>{{ $ticket->user->full_name ?? '-' }}</td>
-                                                    <td>{{ $ticket->subject->subject }}</td>
-                                                    <td>{{ $ticket->created_at ?? '-' }}</td>
-                                                    <td>
-                                                        @php $statuses = $ticket::$statuses; @endphp
-                                                        <div
-                                                            class="status badge @if (isset($statuses[$ticket->status]) && ($statuses[$ticket->status] == 'waiting_client_feedback' || $statuses[$ticket->status] == 'pending')) badge-outline-warning
-                                                            @elseif(isset($statuses[$ticket->status]) && $statuses[$ticket->status] == 'under_review')
-                                                                badge-outline-secondary
-                                                            @elseif(isset($statuses[$ticket->status]) && $statuses[$ticket->status] == 'on_hold')
-                                                                badge-outline-danger
-                                                                @elseif(isset($statuses[$ticket->status]) && in_array($statuses[$ticket->status], ['closed', 'in_active']))
-                                                            badge-outline-success
-                                                                @elseif(isset($statuses[$ticket->status]) && $statuses[$ticket->status] == 're_opended')
-                                                            badge-outline-secondary @endif">
-                                                            {{ $statuses[$ticket->status] ? __('content.' . $statuses[$ticket->status]) : $ticket->status }}
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        @else
-                                            <tr>
-                                                <td colspan="6">{{ __('content.no_data_available') }}</td>
-                                            </tr>
-                                        @endif
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        @endif
-
-        @if (isset($transactions) && ($user->can('view-manage_transaction') || $user->can('view-transaction')))
+        @if (isset($transactions) && ($user->can('view-manage_transaction')))
             <div class="col-12 col-xl-6 col-lg-6 col-md-12">
                 <div class="card">
                     <div class="card-header">
@@ -423,8 +355,9 @@
                             <ul class="list-inline mb-0">
                                 @can('view-manage_transaction')
                                     <li>
-                                        <a class="btn btn-sm btn-dark pull-right"
-                                            href="{{ route('manage-transactions.index') }}">{{ __('content.pending_transactions') }}</a>
+                                        <a class="btn btn-sm btn-dark pull-right" href="{{ route('manage-transactions.index') }}">
+                                            {{ __('content.pending_transactions') }}
+                                        </a>
                                     </li>
                                 @endcan
                             </ul>
@@ -489,6 +422,144 @@
             </div>
         @endif
 
+        @if (isset($latest_tickets) && $user->can('view-manage_ticket'))
+            <div class="col-12 col-xl-6 col-lg-6 col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title">{{ __('content.latest_tickets') }}</h4>
+                        <div class="heading-elements">
+                            <ul class="list-inline mb-0">
+                                <li>
+                                    <a class="btn btn-sm btn-dark pull-right"  href="{{ route('manage-tickets.index') }}">
+                                        {{ __('content.pending_tickets') }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-body">
+                            <div class="table-responsive min-height-200 mb-0">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>{{ __('content.app_id') }}</th>
+                                            <th>{{ __('content.ticket_number') }}</th>
+                                            <th>{{ __('content.user_name') }}</th>
+                                            <th>{{ __('content.category') }}</th>
+                                            <th>{{ __('content.created_at') }}</th>
+                                            <th>{{ __('content.status') }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (count($latest_tickets) > 0)
+                                            @foreach ($latest_tickets as $ticket)
+                                                <tr @if ($ticket->status != 1) class="pointer" onclick="redirect('{{ route('manage-tickets.show', $ticket->id) }}')" @endif>
+                                                    <td>{{ "INGOT-". $ticket->user->application_id ?? '' }}</td>
+                                                    <td>{{ $ticket->number ?? '-' }}</td>
+                                                    <td>{{ $ticket->user->full_name ?? '-' }}</td>
+                                                    <td>{{ $ticket->subject->subject ?? '-' }}</td>
+                                                    <td>{{ $ticket->created_at ?? '-' }}</td>
+                                                    <td>
+                                                        @php $statuses = $ticket::$statuses; @endphp
+                                                        <div
+                                                            class="status badge @if (isset($statuses[$ticket->status]) && ($statuses[$ticket->status] == 'waiting_client_feedback' || $statuses[$ticket->status] == 'pending')) badge-outline-warning
+                                                            @elseif(isset($statuses[$ticket->status]) && $statuses[$ticket->status] == 'under_review')
+                                                                badge-outline-secondary
+                                                            @elseif(isset($statuses[$ticket->status]) && $statuses[$ticket->status] == 'on_hold')
+                                                                badge-outline-danger
+                                                                @elseif(isset($statuses[$ticket->status]) && in_array($statuses[$ticket->status], ['closed', 'in_active']))
+                                                            badge-outline-success
+                                                                @elseif(isset($statuses[$ticket->status]) && $statuses[$ticket->status] == 're_opended')
+                                                            badge-outline-secondary @endif">
+                                                            {{ $statuses[$ticket->status] ? __('content.' . $statuses[$ticket->status]) : $ticket->status }}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="6">{{ __('content.no_data_available') }}</td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        @if (isset($latest_complaints) && $user->can('view-manage_complaint'))
+            <div class="col-12 col-xl-6 col-lg-6 col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title">{{ __('content.latest_complaints') }}</h4>
+                        <div class="heading-elements">
+                            <ul class="list-inline mb-0">
+                                <li>
+                                    <a class="btn btn-sm btn-dark pull-right" href="{{ route('manage-complaints.index') }}">
+                                        {{ __('content.pending_complaints') }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-body">
+                            <div class="table-responsive min-height-200 mb-0">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>{{ __('content.app_id') }}</th>
+                                            <th>{{ __('content.ticket_number') }}</th>
+                                            <th>{{ __('content.user_name') }}</th>
+                                            <th>{{ __('content.category') }}</th>
+                                            <th>{{ __('content.created_at') }}</th>
+                                            <th>{{ __('content.status') }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (count($latest_complaints) > 0)
+                                            @foreach ($latest_complaints as $complaint)
+                                                <tr @if ($complaint->status != 1) class="pointer" onclick="redirect('{{ route('manage-complaints.show', $complaint->id) }}')" @endif>
+                                                    <td>{{ "INGOT-". $complaint->user->application_id ?? '' }}</td>
+                                                    <td>{{ $complaint->number ?? '-' }}</td>
+                                                    <td>{{ $complaint->user->full_name ?? '-' }}</td>
+                                                    <td>{{ $complaint->subject->subject ?? '-' }}</td>
+                                                    <td>{{ $complaint->created_at ?? '-' }}</td>
+                                                    <td>
+                                                        @php $statuses = $complaint::$statuses; @endphp
+                                                        <div
+                                                            class="status badge @if (isset($statuses[$complaint->status]) && ($statuses[$complaint->status] == 'waiting_client_feedback' || $statuses[$complaint->status] == 'pending')) badge-outline-warning
+                                                            @elseif(isset($statuses[$complaint->status]) && $statuses[$complaint->status] == 'under_review')
+                                                                badge-outline-secondary
+                                                            @elseif(isset($statuses[$complaint->status]) && $statuses[$complaint->status] == 'on_hold')
+                                                                badge-outline-danger
+                                                            @elseif(isset($statuses[$complaint->status]) && in_array($statuses[$complaint->status], ['closed', 'in_active']))
+                                                                badge-outline-success
+                                                            @elseif(isset($statuses[$complaint->status]) && $statuses[$complaint->status] == 're_opended')
+                                                                badge-outline-secondary @endif">
+                                                            {{ $statuses[$complaint->status] ? __('content.' . $statuses[$complaint->status]) : $complaint->status }}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="6">{{ __('content.no_data_available') }}</td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+   
         @if (isset($orders) && ($user->can('view-manage_order') || $user->can('view-order')))
             <div class="col-12 col-xl-6 col-lg-6 col-md-12">
                 <div class="card">

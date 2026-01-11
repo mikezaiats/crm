@@ -15,7 +15,7 @@ return [
 
     'password' => 'Passwords must be at least eight characters and match the confirmation.',
     'reset' => 'Your password has been reset!',
-    'sent' => 'If your account is registered, we will send you a password reset link!',
+    'sent' => 'A password reset link has been sent to your registered email. Please check your inbox and Spam/Junk folder.',
     'token' => 'This password reset token is invalid.',
     'user' => 'We can\'t find a user with that e-mail address.',
     'throttled' => 'Please wait before retrying.',

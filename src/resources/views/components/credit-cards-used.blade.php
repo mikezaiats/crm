@@ -2,7 +2,7 @@
     <div class="card-body bgi card">
         <ul class="list-inline mb-0 text-right custom-position">
             <li>
-                <a class="charts active" onclick="loadCreditCardsScore()">
+                <a class="charts active px-0" onclick="loadCreditCardsScore()">
                     <i data-placement="top" data-title="tooltip" title="{{ __('content.reload') }}" class="la la-redo-alt"></i>
                 </a>
             </li>

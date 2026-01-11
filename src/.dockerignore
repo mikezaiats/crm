@@ -1,6 +1,0 @@
-Dockerfile
-*.md
-.git
-.github
-sonar-project.properties
-bitbucket-pipelines.yml

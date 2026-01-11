@@ -30,7 +30,7 @@ class LeadsAssignHelper
         $app = $user->application;
         $client_county = $user->country_id ?? null;
         $client_citizenship = $user->citizenship_id ?? null;
-        $entity = $app->affiliateWebsite->regulation_entity_id;
+        $entity = $app->affiliateWebsite?->regulation_entity_id;
         $lang = $user->pref_lang;
         $app_type_id = $app->app_type_id;
         $lead_source = $app->referral_id;

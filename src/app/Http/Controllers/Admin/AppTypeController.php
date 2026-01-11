@@ -37,7 +37,7 @@ class AppTypeController extends Controller
 
         $app_types = $app_types->latest('id')->paginate();
 
-        $affiliateWebsiteArr = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $affiliateWebsiteArr = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view('templates.crm.admin.app_type.index', compact('app_types', 'request', 'affiliateWebsiteArr'));
     }
@@ -100,7 +100,7 @@ class AppTypeController extends Controller
             'display_name' => 'nullable|max:191',
             'description' => 'nullable|string',
         ];
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules = [
                 'name' => 'required|string|max:191|unique:app_types,name,'.$id.',id,deleted_at,NULL',
             ];

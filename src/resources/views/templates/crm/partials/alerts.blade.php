@@ -44,8 +44,7 @@
     @endif
 
     @if (Session::has('success'))
-        <div class="alert alert-secondary alert-icon-left alert-arrow-left alert-dismissible mb-0 py-1 top-alert"
-            role="alert">
+        <div class="alert alert-secondary alert-icon-left alert-arrow-left alert-dismissible mb-0 py-1 top-alert" role="alert">
             <span class="alert-icon"><i class="las la-check text-white"></i></span>
             <button type="button" class="close" data-dismiss="alert" title="{{ __('content.close') }}">&times;</button>
             <p class="mb-0">{!! Session::get('success') !!}</p>
@@ -53,21 +52,17 @@
     @endif
 
     @if (Session::has('info'))
-        <div class="alert alert-secondary alert-icon-left alert-arrow-left alert-dismissible mb-0 py-1 top-alert"
-            role="alert">
+        <div class="alert alert-secondary alert-icon-left alert-arrow-left alert-dismissible mb-0 py-1 top-alert" role="alert">
             <span class="alert-icon"><i class="las la-exclamation text-white"></i></span>
-            <button type="button" class="close" data-dismiss="alert"
-                title="{{ __('content.close') }}">&times;</button>
+            <button type="button" class="close" data-dismiss="alert" title="{{ __('content.close') }}">&times;</button>
             <p class="mb-0">{!! Session::get('info') !!}</p>
         </div>
     @endif
 
     @if (Session::has('status'))
-        <div class="alert alert-secondary alert-icon-left alert-arrow-left alert-dismissible mb-0 py-1 top-alert"
-            role="alert">
+        <div class="alert alert-secondary alert-icon-left alert-arrow-left alert-dismissible mb-0 py-1 top-alert" role="alert">
             <span class="alert-icon"><i class="las la-exclamation text-white"></i></span>
-            <button type="button" class="close" data-dismiss="alert"
-                title="{{ __('content.close') }}">&times;</button>
+            <button type="button" class="close" data-dismiss="alert" title="{{ __('content.close') }}">&times;</button>
             <p class="mb-0">{!! session('status') !!}</p>
         </div>
     @endif

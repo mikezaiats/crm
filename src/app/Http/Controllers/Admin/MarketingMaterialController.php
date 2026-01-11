@@ -99,7 +99,7 @@ class MarketingMaterialController extends Controller
         $data = MarketingMaterial::findOrFail($id);
 
         $rules = ['file' => 'nullable|file|image|mimes:jpeg,png,jpg,gif|max:8192',];
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules += [
                 'material_category_id' => 'required|exists:material_categories,id',
                 'material_dimension_id' => 'required|exists:material_dimensions,id',

@@ -162,7 +162,7 @@ class CreateCustomer extends Neteller
     {
         $this->contactDetails[] = $contactDetail;
 
-        return $this;
+        return this;
     }
 
     public function setCurrency($currency)

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\AccountForm;
 
 class MarketAnalysisController extends Controller
 {
@@ -21,10 +22,24 @@ class MarketAnalysisController extends Controller
 
         $economic_calendar = $this->generateTradingCentralToken($is_dark, 'economic_calendar');
 
+        $has_deposited = $user->application()->depositFrom(100)->exists();
+
+        $file = AccountForm::getTranslatedContent(AccountForm::getData(new AccountForm(), [
+            'where_in_arr' => ['key' => [
+                'alpha-generation-user-manual',
+            ]],
+            'where_json_contains' => ['countries' => ['all', $user->country_id]],
+            'with_relations' => ['translations'],
+        ]), session('locale'))->pluck('file')->first();
+
+        $alpha_generation_manual = $file ? asset('/storage/account-forms/' . $file) : null;
+
         return view('templates.crm.members.client-market-analysis', compact(
             'is_dark',
             'economic_calendar',
-            'technical_views'
+            'technical_views',
+            'has_deposited',
+            'alpha_generation_manual',
         ));
     }
 

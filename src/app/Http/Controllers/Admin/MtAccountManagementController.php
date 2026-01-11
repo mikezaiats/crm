@@ -27,10 +27,8 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\MTSync\Real\MT4Trade;
 use Illuminate\Support\Facades\Mail;
-
 use App\Models\MTSync\Demo\MTDemoAccount;
 use App\Models\MTSync\Real\MTRealAccount;
-
 use App\Models\ClassificationOption;
 use App\Repositories\Interfaces\AppTypeRepositoryInterface;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
@@ -577,14 +575,13 @@ class MtAccountManagementController extends Controller
         $platform = $mt_account->mtGroup->tradingPlatform->name;
 
         $transaction_summary_obj = null;
-        $thirty_dats_equity = $seven_dats_equity = 0;
+        $thirty_days_equity = $seven_days_equity = 0;
 
         $_30_days_date = date('Y-m-d', strtotime('today - 28 days'));
         $_7_days_date = date('Y-m-d', strtotime('today - 5 days'));
         $_0_days_date = new DateTime(date('Y-m-d'));
 
         $account_info_obj = $mt_account->isReal() ? $mt_account->metaTraderRealAccount : $mt_account->metaTraderDemoAccount;
-
         abort_if(!$account_info_obj, 404);
 
         $is_client = auth()->user()->can('access-user-account');
@@ -593,35 +590,31 @@ class MtAccountManagementController extends Controller
         $last_access_date = $account_info_obj->last_mt_access;
 
         // get last trade date for the mt account
-        $last_trade_date = $account_info_obj->last_traded_date_calculated;
+        if (!in_array($mt_account->mtGroup?->account_type, $mt_account->mtGroup::AGENT_ACCOUNT_TYPES)) {
+            $last_trade_date = !$account_info_obj->last_traded_date_calculated;
+        } else {
+            $last_trade_date = null;
+        }
 
         $thirty_days_equity_growth_obj = $account_info_obj->historicalEquity($_30_days_date);
         if ($thirty_days_equity_growth_obj) {
-            $thirty_dats_equity = $thirty_days_equity_growth_obj->equity;
+            $thirty_days_equity = $thirty_days_equity_growth_obj->equity;
         }
 
         $seven_days_equity_growth_obj = $account_info_obj->historicalEquity($_7_days_date);
         if ($seven_days_equity_growth_obj) {
-            $seven_dats_equity = $seven_days_equity_growth_obj->equity;
+            $seven_days_equity = $seven_days_equity_growth_obj->equity;
         }
 
-        if (!in_array($mt_account->mtGroup?->account_type, ['demo'])) {
+        if (!in_array($mt_account->mtGroup?->account_type, array_merge(['demo'], $mt_account->mtGroup::AGENT_ACCOUNT_TYPES))) {
             if ($account_info_obj->isMt5()) {
                 $commission_summary_obj = $account_info_obj->mt5CommissionSummary(['all']);
                 $trades_summery_obj = $account_info_obj->mt5AccountTradesSummary(['all']);
                 $transaction_summary_obj = $account_info_obj->mt5clientTransactionSummary(['all']);
-
-                if (!$is_client) {
-                    $traded_lots_by_time_obj = $account_info_obj->mt5TradedLotsByTime(['all']);
-                }
             } else {
                 $commission_summary_obj = $account_info_obj->mt4CommissionSummary(['all']);
                 $trades_summery_obj = $account_info_obj->mt4AccountTradesSummary(['all']);
                 $transaction_summary_obj = $account_info_obj->mt4clientTransactionSummary(['all']);
-
-                if (!$is_client) {
-                    $traded_lots_by_time_obj = $account_info_obj->mt4TradedLotsByTime(['all']);
-                }
             }
 
             $total_trades_expert_obj = $account_info_obj->mtProfitExpert();
@@ -647,23 +640,6 @@ class MtAccountManagementController extends Controller
         $seven_days_withdraws = abs($transaction_summary_obj?->seven_days_withdraws ?? 0);
 
         $current_equity = $account_info_obj->equity;
-
-        // open and closed traded vol by time
-        if (isset($traded_lots_by_time_obj)) {
-            $account_info_obj->OPEN_TRADED_LOTS_SHIFT_1 = $traded_lots_by_time_obj->OPEN_TRADED_LOTS_SHIFT_1;
-            $account_info_obj->OPEN_TRADED_COUNT_SHIFT_1 = $traded_lots_by_time_obj->OPEN_TRADED_COUNT_SHIFT_1;
-            $account_info_obj->OPEN_TRADED_LOTS_SHIFT_2 = $traded_lots_by_time_obj->OPEN_TRADED_LOTS_SHIFT_2;
-            $account_info_obj->OPEN_TRADED_COUNT_SHIFT_2 = $traded_lots_by_time_obj->OPEN_TRADED_COUNT_SHIFT_2;
-            $account_info_obj->OPEN_TRADED_LOTS_SHIFT_3 = $traded_lots_by_time_obj->OPEN_TRADED_LOTS_SHIFT_3;
-            $account_info_obj->OPEN_TRADED_COUNT_SHIFT_3 = $traded_lots_by_time_obj->OPEN_TRADED_COUNT_SHIFT_3;
-
-            $account_info_obj->CLOSE_TRADED_LOTS_SHIFT_1 = $traded_lots_by_time_obj->CLOSE_TRADED_LOTS_SHIFT_1;
-            $account_info_obj->CLOSE_TRADED_COUNT_SHIFT_1 = $traded_lots_by_time_obj->CLOSE_TRADED_COUNT_SHIFT_1;
-            $account_info_obj->CLOSE_TRADED_LOTS_SHIFT_2 = $traded_lots_by_time_obj->CLOSE_TRADED_LOTS_SHIFT_2;
-            $account_info_obj->CLOSE_TRADED_COUNT_SHIFT_2 = $traded_lots_by_time_obj->CLOSE_TRADED_COUNT_SHIFT_2;
-            $account_info_obj->CLOSE_TRADED_LOTS_SHIFT_3 = $traded_lots_by_time_obj->CLOSE_TRADED_LOTS_SHIFT_3;
-            $account_info_obj->CLOSE_TRADED_COUNT_SHIFT_3 = $traded_lots_by_time_obj->CLOSE_TRADED_COUNT_SHIFT_3;
-        }
 
         // deposits
         $account_info_obj->TOTAL_DEPOSITS = $total_deposits;
@@ -710,7 +686,6 @@ class MtAccountManagementController extends Controller
                 $account_info_obj->WINNING_TRADES_PERCENTAGE = ($wining_trades_count / $trades_summery_obj->total_trades_count) * 100;
             }
         }
-
         if (isset($trades_summery_obj->total_losing_trades_count)) {
             $losing_trades_count = $trades_summery_obj->total_losing_trades_count;
             $account_info_obj->LOSING_TRADES_COUNT = $losing_trades_count;
@@ -747,19 +722,19 @@ class MtAccountManagementController extends Controller
 
         // 30 days Profitability Ratio
         $_30_profitability_ratio = 0;
-        if (isset($current_equity, $thirty_dats_equity) && $thirty_dats_equity > 0 && isset($thirty_days_deposits, $thirty_days_withdraws)) {
+        if (isset($current_equity, $thirty_days_equity) && $thirty_days_equity > 0 && isset($thirty_days_deposits, $thirty_days_withdraws)) {
             $_30_net_deposit = $thirty_days_deposits - $thirty_days_withdraws;
             if ($_30_net_deposit != 0) {
-                $_30_profitability_ratio = ((($current_equity - $_30_net_deposit) / $thirty_dats_equity) - 1) * 100;
+                $_30_profitability_ratio = ((($current_equity - $_30_net_deposit) / $thirty_days_equity) - 1) * 100;
             }
         }
 
         // 7 days Profitability Ratio
         $_7_profitability_ratio = 0;
-        if (isset($current_equity, $seven_dats_equity) && $seven_dats_equity > 0 && isset($seven_days_deposits, $seven_days_withdraws)) {
+        if (isset($current_equity, $seven_days_equity) && $seven_days_equity > 0 && isset($seven_days_deposits, $seven_days_withdraws)) {
             $_7_net_deposit = $seven_days_deposits - $seven_days_withdraws;
             if ($_7_net_deposit != 0) {
-                $_7_profitability_ratio = ((($current_equity - $_7_net_deposit) / $seven_dats_equity) - 1) * 100;
+                $_7_profitability_ratio = ((($current_equity - $_7_net_deposit) / $seven_days_equity) - 1) * 100;
             }
         }
 
@@ -867,7 +842,8 @@ class MtAccountManagementController extends Controller
                         'open_time as time',
                         'comment',
                         'profit',
-                    ])->where('action', '6')
+                    ])
+                    ->where('action', '6')
                     ->latest('time')
                     ->get();
 
@@ -879,7 +855,8 @@ class MtAccountManagementController extends Controller
                         'time',
                         'comment',
                         'profit',
-                    ])->where('action', '2')
+                    ])
+                    ->where('action', '2')
                     ->latest('time')
                     ->get();
 
@@ -1307,7 +1284,11 @@ class MtAccountManagementController extends Controller
         $type_selected = $request->get('type');
         $symbol_selected = $request->get('symbol');
 
-        $metaTraderRelation = $mt_account->isReal() ? $mt_account->metaTraderRealAccount : $mt_account->metaTraderDemoAccount;
+        $metaTraderRelation = $mt_account->isReal()
+            ? $mt_account->metaTraderRealAccount
+            : $mt_account->metaTraderDemoAccount;
+
+        $positions = [];
 
         if ($platform == 'mt5') {
             $reasons = MetaTrader5Enum::REASON;
@@ -1320,44 +1301,63 @@ class MtAccountManagementController extends Controller
                 })
                 ->when(!empty($to_date), function ($q) use ($to_date) {
                     $q->where('time', '<', $to_date);
-                })->when($type_selected != '' && isset($actions[$type_selected]), function ($q) use ($type_selected) {
+                })
+                ->when($type_selected != '' && isset($actions[$type_selected]), function ($q) use ($type_selected) {
                     $q->where('action', $type_selected)->where('entry', '0');
-                })->when(!empty($symbol_selected), function ($q) use ($symbol_selected) {
+                })
+                ->when(!empty($symbol_selected), function ($q) use ($symbol_selected) {
                     $q->where('symbol', $symbol_selected);
                 })
-                ->whereIn('action', ['0', '1', '2', '3', '5'])
-                ->whereNot('comment', 'like', '#')
-                ->latest('deal')
                 ->get();
 
-            $history = [];
+            $history = [
+                'transaction' => [],
+                'trades' => [],
+            ];
+
+            $fmt2 = static fn ($v) => number_format((float) $v, 2, '.', '');
+            $entryLabel = static fn ($entry) => $entry_flags[$entry] ?? $entry;
+
             foreach ($history_data as $deal) {
-                if ($deal['position_id'] == '0') {
-                    $history['transaction'][$deal['deal']]['deal_type'] = 'transaction';
-                    $history['transaction'][$deal['deal']]['deal'] = $deal['deal'];
-                    $history['transaction'][$deal['deal']]['action'] = $deal['action'];
-                    $history['transaction'][$deal['deal']]['entry'] = $entry_flags[$deal['entry']];
-                    $history['transaction'][$deal['deal']]['profit'] = $deal['profit'];
-                    $history['transaction'][$deal['deal']]['time'] = $deal['time'];
-                    $history['transaction'][$deal['deal']]['comment'] = $deal['comment'];
-                } else {
-                    $history['trades'][$deal['position_id']][$deal['deal']]['deal_type'] = 'trades';
-                    $history['trades'][$deal['position_id']][$deal['deal']]['deal'] = $deal['deal'];
-                    $history['trades'][$deal['position_id']][$deal['deal']]['position_id'] = $deal['position_id'];
-                    $history['trades'][$deal['position_id']][$deal['deal']]['action'] = $deal['action'];
-                    $history['trades'][$deal['position_id']][$deal['deal']]['volume'] = $deal['volume'];
-                    $history['trades'][$deal['position_id']][$deal['deal']]['symbol'] = $deal['symbol'];
-                    $history['trades'][$deal['position_id']][$deal['deal']]['price'] = $deal['price'];
-                    $history['trades'][$deal['position_id']][$deal['deal']]['price_sl'] = $deal['price_sl'];
-                    $history['trades'][$deal['position_id']][$deal['deal']]['price_tp'] = $deal['price_tp'];
-                    $history['trades'][$deal['position_id']][$deal['deal']]['reason'] = $deal['reason'];
-                    $history['trades'][$deal['position_id']][$deal['deal']]['storage'] = $deal['storage'];
-                    $history['trades'][$deal['position_id']][$deal['deal']]['entry'] = $entry_flags[$deal['entry']];
-                    $history['trades'][$deal['position_id']][$deal['deal']]['profit'] = $deal['profit'];
-                    $history['trades'][$deal['position_id']][$deal['deal']]['commission'] = $deal['commission'];
-                    $history['trades'][$deal['position_id']][$deal['deal']]['time'] = $deal['time'];
-                    $history['trades'][$deal['position_id']][$deal['deal']]['comment'] = $deal['comment'];
+                $dealId = (string) ($deal['deal'] ?? '');
+                if ($dealId === '') {
+                    continue;
                 }
+
+                $positionId = (string) ($deal['position_id'] ?? '0');
+                $isTransaction = ($positionId === '0');
+
+                $item = [
+                    'deal' => $deal['deal'] ?? null,
+                    'time' => $deal['time'] ?? null,
+                    'position_id' => $positionId,
+                    'action' => $deal['action'] ?? null,
+                    'price_sl' => $fmt2($deal['price_sl'] ?? 0),
+                    'price_tp' => $fmt2($deal['price_tp'] ?? 0),
+                    'entry' => $entryLabel($deal['entry'] ?? null),
+                    'profit' => $fmt2($deal['profit'] ?? 0),
+                    'comment' => $deal['comment'] ?? null,
+                ];
+
+                if ($isTransaction) {
+                    $item['deal_type'] = 'transaction';
+
+                    $history['transaction'][$dealId] = $item;
+
+                    continue;
+                }
+
+                $item['deal_type'] = 'trades';
+                $item['volume'] = $deal['volume'] ?? null;
+                $item['symbol'] = $deal['symbol'] ?? null;
+                $item['price'] = $fmt2($deal['price'] ?? 0);
+                $item['reason'] = $deal['reason'] ?? null;
+                $item['storage'] = $deal['storage'] ?? null;
+                $item['commission'] = $fmt2($deal['commission'] ?? 0);
+
+                $history['trades'][$dealId] = $item;
+
+                $positions[$positionId][$dealId] = $item;
             }
         } else {
             $reasons = MetaTrader4Enum::REASON;
@@ -1374,8 +1374,6 @@ class MtAccountManagementController extends Controller
                 })->when(!empty($symbol_selected), function ($q) use ($symbol_selected) {
                     $q->where('symbol', $symbol_selected);
                 })
-                ->whereNot('comment', 'like', '#')
-                ->latest('ticket')
                 ->get();
         }
 
@@ -1392,6 +1390,7 @@ class MtAccountManagementController extends Controller
             'account_type',
             'mt_account',
             'history',
+            'positions',
             'request',
             'actions',
             'reasons'

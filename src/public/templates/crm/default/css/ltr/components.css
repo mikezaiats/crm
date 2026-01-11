@@ -1769,7 +1769,6 @@ footer .ft-heart:before {
     height: 36px;
     white-space: nowrap;
     border-radius: 50%;
-    cursor: pointer;
     color: #fff;
     display: inline-flex;
     font-size: 0.8rem;

@@ -23,6 +23,11 @@
                 <a target="_blank" href="{{ $ingot_forms['terms-and-conditions']['path'] }}">{{ $ingot_forms['terms-and-conditions']['name'] }}</a>
             @endisset
 
+            @isset($ingot_forms['privacy-policy'])
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a target="_blank" href="{{ $ingot_forms['privacy-policy']['path'] }}">{{ $ingot_forms['privacy-policy']['name'] }}</a>
+            @endisset
+
             @isset($ingot_forms['complaint-handling-policy'])
                 ,<span>{{ __('content.and_comma') }}</span>
                 <a class="custom-border " target="_blank" href="{{ $ingot_forms['complaint-handling-policy']['path'] }}">{{ $ingot_forms['complaint-handling-policy']['name'] }}</a>
@@ -32,6 +37,21 @@
                 ,<span>{{ __('content.and_comma') }}</span>
                 <a target="_blank" href="{{ $ingot_forms['best-execution-policy']['path'] }}">{{ $ingot_forms['best-execution-policy']['name'] }}</a>
             @endisset
+
+            @can('confirm-partnership-registration')
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a target="_blank" href="{{ $ingot_forms['ib-agreement']['path'] }}">{{ $ingot_forms['ib-agreement']['name'] }}</a>
+            @endif
+
+            @can('confirm-cpa-regulation')
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a target="_blank" href="{{ $ingot_forms['cost-per-acquisition-agreement']['path'] }}">{{ $ingot_forms['cost-per-acquisition-agreement']['name'] }}</a>
+            @endif
+
+            @can('confirm-referral-regulation')
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a target="_blank" href="{{ $ingot_forms['referral-agreement']['path'] }}">{{ $ingot_forms['referral-agreement']['name'] }}</a>
+            @endif
 
             @if(isset($ingot_forms['client-referral-agreement-ae']) && auth()?->user()?->application?->isEligibleForIngotAe())
                 ,<span>{{ __('content.and_comma') }}</span>

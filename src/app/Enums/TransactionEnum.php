@@ -420,9 +420,11 @@ enum TransactionEnum
                     ],
                     'approval_role' => [
                         'hedging',
+                        'jr-bo-admin'
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'jr-bo-admin'
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1101,9 +1103,11 @@ enum TransactionEnum
                     ],
                     'approval_role' => [
                         'hedging',
+                        'jr-bo-admin'
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'jr-bo-admin'
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1782,9 +1786,11 @@ enum TransactionEnum
                     ],
                     'approval_role' => [
                         'hedging',
+                        'jr-bo-admin'
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'jr-bo-admin'
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2463,9 +2469,11 @@ enum TransactionEnum
                     ],
                     'approval_role' => [
                         'hedging',
+                        'jr-bo-admin'
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'jr-bo-admin'
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -3071,9 +3079,11 @@ enum TransactionEnum
                     ],
                     'approval_role' => [
                         'hedging',
+                        'jr-bo-admin'
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'jr-bo-admin'
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',

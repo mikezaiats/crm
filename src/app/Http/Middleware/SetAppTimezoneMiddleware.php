@@ -56,7 +56,7 @@ class SetAppTimezoneMiddleware
         $user = auth()?->user();
         if ($user) {
             $timezone = $user->timezone?->name
-            ?? Timezone::query()->whereRelation('countries', 'id', $user?->country_id)->pluck('name')->first();
+            ?? Timezone::query()->whereRelation('countries', 'id', $user?->country_id)->value('name');
         }
 
         return $timezone ?? config('app.timezone');

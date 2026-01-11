@@ -62,7 +62,7 @@ class AccountFormController extends Controller
 
         $accountForms = $accountForms->with(['accountFormCategory'])->latest('id')->paginate();
 
-        $affiliateWebsiteArr = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $affiliateWebsiteArr = AffiliateWebsite::getActiveAffiliateWebsites();
 
         $affiliateWebsite = [];
         foreach ($accountForms as $accountForm) {
@@ -179,7 +179,6 @@ class AccountFormController extends Controller
             'file' => 'required|file|mimes:pdf|max:12288',
             'should_create_version' => 'nullable|in:0,1',
             'changes_description' => 'nullable|string',
-
             'version_filters' => 'nullable|array',
             'version_filters.changes_description' => 'nullable|string|max:10000',
             'version_filters.app_types' => 'nullable|array',
@@ -189,7 +188,7 @@ class AccountFormController extends Controller
 
         $shouldCreateVersion = $request->boolean('should_create_version');
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['account_form_category_id'] = 'required|exists:account_form_categories,id';
             $rules['key'] = 'required|string|max:191';
             $rules['visibility'] = 'required|in:0,1';
@@ -199,7 +198,7 @@ class AccountFormController extends Controller
 
         $this->validate(request(), $rules);
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $accountForms->account_form_category_id = $request->get('account_form_category_id');
             $accountForms->key = $request->get('key');
             $accountForms->visibility = $request->get('visibility');
@@ -227,11 +226,6 @@ class AccountFormController extends Controller
             $filters = $request->get('version_filters', []);
             $filters = array_filter($filters);
 
-            $affectedUsers = $accountForms->getAffectedUsers(
-                lang: $request->get('locale'),
-                filters: $filters
-            );
-
             $createdVersion = $accountForms->versions()->create([
                 'new_file' => $accountForms->file,
                 'old_file' => $old_file,
@@ -240,12 +234,19 @@ class AccountFormController extends Controller
                 'filters' => $filters,
             ]);
 
+            $affectedUsers = $accountForms->getAffectedUsers(
+                lang: $request->get('locale'),
+                filters: $filters
+            );
+
             dispatch(function () use ($createdVersion, $affectedUsers) {
                 $createdVersion->affectedUsers()->sync($affectedUsers->pluck('id'));
             })->afterCommit();
         }
 
-        $this->flushCache();
+        resolve(CacheHelper::class)->flushTags([
+            'legal_forms_cache'
+        ]);
 
         $request->session()->flash('success', trans('content.updated_successfully'));
 
@@ -285,62 +286,49 @@ class AccountFormController extends Controller
 
     public function download(Request $request)
     {
-        $data = $this->index($request, 1)->pluck('file')->toArray();
+        $disk = Storage::disk(config('filesystems.default'));
+
+        // Get all files inside storage/account-forms
+        $files = $disk->allFiles('storage/account-forms');
+
+        if (empty($files)) {
+            session()->flash('info', 'No files found to download.');
+
+            return redirect()->back();
+        }
 
         $compressedDir = public_path('compressed-temp');
-
-        $tempZipPath = "{$compressedDir}/account_forms.zip";
+        $zipPath = $compressedDir . '/account_forms.zip';
 
         try {
-            // Ensure compressed directory exists
+            // Ensure temp directory exists
             if (!File::exists($compressedDir)) {
                 File::makeDirectory($compressedDir, 0775, true);
             }
 
             $zip = new ZipArchive();
-            if ($zip->open($tempZipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-                session()->flash('info', 'Failed to create ZIP file.');
+            if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+                session()->flash('info', trans('content.request_failed'));
 
                 return redirect()->back();
             }
 
-            $filesystem = config('filesystems.default');
-            $disk = Storage::disk($filesystem);
+            foreach ($files as $file) {
+                // Read file content from disk (local / s3 / etc.)
+                $content = $disk->get($file);
 
-            $pathList = [];
-
-            foreach ($data as $file) {
-                $storagePath = "storage/account-forms/{$file}";
-
-                if ($disk->exists($storagePath)) {
-                    $fileContents = $disk->get($storagePath);
-                    $tempFilePath = "{$compressedDir}/{$file}";
-
-                    File::put($tempFilePath, $fileContents);
-
-                    $zip->addFile($tempFilePath, $file);
-
-                    $pathList[] = $tempFilePath;
-                }
+                // Keep original filename inside zip
+                $zip->addFromString(basename($file), $content);
             }
 
             $zip->close();
 
-            // delete temporary files
-            if ($pathList) {
-                File::delete($pathList);
-            }
+            return response()->download($zipPath)->deleteFileAfterSend(true);
+        } catch (Throwable $e) {
+            session()->flash('info', trans('content.request_failed'));
 
-            if (File::exists($tempZipPath)) {
-                return response()->download($tempZipPath)->deleteFileAfterSend(true);
-            }
-
-            session()->flash('info', 'ZIP file was not created successfully.');
-        } catch (Exception $e) {
-            session()->flash('info', 'Download failed: ' . $e->getMessage());
+            return redirect()->back();
         }
-
-        return redirect()->back();
     }
 
     public function destroy(Request $request, $id)
@@ -349,17 +337,10 @@ class AccountFormController extends Controller
 
         $accountForms->delete();
 
-        $this->flushCache();
+        resolve(CacheHelper::class)->flushTags([
+            'legal_forms_cache'
+        ]);
 
         session()->flash('success', trans('content.deleted_successfully'));
-    }
-
-    private function flushCache()
-    {
-        try {
-            $cache = new CacheHelper();
-            $cache->flushTags(['legal_forms_cache']);
-        } catch (Throwable $e) {
-        }
     }
 }

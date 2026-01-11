@@ -102,7 +102,7 @@ class IbOfferController extends Controller
         IbOffer::query()->create($ibOffer);
 
         // ib account has just one user
-        $user = Application::find($request->get('application_id'))->user()->first();
+        $user = Application::find($request->get('application_id'))->mainUser;
         Application::updateApplicationStrength('ib_offer', $user);
 
         $request->session()->flash('success', trans('content.added_successfully'));

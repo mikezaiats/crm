@@ -42,7 +42,7 @@ class NewsroomController extends Controller
 
         $newsrooms = $newsrooms->latest('id')->paginate();
 
-        $affiliateWebsiteArr = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $affiliateWebsiteArr = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view('templates.crm.admin.newsroom.index', compact('request', 'newsrooms', 'affiliateWebsiteArr'));
     }
@@ -117,7 +117,7 @@ class NewsroomController extends Controller
             'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules = [
                 'websites' => 'nullable',
                 'article_date' => 'required|date',

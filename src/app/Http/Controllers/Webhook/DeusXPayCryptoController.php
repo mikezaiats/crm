@@ -85,6 +85,13 @@ class DeusXPayCryptoController extends Controller
             ], 404);
         }
 
+        if ($transaction->status == Transaction::STATUS_APPROVED) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Transaction already processed',
+            ]);
+        }
+
         $transaction->extra_transaction_id = $reference;
         $transaction->extra_details = [
             'withdrawal_id' => $withdrawalId,

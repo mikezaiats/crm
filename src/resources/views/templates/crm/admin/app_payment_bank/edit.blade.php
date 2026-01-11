@@ -218,7 +218,7 @@
                             <span class="fa-label mobile_number none">
                                         {{ __('content.mobile_number') }}
                                     </span>
-                            <span class="fa-label req-if-other ">
+                            <span class="fa-label req-if-other">
                                     {{ __('content.account_number') }}
                                 </span>
                         </label>

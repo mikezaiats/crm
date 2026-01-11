@@ -13,12 +13,6 @@ $(function () {
     // sort modal priority here to avoid multiple modals showing at the same time
     if ($("#register-two-steps-modal").length != 0) {
         $('#register-two-steps-modal').modal('show');
-    }else if ($("#agent-modal").length != 0) {
-        $('#agent-modal').modal('show');
-    }else if ($("#cpa-modal").length != 0) {
-        $('#cpa-modal').modal('show');
-    }else if ($("#referral-modal").length != 0) {
-        $('#referral-modal').modal('show');
     }else if ($("#confirm-new-license-modal").length != 0) {
         $('#confirm-new-license-modal').modal('show');
     }else if ($("#change-stopout-level-modal").length != 0) {
@@ -1665,11 +1659,9 @@ $("body").on('change', 'select[name=payment_gateway_id]', function () {
                 $('.cellulant').hide();
                 $('#mobile_provider').hide();
                 $('#currency_id').hide();
-
                 $(".req-if-other").hide();
                 $('.mobile_number').show();
                 $('#account_number_input').show();
-
                 $('#fawry').show();
             } else if (['cliq-g2p'].includes(slug)) {
                 $('.wallet_type').show();
@@ -1775,7 +1767,6 @@ $("body").on('change', 'select[name=payment_gateway_id]', function () {
         }
     });
 });
-
 
 $("body").on('change', '#wallet_type', function () {
     var selectedType = $(this).val();
@@ -6062,7 +6053,7 @@ window?.addEventListener('closeDeleteModal', () => {
     $("#delete-individual-modal").modal('hide');
 });
 
-window?.addEventListener('scroolTo', (params) => {
+window?.addEventListener('scrollTo', (params) => {
     $(`#${params.detail}`).addClass('is-ivaled');
     $('html, body').animate({
         scrollTop: $(`#${params.detail}`).offset().top - 180
@@ -6138,18 +6129,26 @@ $(document).ready(function() {
     $('.limit-type-radio').on('change', function() {
         toggleLimitValueInput();
     });
+
+    // Opportunity Option Comment Field Toggle
+    function toggleOpportunityCommentField() {
+        var $select = $('#opportunity_option_id');
+        if ($select.length === 0) return;
+
+        var $selected = $select.find('option:selected');
+        var commentRequired = $selected.data('comment-required') == '1';
+        if (commentRequired) {
+            $('#opportunity-comment-container').slideDown(200);
+            $('#opportunity_comment').attr('required', true);
+        } else {
+            $('#opportunity-comment-container').slideUp(200);
+            $('#opportunity_comment').removeAttr('required');
+        }
+    }
+
+    if ($('#opportunity_option_id').length > 0) {
+        $('#opportunity_option_id').on('changed.bs.select change', toggleOpportunityCommentField);
+        toggleOpportunityCommentField();
+    }
 });
 
-
-document.addEventListener('livewire:initialized', () => {
-    const selectpickerConfig = {
-        size: 6,
-        styleBase: "form-control",
-        style: "btn-select",
-    };
-
-    Livewire.hook('element.init', ({ component, el }) => {
-        $('.selectpicker').selectpicker('refresh');
-        $(el).find('.selectpicker').selectpicker(selectpickerConfig);
-    });
-});

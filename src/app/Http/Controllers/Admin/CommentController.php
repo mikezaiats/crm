@@ -59,7 +59,6 @@ class CommentController extends Controller
         if ($new_comment?->wasRecentlyCreated) {
             try {
                 $notify = $receivers = [];
-
                 $leadSource = null;
 
                 // send email to departments when comment added into Order/Ticket/Transaction
@@ -70,7 +69,7 @@ class CommentController extends Controller
                     'App\Models\Complaint',
                     'App\Models\PartnershipLead'
                 ]) && $model = $model_type::query()->where('id', $model_id)->first()) {
-                    if ($model instanceof Ticket || $model instanceof PartnershipLead) {
+                    if ($model instanceof Ticket || $model instanceof Complaint || $model instanceof PartnershipLead) {
                         $entity = $model->user->application?->affiliate_website_id;
                         $leadSource = $model->user->application?->getLeadSource();
                     } else {

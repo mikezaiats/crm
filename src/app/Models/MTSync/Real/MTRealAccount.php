@@ -255,34 +255,55 @@ class MTRealAccount extends Model
 
     public static function accountsTotalProfit($application_id)
     {
-        $positionSum = 0;
-        $dealSum = 0;
+        $mt5Profit = 0;
+        $mt4Profit = 0;
 
-        $mtAccounts = MtAccount::query()->with([
-            'metaTraderRealAccount.mt5Positions',
-            'metaTraderRealAccount.mt5Deals' => function ($deal) {
-                $deal->whereIn('action', [0, 1])->where('entry', 1);
-            },
-            'metaTraderRealAccount.mt4Trades' => function ($deal) {
-                $deal->whereIn('action', [0, 1]);
-            },
-        ])->where('application_id', $application_id)
+        $accounts = MtAccount::query()
+            ->realAccounts()
+            ->where('application_id', $application_id)
+            ->with(['mtGroup.tradingPlatform'])
             ->get();
 
-        foreach ($mtAccounts as $mtAccount) {
-            if (!$mtAccount->metaTraderRealAccount) {
-                continue;
-            }
+        $accountsPerPlatform = [
+            'mt4' => $accounts
+                ->filter(fn ($a) => $a->mtGroup?->tradingPlatform?->name === 'mt4')
+                ->pluck('id')
+                ->unique()
+                ->values()
+                ->toArray(),
 
-            if ($mtAccount->metaTraderRealAccount->isMt5()) {
-                $positionSum += $mtAccount->metaTraderRealAccount->mt5Positions->sum('profit');
-                $dealSum += $mtAccount->metaTraderRealAccount->mt5Deals->sum('profit');
-            } else {
-                $positionSum += $mtAccount->metaTraderRealAccount->mt4Trades->sum('profit');
-            }
+            'mt5' => $accounts
+                ->filter(fn ($a) => $a->mtGroup?->tradingPlatform?->name === 'mt5')
+                ->pluck('id')
+                ->unique()
+                ->values()
+                ->toArray(),
+        ];
+
+        if (empty($accountsPerPlatform['mt4']) && empty($accountsPerPlatform['mt5'])) {
+            return 0;
         }
 
-        return $positionSum + $dealSum;
+        if (!empty($accountsPerPlatform['mt5'])) {
+            $mt5Profit = MT5Deal::query()
+                ->whereHas('account', function ($q) use ($accountsPerPlatform) {
+                    $q->whereIn('mt_account_id', $accountsPerPlatform['mt5']);
+                })
+                ->whereIn('action', [0, 1])
+                ->where('entry', 1)
+                ->sum('profit');
+        }
+
+        if (!empty($accountsPerPlatform['mt4'])) {
+            $mt4Profit = MT4Trade::query()
+                ->whereHas('account', function ($q) use ($accountsPerPlatform) {
+                    $q->whereIn('mt_account_id', $accountsPerPlatform['mt4']);
+                })
+                ->whereIn('action', [0, 1])
+                ->sum('profit');
+        }
+
+        return $mt5Profit + $mt4Profit;
     }
 
     public static function calculateAgentCommissions($application_id)
@@ -347,5 +368,55 @@ class MTRealAccount extends Model
             ->where('action', 6)
             ->where('profit', '>', 0)
             ->oldestOfMany('open_time');
+    }
+
+    public static function getTotalDeposits($applicationId): float
+    {
+        if (empty($applicationId)) {
+            return 0;
+        }
+        $mt5Deposits = $mt4Deposits = 0;
+
+        $accounts = MtAccount::query()
+            ->realAccounts()
+            ->where('application_id', $applicationId)
+            ->with(['mtGroup.tradingPlatform'])
+            ->get();
+
+        $accountsPerPlatform = [
+            'mt4' => $accounts
+                ->filter(fn ($a) => $a->mtGroup?->tradingPlatform?->name === 'mt4')
+                ->pluck('id')
+                ->unique()
+                ->values()
+                ->toArray(),
+
+            'mt5' => $accounts
+                ->filter(fn ($a) => $a->mtGroup?->tradingPlatform?->name === 'mt5')
+                ->pluck('id')
+                ->unique()
+                ->values()
+                ->toArray(),
+        ];
+
+        if (empty($accountsPerPlatform['mt4']) && empty($accountsPerPlatform['mt5'])) {
+            return 0;
+        }
+
+        if (!empty($accountsPerPlatform['mt5'])) {
+            $mt5Deposits = MT5Deal::query()
+                ->whereIntegerInRaw('account_id', $accountsPerPlatform['mt5'])
+                ->whereIn('comment', ['Deposit'])
+                ->sum('profit');
+        }
+
+        if (!empty($accountsPerPlatform['mt4'])) {
+            $mt4Deposits = MT4Trade::query()
+                ->whereIntegerInRaw('account_id', $accountsPerPlatform['mt4'])
+                ->whereIn('comment', ['Deposit'])
+                ->sum('profit');
+        }
+
+        return  $mt4Deposits + $mt5Deposits;
     }
 }

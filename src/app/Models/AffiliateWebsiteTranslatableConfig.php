@@ -42,7 +42,7 @@ class AffiliateWebsiteTranslatableConfig extends TranslationModel
 
     public static function getCurrentAffiliateConfig($key = null, $affiliate_name = null, $lang = null)
     {
-        if ($loadedTransConfigs = config('global_trans_config')) {
+        if ($loadedTransConfigs = config('entity_trans_config')) {
             if ((!$affiliate_name || ($affiliate_name && $affiliate_name == request()->getHost()))
                 && (!$lang || (array_key_exists('lang_content', $loadedTransConfigs) && $lang == $loadedTransConfigs['lang_content']))) {
                 if ($key) {

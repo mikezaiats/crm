@@ -39,7 +39,7 @@ class IndexDividendController extends Controller
 
         $index_dividends = $index_dividends->latest('id')->with(['instrument'])->paginate();
 
-        $affiliateWebsiteArr = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $affiliateWebsiteArr = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view('templates.crm.admin.index_dividend.index', compact('index_dividends', 'instruments', 'request', 'affiliateWebsiteArr'));
     }

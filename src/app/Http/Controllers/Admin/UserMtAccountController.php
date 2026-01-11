@@ -214,7 +214,12 @@ class UserMtAccountController extends MtAccountManagementController
 
         $max_real_accounts = MtAccount::getMaxRealAccounts();
 
-        $real_accounts_count = MtAccount::query()->activeAccount()->realAccounts()->where('application_id', $user->application_id)->count();
+        $iso = $user->application->affiliateWebsite?->iso;
+
+        $real_accounts_count = MtAccount::query()
+            ->filterByJscRules($iso)
+            ->where('application_id', $user->application_id)
+            ->count();
 
         $trading_platforms = TradingPlatform::getUserAvailablePlatforms(account_type: 'real');
 
@@ -270,15 +275,14 @@ class UserMtAccountController extends MtAccountManagementController
         $wallet_currency = $request->get('wallet_currency');
         $leverage = $request->get('leverage');
 
+        $iso = $user->application->affiliateWebsite?->iso;
+
         $realAccountsCount = MtAccount::query()
-            ->activeAccount()
+            ->filterByJscRules($iso)
             ->where('application_id', $user->application_id)
-            ->whereHas('mtGroup', function ($g) use ($account_type) {
-                $g->where('account_type', $account_type);
-            })
             ->count();
 
-        abort_if(!$user->can('auth-open-trading-account') && $realAccountsCount < MtAccount::getMaxRealAccounts(), 401);
+        abort_if(!$user->can('auth-open-trading-account') || $realAccountsCount >= MtAccount::getMaxRealAccounts(), 401);
 
         $av_mt_group_numbers = MtGroup::query()
             ->where('account_type', $account_type)
@@ -434,7 +438,10 @@ class UserMtAccountController extends MtAccountManagementController
             'role_id' => $role->id,
         ]);
 
-        if ($executionType && $executionType == 'request') {
+        // check to open account as pending order if :
+        //  1. the execution type of the mt group is 'request'
+        //  2. the user in jsc entity and has reached the max number of allowed accounts before open order.
+        if (($executionType && $executionType == 'request') || ($user->application->affiliateWebsite?->iso === 'jo' && $realAccountsCount >= MtAccount::MAX_ACCOUNTS_BEFORE_ORDER_OPEN)) {
             $this->storeRealAccountPendingOrder($request);
 
             return back();
@@ -1002,9 +1009,8 @@ class UserMtAccountController extends MtAccountManagementController
             })
             ->with([
                 'mtGroup.tradingPlatform:id,name',
-                'mtGroup.currency',
+                'mtGroup.currency:id,code',
                 'mtGroup.tradingServer.configs',
-                'metaTraderRealAccount'
             ])
             ->latest('id')
             ->get();
@@ -1015,50 +1021,12 @@ class UserMtAccountController extends MtAccountManagementController
             ]);
         }, report: true);
 
-        if ($live_accounts->count() > MtAccount::MAX_NUM_ACCOUNTS) {
-            foreach ($live_accounts as $mt_account) {
-                $mt_account->setAttribute('balance', $mt_account->metaTraderRealAccount?->balance);
-                $mt_account->setAttribute('leverage', $mt_account->metaTraderRealAccount?->leverage);
-                $mt_account->setAttribute('equity', $mt_account->metaTraderRealAccount?->equity);
-                $mt_account->setAttribute('free_margin', $mt_account->metaTraderRealAccount?->free_margin);
-                $mt_account->setAttribute('credit', $mt_account->metaTraderRealAccount?->credit);
-            }
-        } else {
-            foreach ($live_accounts as $mt_account) {
-                try {
-                    if ($mt_account->mtGroup->tradingPlatform->name == 'mt5') {
-                        $mt5 = new MetaTrader5();
-                        $user_info = $mt5->getClientInformation($mt_account->login, $mt_account->mtGroup);
-                        $info = $mt5->getAccountInformation($mt_account->login, $mt_account->mtGroup);
-
-                        $result = json_decode((string) $info, true);
-                        $user_result = json_decode((string) $user_info, true);
-
-                        if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
-                            $mt_account->setAttribute('balance', $result['data']['Balance'] ?? 0);
-                            $mt_account->setAttribute('leverage', $user_result['data']['Leverage'] ?? 0);
-                            $mt_account->setAttribute('equity', $result['data']['Equity'] ?? 0);
-                            $mt_account->setAttribute('free_margin', $result['data']['MarginFree'] ?? 0);
-                            $mt_account->setAttribute('credit', $result['data']['Credit'] ?? 0);
-                            $mt_account->setAttribute('margin', $result['data']['Margin'] ?? 0);
-                        }
-                    } else {
-                        $mt4 = new MetaTrader4();
-                        $info = $mt4->getAccountInformation($mt_account->login, $mt_account->mtGroup);
-
-                        $result = json_decode($info, true);
-                        if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
-                            $mt_account->setAttribute('balance', $result['data']['balance']);
-                            $mt_account->setAttribute('leverage', $result['data']['leverage']);
-                            $mt_account->setAttribute('equity', $result['data']['equity']);
-                            $mt_account->setAttribute('free_margin', $result['data']['freemargin'] ?? 0);
-                            $mt_account->setAttribute('credit', $result['data']['credit'] ?? 0);
-                            $mt_account->setAttribute('margin', $result['data']['margin'] ?? 0);
-                        }
-                    }
-                } catch (Throwable $e) {
-                }
-            }
+        foreach ($live_accounts as $mt_account) {
+            $mt_account->setAttribute('balance', $mt_account->metaTraderRealAccount?->balance);
+            $mt_account->setAttribute('leverage', $mt_account->metaTraderRealAccount?->leverage);
+            $mt_account->setAttribute('equity', $mt_account->metaTraderRealAccount?->equity);
+            $mt_account->setAttribute('free_margin', $mt_account->metaTraderRealAccount?->free_margin);
+            $mt_account->setAttribute('credit', $mt_account->metaTraderRealAccount?->credit);
         }
 
         return view(
@@ -1087,7 +1055,7 @@ class UserMtAccountController extends MtAccountManagementController
             })
             ->with([
                 'mtGroup.tradingPlatform:id,name',
-                'mtGroup.currency',
+                'mtGroup.currency:id,code',
                 'mtGroup.tradingServer.configs'
             ])
             ->latest('id')
@@ -1099,47 +1067,12 @@ class UserMtAccountController extends MtAccountManagementController
             ]);
         }, report: true);
 
-        if ($demo_accounts->count() > MtAccount::MAX_NUM_ACCOUNTS) {
-            foreach ($demo_accounts as $mt_account) {
-                $mt_account->setAttribute('balance', $mt_account->metaTraderDemoAccount?->balance);
-                $mt_account->setAttribute('leverage', $mt_account->metaTraderDemoAccount?->leverage);
-                $mt_account->setAttribute('equity', $mt_account->metaTraderDemoAccount?->equity);
-                $mt_account->setAttribute('free_margin', $mt_account->metaTraderDemoAccount?->free_margin);
-                $mt_account->setAttribute('credit', $mt_account->metaTraderDemoAccount?->credit);
-            }
-        } else {
-            foreach ($demo_accounts as $mt_account) {
-                try {
-                    if ($mt_account->mtGroup->tradingPlatform->name == 'mt5') {
-                        $mt5 = new MetaTrader5();
-                        $user_info = $mt5->getClientInformation($mt_account->login, $mt_account->mtGroup);
-                        $info = $mt5->getAccountInformation($mt_account->login, $mt_account->mtGroup);
-                        $result = json_decode((string) $info, true);
-                        $user_result = json_decode((string) $user_info, true);
-
-                        if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
-                            $mt_account->setAttribute('balance', $result['data']['Balance'] ?? 0);
-                            $mt_account->setAttribute('leverage', $user_result['data']['Leverage'] ?? 0);
-                            $mt_account->setAttribute('equity', $result['data']['Equity'] ?? 0);
-                            $mt_account->setAttribute('free_margin', $result['data']['MarginFree'] ?? 0);
-                            $mt_account->setAttribute('credit', $result['data']['Credit'] ?? 0);
-                        }
-                    } else {
-                        $mt4 = new MetaTrader4();
-                        $info = $mt4->getAccountInformation($mt_account->login, $mt_account->mtGroup);
-
-                        $result = json_decode($info, true);
-                        if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
-                            $mt_account->setAttribute('balance', $result['data']['balance']);
-                            $mt_account->setAttribute('leverage', $result['data']['leverage']);
-                            $mt_account->setAttribute('equity', $result['data']['equity']);
-                            $mt_account->setAttribute('free_margin', $result['data']['freemargin'] ?? 0);
-                            $mt_account->setAttribute('credit', $result['data']['credit'] ?? 0);
-                        }
-                    }
-                } catch (Throwable $e) {
-                }
-            }
+        foreach ($demo_accounts as $mt_account) {
+            $mt_account->setAttribute('balance', $mt_account->metaTraderDemoAccount?->balance);
+            $mt_account->setAttribute('leverage', $mt_account->metaTraderDemoAccount?->leverage);
+            $mt_account->setAttribute('equity', $mt_account->metaTraderDemoAccount?->equity);
+            $mt_account->setAttribute('free_margin', $mt_account->metaTraderDemoAccount?->free_margin);
+            $mt_account->setAttribute('credit', $mt_account->metaTraderDemoAccount?->credit);
         }
 
         return view(
@@ -1683,7 +1616,7 @@ class UserMtAccountController extends MtAccountManagementController
             ->count();
 
         // check if one of the accounts his leverage is already changed to max leverage
-        if ($group_accounts_count >= $max_count_dynamic_leverage_accounts) {
+        if ($group_accounts_count >= $max_count_dynamic_leverage_accounts && $leverage > $max_leverage_allowed) {
             return back()->with('fail', __('content.limit_to_change_leverage', ['max' => $max_leverage_allowed]));
         }
 

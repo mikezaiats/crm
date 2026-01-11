@@ -83,6 +83,11 @@ class Role extends TranslationModel
         'sales-manager',
     ];
 
+    public static $marketing_roles = [
+        'marketing',
+        'marketing-manager',
+    ];
+
     public static $leads_generator_roles = [
         'leads-generator',
     ];
@@ -167,6 +172,7 @@ class Role extends TranslationModel
         'hedging',
         'partnership-product',
         'data-analytics',
+        'mg-data-analytics'
     ];
 
     public static $hedging = [

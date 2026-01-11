@@ -75,6 +75,7 @@
             <script src="{{ asset_local('templates/pub/js/summernote.js') }}"></script>
             <script src="{{ asset_local('templates/pub/js/pace.js') }}"></script>
             <script src="{{ asset_local('templates/pub/js/datatable.js') }}"></script>
+            <script src="{{ asset_local('templates/pub/js/alpine.js') }}"></script>
             <script src="{{ asset_local('templates/pub/js/bootstrap-table.min.js') }}"></script>
             <script src="{{ asset_local('templates/crm/partials/js/script.js') }}"></script>
         @else

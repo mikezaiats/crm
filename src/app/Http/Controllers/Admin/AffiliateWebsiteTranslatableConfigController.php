@@ -115,7 +115,7 @@ class AffiliateWebsiteTranslatableConfigController extends Controller
         $type = $affiliateWebsiteConfig->type;
         $affiliate_website_id = $request->get('affiliate_website_id');
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules = [
                 'affiliate_website_id' => 'required|exists:affiliate_websites,id,deleted_at,NULL',
                 'key' => [

@@ -6,7 +6,6 @@ use App\Models\Scopes\UserScopes;
 
 use App\Enums\UserPreferencesKeysEnum;
 use App\Helpers\TranslationHelper;
-use App\Notifications\MemberResetPassword;
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
 use App\Casts\ConfidentialMaskCast;
@@ -20,6 +19,8 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Passport\HasApiTokens;
+use App\Mail\MemberResetPassword;
+use Illuminate\Support\Facades\Mail;
 
 class User extends Authenticatable
 {
@@ -522,7 +523,7 @@ class User extends Authenticatable
 
     public function sendPasswordResetNotification($token)
     {
-        $this->notify(new MemberResetPassword($token));
+        Mail::to($this->email)->send(new MemberResetPassword($this, $token));
     }
 
     public function hasAccess(array $permissions): bool
@@ -548,7 +549,7 @@ class User extends Authenticatable
     {
         $name = $this->getUserHolderName();
 
-        if (!(strlen($name) != strlen(mb_convert_encoding($name, 'ISO-8859-1')))) {
+        if (!(strlen($name) != strlen(utf8_decode($name)))) {
             return $name;
         }
 
@@ -571,7 +572,7 @@ class User extends Authenticatable
     {
         $city = $this->getUserCity();
 
-        if (!(strlen($city) != strlen(mb_convert_encoding($city, 'ISO-8859-1')))) {
+        if (!(strlen($city) != strlen(utf8_decode($city)))) {
             return $city;
         }
 

@@ -8,6 +8,7 @@ enum JourneyStatus: string
     case INCOMPLETE = 'Incomplete';
     case REFER = 'Refer';
     case REJECTED = 'Rejected';
+    case APPROVED = 'Approved';
 
     /**
      * Get the description for the status.
@@ -56,8 +57,8 @@ enum JourneyStatus: string
     public function toVerificationStatus(): string
     {
         return match ($this) {
-            self::COMPLETE => 'Approved',
-            self::INCOMPLETE => 'Incomplete',
+            self::COMPLETE, self::APPROVED, => 'Approved',
+            self::INCOMPLETE , 'Incomplete' => 'Incomplete',
             self::REJECTED => 'Rejected',
             default => 'Pending',
         };

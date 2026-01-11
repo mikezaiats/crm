@@ -33,10 +33,8 @@ class AppAvailableGroupController extends Controller
 
         if ($request->has('name')) {
             $name_selected = $request->get('name');
-            $groups->whereHas('application', function ($q) use ($name_selected) {
-                $q->whereHas('user', function ($u) use ($name_selected) {
-                    $u->name($name_selected);
-                });
+            $groups->whereHas('application.user', function ($u) use ($name_selected) {
+                $u->name($name_selected);
             });
         }
 
@@ -54,8 +52,7 @@ class AppAvailableGroupController extends Controller
             $groups->groupId($request->get('group_id'));
         }
 
-        $groups = $groups->latest('id')
-        ->with([
+        $groups = $groups->latest('id')->with([
             'mtGroup:id,name',
             'application.mainUser',
             'application.appRelation.parentApplication.mainUser',

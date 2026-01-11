@@ -3,6 +3,7 @@
 namespace App\Http\Components;
 
 use Exception;
+use App\Models\User;
 use App\Models\AppType;
 use App\Models\Country;
 use App\Rules\ValidEmail;

@@ -306,140 +306,6 @@
                     </div>
                 </div>
             </div>
-
-            @if (!in_array($mt_account->mtGroup?->account_type, ['demo']))
-                <div class="col-xl-2 col-lg-4 col-md-6 col-6">
-                    <div class="card border">
-                        <div class="card-content">
-                            <div class="card-body card-widget rounded p-1">
-                                <div class="media d-flex">
-                                    <div class="media-body">
-                                        <h6 class="font-weight-bold">
-                                            <span>
-                                                {{ __('content.open') }} <span class="x-small">{{ round($account_info_obj->OPEN_TRADED_LOTS_SHIFT_1, 2)  ?? 0 }} </span>
-                                            </span>
-                                            <span class="float-right">
-                                                {{ __('content.count') }} <span class="x-small">{{ round($account_info_obj->OPEN_TRADED_COUNT_SHIFT_1, 2) ?? 0 }} </span>
-                                            </span>
-                                        </h6>
-                                        <h6 class="small text-capitalize">{{ __('content.total_traded_lots') }} 00:00 - 08:00</h6>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-2 col-lg-4 col-md-6 col-6">
-                    <div class="card border">
-                        <div class="card-content">
-                            <div class="card-body card-widget rounded p-1">
-                                <div class="media d-flex">
-                                    <div class="media-body">
-                                        <h6 class="font-weight-bold">
-                                            <span>
-                                                {{ __('content.open') }} <span class="x-small">{{ round($account_info_obj->OPEN_TRADED_LOTS_SHIFT_2, 2)  ?? 0 }} </span>
-                                            </span>
-                                            <span class="float-right">
-                                                {{ __('content.count') }} <span class="x-small">{{ round($account_info_obj->OPEN_TRADED_COUNT_SHIFT_2, 2) ?? 0 }} </span>
-                                            </span>
-                                        </h6>
-                                        <h6 class="small text-capitalize">{{ __('content.total_traded_lots') }} 08:00 - 16:00</h6>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-2 col-lg-4 col-md-6 col-6">
-                    <div class="card border">
-                        <div class="card-content">
-                            <div class="card-body card-widget rounded p-1">
-                                <div class="media d-flex">
-                                    <div class="media-body">
-                                        <h6 class="font-weight-bold">
-                                            <span>
-                                                {{ __('content.open') }} <span class="x-small">{{ round($account_info_obj->OPEN_TRADED_LOTS_SHIFT_3, 2)  ?? 0 }} </span>
-                                            </span>
-                                            <span class="float-right">
-                                                {{ __('content.count') }} <span class="x-small">{{ round($account_info_obj->OPEN_TRADED_COUNT_SHIFT_3, 2) ?? 0 }} </span>
-                                            </span>
-                                        </h6>
-                                        <h6 class="small text-capitalize">{{ __('content.total_traded_lots') }} 16:00 - 23:59</h6>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-2 col-lg-4 col-md-6 col-6">
-                    <div class="card border">
-                        <div class="card-content">
-                            <div class="card-body card-widget rounded p-1">
-                                <div class="media d-flex">
-                                    <div class="media-body">
-                                        <h6 class="font-weight-bold">
-                                            <span>
-                                                {{ __('content.close') }} <span class="x-small">{{ round($account_info_obj->CLOSE_TRADED_LOTS_SHIFT_1, 2)  ?? 0 }} </span>
-                                            </span>
-                                            <span class="float-right">
-                                                {{ __('content.count') }} <span class="x-small">{{ round($account_info_obj->CLOSE_TRADED_COUNT_SHIFT_1, 2) ?? 0 }} </span>
-                                            </span>
-                                        </h6>
-                                        <h6 class="small text-capitalize">{{ __('content.total_traded_lots') }} 00:00 - 08:00</h6>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-2 col-lg-4 col-md-6 col-6">
-                    <div class="card border">
-                        <div class="card-content">
-                            <div class="card-body card-widget rounded p-1">
-                                <div class="media d-flex">
-                                    <div class="media-body">
-                                        <h6 class="font-weight-bold">
-                                            <span>
-                                                {{ __('content.close') }} <span class="x-small">{{ round($account_info_obj->CLOSE_TRADED_LOTS_SHIFT_2, 2)  ?? 0 }} </span>
-                                            </span>
-                                            <span class="float-right">
-                                                {{ __('content.count') }} <span class="x-small">{{ round($account_info_obj->CLOSE_TRADED_COUNT_SHIFT_2, 2) ?? 0 }} </span>
-                                            </span>
-                                        </h6>
-                                        <h6 class="small text-capitalize">{{ __('content.total_traded_lots') }} 08:00 - 16:00</h6>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-2 col-lg-4 col-md-6 col-6">
-                    <div class="card border">
-                        <div class="card-content">
-                            <div class="card-body card-widget rounded p-1">
-                                <div class="media d-flex">
-                                    <div class="media-body">
-                                        <h6 class="font-weight-bold">
-                                            <span>
-                                                {{ __('content.close') }} <span class="x-small">{{ round($account_info_obj->CLOSE_TRADED_LOTS_SHIFT_3, 2)  ?? 0 }} </span>
-                                            </span>
-                                            <span class="float-right">
-                                                {{ __('content.count') }} <span class="x-small">{{ round($account_info_obj->CLOSE_TRADED_COUNT_SHIFT_3, 2) ?? 0 }} </span>
-                                            </span>
-                                        </h6>
-                                        <h6 class="small text-capitalize">{{ __('content.total_traded_lots') }} 16:00 - 23:59</h6>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endif
         @endif
 
         @if (!in_array($mt_account->mtGroup?->account_type, ['demo']))
@@ -912,7 +778,7 @@
                         <div class="heading-elements">
                             <ul class="list-inline mb-0">
                                 <li>
-                                    <a class="charts active" data-url="{{ route('charts.accounts-most-traded-instruments', $mt_account->id) }}" data-canvas-id="most_traded_inst">
+                                    <a class="charts active px-0" data-url="{{ route('charts.accounts-most-traded-instruments', $mt_account->id) }}" data-canvas-id="most_traded_inst">
                                         <i data-placement="top" data-title="tooltip"  title="{{ __('content.reload')}}" class="la la-redo-alt"></i>
                                     </a>
                                 </li>
@@ -935,7 +801,7 @@
                         <div class="heading-elements">
                             <ul class="list-inline mb-0">
                                 <li>
-                                    <a class="charts active" data-url="{{ route('charts.accounts-positions-by-sentiment', $mt_account->id) }}" data-canvas-id="positions_by_sentiment">
+                                    <a class="charts active px-0" data-url="{{ route('charts.accounts-positions-by-sentiment', $mt_account->id) }}" data-canvas-id="positions_by_sentiment">
                                         <i data-placement="top" data-title="tooltip"  title="{{ __('content.reload')}}" class="la la-redo-alt"></i>
                                     </a>
                                 </li>
@@ -967,7 +833,7 @@
                                         data-canvas-id="commissions"
                                         class="nav-link charts active"
                                         data-url="{{ route('charts.commissions', [
-                                            'login' => $mt_account->id,
+                                            'login_id' => $mt_account->id,
                                             'interval' => 'daily'
                                             ]) }}"
                                         >{{ __('content.daily') }}
@@ -978,7 +844,7 @@
                                     data-canvas-id="commissions"
                                     class="nav-link charts"
                                     data-url="{{ route('charts.commissions', [
-                                        'login'=> $mt_account->id,
+                                        'login_id'=> $mt_account->id,
                                         'interval' => 'monthly'
                                         ]) }}"
                                     >{{ __('content.monthly') }}</a>
@@ -988,7 +854,7 @@
                                     data-canvas-id="commissions"
                                     class="nav-link charts"
                                     data-url="{{ route('charts.commissions', [
-                                        'login' => $mt_account->id,
+                                        'login_id' => $mt_account->id,
                                         'interval' => 'yearly'
                                     ]) }}"
                                     >{{ __('content.yearly') }}</a>

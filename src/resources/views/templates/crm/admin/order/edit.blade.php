@@ -21,7 +21,7 @@
                         @isset($readonly)
                             {{ __('content.show_user_orders') }}
                         @else
-                            {{ __('content.edit_user_orders') }} 
+                            {{ __('content.edit_user_orders') }}
                         @endif
                     </h4>
                 </div>
@@ -61,6 +61,32 @@
                                         @endif
                                     </div>
                                 </div>
+
+								@if($order->orderType->key == 'change_application_type')
+									@if ($order->old_app_type)
+										<div class="form-group row">
+											<label class="label-control col-md-3"
+												   for="old_app_type">{{ __('content.old_app_type') }}</label>
+											<div class="col-md-9">
+												<input type="text" id="old_app_type" name="old_app_type"
+													   value="{{ $order->old_app_type }}" class="form-control"
+													   disabled>
+											</div>
+										</div>
+									@endif
+
+									@if ($order->new_app_type)
+										<div class="form-group row">
+											<label class="label-control col-md-3"
+												   for="new_app_type">{{ __('content.new_app_type') }}</label>
+											<div class="col-md-9">
+												<input type="text" id="new_app_type" name="new_app_type"
+													   value="{{ $order->new_app_type }}" class="form-control"
+													   disabled>
+											</div>
+										</div>
+									@endif
+								@endif
 
                                 @if (!empty($mt_group_details) && $order->orderType->key == 'open_a_real_account')
                                     <div class="form-group row">

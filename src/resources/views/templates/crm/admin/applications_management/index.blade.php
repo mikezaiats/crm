@@ -510,6 +510,21 @@
                         </div>
 
                         <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
+                            <select name="pref_lang" id="pref_lang" class="form-control selectpicker"
+                                title="{{ __('content.preferred_language') }}"
+                                 data-live-search="true"
+                                 data-live-search-placeholder="{{ __('content.preferred_language') }}">
+                                <option value="">{{ __('content.preferred_language') }}</option>
+                                @foreach ($languages as $lanId => $langName)
+                                    <option value="{{ $lanId }}"
+                                        @if ($request->get('pref_lang') == $lanId) selected @endif>
+                                        {{ $langName }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
                             <input type="text" value="{{ $request->city ?? '' }}"
                                 name="city" placeholder="{{ __('content.city') }}"
                                 class="form-control" />
@@ -1270,7 +1285,9 @@
                                 @foreach ($applications as $app)
                                     @php
                                         $class = '';
-                                        if ($app->appType->name == 'employee'
+                                        if ($app->is_do_not_contact) {
+                                            $class = 'bg-danger-light';
+                                        } elseif ($app->appType->name == 'employee'
                                             && $app->latestLogin?->created_at
                                             && today()->diffInDays($app->latestLogin->created_at) > 7) {
                                             $class = 'bg-warning-light';

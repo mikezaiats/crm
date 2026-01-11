@@ -104,7 +104,7 @@ class AppRelationController extends Controller
         dispatch(new NewAssignedUserJob($app_relation, [
             $request->closer_app_id,
             $request->follower_app_id,
-        ]))->onQueue(config('queue.connections.database.queue_notify'));
+        ]))->onQueue(config('queue.queues_names.web.notify'));
 
         $application = Application::find($request->child_app_id);
 
@@ -220,7 +220,7 @@ class AppRelationController extends Controller
                 $receivers[] = $request->follower_app_id;
             }
 
-            dispatch(new NewAssignedUserJob($app_relation, $receivers))->onQueue(config('queue.connections.database.queue_notify'));
+            dispatch(new NewAssignedUserJob($app_relation, $receivers))->onQueue(config('queue.queues_names.web.notify'));
 
             IngotAeRegistration::createNewRegistration($app_relation->childApplication);
         }

@@ -3,16 +3,14 @@
 namespace App\Http\Components;
 
 use App\Repositories\Interfaces\CountryRepositoryInterface;
+use App\Traits\KYCSubmission;
 use Exception;
-use Throwable;
 use App\Models\Role;
 use App\Models\User;
-use App\Models\Order;
 use App\Models\Gender;
 use App\Models\Country;
 use Livewire\Component;
 use App\Models\Province;
-use App\Models\OrderType;
 use App\Models\UserExtra;
 use App\Models\UserTitle;
 use App\Rules\UniquePhone;
@@ -20,7 +18,6 @@ use App\Models\Application;
 use Illuminate\Support\Arr;
 use App\Models\UserDocument;
 use App\Models\MaritalStatus;
-use App\Models\TemporaryData;
 use App\Rules\StrongPassword;
 use App\Rules\WithoutNumbers;
 use App\Models\BusinessSector;
@@ -30,9 +27,8 @@ use App\Rules\ValidExpiryDate;
 use App\Models\Professionalism;
 use Illuminate\Validation\Rule;
 use App\Traits\ManafIntegration;
-use App\Libraries\Manaf\Customers;
 use App\Jobs\UpdateMtAccountInfoJob;
-use App\Mail\ChangePasswordNofityCS;
+use App\Mail\ChangePasswordNotifyCS;
 use App\Models\SourceOfFundQuestion;
 use Illuminate\Support\Facades\Mail;
 use App\Rules\EnglishAlphaNumberDash;
@@ -41,10 +37,9 @@ use App\Models\UserSourceOfFundAnswer;
 use App\Rules\AcceptedRegulationCountry;
 use App\Traits\RedirectsImpersonationUser;
 use Illuminate\Validation\ConditionalRules;
-use App\Mail\UserInformationUpdatedCompliance;
 
 /*
-Account type: Individual && Agent
+Account type: Individual && Agent (Individual) && Demo
 Entities: JSC
 */
 class KycProfileJsc extends Component
@@ -52,6 +47,7 @@ class KycProfileJsc extends Component
     use WithCustomFileUploads;
     use ManafIntegration;
     use RedirectsImpersonationUser;
+    use KYCSubmission;
 
     public $currentStep = 0;
 
@@ -81,7 +77,7 @@ class KycProfileJsc extends Component
 
     public $professionalisms;
 
-    public $professionalism_titels;
+    public $professionalism_titles;
 
     public $employment_data;
 
@@ -205,10 +201,6 @@ class KycProfileJsc extends Component
 
     public $citizenship_confirmed_at;
 
-    public $ignored_proof_residence_ctes = [];
-
-    public $show_residence = true;
-
     public $upload_type;
 
     public $electrical_meter_number;
@@ -238,10 +230,6 @@ class KycProfileJsc extends Component
     public $docs_saved = false;
 
     public $id_wise_enabled = false;
-
-    public $is_dirty = false;
-
-    public $shouldCreatePendingOrder = false;
 
     private $clientFields = [
         'first_name' => 'first_name',
@@ -382,10 +370,10 @@ class KycProfileJsc extends Component
             $this->electrical_meter_number = $userExtra->electrical_meter_number;
             $this->water_meter_number = $userExtra->water_meter_number;
             $this->place_of_issue = $userExtra->place_of_issue;
-            $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? true : false;
+            $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? 1 : 0;
 
             if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = true;
+                $this->politically_exposed_confirm = '1';
             } else {
                 $this->politically_exposed_confirm = false;
             }
@@ -422,7 +410,7 @@ class KycProfileJsc extends Component
 
             if ($this->form == 'employment_information' || !$this->multiSteps) {
                 $this->professionalisms = Professionalism::getProfessionalisms()->toArray();
-                $this->professionalism_titels = Professionalism::$titles[$this->affiliate_website_id];
+                $this->professionalism_titles = Professionalism::$titles[$this->affiliate_website_id];
                 if ($this->business_country) {
                     $this->business_provinces_ids = Province::getTranslatedContent(Province::query()->where('country_id', $this->business_country)->get(), session('locale'))->toArray();
                 }
@@ -440,7 +428,7 @@ class KycProfileJsc extends Component
                     });
 
                     $key = $professionalism['key'];
-                    $this->professionalism_fields = $this->professionalism_titels[$key] ?? [];
+                    $this->professionalism_fields = $this->professionalism_titles[$key] ?? [];
                 }
             }
 
@@ -504,7 +492,7 @@ class KycProfileJsc extends Component
 
     public function render()
     {
-        $this->dispatch('DocumentReady');
+        $this->dispatchBrowserEvent('DocumentReady');
 
         return view('components.kyc-profile-jsc');
     }
@@ -517,7 +505,6 @@ class KycProfileJsc extends Component
 
         $this->joCountryId = Country::query()->where('country_code', 'JO')->value('id');
         $this->affiliate_website_id = $user->application->affiliate_website_id;
-        $this->ignored_proof_residence_ctes = UserDocument::$ignored_proof_residence_ctes;
 
         if (!in_array(auth()->user()?->role?->name, Role::$client_roles)
             && (auth()->user()?->cannot('edit-manage_application')
@@ -569,7 +556,7 @@ class KycProfileJsc extends Component
         if (isset($this->user->userExtra->professionalism_id)) {
             // map it with professionalisms array start from 0 and values received from 1
             $key = $this->user->userExtra->professionalism_id - 1;
-            $old_prof_titles = $this->professionalism_titels[$this->professionalisms[$key]['key']];
+            $old_prof_titles = $this->professionalism_titles[$this->professionalisms[$key]['key']];
 
             if ($old_prof_titles) {
                 foreach ($old_prof_titles as $old_prof_key => $old_prof_title) {
@@ -582,7 +569,7 @@ class KycProfileJsc extends Component
             return $x['id'] == $value;
         })['key'];
 
-        $this->professionalism_fields = $this->professionalism_titels[$key] ?? [];
+        $this->professionalism_fields = $this->professionalism_titles[$key] ?? [];
     }
 
     public function updatedPoliticallyPerson()
@@ -654,7 +641,7 @@ class KycProfileJsc extends Component
                 // notify CS department
                 $cs_role = Role::roleAffiliateBased('jr-customer-service');
                 if ($cs_role->department_email) {
-                    Mail::to($cs_role->department_email)->locale('en')->send(new ChangePasswordNofityCS($user));
+                    Mail::to($cs_role->department_email)->locale('en')->send(new ChangePasswordNotifyCS($user));
                 }
             } catch (Exception $e) {
             }
@@ -800,7 +787,7 @@ class KycProfileJsc extends Component
             });
 
             $key = $professionalism['key'];
-            $this->professionalism_fields = $this->professionalism_titels[$key] ?? [];
+            $this->professionalism_fields = $this->professionalism_titles[$key] ?? [];
             $answers = 0;
             foreach ($this->professionalism_fields as $key => $professionalism_field) {
                 if ($this->$key) {
@@ -921,16 +908,6 @@ class KycProfileJsc extends Component
                 ];
 
                 foreach ($required_documents as $item) {
-                    // re fill required docs
-                    if (in_array($this->user->userCitizenship?->country_code, ['TH'])) {
-                        if (($key = array_search('id_card_2', $item)) !== false) {
-                            unset($item[$key]);
-                        }
-                        if (($key = array_search('utility_bill', $item)) !== false) {
-                            unset($item[$key]);
-                        }
-                    }
-
                     if (!array_diff_key(array_flip($item), $this->user_identity_documents)) {
                         Application::updateApplicationStrength('documents->' . $user->id, $user);
                     }
@@ -941,408 +918,6 @@ class KycProfileJsc extends Component
         if ($this->form == 'terms_and_conditions' || (!$this->multiSteps)) {
             if (isset($userExtra->trading_on_behalf, $userExtra->politically_person, $userExtra->citizenship_confirmed_at)) {
                 Application::updateApplicationStrength('terms_and_conditions', $this->user);
-            }
-        }
-    }
-
-    public function submit()
-    {
-        if (!$this->is_dirty && $this->user->can('completed-account')) {
-            if (auth()->user()?->can('access-user-account')) {
-                if (has_mobile_token()) {
-                    session()->flash('info', trans('content.updated_successfully'));
-
-                    return;
-                }
-
-                return redirect(route('dashboard'));
-            }
-
-            session()->flash('info', trans('content.updated_successfully'));
-
-            $this->submitManaf($this->user);
-
-            $this->clearTemp();
-
-            return redirect()->route('manage-applications.show', [$this->user->application_id, 'application-information']);
-        }
-
-        if ($this->user->can('approved-account') && $this->shouldCreatePendingOrder) {
-            $this->storePendingOrder();
-
-            if (auth()->user()?->can('access-user-account')) {
-                if (has_mobile_token()) {
-                    return;
-                }
-
-                return redirect(route('dashboard'));
-            }
-
-            session()->flash('info', trans('content.your_changes_has_been_submitted_successfully'));
-
-            $this->clearTemp();
-
-            return redirect()->route('manage-applications.show', [$this->user->application_id, 'application-information']);
-        } else {
-            $this->store();
-
-            $user = $this->user;
-
-            session()->flash('success', trans('content.profile_info_updated_successfully'));
-
-            $this->submitManaf($user);
-
-            $this->clearTemp();
-
-            if (in_array(auth()->user()?->role?->name, Role::$client_roles)) {
-                if (has_mobile_token()) {
-                    $this->dispatch('onboardingCompleted');
-
-                    return;
-                }
-
-                return redirect()->route('dashboard');
-            }
-
-            return redirect()->route('manage-applications.show', [$user->application_id, 'application-information']);
-        }
-    }
-
-    private function submitManaf($user)
-    {
-        if ($user->application->isEligibleForManaf()) {
-            if ($user->application?->manafApplication) {
-                $this->integrationWithManaf(
-                    class: Customers::class,
-                    object: $user->application,
-                    method: 'update',
-                    determine_by_method: true
-                );
-            } else {
-                $this->integrationWithManaf(
-                    class: Customers::class,
-                    object: $user->application,
-                    method: 'insert',
-                    determine_by_method: true
-                );
-            }
-        }
-    }
-
-    private function storePendingOrder(): void
-    {
-        $params = $this->stepRules();
-
-        $this->validate($params);
-
-        if ($this->citizenship_id == $this->joCountryId) {
-            $this->id_number = $this->id_number;
-            $this->serial_number = null;
-        } else {
-            $this->id_number = null;
-            $this->serial_number = $this->serial_number;
-        }
-
-        $compliance_role = Role::assigneeBasedWorkflow('order', 'update_profile_information', $this->affiliate_website_id);
-
-        $update_profile_information_order = OrderType::query()->where('key', 'update_profile_information')->first();
-
-        $order = Order::query()->updateOrCreate([
-            'user_id' => $this->user->id,
-            'application_id' => $this->user->application_id,
-            'order_type_id' => $update_profile_information_order->id,
-            'status' => Order::STATUS_PENDING,
-        ], [
-            'role_id' => $compliance_role->id,
-            'executed_by' => auth()->user()->id,
-            'ip_address' => ip_address(),
-        ]);
-
-        $notRequiredKeys = [
-            'currentStep',
-            'multiSteps',
-            'forms',
-            'form',
-            'numberOfSteps',
-            'last_step_fetched',
-            'user',
-            'password',
-            'password_confirmation',
-            'userTitles',
-            'countries',
-            'genders',
-            'marital_statuses',
-            'user_extra_id',
-            'professionalisms',
-            'professionalism_titels',
-            'employment_data',
-            'affiliate_website_id',
-            'joCountryId',
-            'professionalism_fields',
-            'provinces_ids',
-            'app_verification',
-            'id_wise_enabled',
-            'docs_uploaded',
-            'docs_saved',
-            'optional_passport',
-            'other_docs',
-            'source_of_fund_questions',
-            'user_identity_documents',
-            'residence',
-            'front_id',
-            'back_id',
-            'optional_passport',
-            'other_docs',
-            'ignored_proof_residence_ctes',
-            'business_provinces_ids',
-            'is_jordanian',
-            'nationalities'
-        ];
-
-        $new_documents = $old_documents = $old_source_of_fund = $new_source_of_fund = [];
-
-        if ($this->residence) {
-            $file_name = $this->storeFile($this->residence, 'storage/user-documents');
-            $path = explode('/', $file_name);
-            $path = end($path);
-            $residence = $this->user_identity_documents['utility_bill'] ?? null;
-            $old_documents['user_documents']['utility_bill'] = $residence;
-            $new_documents['user_documents']['utility_bill'] = $path;
-        }
-
-        if ($this->front_id) {
-            $file_name = $this->storeFile($this->front_id, 'storage/user-documents');
-            $path = explode('/', $file_name);
-            $path = end($path);
-            $front_id = $this->user_identity_documents['id_card_1'] ?? null;
-            $old_documents['user_documents']['id_card_1'] = $front_id;
-            $new_documents['user_documents']['id_card_1'] = $path;
-        }
-
-        if ($this->back_id) {
-            $file_name = $this->storeFile($this->back_id, 'storage/user-documents');
-            $path = explode('/', $file_name);
-            $path = end($path);
-            $back_id = $this->user_identity_documents['id_card_2'] ?? null;
-            $old_documents['user_documents']['id_card_2'] = $back_id;
-            $new_documents['user_documents']['id_card_2'] = $path;
-        }
-
-        if ($this->optional_passport) {
-            $file_name = $this->storeFile($this->optional_passport, 'storage/user-documents');
-            $path = explode('/', $file_name);
-            $path = end($path);
-            $optional_passport = $this->user_identity_documents['passport_2'] ?? null;
-            $old_documents['user_documents']['passport_2'] = $optional_passport;
-            $new_documents['user_documents']['passport_2'] = $path;
-        }
-
-        if ($this->passport) {
-            $file_name = $this->storeFile($this->passport, 'storage/user-documents');
-            $path = explode('/', $file_name);
-            $path = end($path);
-            $passport = $this->user_identity_documents['passport'] ?? null;
-            $old_documents['user_documents']['passport'] = $passport;
-            $new_documents['user_documents']['passport'] = $path;
-        }
-
-        if ($this->other_docs) {
-            $file_name = $this->storeFile($this->other_docs, 'storage/user-documents');
-            $path = explode('/', $file_name);
-            $path = end($path);
-            $other_docs = $this->user_identity_documents['others'] ?? null;
-            $old_documents['user_documents']['others'] = $other_docs;
-            $new_documents['user_documents']['others'] = $path;
-        }
-
-        $new = $this->except($notRequiredKeys);
-        $new['phone'] = implode('-', [$new['post_code'], $new['phone']]);
-
-        $this->initUserValues($this->user);
-
-        $old = $this->except($notRequiredKeys);
-
-        $old['phone'] = implode('-', [$old['post_code'], $old['phone']]);
-
-        $notRequiredKeys[] = 'post_code';
-
-        unset($old['post_code'], $new['post_code']);
-
-        if ($this->source_of_fund_answers) {
-            $old_source_of_fund['source_of_fund_answers'] = $old['source_of_fund_answers'];
-            $new_source_of_fund['source_of_fund_answers'] = $new['source_of_fund_answers'];
-        }
-
-        $multiple_questions = $this->user->userSourceOfFundAnswers()
-            ->select('source_of_fund_question_id', 'source_of_fund_answer_id')
-            ->whereHas('sourceOfFundQuestion', function ($q) {
-                $q->where('type', 'checkbox');
-            })->get();
-
-        $result = [];
-        foreach ($multiple_questions as $q) {
-            $result[$q->source_of_fund_question_id][$q->source_of_fund_answer_id] = $q->source_of_fund_answer_id;
-        }
-        $result = collect($result);
-
-        if ($this->source_of_fund_multi_answers) {
-            foreach ($new['source_of_fund_multi_answers'] as $question_Id => $answers) {
-                $new_source_of_fund['source_of_fund_multi_answers'][$question_Id] = array_filter($answers);
-            }
-
-            foreach ($result as $question_Id => $answers) {
-                $isSameAnswers = array_diff($answers, $new_source_of_fund['source_of_fund_multi_answers'][$question_Id]);
-                $old_source_of_fund['source_of_fund_multi_answers'][$question_Id] = collect($answers)
-                    ->when(!blank($isSameAnswers), function ($collection) use ($new_source_of_fund, $question_Id) {
-                        return $collection->filter(fn ($answer) => !in_array($answer, $new_source_of_fund['source_of_fund_multi_answers'][$question_Id]));
-                    })->toArray();
-            }
-        }
-
-        if ($new_source_of_fund !== $old_source_of_fund) {
-            $table_name = 'source_of_income';
-            $temp_data = TemporaryData::firstOrNew(['user_id' => $this->user->id, 'table_name' => $table_name]);
-            $temp_data->user_id = $this->user->id;
-            $temp_data->application_id = $this->user->application_id;
-            $temp_data->table_name = $table_name;
-            $temp_data->ip_address = ip_address() ?? null;
-            $temp_data->order_id = $order->id;
-
-            $old_diff = $new_diff = [];
-
-            foreach ($old_source_of_fund as $key => $values) {
-                if ($key == 'source_of_fund_multi_answers') {
-                    foreach ($values as $question_id => $answers) {
-                        $oldValue = array_values(array_filter($answers));
-                        $newValue = array_values(array_filter($new_source_of_fund[$key][$question_id]));
-
-                        if ($oldValue == $newValue) {
-                            continue;
-                        }
-
-                        if (!blank($oldValue)) {
-                            $old_diff[$key][$question_id] = $oldValue;
-                        }
-
-                        if (!blank($newValue)) {
-                            $new_diff[$key][$question_id] = $newValue;
-                        }
-                    }
-                }
-
-                if ($key == 'source_of_fund_answers') {
-                    $oldValue = array_diff_assoc($values, $new_source_of_fund[$key]);
-                    $newValue = array_diff_assoc($new_source_of_fund[$key], $values);
-
-                    foreach ($oldValue as $oKey => $value) {
-                        if ($value === '') {
-                            $oldValue[$oKey] = null;
-                        }
-                    }
-
-                    foreach ($newValue as $nKey => $value) {
-                        if ($value === '') {
-                            $newValue[$nKey] = null;
-                        }
-                    }
-
-                    if (!blank($oldValue)) {
-                        $old_diff[$key] = $oldValue;
-                    }
-
-                    if (!blank($newValue)) {
-                        $new_diff[$key] = $newValue;
-                    }
-                }
-            }
-
-            if (!blank($old_diff) || !blank($new_diff)) {
-                $temp_data->old = json_encode($old_diff);
-                $temp_data->new = json_encode($new_diff);
-                $temp_data->save();
-            }
-        }
-
-        if (!blank($new)) {
-            unset($new['source_of_fund_answers'], $old['source_of_fund_answers'], $new['source_of_fund_multi_answers'], $old['source_of_fund_multi_answers']);
-
-            $table_name = 'profile_information';
-            $temp_data = TemporaryData::firstOrNew(['user_id' => $this->user->id, 'table_name' => $table_name]);
-            $temp_data->user_id = $this->user->id;
-            $temp_data->application_id = $this->user->application_id;
-            $temp_data->table_name = $table_name;
-            $temp_data->ip_address = ip_address() ?? null;
-            $temp_data->order_id = $order->id;
-
-            $oldValues = array_diff_assoc($old, $new);
-            $newValues = array_diff_assoc($new, $old);
-
-            $oldKeys = array_keys($newValues);
-
-            $newKeys = [
-                'professionalism' => 'professionalism_id',
-                'province' => 'province_id',
-                'passport_number' => 'passport_id',
-                'business_sector' => 'business_sector_id',
-                'business_facility_name' => 'institution_name',
-                'business_country' => 'business_country_id',
-                'show_beneficiary_name' => 'trading_on_behalf',
-                'show_political_position_name' => 'politically_person',
-                'id_card_number' => 'document_number',
-            ];
-
-            foreach ($oldKeys as $key) {
-                if (array_key_exists($key, $newKeys)) {
-                    $oldValues[$newKeys[$key]] = $oldValues[$key];
-                    $newValues[$newKeys[$key]] = $newValues[$key];
-                    unset($oldValues[$key], $newValues[$key]);
-                }
-            }
-
-            if (!blank($oldValues) || !blank($newValues)) {
-                $temp_data->old = json_encode($oldValues);
-                $temp_data->new = json_encode($newValues);
-                $temp_data->save();
-            }
-        }
-
-        if (!blank($new_documents)) {
-            $table_name = 'user_documents';
-            $temp_data = TemporaryData::firstOrNew(['user_id' => $this->user->id, 'table_name' => $table_name]);
-            $temp_data->user_id = $this->user->id;
-            $temp_data->application_id = $this->user->application_id;
-            $temp_data->table_name = $table_name;
-            $temp_data->ip_address = ip_address() ?? null;
-            $temp_data->order_id = $order->id;
-            foreach ($old_documents as $key => $value) {
-                $old_diff[$key] = array_diff_assoc($value, $new_documents[$key]);
-                $new_diff[$key] = array_diff_assoc($new_documents[$key], $value);
-            }
-            $temp_data->old = json_encode($old_diff);
-            $temp_data->new = json_encode($new_diff);
-            $temp_data->save();
-        }
-
-        try {
-            if ($compliance_role) {
-                Mail::to($compliance_role->department_email)->locale('en')->send(new UserInformationUpdatedCompliance($this->user, 'en'));
-            }
-        } catch (Throwable $e) {
-        }
-    }
-
-    public function updatedCitizinship($id)
-    {
-        $nationality_code = Country::query()->where('id', $id)->pluck('country_code')->first();
-        if ($nationality_code) {
-            $is_admin = auth()->user()?->isAdmin();
-            $nationality_allowed = !in_array($nationality_code, $this->ignored_proof_residence_ctes);
-            $not_allowed_nationality_and_admin = !$nationality_allowed && $is_admin;
-
-            if ($nationality_allowed || $not_allowed_nationality_and_admin) {
-                $this->show_residence = true;
-            } elseif (!$nationality_allowed && !$is_admin) {
-                $this->show_residence = false;
             }
         }
     }
@@ -1402,7 +977,7 @@ class KycProfileJsc extends Component
         $this->next();
     }
 
-    private function stepRules()
+    private function stepRules($tab = null)
     {
         $userPhone = $this->post_code . '-' . $this->phone;
         $userPhone = convert_to_e164_with_hyphen($this->phone, $this->post_code);
@@ -1467,22 +1042,19 @@ class KycProfileJsc extends Component
             'proof_of_identity' => [
                 'front_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' .
                     Rule::requiredIf(
-                        !$this->id_wise_enabled &&
-                            $this->multiSteps
+                        !$this->id_wise_enabled && $this->multiSteps
                             && ($this->citizenship_id == $this->joCountryId && (!$this->passport && !array_key_exists('passport', $this->user_identity_documents)))
                             && (!$this->front_id && !array_key_exists('id_card_1', $this->user_identity_documents))
                     ),
                 'back_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' .
                     Rule::requiredIf(
-                        !$this->id_wise_enabled &&
-                            $this->multiSteps
+                        !$this->id_wise_enabled && $this->multiSteps
                             && (!$this->back_id && !array_key_exists('id_card_2', $this->user_identity_documents))
                             && ($this->citizenship_id == $this->joCountryId && (!$this->passport && !array_key_exists('passport', $this->user_identity_documents)))
                     ),
                 'passport' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' .
                     Rule::requiredIf(
-                        !$this->id_wise_enabled &&
-                            $this->multiSteps
+                        !$this->id_wise_enabled && $this->multiSteps
                             && ($this->citizenship_id != $this->joCountryId)
                             && (!$this->passport && !array_key_exists('passport', $this->user_identity_documents))
                             && (!$this->front_id && !array_key_exists('id_card_1', $this->user_identity_documents) || (!$this->back_id && !array_key_exists('id_card_2', $this->user_identity_documents)))
@@ -1491,13 +1063,7 @@ class KycProfileJsc extends Component
                 'id_number' => [
                     'nullable',
                     'unique:user_extras,id_number,' . $this->user_extra_id . ',id,deleted_at,NULL',
-                    Rule::requiredIf(
-                        !$this->id_wise_enabled &&
-                            $this->citizenship_id == $this->joCountryId &&
-                            array_key_exists('id_card_1', $this->user_identity_documents)
-                            && array_key_exists('id_card_2', $this->user_identity_documents)
-                            || ($this->citizenship_id == $this->joCountryId && $this->front_id && $this->back_id)
-                    ),
+                    Rule::requiredIf(!$this->id_wise_enabled && $this->citizenship_id == $this->joCountryId),
                 ],
                 'id_card_number' => Rule::when(
                     !$this->id_wise_enabled &&
@@ -1516,7 +1082,7 @@ class KycProfileJsc extends Component
                     'required_without:id_card_number'
                 ),
                 'passport_number' => 'nullable|unique:user_extras,passport_id,' . $this->user_extra_id . ',id,deleted_at,NULL|max:10|'
-                    . Rule::requiredIf(array_key_exists('passport', $this->user_identity_documents) || $this->passport),
+                    . Rule::requiredIf(!$this->id_wise_enabled && $this->citizenship_id != $this->joCountryId),
                 'residence' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' .
                     Rule::requiredIf(
                         $this->multiSteps
@@ -1525,7 +1091,12 @@ class KycProfileJsc extends Component
                     ),
             ],
             'terms_and_conditions' => [
-                'citizenship_confirmed_at' => 'nullable|' . Rule::requiredIf($this->multiSteps),
+                'citizenship_confirmed_at' => [
+                    Rule::when($this->multiSteps, [
+                        'required',
+                        'accepted',
+                    ]),
+                ],
                 'politically_person' => 'nullable|in:0,1|' . Rule::requiredIf($this->multiSteps),
                 'trading_on_behalf' => 'nullable|in:0,1|' . Rule::requiredIf($this->multiSteps),
                 'real_beneficiary_name' => 'nullable|' . Rule::requiredIf($this->trading_on_behalf == '1'),
@@ -1557,7 +1128,7 @@ class KycProfileJsc extends Component
                 $rules['employment_information'][$key] = ($field['is_required'] ? 'required' : 'nullable') . '|max:191' . ($key == 'business_province_id' && $this->business_provinces_ids ? '|in:' . implode(',', Arr::pluck($this->business_provinces_ids, 'id')) : null);
             }
 
-            foreach ($this->professionalism_titels as $fields) {
+            foreach ($this->professionalism_titles as $fields) {
                 foreach ($fields as $key => $value) {
                     if (!array_key_exists($key, $this->professionalism_fields)) {
                         $this->$key = null;
@@ -1627,18 +1198,5 @@ class KycProfileJsc extends Component
     public function isJordanian()
     {
         $this->is_jordanian = $this->citizenship_id == $this->joCountryId && $this->country_id == $this->joCountryId;
-    }
-
-    public function updated($name, $value)
-    {
-        $updateDirectlyFields = [
-            'password',
-        ];
-
-        if (!in_array($name, $updateDirectlyFields)) {
-            $this->shouldCreatePendingOrder = true;
-        }
-
-        $this->is_dirty = true;
     }
 }

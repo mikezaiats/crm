@@ -6,6 +6,7 @@ use Closure;
 use DateInterval;
 use DateTimeInterface;
 use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 class CacheHelper
 {
@@ -100,11 +101,15 @@ class CacheHelper
      */
     public function flushTags(string|array $tags): bool
     {
-        if (!$this->isCacheTagsSupported()) {
-            return Cache::flush();
-        }
+        try {
+            if (!$this->isCacheTagsSupported()) {
+                return Cache::flush();
+            }
 
-        return Cache::tags($tags)->flush();
+            return Cache::tags($tags)->flush();
+        } catch (Throwable $e) {
+            return false;
+        }
     }
 
     /**

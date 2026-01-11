@@ -51,7 +51,7 @@ class MarketReportController extends Controller
 
         $regions = Country::REGIONS;
 
-        $affiliateWebsiteArr = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $affiliateWebsiteArr = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view('templates.crm.admin.market_report.index', compact(
             'market_reports',
@@ -146,7 +146,7 @@ class MarketReportController extends Controller
             'sub_contents' => 'required|string',
             'contents' => 'nullable|string|max:100000',
         ];
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['market_report_type_id'] = 'required|numeric|exists:market_report_types,id,deleted_at,NULL';
             $rules['image'] = 'nullable|file|image|mimes:jpeg,png,jpg,gif|max:3072';
             $rules['status'] = 'required';

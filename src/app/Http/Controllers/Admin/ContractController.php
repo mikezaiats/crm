@@ -217,7 +217,7 @@ class ContractController extends Controller
             'sector' => 'nullable|string|max:191',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules = array_merge($rules, [
                 'account_type_id' => 'required|exists:account_types,id,deleted_at,NULL',
                 'type' => ['required', 'string', 'max:191', function (string $attribute, mixed $value, Closure $fail) use ($contract) {

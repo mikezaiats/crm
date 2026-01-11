@@ -26,7 +26,7 @@ class ReferralController extends Controller
 
         $referrals = $referrals->withCount('applications')->latest('id')->paginate();
 
-        $affiliateWebsiteArr = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $affiliateWebsiteArr = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view('templates.crm.admin.referral.index', compact('referrals', 'request', 'affiliateWebsiteArr'));
     }
@@ -91,7 +91,7 @@ class ReferralController extends Controller
             'name' => 'required|string|max:191',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules = [
                 'name' => 'required|string|max:191',
                 'ref_code' => 'required|unique:referrals,ref_code,'.$id.',id,deleted_at,NULL',

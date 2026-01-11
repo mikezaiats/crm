@@ -166,7 +166,7 @@ class SiteBankingDetailController extends Controller
             'beneficiary_bank' => 'nullable|required_if:type,bank|string|max:191',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['type'] = 'required|in:' . implode(',', array_keys($siteBankingDetail::$type));
             $rules['beneficiary_account_number'] = [
                 'nullable',

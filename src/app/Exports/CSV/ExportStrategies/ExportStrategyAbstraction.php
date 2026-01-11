@@ -14,7 +14,7 @@ abstract class ExportStrategyAbstraction
     /**
      * @var Closure[]
      */
-    protected ?array $callbacks = null;
+    protected ?array $callbacks;
 
     /**
      * @param  mixed  $data

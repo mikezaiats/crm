@@ -169,7 +169,7 @@ class MailNotifierController extends Controller
             'message' => 'required|string|max:100000',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['status'] = 'required|in:' . implode(',', array_keys(MailNotifier::$statuses));
             $rules['websites'] = 'nullable|array';
             $rules['filters'] = 'nullable|array|in:' . implode(',', (array) MailNotifier::$filters);

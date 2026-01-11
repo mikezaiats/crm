@@ -153,7 +153,7 @@ class ContactBranchController extends Controller
             'value' => ['required', 'string', 'max:191'],
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['branch_id'] = [
                 'required',
                 function ($attribute, $value, $fail) {

@@ -132,4 +132,21 @@ trait MtAccountScopes
             ->whereColumn('app_relations.parent_app_id', 'mt_groups_shared.application_id')
             ->toBase();
     }
+
+    public function scopeFilterByJscRules($query, $iso)
+    {
+        // Apply activeAccount only when NOT JSC
+        $query->when($iso !== 'jo', function ($q) {
+            $q->activeAccount();
+        });
+
+        // Apply mtGroup filter depending on JSC or not
+        return $query->whereHas('mtGroup', function ($g) use ($iso) {
+            if ($iso === 'jo') {
+                $g->whereIn('account_type', ['real', 'agent', 'cash']);
+            } else {
+                $g->whereIn('account_type', ['real']);
+            }
+        });
+    }
 }

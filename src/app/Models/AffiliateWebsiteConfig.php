@@ -46,7 +46,7 @@ class AffiliateWebsiteConfig extends Model
 
     public static function getCurrentAffiliateConfig($key = null, $affiliate_name = null)
     {
-        if ($loadedConfigs = config('global_config')) {
+        if ($loadedConfigs = config('entity_config')) {
             if (!$affiliate_name || ($affiliate_name && $affiliate_name == request()->getHost())) {
                 if ($key) {
                     if (is_array($key)) {

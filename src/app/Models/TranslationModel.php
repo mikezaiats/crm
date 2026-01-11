@@ -26,7 +26,7 @@ class TranslationModel extends Model
 
     public static function getTranslatedContent($data, $lang)
     {
-        if ($lang != config('app.default_locale')) {
+        if ($lang != config('app.fallback_locale')) {
             foreach ($data as $item) {
                 $item->translationObject($lang);
             }
@@ -64,8 +64,7 @@ class TranslationModel extends Model
 
     public function save(array $options = [])
     {
-        $locales = config('app.locales');
-        if ($this->locale == config('app.default_locale') || !in_array($this->locale, array_keys($locales))) {
+        if ($this->locale == config('app.fallback_locale') || !in_array($this->locale, array_keys(supported_locales()))) {
             unset($this->locale);
             parent::save();
         } else {

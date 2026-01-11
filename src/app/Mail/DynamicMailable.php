@@ -35,6 +35,7 @@ class DynamicMailable extends Mailable
         [$dynamicEmail, $subject] = DynamicMailHelper::getDynamicEmail($this->templateKey, $this->source, $this->replacements, $this->track_token);
         $this->subject = $subject;
         $this->html($dynamicEmail);
+
         $this->metadata = [
             'source' => $this->source,
         ];

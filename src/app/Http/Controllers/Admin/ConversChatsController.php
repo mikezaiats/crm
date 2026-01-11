@@ -11,16 +11,20 @@ class ConversChatsController extends Controller
 {
     public function index(Request $request)
     {
-        $conversations = ConversChatConversation::with([
-            'clientApplication.mainUser', 'firstConversChat'
-        ])
+        $conversations = ConversChatConversation::query()
+            ->when($request->has('application_id') && !blank($request->get('application_id')), function ($q) use ($request) {
+                $q->where('client_app_id', $request->get('application_id'));
+            })
+            ->with([
+                'clientApplication.mainUser', 'firstConversChat'
+            ])
             ->where(function ($q) {
                 $q->whereHas('clientApplication', function ($a) {
                     $a->userApplications();
                 })
-                    ->when(!in_array(auth()->user()->role->name, Role::$account_manager_roles), function ($q) {
-                        $q->orWhereDoesntHave('clientApplication');
-                    });
+                ->when(!in_array(auth()->user()->role->name, Role::$account_manager_roles), function ($q) {
+                    $q->orWhereDoesntHave('clientApplication');
+                });
             })
             ->withCount('conversChats')
             ->latest('id')

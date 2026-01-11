@@ -86,7 +86,7 @@ class GenderController extends Controller
             'name' => 'required|max:191|unique:genders,name,'.$id.',id,deleted_at,NULL',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['name'] .= '|required';
         }
 

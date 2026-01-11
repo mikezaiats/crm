@@ -31,7 +31,7 @@ class DepositWalletHandlerJob implements ShouldQueue
      */
     public function __construct(public $transaction, public $recMtAccount = null, public $amount = null)
     {
-        $this->onQueue(config('queue.connections.database.queue_transaction'));
+        $this->onQueue(config('queue.queues_names.web.transaction'));
     }
 
     /**

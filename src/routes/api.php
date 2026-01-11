@@ -168,7 +168,7 @@ Route::group([
         Route::get('/countries-analytics', 'ChartController@getUserCountriesChart')->name('charts.countries-analytics');
         Route::get('/contacts', 'ChartController@getContactsRateChart')->name('charts.contacts');
         Route::get('/reports/{id}', 'ChartController@getReportEmailChart')->name('charts.reports');
-        Route::get('/commissions/{login}', 'ChartController@getUserCommissionsChart')->name('charts.commissions');
+        Route::get('/commissions-chart/{login_id}/{interval?}', 'ChartController@getAgentCommissionsChart')->name('charts.commissions');
         Route::get('/transactions/{login}', 'ChartController@getUserTransactionsChart')->name('charts.transactions');
         Route::get('/tickets', 'ChartController@getTicketsChart')->name('charts.tickets');
         Route::get('/tickets-categories', 'ChartController@getTicketsByCategoryChart')->name('charts.tickets-categories');
@@ -282,7 +282,6 @@ Route::group([
     Route::get('/get-applications', 'UserController@getApplications')->name('get-applications');
     Route::get('/get-account-form-versions', 'UserController@getAccountFormVersions')->name('get-account-form-versions');
     Route::post('/store-account-form-acceptance', 'AcceptNewAccountFormVersionController')->name('store-account-form-acceptance');
-    Route::post('/partner-confirm-term', 'ProfileController@storePartnerStepTowRegistration')->name('partner-confirm-term');
     Route::get('/get-symbols-by-name', 'GenericApiController@getSymbolsPluckNameAndId')->name('get-symbols-by-name');
     Route::get('/get-agents-by-name', 'GenericApiController@getAgentsPluckNameAndId')->name('get-agents-by-name');
     Route::get('/get-mt-accounts-by-server-id/{server_id}', 'GenericApiController@getMtAccountsByServerId')->name('get-mt-accounts-by-server-id');

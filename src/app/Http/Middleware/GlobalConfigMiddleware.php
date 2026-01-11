@@ -16,8 +16,8 @@ class GlobalConfigMiddleware
     public function handle($request, Closure $next)
     {
         config([
-            'global_config' => array_merge(site_config()),
-            'global_trans_config' => array_merge(trans_config())
+            'entity_config' => array_merge(site_config()),
+            'entity_trans_config' => array_merge(trans_config())
         ]);
 
         return $next($request);

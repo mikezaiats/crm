@@ -55,12 +55,12 @@
                                             @foreach ($history as $item)
                                                 @php
                                                     $action = $actions[$item->action];
-                                                    $extended = in_array($action, ['Balance', 'Balance']) ? true : false;
+                                                    $extended = in_array($action, ['Balance']) ? true : false;
                                                 @endphp
                                                 <tr>
                                                     <td>{{ $item->ticket }}</td>
                                                     <td>{{ $item->open_time }}</td>
-                                                    <td>{{ $action }}</td>
+                                                    <td class="text-uppercase">{{ $action }}</td>
                                                     <td @if ($extended) colspan="10" @endif>
                                                         @if ($extended)
                                                             {{ $item->comment }}
@@ -68,24 +68,15 @@
                                                             {{ $item->symbol }}
                                                         @endif
                                                     </td>
-                                                    <td @if ($extended) style='display:none' @endif>
-                                                        {{ $item->volume }}</td>
-                                                    <td @if ($extended) style='display:none' @endif>
-                                                        {{ $item->open_price }}</td>
-                                                    <td @if ($extended) style='display:none' @endif>
-                                                        {{ $item->sl_price }}</td>
-                                                    <td @if ($extended) style='display:none' @endif>
-                                                        {{ $item->tp_price }}</td>
-                                                    <td @if ($extended) style='display:none' @endif>
-                                                        {{ $item->close_time }}</td>
-                                                    <td @if ($extended) style='display:none' @endif>
-                                                        {{$item->close_price }}</td>
-                                                    <td @if ($extended) style='display:none' @endif>
-                                                        {{ $reasons[$item->reason] }}</td>
-                                                    <td @if ($extended) style='display:none' @endif>
-                                                        {{ $item->commission }}</td>
-                                                    <td @if ($extended) style='display:none' @endif>
-                                                        {{ $item->swaps }}</td>
+                                                    <td @if ($extended) style='display:none' @endif>{{ $item->volume }}</td>
+                                                    <td @if ($extended) style='display:none' @endif>{{ $item->open_price }}</td>
+                                                    <td @if ($extended) style='display:none' @endif>{{ $item->sl_price }}</td>
+                                                    <td @if ($extended) style='display:none' @endif>{{ $item->tp_price }}</td>
+                                                    <td @if ($extended) style='display:none' @endif>{{ $item->close_time }}</td>
+                                                    <td @if ($extended) style='display:none' @endif>{{ $item->close_price }}</td>
+                                                    <td class="text-uppercase" @if ($extended) style='display:none' @endif>{{ $reasons[$item->reason] }}</td>
+                                                    <td @if ($extended) style='display:none' @endif>{{ $item->commission }}</td>
+                                                    <td @if ($extended) style='display:none' @endif>{{ $item->swaps }}</td>
                                                     <td>{{ $item->profit }}</td>
                                                     <td>{{ $item->comment }}</td>
                                                 </tr>

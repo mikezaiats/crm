@@ -18,7 +18,7 @@
                         <div class="heading-elements">
                             @can('export-deals-manage_mt_account')
                                 <a class="btn btn-warning text-white @if (count($history) == '0') disabled @endif"
-+                                   data-title="tooltip" data-original-title="{{ __('content.export_limit_note') }}"
+                                    data-title="tooltip" data-original-title="{{ __('content.export_limit_note') }}"
                                     href="{{ route('manage-mt-accounts.export-deals', $mt_account->id) }}{{ $request ? '?' . http_build_query($request->query()) : '' }}">
                                     <i class="la la-download"></i>
                                     <span class="d-lg-inline-block d-none">{{ __('content.export') }}</span>
@@ -29,57 +29,54 @@
                     <div class="card-content">
                         <div class="card-body">
                             <div class="table-responsive">
-                                <table
-                                    class="table table-bordered table-hover table-striped datatable-filter-details"
-                                    data-paging="false" data-info="false" data-searching="false" data-order='[[2, "desc"]]'>
+                                <table class="table table-bordered table-hover table-striped datatable-filter-details" 
+                                    data-paging="false" data-info="false" data-searching="false" data-order='[[3, "desc"]]'>
                                     <thead>
                                         <tr>
                                             <th></th>
-                                            <th>{{ __('content.deal') }}</th>
                                             <th>{{ __('content.time') }}</th>
-                                            <th>{{ __('content.type') }}</th>
+                                            <th>{{ __('content.deal') }}</th>
+                                            <th>{{ __('content.position_id') }}</th>
                                             <th>{{ __('content.symbol') }}</th>
+                                            <th>{{ __('content.type') }}</th>
+                                            <th>{{ __('content.entry') }}</th>
                                             <th>{{ __('content.volume') }}</th>
                                             <th>{{ __('content.price') }}</th>
                                             <th>{{ __('content.S/L') }}</th>
                                             <th>{{ __('content.T/P') }}</th>
-                                            <th>{{ __('content.time') }}</th>
-                                            <th>{{ __('content.price') }}</th>
                                             <th>{{ __('content.reason') }}</th>
                                             <th>{{ __('content.commission') }}</th>
                                             <th>{{ __('content.swap') }}</th>
-                                            <th>{{ __('content.entry') }}</th>
                                             <th>{{ __('content.profit') }}</th>
                                             <th>{{ __('content.comment') }}</th>
-                                            <th class="none">{{ __('content.history') }}</th>
+                                            <th class="none"></th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @if (count($history) > 0)
-                                            @foreach ($history as $type => $deal)
+                                            @foreach ($history as $type => $deals)
                                                 @if ($type == 'transaction')
-                                                    @foreach ($deal as $trans)
+                                                    @foreach ($deals as $trans)
                                                         @php $action = $actions[$trans['action']]; @endphp
                                                         <tr>
                                                             <td></td>
-                                                            <td>{{ $trans['deal'] }}</td>
                                                             <td>{{ $trans['time'] }}</td>
-                                                            <td>{{ $action }}</td>
-                                                            <td colspan="10"></td>
+                                                            <td>{{ $trans['deal'] }}</td>
+                                                            <td>{{ $trans['position_id'] }}</td>
+                                                            <td></td>
+                                                            <td class="text-uppercase">{{ $action }}</td>
+                                                            <td class="text-uppercase">{{ $trans['entry'] }}</td>
+                                                            <td colspan="7"></td>
                                                             <td class="d-none"></td>
                                                             <td class="d-none"></td>
                                                             <td class="d-none"></td>
                                                             <td class="d-none"></td>
                                                             <td class="d-none"></td>
                                                             <td class="d-none"></td>
-                                                            <td class="d-none"></td>
-                                                            <td class="d-none"></td>
-                                                            <td class="d-none"></td>
-                                                            <td>{{ $trans['entry'] }}</td>
                                                             <td>{{ $trans['profit'] }}</td>
                                                             <td>{{ $trans['comment'] }}</td>
                                                             <td class="d-none">
-                                                                <table class="table table-bordered">
+                                                                <table class="table table-bordered mb-0">
                                                                     <thead>
                                                                         <th>{{ __('content.deal') }}</th>
                                                                         <th>{{ __('content.time') }}</th>
@@ -93,7 +90,7 @@
                                                                             <td>{{ $trans['time'] }}</td>
                                                                             <td>{{ $action }}</td>
                                                                             <td>{{ $trans['entry']  }}</td>
-                                                                            <td>{{ number_format($trans['profit'], 2, '.', '') }}</td>
+                                                                            <td>{{ $trans['profit'] }}</td>
                                                                         </tr>
                                                                     </tbody>
                                                                 </table>
@@ -101,39 +98,31 @@
                                                         </tr>
                                                     @endforeach
                                                 @else
-                                                    @foreach ($deal as $pos)
-                                                        @php $profit = $commission = $price = $volume = $weighted_average = $weighted_vol = 0; @endphp
-                                                        @foreach ($pos as $parts)
-                                                            @php
-                                                                $profit += $parts['profit'];
-                                                            @endphp
-                                                            @if ($loop->index > 0)
-                                                                @php
-                                                                    $weighted_vol += $parts['volume'];
-                                                                    $weighted_average += $parts['volume'] * $parts['price'];
-                                                                @endphp
-                                                            @endif
-                                                        @endforeach
+                                                    @foreach ($deals as $deal)
+                                                        @php 
+                                                            $action = $actions[$deal['action']];
+                                                            $class = ($action == 'buy') ? "filter-hue-rotate-100" : "filter-hue-rotate-240";
+                                                            $sub_deals = $positions[$deal['position_id']] ?? [];
+                                                        @endphp
                                                         <tr>
-                                                            <td></td>
-                                                            <td>{{ $pos[array_key_first($pos)]['position_id'] }}</td>
-                                                            <td>{{ $pos[array_key_first($pos)]['time'] }}</td>
-                                                            <td>{{ $actions[$pos[array_key_first($pos)]['action']] }}</td>
-                                                            <td>{{ $pos[array_key_first($pos)]['symbol'] }}</td>
-                                                            <td>{{ $pos[array_key_first($pos)]['volume'] }}</td>
-                                                            <td>{{ number_format($pos[array_key_first($pos)]['price'], 2, '.', '') }}</td>
-                                                            <td>{{ number_format($pos[array_key_last($pos)]['price_sl'], 2, '.', '') }}</td>
-                                                            <td>{{ number_format($pos[array_key_last($pos)]['price_tp'], 2, '.', '') }}</td>
-                                                            <td>{{ $pos[array_key_last($pos)]['time'] }}</td>
-                                                            <td>{{ ($weighted_average && $weighted_vol) ? number_format($weighted_average / $weighted_vol, 2, '.', '') : '-'  }}</td>
-                                                            <td>{{ $reasons[$pos[array_key_first($pos)]['reason']] }}</td>
-                                                            <td>{{ number_format($commission, 2, '.', '') }}</td>
-                                                            <td>{{ $pos[array_key_first($pos)]['storage'] }}</td>
-                                                            <td>{{ $pos[array_key_first($pos)]['entry'] }}</td>
-                                                            <td>{{ number_format($profit, 2, '.', '') }}</td>
-                                                            <td>{{ $pos[array_key_last($pos)]['comment'] }}</td>
+                                                            <td class="{{ $class }}"></td>
+                                                            <td>{{ $deal['time'] }}</td>
+                                                            <td>{{ $deal['deal'] }}</td>
+                                                            <td>{{ $deal['position_id'] }}</td>
+                                                            <td>{{ $deal['symbol'] }}</td>
+                                                            <td class="text-uppercase">{{ $action }}</td>
+                                                            <td class="text-uppercase">{{ $deal['entry'] }}</td>
+                                                            <td>{{ $deal['volume'] }}</td>
+                                                            <td>{{ $deal['price'] }}</td>
+                                                            <td>{{ $deal['price_sl'] }}</td>
+                                                            <td>{{ $deal['price_sl'] }}</td>
+                                                            <td class="text-uppercase">{{ $reasons[$deal['reason']] }}</td>
+                                                            <td>{{ $deal['commission'] }}</td>
+                                                            <td>{{ $deal['storage'] }}</td>
+                                                            <td>{{ $deal['profit'] }}</td>
+                                                            <td>{{ $deal['comment'] }}</td>
                                                             <td class="none">
-                                                                <table class="table table-bordered">
+                                                                <table class="table table-bordered mb-0">
                                                                     <thead>
                                                                         <th>{{ __('content.deal') }}</th>
                                                                         <th>{{ __('content.time') }}</th>
@@ -142,19 +131,25 @@
                                                                         <th>{{ __('content.commission') }}</th>
                                                                         <th>{{ __('content.entry') }}</th>
                                                                         <th>{{ __('content.profit') }}</th>
+                                                                        <th>{{ __('content.comment') }}</th>
                                                                     </thead>
                                                                     <tbody>
-                                                                        @foreach ($pos as $parts)
+                                                                        @forelse ($sub_deals as $position)
                                                                             <tr>
-                                                                                <td>{{ $parts['deal'] }}</td>
-                                                                                <td>{{ $parts['time'] }}</td>
-                                                                                <td>{{ $actions[$parts['action']] }}</td>
-                                                                                <td>{{ $parts['volume'] }}</td>
-                                                                                <td>{{ $parts['commission'] }}</td>
-                                                                                <td>{{ $parts['entry'] }}</td>
-                                                                                <td>{{ $parts['profit'] }}</td>
+                                                                                <td>{{ $position['deal'] }}</td>
+                                                                                <td>{{ $position['time'] }}</td>
+                                                                                <td class="text-uppercase">{{ $actions[$position['action']] }}</td>
+                                                                                <td>{{ $position['volume'] }}</td>
+                                                                                <td>{{ $position['commission'] }}</td>
+                                                                                <td class="text-uppercase">{{ $position['entry'] }}</td>
+                                                                                <td>{{ $position['profit'] }}</td>
+                                                                                <td>{{ $position['comment'] }}</td>
                                                                             </tr>
-                                                                        @endforeach
+                                                                        @empty
+                                                                            <tr>
+                                                                                <td colspan="8">{{ __('content.no_data_available') }}</td>
+                                                                            </tr>
+                                                                        @endforelse
                                                                     </tbody>
                                                                 </table>
                                                             </td>

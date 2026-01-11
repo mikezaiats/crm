@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\Order;
+use App\Models\OrderType;
 use stdClass;
 use App\Models\Role;
 use App\Models\User;
@@ -60,6 +62,7 @@ use App\Models\UserSourceOfFundAnswer;
 use Illuminate\Support\Facades\Storage;
 use App\Models\ApplicationMtAccountLimit;
 use App\Jobs\RegisterWithLegalDocumentsJob;
+use App\Models\Language;
 use App\Repositories\Interfaces\RoleRepositoryInterface;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 use App\Repositories\Interfaces\PaymentGatewayRepositoryInterface;
@@ -678,6 +681,10 @@ class ApplicationManagementController extends Controller
             });
         }
 
+        if ($request->has('pref_lang')) {
+            $applications->userPreferredLanguage($request->get('pref_lang'));
+        }
+
         if ($request->has('failed_cfd_success_next')) {
             // failed cfd test and failed next test
             $applications->whereRaw("JSON_EXTRACT(profile_strength, '$.client_eligibility') IN ('1', 1)");
@@ -768,8 +775,8 @@ class ApplicationManagementController extends Controller
                 $archived->select('id', 'application_id', 'comment', 'created_at');
             },
             'applicationUtmData',
-        ])
-        ->latest('id');
+        ])->withDoNotContactFlag()
+            ->latest('id');
 
         if ($export) {
             $applications->with([
@@ -829,6 +836,13 @@ class ApplicationManagementController extends Controller
 
         $trading_platforms = resolve(TradingPlatformRepositoryInterface::class)->getAllPluckNameAndId();
 
+        $languages = Language::query()
+            ->whereJsonLength('websites', '>', 0)
+            ->whereJsonLength('country_ids', '>', 0)
+            ->orderBy('name')
+            ->pluck('name', 'id')
+            ->toArray();
+
         return view(
             'templates.crm.admin.applications_management.index',
             compact(
@@ -850,6 +864,7 @@ class ApplicationManagementController extends Controller
                 'flag_type_colors',
                 'countries',
                 'trading_platforms',
+                'languages',
             )
         );
     }
@@ -894,11 +909,9 @@ class ApplicationManagementController extends Controller
     {
         $allowed_roles = [];
 
-        $allowed_client_types_arr = ['individual', 'corporate', 'agent'];
+        $allowed_client_types_arr = [];
 
         $role_settings = Role::setting($this->user) ?? [];
-
-        $app_types = AppType::query();
 
         if ($role_settings && in_array('has_managed_roles', $role_settings)) {
             $allowed_client_types_arr[] = 'employee';
@@ -907,7 +920,7 @@ class ApplicationManagementController extends Controller
 
         $affiliate_websites = AffiliateWebsite::query()->whereNotNull('regulation_entity_id')->pluck('name', 'id')->toArray();
 
-        $app_types = $app_types->whereIn('name', $allowed_client_types_arr)->pluck('display_name', 'id')->toArray();
+        $app_types = AppType::query()->whereIn('name', $allowed_client_types_arr)->pluck('display_name', 'id')->toArray();
 
         $countries = Country::query()->whereJsonLength('websites', '>', 0)->orderBy('name')->get();
 
@@ -951,7 +964,7 @@ class ApplicationManagementController extends Controller
 
         $allowed_reg_app_type_ids = AppType::query()->whereIn('name', $allowed_reg_app_types)->pluck('id')->toArray();
         $app_type = $request->get('app_type_id');
-        $app_type_name = AppType::query()->where('id', $app_type)->pluck('name')->first();
+        $app_type_name = AppType::query()->where('id', $app_type)->value('name');
 
         $userPhone = convert_to_e164_with_hyphen($request->phone_0, $request->post_code_0);
 
@@ -998,7 +1011,7 @@ class ApplicationManagementController extends Controller
         ];
 
         if ($request->role_id) {
-            $role_name = Role::query()->where('id', $request->role_id)->pluck('name')->first();
+            $role_name = Role::query()->where('id', $request->role_id)->value('name');
             if ($role_name && in_array($role_name, ['sr-customer-service', 'jr-customer-service'])) {
                 $rules['affiliate_website_id'] = 'nullable';
             }
@@ -1085,7 +1098,7 @@ class ApplicationManagementController extends Controller
             $affiliate_website_id = AffiliateWebsite::query()->where('name', request()->getHost())->value('id');
         }
 
-        $affiliate_website_name = AffiliateWebsite::query()->where('id', $affiliate_website_id)->pluck('name')->first();
+        $affiliate_website_name = AffiliateWebsite::query()->where('id', $affiliate_website_id)->value('name');
 
         $referral_value_id = $parent_app_id = null;
 
@@ -1280,7 +1293,8 @@ class ApplicationManagementController extends Controller
             'cellxpertApplication',
             'appType',
             'viewers.user.role',
-        ])->findOrFail($id);
+        ])->withDoNotContactFlag()
+            ->findOrFail($id);
 
         PageView::createView($application);
 
@@ -1589,7 +1603,7 @@ class ApplicationManagementController extends Controller
 
             $callHistoryArr = CallHistory::query()->whereIn('client_user_id', $users)->get() ?? [];
             $view_data['call_history'] = $callHistoryArr;
-            $view_data['opportunity_options'] = OpportunityOption::getOpportunityOptions();
+            $view_data['opportunity_options'] = OpportunityOption::getOpportunityOptionsWithCommentRequired();
             $view_data['classification_options'] = ClassificationOption::getActiveClassificationOptions();
             $view_data['flag_types'] = $application->flagType()->with(['commenter', 'flagTypeLogs']);
         }
@@ -1602,10 +1616,14 @@ class ApplicationManagementController extends Controller
             $raw_files = Storage::files($dirPath);
 
             $groupedFiles = [];
-            foreach ($raw_files as $file) {
+            foreach ($raw_files as $i => $file) {
                 $lastModified = Storage::lastModified($file);
                 $dateKey = date('Y-m-d', $lastModified);
                 $fileName = pathinfo($file, PATHINFO_FILENAME);
+
+                if (preg_match('/^[A-Za-z0-9]{30,}$/', $fileName)) {
+                    $fileName = 'Document ' . ($i + 1);
+                }
 
                 $groupedFiles[$dateKey]['date'] = date('Y-m-d', $lastModified);
                 $groupedFiles[$dateKey]['docs'][] = [
@@ -1681,7 +1699,7 @@ class ApplicationManagementController extends Controller
                 userObj:$userObj,
                 mailer:$registrationMailer,
                 appType:$appType
-            ))->onQueue(config('queue.connections.database.queue_notify'));
+            ))->onQueue(config('queue.queues_names.web.notify'));
         }
 
         $request->session()->flash('success', trans('content.request_placed_successfully'));
@@ -2160,8 +2178,24 @@ class ApplicationManagementController extends Controller
 
                     // change app type id
                     $applicationObj->app_type_id = $app_type_id;
-                    $applicationObj->completed = ($applicationObj->completed == '2') ? '1' : '0';
-                    $applicationObj->approved = ($applicationObj->approved == '2') ? '1' : '0';
+                    $applicationObj->completed = ($applicationObj->completed == Application::COMPLETED) ? '1' : '0';
+                    $applicationObj->approved = ($applicationObj->approved == Application::APPROVED) ? '1' : '0';
+
+                    Order::query()->create([
+                        'user_id' => $applicationObj->mainUser->id,
+                        'role_id' => auth()->user()?->role_id,
+                        'application_id' => $applicationObj->id,
+                        'order_type_id' => OrderType::query()->where('key', 'change_application_type')->value('id'),
+                        'status' => Order::STATUS_APPROVED,
+                        'extra_data' => [
+                            'old_app_type_id' => $origin_application_type,
+                            'new_app_type_id' => $app_type_id,
+                            'old_app_approved_status' => $applicationObj->getOriginal('approved'),
+                            'old_app_completed_status' => $applicationObj->getOriginal('completed'),
+                        ],
+                        'executed_by' => auth()->user()?->id,
+                        'ip_address' => ip_address(),
+                    ]);
                 }
 
                 $applicationObj->save();

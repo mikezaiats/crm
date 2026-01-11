@@ -36,7 +36,7 @@ class CampaignLeadTemporaryImport implements OnEachRow, ShouldQueue, WithChunkRe
     {
         $this->countries = Country::query()->pluck('id', 'name')->toArray();
         $this->affiliateWebsites = AffiliateWebsite::query()->pluck('id', 'site_name')->toArray();
-        $this->queue = (string) config('queue.connections.database.queue_long_run');
+        $this->queue = (string) config('queue.queues_names.web.long_run');
     }
 
     public function onRow(Row $row)

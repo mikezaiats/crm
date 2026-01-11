@@ -43,6 +43,7 @@ use App\Models\Cellxpert\Registration as CellxpertRegistration;
 use App\Repositories\Interfaces\UserPreferenceRepositoryInterface;
 use Staudenmeir\LaravelAdjacencyList\Eloquent\HasGraphRelationships;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use App\Models\Cellxpert\Account as CellxpertAccount;
 use App\Jobs\MailingJob;
 
@@ -65,7 +66,15 @@ class Application extends Model implements RecipientInterface, CommentInterface
         'company-owners',
     ];
 
+    public const NOT_COMPLETED = '0';
+
+    public const SIMI_COMPLETED = '1';
+
     public const COMPLETED = '2';
+
+    public const NOT_APPROVED = '0';
+
+    public const SIMI_APPROVED = '1';
 
     public const APPROVED = '2';
 
@@ -352,7 +361,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
             }
         }
 
-        if ($user->application->completed == '2' && $user->application->approved < '2') {
+        if ($user->application->completed == Application::COMPLETED && $user->application->approved < Application::APPROVED) {
             FullKYCCompleted::dispatch($user->application);
         }
     }
@@ -1333,7 +1342,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
                         userObj: $userObj,
                         mailer: new RegisterWelcome($userObj, $userPassword, $attachPassword, $locale),
                         appType: $appType
-                    ))->onQueue(config('queue.connections.database.queue_notify'));
+                    ))->onQueue(config('queue.queues_names.web.notify'));
                 }
             }
         } catch (Throwable $e) {
@@ -1419,6 +1428,34 @@ class Application extends Model implements RecipientInterface, CommentInterface
     public static function isMyApplication($applicationId)
     {
         return self::userApplications()->where('applications.id', $applicationId)->exists();
+    }
+
+    public static function getDoNotContactApplicationIds(): array
+    {
+        return Cache::remember('dnc_application_ids', now()->addDays(3), function () {
+            $dncOption = OpportunityOption::query()
+                ->where('name', OpportunityOption::DO_NOT_CONTACT)
+                ->first();
+
+            if (! $dncOption) {
+                return [];
+            }
+
+            return AppOpportunityOption::query()
+                ->where('opportunity_option_id', $dncOption->id)
+                ->pluck('application_id')
+                ->toArray();
+        });
+    }
+
+    public function isDoNotContact(): bool
+    {
+        return in_array($this->id, self::getDoNotContactApplicationIds());
+    }
+
+    public static function clearDoNotContactCache(): void
+    {
+        Cache::forget('dnc_application_ids');
     }
 
     public static function getBasedRoleApplicationsObj($user = null)

@@ -223,7 +223,7 @@ class PaymentGatewayController extends Controller
             'withdraw_require_otp' => 'sometimes|required|boolean',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['icon'] = 'nullable|file|image|mimes:jpeg,png,jpg,gif|max:3072';
             $rules['withdrawal_icon'] = 'nullable|file|image|mimes:jpeg,png,jpg,gif|max:3072';
             $rules['allow_withdraw'] = 'required|boolean';

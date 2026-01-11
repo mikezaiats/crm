@@ -137,7 +137,7 @@ class AdjustTestData extends Command
             $email = $this->ask('Enter Receiver email', 'qa@ingotbrokers.com');
             $name = $this->ask('Enter Receiver name', 'IT Dev. Test');
 
-            $affWebsites = AffiliateWebsite::query()->pluck('name', 'id')->toArray();
+            $affWebsites = AffiliateWebsite::getActiveAffiliateWebsites();
 
             foreach ($affWebsites as $siteId => $siteName) {
                 $config = AffiliateWebsiteConfig::firstOrNew([

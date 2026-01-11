@@ -13,7 +13,7 @@ class TutorialVideos extends Component
 
     public function __construct()
     {
-        $locales = array_merge(array_keys(config('app.locales')), (array) config('app.locale'));
+        $locales = array_merge(array_keys(supported_locales()), (array) config('app.locale'));
 
         $uri = request()->getRequestUri();
 

@@ -37,7 +37,7 @@
                     @elseif(in_array($user->application->appType->name, ['corporate', 'agent-corporate']))
                         @livewire('kyc-corporate-profile-global', ['user' => $user, 'multiSteps' => false])
                     @else
-                        @livewire('kyc-corporate-profile-asic', ['user' => $user  , 'multiSteps'=>false])
+                        @livewire('kyc-partner-profile', ['user' => $user  , 'multiSteps'=>false])
                     @endif
                 @elseif ($user->can('access-africa-regulation'))
                     @if(in_array($user->application->appType->name, ['individual' , 'demo']))
@@ -45,7 +45,7 @@
                     @elseif(in_array($user->application->appType->name, ['corporate', 'agent-corporate']))
                         @livewire('kyc-corporate-profile-africa', ['user' => $user, 'multiSteps' => false])
                     @else
-                        @livewire('kyc-corporate-profile-asic', ['user' => $user  , 'multiSteps'=>false])
+                        @livewire('kyc-partner-profile', ['user' => $user  , 'multiSteps'=>false])
                     @endif
                 @else
                     @livewire('kyc-corporate-profile-asic', ['user' => $user  , 'multiSteps'=>false])

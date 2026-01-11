@@ -47,7 +47,7 @@ class FaqController extends Controller
 
         $faqs = $faqs->paginate();
 
-        $affiliate_websites = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $affiliate_websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         $faq_categories = FaqCategory::query()->pluck('name', 'id')->toArray();
 
@@ -120,7 +120,7 @@ class FaqController extends Controller
             'question' => 'required|string|max:191',
             'answer' => 'required|string',
         ];
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['websites'] = 'nullable';
             $rules['faq_category_id'] = 'nullable|numeric|exists:faq_categories,id,deleted_at,NULL';
             $rules['featured'] = 'required|in:0,1';

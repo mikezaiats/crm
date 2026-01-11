@@ -24,6 +24,10 @@ class HandleStopOutGroupAdjustmentsJob extends MailingJob implements ShouldQueue
 
     protected $lang;
 
+    public $tries = 3;
+
+    public $backoff = [60, 120, 180];
+
     public function __construct(
         protected $userObj,
         protected $mtAccounts = null,
@@ -33,7 +37,7 @@ class HandleStopOutGroupAdjustmentsJob extends MailingJob implements ShouldQueue
     ) {
         $this->lang = $userObj?->language->abbreviation ?? 'en';
 
-        $this->onQueue(config('queue.connections.database.queue_notify'));
+        $this->onQueue(config('queue.queues_names.web.notify'));
     }
 
     public function handle(): void

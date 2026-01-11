@@ -38,13 +38,14 @@ class AccountFormVersion extends TranslationModel
             ->using(AccountFormVersionUser::class);
     }
 
-    public function getVersionNumberAttribute(): string
+    public function getVersionNumberAttribute()
     {
-        $count = AccountFormVersion::query()
+        // +1 with the original version
+        return AccountFormVersion::query()
             ->where('account_form_id', $this->account_form_id)
             ->where('id', '<=', $this->id)
-            ->count();
-
-        return "V{$count}";
+            ->where('language', $this->language)
+            ->where('status', '!=', AccountFormVersionStatus::Canceled)
+            ->count() + 1;
     }
 }

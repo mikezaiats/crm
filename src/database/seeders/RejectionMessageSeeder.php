@@ -59,6 +59,7 @@ class RejectionMessageSeeder extends Seeder
             }
 
             $this->createOrder($application, $comment);
+
             $this->command->info('Updated application ID ' . $application->id . ' with rejection message.');
         }
     }
@@ -76,7 +77,9 @@ class RejectionMessageSeeder extends Seeder
                 'role_id' => $app->mainUser?->role_id,
                 'ip_address' => ip_address(),
                 'executed_by' => $app->mainUser?->id,
-                'comment' => $comment
+                'comment' => $comment,
+                'created_at' => $app->updated_at,
+                'updated_at' => $app->updated_at,
             ]
         );
     }

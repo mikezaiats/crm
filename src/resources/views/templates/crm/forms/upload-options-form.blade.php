@@ -21,14 +21,22 @@
                 </div>
             @endif
 
-            @hideOnMobileMode
-                <div class="@if (isset($this->affiliate_website_id) && $this->affiliate_website_id === 4) offset-md-3 @endif col">
-                    <x-button type="submit" class="text-uppercase" block wire:click="uploadOptions('scan_qr')">
-                        <span class="mr-1"><i class="las la-4x la-qrcode align-middle"></i></span>
-                        {{ __('content.qr_scan') }}
-                    </x-button>
-                </div>
-            @endhideOnMobileMode
+            <div class="@if (isset($this->affiliate_website_id) && $this->affiliate_website_id === 4) offset-md-3 @endif col">
+                <x-button type="submit" class="text-uppercase" block wire:click="uploadOptions('scan_qr')">
+                    <span class="mr-1"><i class="las la-4x la-qrcode align-middle"></i></span>
+                    {{ __('content.qr_scan') }}
+                </x-button>
+            </div>
         </div>
+
+        @error('upload_type')
+            <div class="form-group row">
+                <div class="offset-md-3 col">
+                    <div class="help-block alert alert-danger text-center">
+                        {{ $message }}
+                    </div>
+                </div>
+            </div>
+        @enderror
     </div>
 </form>

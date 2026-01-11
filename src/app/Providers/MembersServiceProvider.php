@@ -2,17 +2,12 @@
 
 namespace App\Providers;
 
-use Throwable;
 use App\Models\User;
 use App\Models\Order;
 use App\Models\Currency;
 use App\Models\AppWallet;
-use App\Models\MtAccount;
 use App\Models\Application;
 use App\Enums\ApplicationEnum;
-use App\MetaTrader\MetaTrader4;
-use App\MetaTrader\MetaTrader5;
-use App\Helpers\ExchangeRateHelper;
 use App\Models\InternalNotification;
 use App\Models\TemporaryAssignedLead;
 use Illuminate\Support\ServiceProvider;
@@ -153,121 +148,38 @@ class MembersServiceProvider extends ServiceProvider
     private function getHeaderData()
     {
         $user = auth()->user();
-
         $user_wallet_details = $currencies = null;
+        $can_access_user_account = auth()?->user()?->can('access-user-account');
+        $can_access_user_deposit = auth()?->user()?->can('access-deposit-account');
 
-        if ($user->can('access-user-account')) {
-            if ($user->can('access-app-wallet')) {
-                $app_wallet = AppWallet::query()
-                    ->where('application_id', $user->application_id)
-                    ->withAggregate('currency', 'code')
-                    ->first();
+        if ($user->can('access-user-account') && $user->can('access-app-wallet')) {
+            $app_wallet = AppWallet::query()
+                ->where('application_id', $user->application_id)
+                ->with([
+                    'currency' => function ($query) {
+                        $query->select('id', 'code', 'is_walletable', 'change_wallet_currency');
+                    },
+                ])
+                ->first();
 
-                if ($app_wallet) {
-                    $user_wallet_details = [
-                        'balance' => $app_wallet->balance,
-                        'currency' => $app_wallet->currency_code,
-                    ];
-                }
+            if ($app_wallet) {
+                $user_wallet_details = [
+                    'balance' => $app_wallet->balance,
+                    'currency' => $app_wallet->currency->code,
+                ];
 
                 // check if the user can change the wallet currency
                 if ($app_wallet->currency->is_walletable && $app_wallet->currency->change_wallet_currency == 1) {
                     $currencies = Currency::getWalletableCurrenciesBasedWebsite()->pluck('code', 'id')->toArray();
                 }
-            } elseif (Application::query()->with('appMtWallet')->where('id', $user->application)->whereHas('appMtWallet')) {
-                $mt_wallet = MtAccount::query()
-                    ->activeAccount()
-                    ->where('application_id', $user->application_id)
-                    ->whereHas('mtGroup', function ($g) {
-                        $g->where('account_type', 'wallet');
-                    })
-                    ->with(['mtGroup.currency:id,code'])
-                    ->first();
-
-                if ($mt_wallet) {
-                    $mt_account_information = $mt_wallet_balance = null;
-
-                    try {
-                        $mt5 = new MetaTrader5();
-                        $mt_account_information = $mt5->getAccountInformation($mt_wallet->login, $mt_wallet?->mtGroup);
-                        $result = json_decode((string) $mt_account_information, true);
-                        if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
-                            $mt_wallet_balance = $result['data']['Balance'];
-                        }
-
-                        if ($mt_account_information) {
-                            $user_wallet_details = [
-                                'balance' => $mt_wallet_balance ?? 0,
-                                'currency' => $mt_wallet->mtGroup?->currency?->code,
-                            ];
-                        }
-                    } catch (Throwable $e) {
-                    }
-                }
-            }
-
-            $mt_balance = 0;
-            $has_mt_accounts = false;
-            $wallet_currency = $user_wallet_details['currency'] ?? 'USD';
-            $wallet_balance = $user_wallet_details['balance'] ?? 0;
-
-            try {
-                $mt_accounts = MtAccount::query()
-                    ->activeAccount()
-                    ->where('application_id', $user->application_id)
-                    ->whereHas('mtGroup', function ($query) {
-                        $query->where('account_type', '!=', 'demo')
-                            ->where('account_type', '!=', 'wallet');
-                    })
-                    ->with([
-                        'mtGroup.currency:id,code',
-                        'mtGroup.tradingPlatform:id,name',
-                    ])
-                    ->get();
-
-                if ($mt_accounts->count() <= MtAccount::MAX_NUM_ACCOUNTS) {
-                    foreach ($mt_accounts as $account) {
-                        $trading_platform = $account->mtGroup->tradingPlatform->name;
-                        $account_currency = $account->mtGroup->currency->code;
-                        $has_mt_accounts = true;
-
-                        if ($trading_platform == 'mt4') {
-                            $metatrader = new MetaTrader4();
-                        } elseif ($trading_platform == 'mt5') {
-                            $metatrader = new MetaTrader5();
-                        }
-
-                        $info = $metatrader->getAccountInformation($account->login, $account->mtGroup);
-                        $result = json_decode((string) $info, true);
-
-                        if ($result && array_key_exists('status', $result) && $result['status'] == 'success') {
-                            $account_balance = $result['data'][$trading_platform == 'mt5' ? 'Balance' : 'balance'] ?? 0;
-                            if ($account_balance && $account_currency) {
-                                $exchange_details = ExchangeRateHelper::getExchangeRate([
-                                    'transfer_amount' => $account_balance,
-                                    'from_currency' => $account_currency,
-                                    'to_currency' => $wallet_currency ,
-                                ]);
-
-                                if ($exchange_details['status'] == 'success') {
-                                    $mt_balance += $exchange_details['data']['net_amount'];
-                                }
-                            }
-                        }
-                    }
-                }
-
-                $total_balance = $mt_balance + $wallet_balance;
-            } catch (Throwable $e) {
             }
         }
 
         return [
             'user_wallet_details' => $user_wallet_details ?? null,
-            'mt_accounts_balance' => $mt_balance ?? null,
-            'total_balance' => $total_balance ?? null,
-            'has_mt_accounts' => $has_mt_accounts ?? null,
             'currencies' => $currencies ?? null,
+            'can_access_user_account' => $can_access_user_account,
+            'can_access_user_deposit' => $can_access_user_deposit,
         ];
     }
 

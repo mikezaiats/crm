@@ -36,7 +36,7 @@ class BulkAssignSalesAppJob implements ShouldQueue
 
         $this->user = $user;
 
-        $this->onQueue((string) config('queue.connections.database.queue_long_run'));
+        $this->onQueue((string) config('queue.queues_names.web.long_run'));
     }
 
     public function handle()

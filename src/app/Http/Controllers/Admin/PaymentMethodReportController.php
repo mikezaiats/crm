@@ -22,7 +22,7 @@ class PaymentMethodReportController extends Controller
 
         $all_currencies = Currency::query()->pluck('code', 'id')->toArray();
 
-        $affiliate_websites = AffiliateWebsite::query()->pluck('name', 'id')->toArray();
+        $affiliate_websites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         $methods = PaymentGateway::query()->active();
 

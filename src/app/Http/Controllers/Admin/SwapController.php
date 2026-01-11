@@ -41,7 +41,7 @@ class SwapController extends Controller
 
         $preview = 0;
 
-        $affiliateWebsiteArr = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $affiliateWebsiteArr = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view('templates.crm.admin.swap_data.index', compact('swapData', 'preview', 'category_selected', 'instrument_selected', 'affiliateWebsiteArr'));
     }

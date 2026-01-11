@@ -218,7 +218,7 @@ class ApplicationController extends Controller
                 switch ($referrals_arr[$application->referral_id]['ref_code']) {
                     case 'referral':
                     case 'ib':
-                        $referral_value = ($application->refApplication ? $application->refApplication->user()->first()->first_name : '');
+                        $referral_value = ($application->refApplication ? $application->refApplication->mainUser->first_name : '');
 
                         break;
                     case 'other':
@@ -244,13 +244,13 @@ class ApplicationController extends Controller
         $affiliate_website_id = $request->get('affiliate_website_id');
 
         if ($app_type) {
-            $app_type_name = AppType::query()->where('id', $app_type)->pluck('name')->first();
+            $app_type_name = AppType::query()->where('id', $app_type)->value('name');
         }
 
         $e_wallet_status = false;
 
         if ($affiliate_website_id) {
-            $aff_name = AffiliateWebsite::query()->where('id', $affiliate_website_id)->pluck('name')->first();
+            $aff_name = AffiliateWebsite::query()->where('id', $affiliate_website_id)->value('name');
             $e_wallet_status = site_config('ingot_wallet', $aff_name) == 'yes' ? true : false;
         }
 

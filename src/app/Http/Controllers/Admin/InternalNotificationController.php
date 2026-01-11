@@ -129,7 +129,7 @@ class InternalNotificationController extends Controller
             'description' => 'nullable|string|max:10000',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['from_date'] = 'required|date|after_or_equal:today';
             $rules['to_date'] = 'required|date|after:start_date';
             $rules['websites'] = 'nullable|array';

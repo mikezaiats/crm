@@ -16,12 +16,16 @@ class IngotAeCreateAppJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
+    public $tries = 3;
+
+    public $backoff = [60, 120, 180];
+
     /**
      * Create a new job instance.
      */
     public function __construct(protected $app)
     {
-        $this->onQueue(config('queue.connections.database.queue_third_party'));
+        $this->onQueue(config('queue.queues_names.web.third_party'));
     }
 
     /**

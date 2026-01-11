@@ -24,6 +24,8 @@ class MailingJob implements ShouldQueue
 
     public $tries = 3;
 
+    public $backoff = [60, 120, 180];
+
     /**
      * Create a new job instance.
      *
@@ -35,7 +37,7 @@ class MailingJob implements ShouldQueue
 
         $this->lang = $this->user?->language->abbreviation ?? $locale ?? 'en';
 
-        $this->onQueue(config('queue.connections.database.queue_notify'));
+        $this->onQueue(config('queue.queues_names.web.notify'));
     }
 
     /**

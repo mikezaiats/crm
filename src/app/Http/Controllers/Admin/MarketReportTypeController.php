@@ -100,7 +100,7 @@ class MarketReportTypeController extends Controller
         $rules = [
             'display_name' => 'required|string|max:191',
         ];
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['type'] = 'required|string|max:191|alpha_dash|unique:market_report_types,type,'.$id.',id,deleted_at,NULL';
             $rules['mailable'] = 'required|in:0,1';
             $rules['multi_section'] = 'required|in:0,1';

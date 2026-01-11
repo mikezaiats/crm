@@ -42,7 +42,7 @@ class StoreIDWiseMissingProfileInfoJob implements ShouldQueue
         protected int   $userId,
         protected JourneyResult $journeyResult
     ) {
-        $this->onQueue(config('queue.connections.database.queue_third_party'));
+        $this->onQueue(config('queue.queues_names.web.third_party'));
     }
 
     /**
@@ -249,6 +249,7 @@ class StoreIDWiseMissingProfileInfoJob implements ShouldQueue
         }
 
         $lang = 'en';
+
         dispatch(
             new MailingJob(
                 to: $emailRecipients,
@@ -290,7 +291,7 @@ class StoreIDWiseMissingProfileInfoJob implements ShouldQueue
             userObj: $user,
             mailer: new RegisterWelcome(user: $user, userLocale: $user->language?->abbreviation ?? 'en'),
             appType: $user->application->appType->name
-        ))->onQueue(config('queue.connections.database.queue_notify'));
+        ))->onQueue(config('queue.queues_names.web.notify'));
     }
 
     /**
@@ -339,7 +340,7 @@ class StoreIDWiseMissingProfileInfoJob implements ShouldQueue
             : $documentData->last_name_native;
 
         // Check if user is under JSC entity
-        $isJscEntity = $user->application?->affiliateWebsite?->iso === 'jsc';
+        $isJscEntity = $user->application?->affiliateWebsite?->iso === 'jo';
 
         // Build base fields
         $fields = [

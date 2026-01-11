@@ -27,7 +27,7 @@ class AffiliateWebsiteExceptionController extends Controller
 
         $affiliateWebsiteExceptions = $affiliateWebsiteExceptions->with(['affiliateWebsite:id,name', 'redirectAffiliateWebsite:id,name'])->latest('id')->paginate();
 
-        $affiliateWebsites = AffiliateWebsite::query()->pluck('name', 'id')->toArray();
+        $affiliateWebsites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         $countries = Country::query()->pluck('country_code', 'id')->toArray();
 
@@ -44,7 +44,7 @@ class AffiliateWebsiteExceptionController extends Controller
 
     public function create()
     {
-        $affiliateWebsites = AffiliateWebsite::query()->pluck('name', 'id')->toArray();
+        $affiliateWebsites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         $countries = Country::query()->pluck('name', 'id')->toArray();
 
@@ -83,7 +83,7 @@ class AffiliateWebsiteExceptionController extends Controller
     {
         $affiliateWebsiteException = AffiliateWebsiteException::findOrFail($id);
 
-        $affiliateWebsites = AffiliateWebsite::query()->pluck('name', 'id')->toArray();
+        $affiliateWebsites = AffiliateWebsite::getActiveAffiliateWebsites();
 
         $countries = Country::query()->pluck('name', 'id')->toArray();
 

@@ -345,37 +345,44 @@
                         <div class="table-responsive">
                             <table class="table table-hover">
                                 <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>{{__('content.version')}}</th>
-                                    <th>{{__('content.old_file')}}</th>
-                                    <th>{{__('content.new_file')}}</th>
-                                    <th>{{__('content.language')}}</th>
-                                    <th>{{__('content.status')}}</th>
-                                    <th>{{__('content.application_types')}}</th>
-                                    <th>
-                                        {{__('content.affected_users')}}
-                                        <i class="la la-question-circle text-info" data-title="tooltip" data-placement="top"
-                                           title="{{ __('content.affected_users_description') }}"></i>
-                                    </th>
-                                    <th>
-                                        {{__('content.accepted_users')}}
-                                        <i class="la la-question-circle text-info" data-title="tooltip" data-placement="top"
-                                           title="{{ __('content.accepted_users_description') }}"></i>
-                                    </th>
-                                    <th>{{__('content.created_at')}}</th>
-                                    <th>{{__('content.released_at')}}</th>
-                                    @canany(['edit-account_form_version', 'delete-account_form_version'])
-                                        <th>{{__('content.actions')}}</th>
-                                    @endcanany
-                                </tr>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>{{__('content.version')}}</th>
+                                        <th>{{__('content.language')}}</th>
+                                        <th>{{__('content.old_file')}}</th>
+                                        <th>{{__('content.new_file')}}</th>
+                                        <th>{{__('content.application_types')}}</th>
+                                        <th>
+                                            {{__('content.affected_users')}}
+                                            <i class="la la-question-circle text-info" data-title="tooltip" data-placement="top"
+                                            title="{{ __('content.affected_users_description') }}"></i>
+                                        </th>
+                                        <th>
+                                            {{__('content.accepted_users')}}
+                                            <i class="la la-question-circle text-info" data-title="tooltip" data-placement="top"
+                                            title="{{ __('content.accepted_users_description') }}"></i>
+                                        </th>
+                                        <th>{{__('content.created_at')}}</th>
+                                        <th>{{__('content.released_at')}}</th>
+                                        <th>{{__('content.status')}}</th>
+                                        @canany(['edit-account_form_version', 'delete-account_form_version'])
+                                            <th>{{__('content.actions')}}</th>
+                                        @endcanany
+                                    </tr>
                                 </thead>
                                 <tbody>
 
                                 @foreach($accountForms->versions as $version)
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
-                                        <td>{{ $version->version_number }}</td>
+                                        <td>
+                                            @if($version->status != \App\Enums\AccountFormVersionStatus::Canceled)
+                                                {{ __('content.version') }} {{ $version->version_number }}
+                                            @else 
+                                                -
+                                            @endif
+                                        </td>
+                                        <td>{{ strtoupper($version->language) }}</td>
                                         <td>
                                             <button type="button"
                                                 class='btn btn-sm btn-outline-secondary pdf-viewer-modal'
@@ -392,8 +399,6 @@
                                                 <i class="las la-eye"></i>
                                             </button>
                                         </td>
-                                        <td>{{ strtoupper($version->language) }}</td>
-                                        <td>{!! $version->status->getBadge() !!}</td>
                                         <td>
                                             @isset($version->filters['app_types'])
                                                 @php
@@ -408,7 +413,7 @@
                                         <td>{{ trans_choice('content.clients_number', $version->accepted_users_count) }}</td>
                                         <td>{{ $version->created_at ?? '-' }}</td>
                                         <td>{{ $version->released_at ?? '-' }}</td>
-
+                                        <td>{!! $version->status->getBadge() !!}</td>
                                         @canany(['edit-account_form_version', 'delete-account_form_version'])
                                             <td>
                                                 <div class="dropdown">

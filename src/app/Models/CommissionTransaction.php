@@ -36,24 +36,26 @@ class CommissionTransaction extends Model
     public static array $ENTRY_TYPE = [
         self::ENTRY_IN => 'IN',
         self::ENTRY_OUT => 'OUT',
-        self::ENTRY_IN_OUT => 'IN-OUT',
+        self::ENTRY_INOUT => 'IN-OUT',
     ];
 
     public static array $ENTRY_PERCENT = [
         self::ENTRY_IN => '50%',
         self::ENTRY_OUT => '50%',
-        self::ENTRY_IN_OUT => '100%',
+        self::ENTRY_INOUT => '100%',
     ];
 
     public const COMMISSION_PAID = 1;
 
     public const COMMISSION_NOT_PAID = 0;
 
-    public const ENTRY_OUT = 0;
+    public const ENTRY_IN = 0;
 
-    public const ENTRY_IN = 1;
+    public const ENTRY_OUT = 1;
 
-    public const ENTRY_IN_OUT = 2;
+    public const ENTRY_INOUT = 2;
+
+    public const ENTRY_OUT_BY = 3;
 
     public const COMMISSION_RECEIVER_SALES = 'sales';
 

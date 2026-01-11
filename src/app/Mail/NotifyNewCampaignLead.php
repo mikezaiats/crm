@@ -47,8 +47,8 @@ class NotifyNewCampaignLead extends Mailable
         $this->campaign_name = $request->campaign_name;
         $this->city = $request->city;
         $this->referral_value = $request->referral_value;
-        $this->referral = Referral::query()->where('id', $request->referral)->pluck('name')->first();
-        $this->country = Country::query()->where('id', $request->country_id)->pluck('name')->first();
+        $this->referral = Referral::query()->where('id', $request->referral)->value('name');
+        $this->country = Country::query()->where('id', $request->country_id)->value('name');
     }
 
     /**

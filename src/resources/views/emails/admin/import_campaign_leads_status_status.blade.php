@@ -42,6 +42,23 @@
                 <b>{{ __('emails.failed_reason') }}:</b> {!! nl2br(e($errorMessage)) !!}
             </p>
         @endif
+
+        @if(!empty($summary['fail_details']))
+            <p style='font-family: calibri; line-height: 1.8em; font-size: 14px'>
+                <b>Total Rows:</b> {{ $summary['total'] ?? 0 }}<br>
+                <b>Failed Rows:</b> {{ $summary['fails'] ?? 0 }}
+            </p>
+            <p style='font-family: calibri; line-height: 1.8em; font-size: 14px'>
+                <b>{{ __('emails.failed_rows_details') }}:</b>
+            </p>
+            <ul style='font-family: calibri; line-height: 1.8em; font-size: 14px;'>
+                @foreach($summary['fail_details'] as $row => $errors)
+                    <li>
+                        Row {{ $row }}: {{ implode(', ', $errors) }}
+                    </li>
+                @endforeach
+            </ul>
+        @endif
     @endif
 
 @endsection

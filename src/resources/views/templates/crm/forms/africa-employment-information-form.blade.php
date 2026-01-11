@@ -18,7 +18,7 @@
                     <div class="custom-control custom-radio custom-control-inline">
                         <input id="{{ $professionalism['name'] }}"
                                class="custom-control-input @error('professionalism') is-invalid @enderror"
-                               type="radio" wire:model.blur="professionalism" value="{{ $professionalism['id'] }}" />
+                               type="radio" wire:model.lazy="professionalism" value="{{ $professionalism['id'] }}" />
                         <label class="custom-control-label" for="{{ $professionalism['name'] }}">{{ $professionalism['name'] }}</label>
                     </div>
                 @endforeach
@@ -31,14 +31,14 @@
                 <label class="col-md-3 label-control">{{ __('content.' . $field['name']) }}</label>
                 <div class="col-md-9 @error($key) is-invalid @enderror">
                     @if ($field['type'] == 'text')
-                        <input type="text" class="form-control @error($key) is-invalid @enderror" wire:model.blur="{{ $key }}"
+                        <input type="text" class="form-control @error($key) is-invalid @enderror" wire:model.lazy="{{ $key }}"
                                placeholder="{{ isset($field['placeholder']) ? __('content.' . $field['placeholder'])  : __('content.' .$field['name']) }}"
                         >
                     @else
                         <select class="form-control selectpicker"
 
                                 data-live-search="true" data-live-search-placeholder="{{ __('content.' . $field['name']) }}"
-                                wire:model.blur="{{ $key }}" >
+                                wire:model.lazy="{{ $key }}" >
                             <option  value="">{{ isset($field['placeholder']) ? __('content.' . $field['placeholder'])  : __('content.' .$field['name']) }} </option>
                             @foreach ($employment_data[$key] as $data)
                                 <option value="{{ $data['id'] }}">{{ $data['name'] }}</option>

@@ -50,28 +50,44 @@
     </div>
 
     <div class="cover-dark position-relative">
-        <div class="user-avatar position-absolute mb-1 ml-1 rounded bg-white">
-            @if ($application->appType->name == 'admin')
-                <i class="las la-user-shield la-6x text-dark h-100 align-content-center"></i>
-            @elseif ($application->appType->name == 'employee')
-                <i class="las la-user-astronaut la-6x text-dark h-100 align-content-center"></i>
-            @elseif ($application->appType->name == 'joint')
-                <i class="las la-users la-6x text-dark h-100 align-content-center"></i>
-            @elseif ($application->appType->name == 'corporate')
-                <i class="las la-building la-6x text-dark h-100 align-content-center"></i>
-            @elseif ($application->appType->name == 'demo')
-                <i class="las la-user la-6x text-dark h-100 align-content-center"></i>
-            @elseif ($application->appType->name == 'agent')
-                <i class="las la-user-tie la-6x text-dark h-100 align-content-center"></i>
-            @elseif ($application->appType->name == 'whitelabel')
-                <i class="las la-handshake la-6x text-dark h-100 align-content-center"></i>
+        <div class="user-avatar position-absolute mb-1 ml-1 rounded bg-white @if($application->is_do_not_contact) dnc-avatar @endif">
+            @if ($application->is_do_not_contact)
+                @php
+                    $dnc_comment = $application->appOpportunityOption?->comment;
+                    $dnc_tooltip = '<strong>' . __('content.do_not_contact') . '</strong>';
+                    if ($dnc_comment) {
+                        $dnc_tooltip .= '<br/>' . e($dnc_comment);
+                    }
+                @endphp
+
+                <i class="las la-ban la-6x text-danger h-100 align-content-center" data-title="tooltip" data-html="true" data-original-title="{{ $dnc_tooltip }}"></i>
             @else
-                <i class="las la-user-alt la-6x text-dark h-100 align-content-center"></i>
+                @if ($application->appType->name == 'admin')
+                    <i class="las la-user-shield la-6x text-dark h-100 align-content-center"></i>
+                @elseif ($application->appType->name == 'employee')
+                    <i class="las la-user-astronaut la-6x text-dark h-100 align-content-center"></i>
+                @elseif ($application->appType->name == 'joint')
+                    <i class="las la-users la-6x text-dark h-100 align-content-center"></i>
+                @elseif ($application->appType->name == 'corporate')
+                    <i class="las la-building la-6x text-dark h-100 align-content-center"></i>
+                @elseif ($application->appType->name == 'demo')
+                    <i class="las la-user la-6x text-dark h-100 align-content-center"></i>
+                @elseif ($application->appType->name == 'agent')
+                    <i class="las la-user-tie la-6x text-dark h-100 align-content-center"></i>
+                @elseif ($application->appType->name == 'whitelabel')
+                    <i class="las la-handshake la-6x text-dark h-100 align-content-center"></i>
+                @else
+                    <i class="las la-user-alt la-6x text-dark h-100 align-content-center"></i>
+                @endif
             @endif
 
             <div class="d-xl-block d-none">
                 @if ($application->archivedApplication)
-                    @php $archived_comment = ($application->archivedApplication?->comment ?? $application->archivedApplication?->statusApplication?->comment) ?? __('content.no_comment'); @endphp
+                    @php 
+                        $archived_comment = ($application->archivedApplication?->comment 
+                            ?? $application->archivedApplication?->statusApplication?->comment) 
+                            ?? __('content.no_comment'); 
+                    @endphp
                     <div class="ribbon-wrap">
                         <div class="ribbon">
                             <div class="data" data-title="tooltip" data-placement="top" class="btn btn-dark btn-sm" data-html="true" data-original-title="{!! $archived_comment . "<br/>" . $application->archivedApplication->created_at !!}">
@@ -85,7 +101,7 @@
                 @if ($application->duplicatedApplication)
                     <div class="ribbon-wrap">
                         <div class="ribbon">
-                            <div class="data-3">
+                            <div class="data">
                                 <i class="la la-copy"></i>
                                 <span> {{ __('content.duplicated') }}</span>
                             </div>
@@ -94,7 +110,11 @@
                 @endif
 
                 @if ($application->disabledApplication)
-                    @php $disabled_comment = ($application->disabledApplication?->comment ?? $application->disabledApplication?->statusApplication?->comment) ?? __('content.no_comment'); @endphp
+                    @php 
+                        $disabled_comment = ($application->disabledApplication?->comment 
+                            ?? $application->disabledApplication?->statusApplication?->comment) 
+                            ?? __('content.no_comment'); 
+                    @endphp
                     <div class="ribbon-wrap">
                         <div class="ribbon">
                             <div class="data-2" data-title="tooltip" data-placement="top" class="btn btn-dark btn-sm" data-html="true" data-original-title="{!! $disabled_comment . "<br/>" . $application->disabledApplication->created_at !!}">
@@ -106,7 +126,11 @@
                 @endif
 
                 @if ($application->suspendedApplication)
-                    @php $suspended_comment = ($application->suspendedApplication?->comment ?? $application->suspendedApplication?->statusApplication?->comment) ?? __('content.no_comment'); @endphp
+                    @php 
+                        $suspended_comment = ($application->suspendedApplication?->comment 
+                            ?? $application->suspendedApplication?->statusApplication?->comment) 
+                            ?? __('content.no_comment');
+                    @endphp
                     <div class="ribbon-wrap">
                         <div class="ribbon">
                             <div class="data-3"  data-title="tooltip" data-placement="top" class="btn btn-dark btn-sm" data-html="true" data-original-title="{!! $suspended_comment . "<br/>" . $application->suspendedApplication->created_at !!}">
@@ -141,6 +165,7 @@
                     @endif
 
                     -
+
                     @if ($application->approved == '2')
                         {{ __('content.approved') }}
                     @elseif ($application->approved == '-1')

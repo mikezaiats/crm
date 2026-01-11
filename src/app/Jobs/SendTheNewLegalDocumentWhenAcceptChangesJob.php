@@ -29,7 +29,7 @@ class SendTheNewLegalDocumentWhenAcceptChangesJob implements ShouldQueue
         public User               $user,
         public AccountFormVersion $accountFormVersion
     ) {
-        $this->onQueue(config('queue.connections.database.queue_notify'));
+        $this->onQueue(config('queue.queues_names.web.notify'));
     }
 
     /**
@@ -69,10 +69,9 @@ class SendTheNewLegalDocumentWhenAcceptChangesJob implements ShouldQueue
         }
 
         $versionNumber = $this->accountFormVersion->version_number;
-
         $applicationId = $this->user->application_id;
         $accountFormName = $this->accountFormVersion->accountForm->name;
-        $documentName = "{$accountFormName} ( $versionNumber )";
+        $documentName = "{$accountFormName} (V$versionNumber)";
         $storagePath = "storage/signed-legal-forms/{$applicationId}";
 
         foreach ($signedForms as $filePath) {
@@ -81,8 +80,8 @@ class SendTheNewLegalDocumentWhenAcceptChangesJob implements ShouldQueue
             }
 
             $fileContent = File::get($filePath);
-            $sanitizedName = preg_replace('/[^a-zA-Z0-9_\-\(\) ]/', '', $documentName);
             $extension = File::extension($filePath);
+            $sanitizedName = preg_replace('/[^\p{L}\p{N}_\-\(\) ]/u', '', "{$documentName}");
             $fileName = "{$sanitizedName}.{$extension}";
 
             Storage::put("{$storagePath}/{$fileName}", $fileContent);

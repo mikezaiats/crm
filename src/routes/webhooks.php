@@ -1,7 +1,8 @@
 <?php
 
-use App\Http\Controllers\Webhook\CliQGate2PayController;
+use App\Http\Controllers\PaymentConfirmationController;
 use App\Http\Controllers\Webhook\AdjustAttributionController;
+use App\Http\Controllers\Webhook\CliQGate2PayController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix' => 'confirmation'], function () {
@@ -11,13 +12,13 @@ Route::group(['prefix' => 'confirmation'], function () {
     Route::match(['get', 'post'], '/praxis-status', 'PaymentConfirmationController@praxis')->name('praxis-status-check');
     Route::get('/network-pay-status', 'PaymentConfirmationController@networkPay')->name('network-pay-status-check');
     Route::get('/ozow-status', 'PaymentConfirmationController@ozow')->name('ozow-status-check');
-    Route::get('/ipay-status-check', 'PaymentConfirmationController@ipay')->name('ipay-status-check');
+    Route::match(['get','post'], '/ipay-status-check', [PaymentConfirmationController::class, 'ipay'])->name('ipay-status-check');
     Route::get('/external/{hash}', 'VerifyExternalUserController@verify')->name('verify-external');
     Route::get('/user/{token}/{type?}', 'VerifyExternalUserController@verifyToken')->name('verify-external-token');
     Route::get('adjust-attribution', AdjustAttributionController::class)->name('mobile-attribution');
 });
 
-Route::group(['namespace' => 'Webhook','prefix' => 'webhooks'], function () {
+Route::group(['namespace' => 'Webhook', 'prefix' => 'webhooks'], function () {
     Route::post('sumsub-applicant-reviews', 'SumsubController@applicantReviewed')->name('sumsub-applicant-reviews');
     Route::post('bridgerpay-transaction', 'BridgerpayController@status')->name('bridgerpay-transaction');
     Route::post('zotapay-transaction', 'ZotapayController@status')->name('zotapay-transaction');
@@ -41,7 +42,6 @@ Route::group(['namespace' => 'Webhook','prefix' => 'webhooks'], function () {
     Route::post('cellulant-transaction', 'CellulantController@status')->name('cellulant-transaction');
     Route::post('fawry-transaction', 'FawryController@status')->name('fawry-transaction');
     Route::post('mpesapay-transaction', 'MPesaPayController@status')->name('mpesapay-transaction');
-
     Route::post('mpesapay-withdraw-status', 'MPesaPayController@withdrawStatus')->name('mpesapay-withdraw-status');
     Route::post('idwise-webhook', 'IDWiseController@store')->name('idwise-webhook');
     Route::post('documents-verification/{entity?}', 'IDWiseController@store')->name('documents-verification');
@@ -51,6 +51,7 @@ Route::group(['namespace' => 'Webhook','prefix' => 'webhooks'], function () {
     Route::post('new-age-crypto-deposit-webhook', 'NewAgeCryptoController@depositStatus')->name('new-age-crypto-deposit-webhook');
     Route::post('new-age-crypto-withdraw-webhook', 'NewAgeCryptoController@withdrawStatus')->name('new-age-crypto-withdraw-webhook');
     Route::post('deus-x-pay-webhook', 'DeusXPayCryptoController@status')->name('deus-x-pay-webhook');
+    Route::post('uwallet', 'UWalletWebhookController@status')->name('uwallet-webhook');
 
     Route::group(['prefix' => 'e-fawateercom'], function () {
         Route::post('payment', 'EfawateercomController@payment')->name('efawateercom-payment');

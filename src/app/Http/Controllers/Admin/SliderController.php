@@ -34,7 +34,7 @@ class SliderController extends Controller
 
         $sliders = $sliders->latest('id')->paginate();
 
-        $affiliateWebsiteArr = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+        $affiliateWebsiteArr = AffiliateWebsite::getActiveAffiliateWebsites();
 
         return view('templates.crm.admin.slider.index', compact('sliders', 'request', 'affiliateWebsiteArr'));
     }
@@ -118,7 +118,7 @@ class SliderController extends Controller
             'description' => 'nullable|string|max:500',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules = [
                 'link' => 'nullable',
                 'websites' => 'nullable',

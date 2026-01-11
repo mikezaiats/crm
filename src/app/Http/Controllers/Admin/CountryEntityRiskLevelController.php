@@ -20,7 +20,9 @@ class CountryEntityRiskLevelController extends Controller
     public function index(Request $request, $export = 0)
     {
         $levels = CountryEntityRiskLevel::RISK_RATING;
-        $websites = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+
+        $websites = AffiliateWebsite::getActiveAffiliateWebsites();
+
         $countries = Country::query()->pluck('name', 'id')->toArray();
 
         $data = CountryEntityRiskLevel::query();
@@ -45,7 +47,9 @@ class CountryEntityRiskLevelController extends Controller
     public function create()
     {
         $levels = CountryEntityRiskLevel::RISK_RATING;
-        $websites = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+
+        $websites = AffiliateWebsite::getActiveAffiliateWebsites();
+
         $countries = Country::query()->pluck('name', 'id')->toArray();
 
         return view('templates.crm.admin.country-entity-risk-level.create', compact('levels', 'websites', 'countries'));
@@ -59,7 +63,10 @@ class CountryEntityRiskLevelController extends Controller
             'risk_level' => 'required|in:' . implode(',', array_keys(CountryEntityRiskLevel::RISK_RATING)),
         ]);
 
-        $item = CountryEntityRiskLevel::query()->where('country_id', $data['country_id'])->where('affiliate_website_id', $data['affiliate_website_id'])->first();
+        $item = CountryEntityRiskLevel::query()
+            ->where('country_id', $data['country_id'])
+            ->where('affiliate_website_id', $data['affiliate_website_id'])->first();
+
         if ($item) {
             return redirect()->back()->withErrors(['country_id' => __('content.already_exists')])->withInput();
         }
@@ -85,7 +92,9 @@ class CountryEntityRiskLevelController extends Controller
         $data = CountryEntityRiskLevel::findOrFail($id);
 
         $levels = CountryEntityRiskLevel::RISK_RATING;
-        $websites = AffiliateWebsite::query()->pluck('site_name', 'id')->toArray();
+
+        $websites = AffiliateWebsite::getActiveAffiliateWebsites();
+
         $countries = Country::query()->pluck('name', 'id')->toArray();
 
         return view('templates.crm.admin.country-entity-risk-level.edit', compact('data', 'readonly', 'websites', 'countries', 'levels'));
@@ -109,7 +118,7 @@ class CountryEntityRiskLevelController extends Controller
 
     public function destroy(Request $request, $id)
     {
-        $data = CountryEntityRiskLevel::findOrFail($id)->delete();
+        CountryEntityRiskLevel::findOrFail($id)->delete();
 
         session()->flash('success', trans('content.deleted_successfully'));
     }

@@ -2,7 +2,6 @@
 
 namespace App\Models\Scopes;
 
-use App\Models\AccountForm;
 use App\Models\ActivityLog;
 use App\Models\Application;
 use App\Models\AppParentRelation;
@@ -11,6 +10,7 @@ use App\Models\InternalEvent;
 use App\Models\MtAccount;
 use App\Models\MtGroup;
 use App\Models\MTSync\Real\MTRealAccount;
+use App\Models\OpportunityOption;
 use App\Models\Referral;
 use App\Models\Role;
 use App\Models\TemporaryAssignedLead;
@@ -21,6 +21,13 @@ use Illuminate\Support\Facades\DB;
 
 trait ApplicationScopes
 {
+    public function scopeUserPreferredLanguage($query, $language_id)
+    {
+        return $query->whereHas('user', function ($u) use ($language_id) {
+            $u->where('pref_lang', (int) $language_id);
+        });
+    }
+
     public function scopeAppRoles($query, $role_ids)
     {
         return $query->whereHas('user', function ($u) use ($role_ids) {
@@ -944,15 +951,13 @@ trait ApplicationScopes
                     ->orWhereDoesntHave('userExtra');
                 });
             });
-        })
-        ->where('created_at', '>=', AccountForm::$userEsignCutOff);
+        });
     }
 
     public function scopeSignedPipsAndPowerTerms($query)
     {
         return $query->whereHas('internalEvents', function ($q) {
-            $q->where('event_name', InternalEvent::OPEN_KENYA_SEMINAR)
-              ->where('status', 'approved');
+            $q->where('event_name', InternalEvent::OPEN_KENYA_SEMINAR)->where('status', 'approved');
         });
     }
 
@@ -1027,10 +1032,12 @@ trait ApplicationScopes
     public function scopeTotalTransactionsGreaterThan($query, int $amount, array|string $types)
     {
         return $query->whereHas('transaction', function ($u) use ($amount, $types) {
-            $u->whereHas('transactionType', function ($t) use ($amount, $types) {
+            $u->whereHas('transactionType', function ($t) use ($types) {
                 $t->keys($types);
-            })->where('status', Transaction::STATUS_APPROVED)->select('user_id', DB::raw('sum(usd_amount) AS total'))
-                ->having('total', '>=', $amount)->groupBy('user_id');
+            })
+            ->where('status', Transaction::STATUS_APPROVED)
+            ->select('user_id', DB::raw('sum(usd_amount) AS total'))
+            ->having('total', '>=', $amount)->groupBy('user_id');
         });
     }
 
@@ -1061,8 +1068,7 @@ trait ApplicationScopes
                     ->whereJsonLength('properties->attributes->app_type_id', '>', 0)
                     ->whereJsonContains('properties->attributes->app_type_id', 6)
                     ->when($from && $to, function ($q) use ($from, $to) {
-                        $q->whereDate('created_at', '>=', $from)
-                            ->whereDate('created_at', '<=', $to);
+                        $q->whereDate('created_at', '>=', $from)->whereDate('created_at', '<=', $to);
                     })->when($from && !$to, function ($q) use ($from) {
                         $q->whereDate('created_at', '>=', $from);
                     })->when(!$from && $to, function ($q) use ($to) {
@@ -1106,5 +1112,14 @@ trait ApplicationScopes
                 $p->where('name', 'mt5');
             });
         });
+    }
+
+    public function scopeWithDoNotContactFlag($query)
+    {
+        return $query->withExists([
+            'appOpportunityOption as is_do_not_contact' => function ($q) {
+                $q->whereRelation('opportunityOption', 'name', OpportunityOption::DO_NOT_CONTACT);
+            }
+        ]);
     }
 }

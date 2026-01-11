@@ -130,7 +130,7 @@ class AsicAnswerController extends Controller
             'is_text' => 'nullable',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['asic_question_id'] = 'required|numeric|exists:asic_questions,id,deleted_at,NULL';
             $rules['correct'] = 'required';
             $rules['is_selected'] = 'nullable';

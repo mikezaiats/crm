@@ -5,7 +5,11 @@
         {{ __('emails.dear')}}{{ __('emails.comma') }}
     </p>
     <p style='font-family: calibri; line-height: 1.8em; font-size: 14px'>
-        {{ __('emails.new_information_updated_content') }}
+        @if($isClientRequest)
+            {{ __('emails.new_information_updated_content') }}
+        @else
+            {{ __('emails.user_information_updated_content' , ['role_name' => $authUserRole]) }}
+        @endif
     </p>
     <p style='font-family: calibri; line-height: 1.8em; font-size: 14px; padding-top: 15px;'>
         <b>{{ __('emails.user_details')}}</b>

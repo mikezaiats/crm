@@ -10,7 +10,8 @@ class TranslationHelper
 {
     public static function createTranslation($object)
     {
-        $langs = config('app.locales');
+        $langs = array_keys(supported_locales());
+
         foreach ($object->getTranslatable() as $field) {
             foreach ($langs as $lang => $value) {
                 $transValue = $object->{$field};

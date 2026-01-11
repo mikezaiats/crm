@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Exception;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 class Cellulant
 {
@@ -770,8 +771,8 @@ class Cellulant
         );
 
         return !empty($data) && isset($data['access_token'])
-        ? $this->setToken($data['access_token'])
-        : false;
+            ? $this->setToken($data['access_token'])
+            : false;
     }
 
     /**
@@ -807,19 +808,34 @@ class Cellulant
         return http_build_query($query);
     }
 
+    private function generateUniqueId($prefix = null, $maxLength = 12): string
+    {
+        $uniqueId = implode('-', [
+            $prefix,
+            Str::random(6),
+            time(),
+        ]);
+
+        return substr($uniqueId, 0, $maxLength);
+    }
+
     /**
      * @return bool|string
      */
     public function expressCheckout(): bool | string
     {
+        $this->setMerchantTransactionId($this->generateUniqueId('ingot', 25));
+
+        $this->setAccountNumber($this->generateUniqueId($this->customer()->application_id));
+
         $request = [
             // The merchant's unique transaction identifier.
-            'merchantTransactionID' => $this->setMerchantTransactionId(substr(uniqid(), 0, 6)), // INGOT-TRANSACTION
+            'merchantTransactionID' => $this->getMerchantTransactionId(), // INGOT-TRANSACTION
             'requestAmount' => floatval(request()->amount),
             'currencyCode' => $this->getCurrency(),
             // The account number/reference number for the transaction.
             // The account number should be a unique reference number identifying the customer's account
-            'accountNumber' => $this->setAccountNumber(strtoupper(substr(uniqid(), 0, 8))),
+            'accountNumber' => $this->getAccountNumber(),
             'serviceCode' => $this->getServiceCode(),
             'dueDate' => Carbon::parse(now())->addMinutes($this->timeout)->setTimezone('UTC')->toDateTimeString(),
             'requestDescription' => 'INGOT Brokers Online Funding',
@@ -858,6 +874,8 @@ class Cellulant
             return false;
         }
 
+        $this->setReceiptNumber($this->generateUniqueId('receipt'));
+
         $response = $this->callApi(
             'v2/custom/requests/acknowledge',
             self::POST,
@@ -866,7 +884,7 @@ class Cellulant
                 'merchantTransactionID' => $merchantTransactionID,
                 'checkoutRequestID' => $checkoutRequestID,
                 'statusCode' => in_array($status, self::$approvedStatues) ? 183 : 180,
-                'receiptNumber' => $this->setReceiptNumber('INGOT-' . strtoupper(substr(uniqid(), 0, 6)) . $status), // unique
+                'receiptNumber' => $this->getReceiptNumber(),
                 'statusDescription' => in_array($status, self::$approvedStatues) ? 'Accepted payment' : 'Rejected payment',
             ],
             true
@@ -1190,7 +1208,9 @@ class Cellulant
     private function callApi(string $uri, string $method = self::GET, array | null $data = null, bool $withToken = false): mixed
     {
         try {
-            $http = Http::asJson();
+            $http = Http::asJson()->when(is_local_env(), function ($http) {
+                return $http->withoutVerifying();
+            });
 
             // set account access token
             if ($withToken) {

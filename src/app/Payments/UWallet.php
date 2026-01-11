@@ -67,6 +67,7 @@ class UWallet
             'RAliasType' => $data['raliasType'],
             'RAliasValue' => $data['raliasValue'],
             'Amount' => $data['amount'],
+            'CallBackURL' => route('uwallet-webhook')
         ];
 
         $response = Http::withToken($token, 'Bearer')->withHeaders([
@@ -121,7 +122,7 @@ class UWallet
         return $messageCode['description'];
     }
 
-    public function getMessagespurchase($errorCode)
+    public static function getMessagespurchase($errorCode)
     {
         $messages = [
             300 => 'WRAM Wrong Amount (Rejected)',

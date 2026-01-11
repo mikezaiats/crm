@@ -35,7 +35,7 @@ class SendMtAccountDepositEmailJob implements ShouldQueue
         $this->accountCurrencyCode = $accountCurrencyCode;
         $this->accountLogin = $accountLogin;
 
-        $this->onQueue(config('queue.connections.database.queue_notify'));
+        $this->onQueue(config('queue.queues_names.web.notify'));
     }
 
     /**

@@ -107,7 +107,7 @@ class MT5Deal extends Model
 
         $scalpingData = [
             'login' => $first_deal->login,
-            'ticket' => $second_deal->position_id, #### Needs Check
+            'ticket' => $second_deal->position_id,
             'symbol' => $second_deal->symbol,
             'position_id' => $first_deal->deal . '-' . $second_deal->deal,
             'action' => $second_deal->action,
@@ -207,6 +207,7 @@ class MT5Deal extends Model
         } else {
             $select_part = $group_by_part;
         }
+
         if (empty($filter['to_date'])) {
             $filter['to_date'] = date('Y-m-d H:s:i');
         }
@@ -259,14 +260,14 @@ class MT5Deal extends Model
             ->get();
     }
 
+    // traded lots by volume: (out, out by)
     public static function getTradedLotsByVolume($logins, $filter = ['from_date' => '', 'to_date' => ''], $group_by_fn = [])
     {
-        $group_by_part_arr = [];
-
         if (!is_array($logins)) {
             $logins = (array) $logins;
         }
 
+        $group_by_part_arr = [];
         foreach ($group_by_fn as $fn) {
             $group_by_part_arr[] = $fn . '(time)';
         }
@@ -288,45 +289,55 @@ class MT5Deal extends Model
         ];
 
         return self::select(
-            DB::raw('ROUND(SUM(volume), 2) as lots'),
+            DB::raw('ROUND((SUM(CASE WHEN entry = 1 THEN volume ELSE 0 END) + SUM(CASE WHEN entry = 3 THEN volume ELSE 0 END)/2), 2) as lots'),
             DB::raw($select_part . ' as date')
         )
         ->whereIn('action', ['0', '1'])
-            ->where('entry', 1)
-            ->where($where_part)
-            ->whereIn('Login', $logins)
-            ->groupBy('date')
-            ->orderBy('date')
-            ->get();
+        ->whereIn('entry', [1, 3])
+        ->where($where_part)
+        ->whereIn('Login', $logins)
+        ->groupBy('date')
+        ->orderBy('date')
+        ->get();
     }
 
+    // most traded symbols by trade:  (out, out by)
     public static function getUserMostTraded($logins, $limit = 10)
     {
         if (!is_array($logins)) {
             $logins = (array) $logins;
         }
 
-        return self::select('symbol', DB::raw('SUM(volume) as total'), DB::raw('SUM(profit) as profit'))
-            ->whereIn('login', $logins)
-            ->whereIn('action', ['0', '1'])
-            ->where('entry', '1')
-            ->groupBy('symbol')
-            ->orderBy('total', 'DESC')
-            ->limit($limit)
-            ->get();
+        return self::select(
+            'symbol',
+            DB::raw('ROUND((SUM(CASE WHEN entry = 1 THEN volume ELSE 0 END) + SUM(CASE WHEN entry = 3 THEN volume ELSE 0 END)/2), 2) as total'),
+            DB::raw('SUM(profit) as profit')
+        )
+        ->whereIn('login', $logins)
+        ->whereIn('action', ['0', '1'])
+        ->whereIn('entry', [1, 3])
+        ->groupBy('symbol')
+        ->orderBy('total', 'DESC')
+        ->limit($limit)
+        ->get();
     }
 
+    // positions by sentiment:  (out, out by)
     public static function getPositionsBySentiment($logins)
     {
         if (!is_array($logins)) {
             $logins = (array) $logins;
         }
 
-        $trade_count = self::select('action as CMD', DB::raw('SUM(volume) as TOTAL'))
-            ->whereIn('login', $logins)
-            ->whereIn('action', ['0', '1'])
-            ->groupBy('action')
-            ->get();
+        $trade_count = self::select(
+            'action as CMD',
+            DB::raw('ROUND((SUM(CASE WHEN entry = 1 THEN volume ELSE 0 END) + SUM(CASE WHEN entry = 3 THEN volume ELSE 0 END)/2), 2) as TOTAL')
+        )
+        ->whereIn('login', $logins)
+        ->whereIn('action', ['0', '1'])
+        ->whereIn('entry', [1, 3])
+        ->groupBy('action')
+        ->get();
 
         return $trade_count;
     }
@@ -334,20 +345,12 @@ class MT5Deal extends Model
     public static function getTotalVolumes($logins)
     {
         return self::query()
-            ->select(DB::raw('SUM(volume) AS volumes'))
+            ->select(
+                DB::raw('ROUND((SUM(CASE WHEN entry = 1 THEN volume ELSE 0 END) + SUM(CASE WHEN entry = 3 THEN volume ELSE 0 END)/2), 2) as volumes')
+            )
+            ->whereIn('action', ['0', '1'])
+            ->whereIn('entry', [1, 3])
             ->whereIn('login', $logins)
-            ->pluck('volumes')
-            ->first();
-    }
-
-    public static function getVolumes($logins, $year, $month)
-    {
-        return self::query()
-            ->select(DB::raw('SUM(Volume) AS volumes'))
-            ->whereIn('Login', $logins)
-            ->whereIn(DB::raw('MONTH(Time)'), (array) $month)
-            ->whereYear('time', $year)
-            ->pluck('volumes')
-            ->toArray();
+            ->value('volumes');
     }
 }

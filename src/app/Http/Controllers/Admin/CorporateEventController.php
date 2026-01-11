@@ -118,7 +118,7 @@ class CorporateEventController extends Controller
             'notes' => 'nullable|string|max:500',
         ];
 
-        if ($request->get('locale') == config('app.default_locale')) {
+        if ($request->get('locale') == config('app.fallback_locale')) {
             $rules['product_category_id'] = 'required|exists:product_categories,id,deleted_at,NULL';
             $rules['instrument_id'] = 'required|exists:instruments,id,deleted_at,NULL';
             $rules['status'] = 'required|in:0,1';

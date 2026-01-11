@@ -5,7 +5,6 @@
     $wallet_currency =  ($application->mainAppWallet
         ? $application->mainAppWallet?->currency?->code
         : $application->appMtWallet?->mtGroup?->currency?->code);
-
     $mobile_device = $application->mainUser->mobileDevices()->latest()->first();
     $mobile_device_token = $mobile_device?->device_token;
     $mobile_device_type = $mobile_device?->device_type;

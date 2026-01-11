@@ -11,7 +11,7 @@ return [
     | these language lines according to your application's requirements.
     |
      */
-    'email' => 'Email address not found',
+    'email' => 'The email address is invalid or not found.',
     'password' => 'رمز عبور شما معتبر نیست.',
     'failed' => 'مشخصات وارد شده با اطلاعات ما سازگار نیست.',
     'account_disabled' => 'Your account is temporarily disabled. Kindly contact our customer service team.',

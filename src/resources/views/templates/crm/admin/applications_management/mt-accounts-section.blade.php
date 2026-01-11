@@ -48,42 +48,42 @@
                         </thead>
                         <tbody>
                             @if ($user_accounts && count($user_accounts) > 0)
-                                @foreach ($user_accounts as $acc)
-                                    @php $metaTraderRelation = $acc->isReal() ? $acc->metaTraderRealAccount : $acc->metaTraderDemoAccount; @endphp
+                                @foreach ($user_accounts as $mt_account)
+                                    @php $metaTraderRelation = $mt_account->isReal() ? $mt_account->metaTraderRealAccount : $mt_account->metaTraderDemoAccount; @endphp
 
-                                    <tr class="{{ $acc->hidden || $acc->disabled_at ? 'bg-secondary ' : '' }}">
+                                    <tr class="{{ $mt_account->hidden || $mt_account->disabled_at ? 'bg-secondary ' : '' }}">
                                         <td>{{ $loop->index + 1 }}</td>
-                                        <td>{{ $acc->id }}</td>
-                                        <td>{{ $acc->login }}</td>
+                                        <td>{{ $mt_account->id }}</td>
+                                        <td>{{ $mt_account->login }}</td>
                                         <td class="text-uppercase">
-                                            {{ $acc->mtGroup?->tradingPlatform?->name ?? '-' }}
+                                            {{ $mt_account->mtGroup?->tradingPlatform?->name ?? '-' }}
                                         </td>
                                         <td>
                                             @if ($access_mt_groups)
-                                                <a href="{{ route('mt-groups.show', $acc->mt_group_id) }}" target="_blank" class="dashed-border">
+                                                <a href="{{ route('mt-groups.show', $mt_account->mt_group_id) }}" target="_blank" class="dashed-border">
                                             @endif
 
-                                            {{ $acc->mtGroup?->name ?? '-' }}
+                                            {{ $mt_account->mtGroup?->name ?? '-' }}
 
                                             @if ($access_mt_groups)
                                                 </a>
                                             @endif
                                         </td>
                                         <td>
-                                            {{ $acc->mtGroup?->display_name ?? '-' }}
+                                            {{ $mt_account->mtGroup?->display_name ?? '-' }}
 
-                                            @if($acc->mtGroup?->allow_swap_free_request
+                                            @if($mt_account->mtGroup?->allow_swap_free_request
                                                 && auth()->user()?->can('request-swap-free-mt_account'))
                                                 <span data-placement="top" data-title="tooltip" class="d-inline-block" data-original-title="{{ __('content.swap_free_request') }}">
-                                                    <a href="{{ route('mt-accounts.request-swap-free', $acc->id) }}">
+                                                    <a href="{{ route('mt-accounts.request-swap-free', $mt_account->id) }}">
                                                         <i class="las la-pen ml-05 text-danger"></i>
                                                     </a>
                                                 </span>
                                             @endif
                                         </td>
-                                        <td>{{ $acc->mtGroup?->currency->code ?? '-' }}</td>
-                                        <td class="text-capitalize">{{ $acc->mtGroup?->account_type ?? '-' }}</td>
-                                        <td>{{ $acc->mtGroup?->tradingServer->display_name ?? '-' }}</td>
+                                        <td>{{ $mt_account->mtGroup?->currency->code ?? '-' }}</td>
+                                        <td class="text-capitalize">{{ $mt_account->mtGroup?->account_type ?? '-' }}</td>
+                                        <td>{{ $mt_account->mtGroup?->tradingServer->display_name ?? '-' }}</td>
                                         @if ($meta_data)
                                             <td>{{ is_null($metaTraderRelation?->balance) ? '-' : number_format($metaTraderRelation->balance, 2) }}</td>
                                             <td>{{ is_null($metaTraderRelation?->equity) ? '-' : number_format($metaTraderRelation->equity, 2) }}</td>
@@ -92,28 +92,28 @@
                                             <td>
                                                 {{ $metaTraderRelation?->leverage ? ('1:' . $metaTraderRelation->leverage) : '-' }}
 
-                                                @if($acc->mtGroup?->allow_swap_free_request
+                                                @if($mt_account->mtGroup?->allow_swap_free_request
                                                     && auth()->user()?->can('request-change-leverage-mt_account')
                                                     && $metaTraderRelation?->equity > 0)
                                                     <span data-placement="top" data-title="tooltip" class="d-inline-block"
                                                         data-original-title="{{ __('content.change_leverage') }}">
-                                                        <a href="{{ route('mt-accounts.request-change-leverage', $acc->id) }}">
+                                                        <a href="{{ route('mt-accounts.request-change-leverage', $mt_account->id) }}">
                                                             <i class="las la-pen ml-05 text-danger"></i>
                                                         </a>
                                                     </span>
                                                 @endif
                                             </td>
                                         @endif
-                                        @if ($acc->hidden || $acc->disabled_at)
+                                        @if ($mt_account->hidden || $mt_account->disabled_at)
                                             <td colspan="2">
                                                 {{ __('content.account_is_hidden') }}
-                                                @if ($acc->disabled_at)
-                                                    ({{ __('content.on') }}: {{ $acc->disabled_at }})
+                                                @if ($mt_account->disabled_at)
+                                                    ({{ __('content.on') }}: {{ $mt_account->disabled_at }})
                                                 @endif
                                             </td>
                                         @else
-                                            <td>{{ $acc->created_at ?? '-' }}</td>
-                                            <td>{{ $acc->updated_at ?? '-' }}</td>
+                                            <td>{{ $mt_account->created_at ?? '-' }}</td>
+                                            <td>{{ $mt_account->updated_at ?? '-' }}</td>
                                         @endif
                                         <td>
                                             @if($meta_actions || ($meta_data && $metaTraderRelation))
@@ -127,28 +127,28 @@
                                                     <span aria-labelledby="ActionNav" class="dropdown-menu">
                                                         @can('view-mt_account')
                                                             <a class="dropdown-item"
-                                                                href="{{ route('mt-accounts.show', $acc->id) }}">
+                                                                href="{{ route('mt-accounts.show', $mt_account->id) }}">
                                                                 {{ __('content.show') }}
                                                             </a>
                                                         @endcan
 
                                                         @can('hide-mt_account')
                                                             <a class="dropdown-item confirmation_dialog"
-                                                                data-url="{{ route('mt-accounts.hide', $acc->id) }}"
+                                                                data-url="{{ route('mt-accounts.hide', $mt_account->id) }}"
                                                                 data-method="POST">
-                                                                {{ $acc->hidden || $acc->disabled_at ? __('content.unhide') : __('content.hide') }}
+                                                                {{ $mt_account->hidden || $mt_account->disabled_at ? __('content.unhide') : __('content.hide') }}
                                                             </a>
                                                         @endcan
 
                                                         @can('edit-mt_account')
-                                                            <a class="dropdown-item mt-cg-password" data-id="{{ $acc->id }}">
+                                                            <a class="dropdown-item mt-cg-password" data-id="{{ $mt_account->id }}">
                                                                 {{ __('content.reset_password') }}
                                                             </a>
                                                         @endcan
 
                                                         @can('delete-mt_account')
                                                             <a class="dropdown-item confirmation_dialog"
-                                                                data-url="{{ route('mt-accounts.destroy', $acc->id) }}"
+                                                                data-url="{{ route('mt-accounts.destroy', $mt_account->id) }}"
                                                                 data-method="DELETE">
                                                                 {{ __('content.delete') }}
                                                             </a>
@@ -158,45 +158,44 @@
 
                                                         @can('admin-access')
                                                             <a href="{{ route('activity-log.index', [
-                                                                    'subject_type' => get_class($acc),
-                                                                    'subject_id' => $acc->id
+                                                                    'subject_type' => get_class($mt_account),
+                                                                    'subject_id' => $mt_account->id
                                                                 ]) }}" class="dropdown-item">
                                                                 {{ __('content.logs') }}
                                                             </a>
                                                         @endcan
 
-                                                        @if ($acc->mtGroup?->account_type && $metaTraderRelation && $meta_data)
-                                                            <a href="{{ route('manage-mt-accounts.summary', $acc->id) }}" class="dropdown-item">
+                                                        @if ($mt_account->mtGroup?->account_type && $metaTraderRelation && $meta_data)
+                                                            <a href="{{ route('manage-mt-accounts.summary', $mt_account->id) }}" class="dropdown-item">
                                                                 {{ __('content.advanced_report') }}
                                                             </a>
 
-                                                            @if (!in_array($acc->mtGroup?->account_type, ['demo']))
-                                                                <a href="{{ route('manage-mt-accounts.transactions', $acc->id) }}"  class="dropdown-item">
+                                                            @if (!in_array($mt_account->mtGroup?->account_type, ['demo']))
+                                                                <a href="{{ route('manage-mt-accounts.transactions', $mt_account->id) }}"  class="dropdown-item">
                                                                     {{ __('content.transactions') }}
                                                                 </a>
                                                             @endif
 
-                                                            @if (in_array($acc->mtGroup?->account_type, $acc->mtGroup::AGENT_ACCOUNT_TYPES))
-                                                                @if ($acc->mtGroup?->tradingPlatform->name == 'mt4')
-                                                                    <a href="{{ route('manage-mt-accounts.commissions', $acc->id) }}" class="dropdown-item">
+                                                            @if (in_array($mt_account->mtGroup?->account_type, $mt_account->mtGroup::AGENT_ACCOUNT_TYPES))
+                                                                @if ($mt_account->mtGroup?->tradingPlatform->name == 'mt4')
+                                                                    <a href="{{ route('manage-mt-accounts.commissions', $mt_account->id) }}" class="dropdown-item">
                                                                         {{ __('content.rebates_and_commission') }}
                                                                     </a>
                                                                 @endif
                                                             @else
-                                                                @if ($acc->mtGroup?->tradingPlatform->name == 'mt5')
-                                                                    <a href="{{ route('manage-mt-accounts.orders', $acc->id) }}" class="dropdown-item">
+                                                                @if ($mt_account->mtGroup?->tradingPlatform->name == 'mt5')
+                                                                    <a href="{{ route('manage-mt-accounts.orders', $mt_account->id) }}" class="dropdown-item">
                                                                         {{ __('content.orders') }}
                                                                     </a>
                                                                 @endif
 
-                                                                <a href="{{ route('manage-mt-accounts.positions', $acc->id) }}" class="dropdown-item">
+                                                                <a href="{{ route('manage-mt-accounts.positions', $mt_account->id) }}" class="dropdown-item">
                                                                     {{ __('content.positions') }}
                                                                 </a>
-
-                                                                <a href="{{ route('manage-mt-accounts.history', $acc->id) }}" class="dropdown-item">
-                                                                    {{ __('content.history') }}
-                                                                </a>
                                                             @endif
+                                                            <a href="{{ route('manage-mt-accounts.history', $mt_account->id) }}" class="dropdown-item">
+                                                                {{ __('content.history') }}
+                                                            </a>
                                                         @endif
                                                     </span>
                                                 </div>
@@ -242,21 +241,21 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($trashed_mt_accounts as $acc)
+                                @foreach ($trashed_mt_accounts as $trashed_account)
                                     <tr>
                                         <td>{{ $loop->index + 1 }}</td>
-                                        <td>{{ $acc->id }}</td>
-                                        <td>{{ $acc->login }}</td>
+                                        <td>{{ $trashed_account->id }}</td>
+                                        <td>{{ $trashed_account->login }}</td>
                                         <td class="text-uppercase">
-                                            {{ !empty($acc->mtGroup?->tradingPlatform) ? $acc->mtGroup?->tradingPlatform->name : '-' }}
+                                            {{ !empty($trashed_account->mtGroup?->tradingPlatform) ? $trashed_account->mtGroup?->tradingPlatform->name : '-' }}
                                         </td>
-                                        <td>{{ $acc->mtGroup?->name ?? '-' }}</td>
-                                        <td>{{ $acc->mtGroup?->display_name ?? '-' }}</td>
-                                        <td>{{ $acc->mtGroup?->currency->code ??'-' }}</td>
-                                        <td class="text-capitalize">{{ $acc->mtGroup?->account_type ?? '-' }}</td>
-                                        <td>{{ $acc->mtGroup?->tradingServer->display_name ?? '-' }}</td>
-                                        <td>{{ $acc->created_at ?? '-' }}</td>
-                                        <td>{{ $acc->deleted_at ?? '-' }}</td>
+                                        <td>{{ $trashed_account->mtGroup?->name ?? '-' }}</td>
+                                        <td>{{ $trashed_account->mtGroup?->display_name ?? '-' }}</td>
+                                        <td>{{ $trashed_account->mtGroup?->currency->code ??'-' }}</td>
+                                        <td class="text-capitalize">{{ $trashed_account->mtGroup?->account_type ?? '-' }}</td>
+                                        <td>{{ $trashed_account->mtGroup?->tradingServer->display_name ?? '-' }}</td>
+                                        <td>{{ $trashed_account->created_at ?? '-' }}</td>
+                                        <td>{{ $trashed_account->deleted_at ?? '-' }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>

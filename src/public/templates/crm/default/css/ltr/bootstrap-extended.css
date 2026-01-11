@@ -88,10 +88,6 @@ dl li {
     line-height: 1.8;
 }
 
-p {
-    letter-spacing: .5px;
-}
-
 .nav-item i {
     margin-right: .75rem
 }
@@ -388,7 +384,7 @@ form .form-actions.top {
 }
 
 @media (min-width: 576px) {
-    form.form-horizontal .form-group .label-control {
+    .form-horizontal .form-group .label-control {
         text-align: right;
     }
 }

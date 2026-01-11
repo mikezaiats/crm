@@ -309,7 +309,7 @@
                         <div class="heading-elements">
                             <ul class="list-inline mb-0">
                                 <li>
-                                    <a class="charts active" data-url="{{ route('charts.app-analytics') }}"
+                                    <a class="charts active px-0" data-url="{{ route('charts.app-analytics') }}"
                                         data-canvas-id="registrants" data-limit="14" data-chart-type="line">
                                         <i data-placement="top" data-title="tooltip" title="{{ __('content.reload') }}"
                                             class="la la-redo-alt"></i>
@@ -335,7 +335,7 @@
                         <div class="heading-elements">
                             <ul class="list-inline mb-0">
                                 <li>
-                                    <a class="charts active" data-url="{{ route('charts.daily-deposits') }}"
+                                    <a class="charts active px-0" data-url="{{ route('charts.daily-deposits') }}"
                                         data-canvas-id="deposit_chart" data-limit="14">
                                         <i data-placement="top" data-title="tooltip" title="{{ __('content.reload') }}"
                                             class="la la-redo-alt"></i>
@@ -362,7 +362,7 @@
                         <div class="heading-elements">
                             <ul class="list-inline mb-0">
                                 <li>
-                                    <a class="charts active" data-url="{{ route('charts.mt-accounts') }}"
+                                    <a class="charts active px-0" data-url="{{ route('charts.mt-accounts') }}"
                                         data-canvas-id="mt_accounts" data-limit="14" data-chart-type="line">
                                         <i data-placement="top" data-title="tooltip" title="{{ __('content.reload') }}"
                                             class="la la-redo-alt"></i>

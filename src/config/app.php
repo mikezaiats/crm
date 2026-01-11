@@ -91,39 +91,11 @@ return [
     |
      */
 
+    // current default locale
+    // it changes dynamically based on user preference or geo location or user language
     'locale' => 'en',
 
-    'locales' => [
-        'ar' => 'Arabic',
-        'fa' => 'Persian',
-        'pt' => 'Portuguese',
-        'vi' => 'Vietnamese',
-        'es' => 'Spanish',
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Application Default Language
-    |--------------------------------------------------------------------------
-    |
-    | This is a default website language
-    |
-     */
-
-    'default_locale' => 'en',
-
-    /*
-    |--------------------------------------------------------------------------
-    | Application Fallback Locale
-    |--------------------------------------------------------------------------
-    |
-    | The fallback locale determines the locale to use when the current one
-    | is not available. You may change the value to correspond to any of
-    | the language folders that are provided through your application.
-    | This is a default website language
-    |
-     */
-
+    // fallback locale in case current is not available
     'fallback_locale' => 'en',
 
     /*
@@ -153,12 +125,6 @@ return [
     'key' => env('APP_KEY'),
 
     'cipher' => 'AES-256-CBC',
-
-    'previous_keys' => [
-        ...array_filter(
-            explode(',', (string) env('APP_PREVIOUS_KEYS', ''))
-        ),
-    ],
 
     /*
     |--------------------------------------------------------------------------

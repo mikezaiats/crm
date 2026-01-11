@@ -9,6 +9,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class SendInternalTransferRequestMailJob implements ShouldQueue
 {
@@ -24,7 +25,7 @@ class SendInternalTransferRequestMailJob implements ShouldQueue
      */
     public function __construct(public $transaction)
     {
-        $this->onQueue(config('queue.connections.database.queue_notify'));
+        $this->onQueue(config('queue.queues_names.web.notify'));
     }
 
     /**
@@ -43,16 +44,19 @@ class SendInternalTransferRequestMailJob implements ShouldQueue
         ]);
 
         if (!empty($recipients)) {
-            // Extract transfer details for the email notification
-            $transferDetails = [
-                'transfer_from' => $transaction->senderMtAccount?->login,
-                'transfer_to' => $transaction->recMtAccount?->login,
-                'transfer_amount' => $transaction->req_amount . ' ' . $transaction->reqCurrency->code,
-                'user_name' => $transaction->executedBy?->full_name,
-            ];
+            try {
+                // Extract transfer details for the email notification
+                $transferDetails = [
+                    'transfer_from' => $transaction->senderMtAccount?->login,
+                    'transfer_to' => $transaction->recMtAccount?->login,
+                    'transfer_amount' => $transaction->req_amount . ' ' . $transaction->reqCurrency->code,
+                    'user_name' => $transaction->executedBy?->full_name,
+                ];
 
-            // Send transfer fund request email
-            Mail::to($recipients)->send(new RequestTransferFund($transferDetails));
+                // Send transfer fund request email
+                Mail::to($recipients)->send(new RequestTransferFund($transferDetails));
+            } catch (Throwable $e) {
+            }
         }
     }
 }

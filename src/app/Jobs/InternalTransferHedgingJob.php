@@ -5,10 +5,10 @@ namespace App\Jobs;
 use App\Models\Transaction;
 use App\Services\TransactionService;
 use Illuminate\Bus\Queueable;
-use Illuminate\Queue\SerializesModels;
-use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
 
 class InternalTransferHedgingJob implements ShouldQueue
 {
@@ -19,7 +19,7 @@ class InternalTransferHedgingJob implements ShouldQueue
 
     public function __construct(public $transaction, public $margin_check)
     {
-        $this->onQueue(config('queue.connections.database.queue_transaction'));
+        $this->onQueue(config('queue.queues_names.web.transaction'));
     }
 
     public $tries = 1;
@@ -53,12 +53,12 @@ class InternalTransferHedgingJob implements ShouldQueue
         $receiverPlatform = strtoupper($transaction->recMtAccount->mtGroup->tradingPlatform->name);
 
         // you have to withdraw from (transfer_from) account then deposit to (transfer_to) account
-        $fromComment = 'To ' . $receiverLogin . ' #' . $receiverPlatform;
+        $fromComment = 'To '.$receiverLogin.' #'.$receiverPlatform;
         $withdrawStatus = TransactionService::mtWithdraw($transaction->sender_mt_account_id, $transaction->req_amount, $fromComment, $this->margin_check);
         if ($withdrawStatus['status'] == 'success') {
             $withdrawTicketNumber = $withdrawStatus['ticket'];
 
-            $toComment = 'From ' . $senderLogin . ' #' . $senderPlatform . ' #' . $withdrawTicketNumber;
+            $toComment = 'From '.$senderLogin.' #'.$senderPlatform.' #'.$withdrawTicketNumber;
             $depositStatus = TransactionService::mtDeposit($transaction->rec_mt_account_id, $transaction->rec_amount, $toComment);
             if ($depositStatus['status'] == 'success') {
                 $transaction->status = Transaction::STATUS_APPROVED;
@@ -71,7 +71,7 @@ class InternalTransferHedgingJob implements ShouldQueue
                 $transaction->comment = $depositStatus['message'] ?? null;
 
                 // refund
-                $refundComment = 'Refund #' . $senderPlatform . ' #' . $withdrawTicketNumber;
+                $refundComment = 'Refund #'.$senderPlatform.' #'.$withdrawTicketNumber;
                 TransactionService::mtDeposit($transaction->sender_mt_account_id, $transaction->req_amount, $refundComment);
             }
         } else {

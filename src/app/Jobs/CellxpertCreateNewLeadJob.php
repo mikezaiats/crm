@@ -21,7 +21,7 @@ class CellxpertCreateNewLeadJob implements ShouldQueue
      */
     public function __construct(protected $user, protected $cxd, protected $affiliate_id, protected $ip_address)
     {
-        $this->onQueue(config('queue.connections.database.queue_third_party'));
+        $this->onQueue(config('queue.queues_names.web.third_party'));
     }
 
     /**

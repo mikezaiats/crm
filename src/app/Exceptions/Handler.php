@@ -95,7 +95,7 @@ class Handler extends ExceptionHandler
 
     public function render($request, Throwable $e)
     {
-        if (!$request->wantsJson()) {
+        if (!$request->wantsJson() || $request->is('livewire/*')) {
             return parent::render($request, $e);
         }
 

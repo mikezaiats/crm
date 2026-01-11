@@ -32,7 +32,7 @@ class ApproveWithdrawal extends Mailable implements ShouldQueue
      */
     public function __construct($userObj, $comment = null, $lang = 'en', $transaction = null)
     {
-        $this->onQueue(config('queue.connections.database.queue_notify'));
+        $this->onQueue(config('queue.queues_names.web.notify'));
 
         $this->subject = trans('emails.general_success_withdrawal', [], $lang);
 

@@ -405,7 +405,7 @@ form .form-actions.top {
 }
 
 @media (min-width: 576px) {
-    form.form-horizontal .form-group .label-control {
+    .form-horizontal .form-group .label-control {
         text-align: left;
     }
 }
