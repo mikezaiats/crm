@@ -1,0 +1,41 @@
+{
+    "i18n-ally.dirStructure": "dir",
+    "i18n-ally.displayLanguage": "en",
+    "i18n-ally.enabledFrameworks": [
+        "laravel"
+    ],
+    "i18n-ally.enabledParsers": [
+        "php"
+    ],
+    // "i18n-ally.extract.keyMaxLength": 15,
+    // "i18n-ally.review.enabled": false,
+    "i18n-ally.disablePathParsing": false,
+    "i18n-ally.namespace": true,
+    // "i18n-ally.defaultNamespace": "content",
+    "i18n-ally.localesPaths": [
+        "resources/lang",
+        "public/templates/pub/js/ckeditor/lang",
+        "resources/views/templates/crm/admin/language",
+        "public/templates/pub/js/ckeditor/plugins/bidi/lang",
+        "public/templates/pub/js/ckeditor/plugins/colorbutton/lang",
+        "public/templates/pub/js/ckeditor/plugins/font/lang",
+        "public/templates/pub/js/ckeditor/plugins/placeholder/lang",
+        "public/templates/pub/js/ckeditor/plugins/a11yhelp/dialogs/lang",
+        "public/templates/pub/js/ckeditor/plugins/specialchar/dialogs/lang"
+    ],
+    "i18n-ally.sourceLanguage": "en",
+    "i18n-ally.pathMatcher": "{locale}/{namespace}.{ext}",
+    "i18n-ally.keystyle": "nested",
+    "cSpell.words": [
+        "Asic",
+        "Cellxpert",
+        "Doesnt",
+        "manaf",
+        "metatrader"
+    ],
+    "cSpell.ignoreWords": [
+        "Cellulant",
+        "Fawry"
+    ],
+    "workbench.localHistory.maxFileSize": 50000,
+}

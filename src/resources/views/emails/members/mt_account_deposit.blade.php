@@ -1,0 +1,17 @@
+@extends('layouts.http_user_mail')
+@section('content')
+
+    <p style='font-family: calibri; line-height: 1.8em; font-size: 14px'>
+        {{ __('emails.dear') }} {{ $user_name ?? '' }}{{__('emails.comma')}}
+    </p>
+    
+    <p style='font-family: calibri; line-height: 1.8em; font-size: 14px'>
+        {{ __('emails.mt_account_deposit_1', ['login' => $login, 'amount' => $amount, 'currency' => $currency]) }}
+    </p>
+
+    <p style='font-family: calibri; line-height: 1.8em; font-size: 14px; padding-top: 15px;'>
+        {!! __('emails.contact_support_agent', [
+            'SUPPORT_EMAIL' => site_config('site_support_email'),
+        ]) !!}
+    </p>
+@endsection

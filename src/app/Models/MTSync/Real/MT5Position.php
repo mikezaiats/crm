@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Models\MTSync\Real;
+
+use App\Models\MtAccount;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
+
+class MT5Position extends Model
+{
+    protected $connection = 'meta_trader_real';
+
+    protected $table = 'mt5_positions';
+
+    protected $guarded = ['id'];
+
+    protected $perPage = 50;
+
+    protected $primaryKey = 'Position_ID';
+
+    protected $casts = [
+        'time_created' => 'datetime',
+        'time_updated' => 'datetime',
+    ];
+
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(MTRealAccount::class, 'account_id');
+    }
+
+    public static function getPositions($filter = [])
+    {
+        $select_arr = $filter['select_arr'] ?? [];
+        $where_arr = $filter['where_arr'] ?? [];
+        $where_in_arr = $filter['where_in_arr'] ?? [];
+        $where_not_in_arr = $filter['where_not_in_arr'] ?? [];
+        $where_like_arr = $filter['where_like_arr'] ?? [];
+
+        $obj = new self();
+
+        if ($select_arr) {
+            $obj = $obj->select($select_arr);
+        }
+
+        if (!empty($where_arr)) {
+            $obj = $obj->where($where_arr);
+        }
+
+        if (!empty($where_in_arr)) {
+            foreach ($where_in_arr as $k => $v) {
+                $obj = $obj->whereIn($k, $v);
+            }
+        }
+
+        if (!empty($where_not_in_arr)) {
+            foreach ($where_not_in_arr as $k => $v) {
+                $obj = $obj->whereNotIn($k, $v);
+            }
+        }
+
+        if (!empty($where_like_arr)) {
+            foreach ($where_like_arr as $k => $v) {
+                if (!empty($v)) {
+                    $obj = $obj->where(function ($q) use ($k, $v) {
+                        foreach ($v as $key => $word) {
+                            if ($key == 0) {
+                                $q->where($k, 'like', '%' . $word . '%');
+                            } else {
+                                $q->orWhere($k, 'like', '%' . $word . '%');
+                            }
+                        }
+                    });
+                }
+            }
+        }
+
+        return $obj->orderBy((new MT5Position())->primaryKey, 'desc');
+    }
+
+    public static function getAuthOpenPositionBySymbol($symbols)
+    {
+        $mt_account_ids = MtAccount::query()->whereHas('application', function ($q) {
+            $q->userApplications();
+        })->pluck('id');
+
+        return MTRealAccount::query()
+            ->whereIn('mt_account_id', $mt_account_ids)
+            ->join('mt5_positions as position', 'position.account_id', '=', 'accounts.id')
+            ->where('trading_platform', 'mt5')
+            ->whereIn('position.symbol', (array) $symbols)
+            ->whereIn('position.action', [0, 1])
+            ->select(
+                'position.login as login',
+                DB::raw('position.volume/10000 as volume'),
+                'position.time_created as time',
+                'position.open_price as price',
+                'position.symbol as symbol',
+                'position.profit as profit'
+            )
+            ->get();
+    }
+}

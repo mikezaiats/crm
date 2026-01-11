@@ -1,0 +1,131 @@
+@extends('templates.crm.layout')
+@section('content')
+
+    <div class="card">
+        <a data-action="collapse">
+            <div class="card-header">
+                <h4 class="card-title">{{ __('content.search_filter') }}</h4>
+                <div class="heading-elements">
+                    <ul class="list-inline mb-0">
+                        <li><i class="la la-plus"></i></li>
+                    </ul>
+                </div>
+            </div>
+        </a>
+        <div class="card-content card-filters collapse {{ collapsed_filter() }}">
+            <div class="card-body">
+                <form class="form-horizontal" action="{{ route('jobs.failed-jobs') }}" method="GET">
+                    <div class="form-group row mb-0">
+                        <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
+                            <input type="text" value="{{ $request->get('name') ?? '' }}" name="name"
+                                placeholder="{{ __('content.name') }}" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-0">
+                        <div class="col-xl-12 col-lg-12 col-md-12">
+                            <button type="submit" class="btn btn-md btn-outline-dark btn-loading">
+                                <i class="la la-search"></i> {{ __('content.search') }}
+                            </button>
+                            <a class="btn btn-outline-danger btn-loading" href="{{ route('jobs.failed-jobs') }}">
+                                <i class="la la-reply"></i> {{ __('content.reset') }}
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4 class="card-title">{{ __('content.failed_jobs') }}</h4>
+            <div class="heading-elements">
+                <a class="btn btn-dark text-white confirmation_dialog @if (count($failed_jobs) == '0') disabled @endif"
+                    data-title="tooltip" data-original-title="{{ __('content.export_limit_note') }}"
+                    data-url="{{ route('jobs.retry-all-failed-job') }}{{ $request ? '?' . http_build_query($request->query()) : '' }}" data-method="get">
+                    <i class="las la-retweet"></i>
+                    <span class="d-lg-inline-block d-none">{{ __('content.retry_all_job') }}</span>
+                </a>
+
+                @can('delete-job')
+                    <a class="btn btn-danger text-white confirmation_dialog @if (count($failed_jobs) == '0') disabled @endif"
+                        data-title="tooltip" data-original-title="{{ __('content.export_limit_note') }}"
+                        data-url="{{ route('jobs.delete-all-failed-job') }}{{ $request ? '?' . http_build_query($request->query()) : '' }}" data-method="get">
+                        <i class="las la-times"></i>
+                        <span class="d-lg-inline-block d-none">{{ __('content.delete_all') }}</span>
+                    </a>
+                @endcan
+            </div>
+        </div>
+        <div class="card-content">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>{{ __('content.queue') }}</th>
+                                <th>{{ __('content.uuid') }}</th>
+								<th>{{ __('content.name') }}</th>
+                                <th>{{ __('content.failed_at') }}</th>
+                                @can('delete-job')
+                                    <th>{{ __('content.action') }}</th>
+                                @endcan
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (count($failed_jobs) > 0)
+                                @php $counter = ($failed_jobs->currentpage()-1) * $failed_jobs->perpage() + 1; @endphp
+                                @foreach ($failed_jobs as $job)
+                                    <tr>
+                                        <td>{{ $counter++ }}</td>
+                                        <td>{{ $job->queue }}</td>
+                                        <td>{{ $job->uuid }}</td>
+                                        <td>{{ $job->getPayloadDisplayName() ?? '-' }}</td>
+                                        <td>{{ $job->failed_at }}</td>
+                                        <td>
+                                            <div class="dropdown">
+                                                <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                    <i class="la la-ellipsis-v la-2x align-middle"></i>
+                                                </a>
+
+                                                <span aria-labelledby="ActionNav" class="dropdown-menu">
+                                                    <a class="dropdown-item"
+                                                        href="{{ route('jobs.failed-jobs-details', $job->id) }}">{{ __('content.show') }}
+                                                    </a>
+
+                                                    @can('delete-job')
+                                                        <a class="dropdown-item confirmation_dialog"
+                                                            data-url="{{ route('jobs.delete-failed-job', $job->id) }}"
+                                                            data-method="DELETE">
+                                                            {{ __('content.delete') }}
+                                                        </a>
+                                                    @endcan
+
+                                                    <a class="dropdown-item confirmation_dialog"
+                                                        data-url="{{ route('jobs.retry-failed-job', $job->id) }}"
+                                                        data-method="get" data-placement="top"
+                                                        title="">
+                                                        {{ __('content.retry_job') }}
+                                                    </a>
+                                                </span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            @else
+                                <tr>
+                                    <td colspan="@can('delete-job') 6 @else 5 @endcan">
+                                        {{ __('content.no_data_available') }}
+												</td>
+                                </tr>
+                            @endif
+                        </tbody>
+                    </table>
+                    @include('templates.pub.paginator', ['model' => $failed_jobs])
+                </div>
+            </div>
+        </div>
+    </div>
+
+@endsection

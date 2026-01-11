@@ -1,0 +1,40 @@
+@font-face {
+    font-family: 'Quicksand';
+    font-style: normal;
+    font-weight: 400;
+    src: local('Quicksand Light Regular'),
+        url(../../fonts/quicksand-400.eot?#iefix) format('embedded-opentype'),
+        url(../../fonts/quicksand-400.woff2) format('woff2'),
+        url(../../fonts/quicksand-400.woff) format('woff'),
+        url(../../fonts/quicksand-400.ttf) format('ttf'),
+        url(../../fonts/quicksand-400.otf) format("opentype"),
+        url(../../fonts/quicksand-400.svg) format('svg');
+}
+@font-face {
+    font-family: 'Quicksand';
+    font-style: normal;
+    font-weight: 500;
+    src: local('Quicksand Light Medium'),
+        url(../../fonts/quicksand-500.eot?#iefix) format('embedded-opentype'),
+        url(../../fonts/quicksand-500.woff2) format('woff2'),
+        url(../../fonts/quicksand-500.woff) format('woff'),
+        url(../../fonts/quicksand-500.ttf) format('ttf'),
+        url(../../fonts/quicksand-500.otf) format("opentype"),
+        url(../../fonts/quicksand-500.svg) format('svg');
+}
+@font-face {
+    font-family: 'Quicksand';
+    font-style: normal;
+    font-weight: 700;
+    src: local('Quicksand Light Bold'),
+        url(../../fonts/quicksand-700.eot?#iefix) format('embedded-opentype'),
+        url(../../fonts/quicksand-700.woff2) format('woff2'),
+        url(../../fonts/quicksand-700.woff) format('woff'),
+        url(../../fonts/quicksand-700.ttf) format('ttf'),
+        url(../../fonts/quicksand-700.otf) format("opentype"),
+        url(../../fonts/quicksand-700.svg) format('svg');
+}
+
+body, .wiswig-responsive *, h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, p, li, .MsoNormal *{
+    font-family: 'Quicksand' !important;
+}
