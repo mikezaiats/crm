@@ -11,13 +11,13 @@
                 </x-button>
             </div>
             <div class="modal-body mt-2">
-                <form wire:submit.prevent="" class="form-horizontal" enctype="multipart/form-data">
+                <form wire:submit="" class="form-horizontal" enctype="multipart/form-data">
                     <div class="form-body">
                         <div class="form-group row {{ $errors->has('new_holder_name') ? ' has-error' : '' }}">
                             <label for="name" class="col-md-3 label-control">{{ __('content.name') }}</label>
                             <div class="col-md-9">
                                 <input wire:ignore type="text" name="name" class="form-control"
-                                    placeholder="{{ __('content.name') }}" wire:model.lazy="new_holder_name" />
+                                    placeholder="{{ __('content.name') }}" wire:model.blur="new_holder_name" />
                                 @if ($errors->has('new_holder_name'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_holder_name') }}</strong>
@@ -31,7 +31,7 @@
                             <div class="col-md-9">
                                 <input type="text" name="email" class="form-control"
                                     placeholder="{{ __('content.email_address') }}"
-                                    wire:model.lazy="new_holder_email" />
+                                    wire:model.blur="new_holder_email" />
                                 @if ($errors->has('new_holder_email'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_holder_email') }}</strong>
@@ -46,7 +46,7 @@
                                 class="col-md-3 label-control">{{ __('content.phone_number') }}</label>
                             <div class="col-3 {{ $errors->has('new_holder_post_code') ? ' has-error' : '' }}">
                                 <input type="text" class="form-control" name="post_code"
-                                    placeholder="{{ __('content.post_code') }}" wire:model.lazy="new_holder_post_code">
+                                    placeholder="{{ __('content.post_code') }}" wire:model.blur="new_holder_post_code">
                                 @if ($errors->has('new_holder_post_code'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_holder_post_code') }}</strong>
@@ -57,7 +57,7 @@
                             <div
                                 class="col-9 col-md-6 {{ $errors->has('new_holder_post_code') || $errors->has('new_holder_phone') ? ' has-error' : '' }}">
                                 <input type=" text" class="form-control" name="phone"
-                                    placeholder="{{ __('content.phone_number') }}" wire:model.lazy="new_holder_phone">
+                                    placeholder="{{ __('content.phone_number') }}" wire:model.blur="new_holder_phone">
                                 @if ($errors->has('new_holder_phone'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_holder_phone') }}</strong>
@@ -74,7 +74,7 @@
                                     <div class="custom-control custom-radio custom-control-inline">
                                         <input id="new_holder_gender_id{{ $gender['name'] }}"
                                             class="custom-control-input" type="radio" name="new_holder_gender_id"
-                                            value="{{ $gender['id'] }}" wire:model.lazy="new_holder_gender_id" />
+                                            value="{{ $gender['id'] }}" wire:model.blur="new_holder_gender_id" />
                                         <label class="custom-control-label"
                                             for="new_holder_gender_id{{ $gender['name'] }}">
                                             {{ $gender['name'] }}</label>
@@ -92,7 +92,7 @@
                             <label for="birthdate" class="col-md-3 label-control">{{ __('content.birthdate') }}</label>
                             <div class="col-md-9">
                                 <input type="date" name="birthdate" class="form-control"
-                                    wire:model.lazy="new_holder_birthdate"
+                                    wire:model.blur="new_holder_birthdate"
                                     placeholder="{{ __('content.birthdate') }}" />
                                 @if ($errors->has('new_holder_birthdate'))
                                     <span class="help-block">
@@ -107,7 +107,7 @@
                             <label for="new_holder_citizenship_id"
                                 class="col-md-3 label-control">{{ __('content.citizenship') }}</label>
                             <div class="col-md-9">
-                                <select class="form-control selectpicker" wire:model.lazy="new_holder_citizenship_id"
+                                <select class="form-control selectpicker" wire:model.blur="new_holder_citizenship_id"
                                     name="new_holder_citizenship_id" data-live-search="true"
                                     data-live-search-placeholder="{{ __('content.citizenship') }}"
                                     title="{{ __('content.citizenship') }}">
@@ -128,7 +128,7 @@
                             <label for="new_holder_country_id"
                                 class="col-md-3 label-control">{{ __('content.country') }}</label>
                             <div class="col-md-9">
-                                <select class="form-control selectpicker" wire:model.lazy="new_holder_country_id"
+                                <select class="form-control selectpicker" wire:model.blur="new_holder_country_id"
                                     name="new_holder_country_id" data-live-search="true"
                                     data-live-search-placeholder="{{ __('content.country') }}"
                                     title="{{ __('content.country') }}">
@@ -149,7 +149,7 @@
                             <label for="address" class="col-md-3 label-control">{{ __('content.address') }}</label>
                             <div class="col-md-9">
                                 <input type="text" name="address" class="form-control"
-                                    placeholder="{{ __('content.address') }}" wire:model.lazy="new_holder_address" />
+                                    placeholder="{{ __('content.address') }}" wire:model.blur="new_holder_address" />
                                 @if ($errors->has('new_holder_address'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_holder_address') }}</strong>
@@ -164,7 +164,7 @@
                                 class="col-md-3 label-control">{{ __('content.percentage_shareholding') }}</label>
                             <div class="col-md-9">
                                 <div id="new_holder_percentage_shareholding" class="input-group">
-                                    <input type="text" wire:model.lazy="new_holder_percentage_shareholding"
+                                    <input type="text" wire:model.blur="new_holder_percentage_shareholding"
                                         placeholder="{{ __('content.percentage_shareholding') }}"
                                         class="form-control">
                                     <div class="input-group-append">
@@ -199,7 +199,7 @@
                                             x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                             x-on:livewire-upload-error="state=3">
                                             <input type="file" id="front_id" name="front_id"
-                                                wire:model.lazy="new_holder_documents.id_card_1"
+                                                wire:model.blur="new_holder_documents.id_card_1"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_holder_documents[id_card_1]">
                                                 <div style="display: none" x-show="state==2">
@@ -266,7 +266,7 @@
                                             x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                             x-on:livewire-upload-error="state=3">
                                             <input type="file" id="back_id" name="back_id"
-                                                wire:model.lazy="new_holder_documents.id_card_2"
+                                                wire:model.blur="new_holder_documents.id_card_2"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_holder_documents[id_card_2]">
                                                 <div style="display: none" x-show="state==2">
@@ -339,7 +339,7 @@
                                             x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                             x-on:livewire-upload-error="state=3">
                                             <input type="file" id="passport" name="passport"
-                                                wire:model.lazy="new_holder_documents.passport"
+                                                wire:model.blur="new_holder_documents.passport"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_holder_documents[passport]">
                                                 <div style="display: none" x-show="state==2">
@@ -408,7 +408,7 @@
                                             x-on:livewire-upload-error="state=3">
                                             <input type="file" id="back_of_the_proof_of_identification_holders"
                                                 name="back_of_the_proof_of_identification_holders"
-                                                wire:model.lazy="new_holder_documents.back_of_the_proof_of_identification_holders"
+                                                wire:model.blur="new_holder_documents.back_of_the_proof_of_identification_holders"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_holder_documents[back_of_the_proof_of_identification_holders]">
@@ -482,7 +482,7 @@
                                             x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                             x-on:livewire-upload-error="state=3">
                                             <input type="file" id="utility_bill" name="utility_bill"
-                                                wire:model.lazy="new_holder_documents.utility_bill"
+                                                wire:model.blur="new_holder_documents.utility_bill"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_holder_documents[utility_bill]">
                                                 <div style="display: none" x-show="state==2">
@@ -550,7 +550,7 @@
                                         x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                         x-on:livewire-upload-error="state=3">
                                         <input type="file" id="front_id" name="front_id"
-                                            wire:model.lazy="new_holder_documents.id_card_1"
+                                            wire:model.blur="new_holder_documents.id_card_1"
                                             class="custom-file-input animated">
                                         <label class="custom-file-label" for="new_holder_documents[id_card_1]">
                                             <div style="display: none" x-show="state==2">
@@ -616,7 +616,7 @@
                                         x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                         x-on:livewire-upload-error="state=3">
                                         <input type="file" id="back_id" name="back_id"
-                                            wire:model.lazy="new_holder_documents.id_card_2"
+                                            wire:model.blur="new_holder_documents.id_card_2"
                                             class="custom-file-input animated">
                                         <label class="custom-file-label" for="new_holder_documents[id_card_2]">
                                             <div style="display: none" x-show="state==2">
@@ -683,7 +683,7 @@
                                             x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                             x-on:livewire-upload-error="state=3">
                                             <input type="file" id="utility_bill" name="utility_bill"
-                                                wire:model.lazy="new_holder_documents.utility_bill"
+                                                wire:model.blur="new_holder_documents.utility_bill"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_holder_documents[utility_bill]">
                                                 <div style="display: none" x-show="state==2">
@@ -785,7 +785,7 @@
     </div>
 </div>
 
-<form wire:submit.prevent="" class="form-horizontal mb-5">
+<form wire:submit="" class="form-horizontal mb-5">
     <div class="form-body">
         <div class="form-group row">
             @if ($multiSteps && !is_mobile_user())

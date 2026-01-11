@@ -1,4 +1,4 @@
-<form id="ib-offer-form" class="form-horizontal" wire:submit.prevent="submit">
+<form id="ib-offer-form" class="form-horizontal" wire:submit="submit">
     <div class="form-body livewire-content">
         <div class="form-group row ">
             <div class="col-md-9 offset-md-3">
@@ -13,11 +13,11 @@
         <div class="form-group row align-items-center @error('application_id') has-error @enderror">
             <label class="col-md-3 label-control" for="application_id">{{ __('content.user_name') }}</label>
             <div class="col-md-7">
-                <input name="status" type="hidden" wire:model.lazy="status">
+                <input name="status" type="hidden" wire:model.blur="status">
                 <div id="for-picker" wire:ignore>
                     <select id="application_id" name="application_id"
                         class="form-control ajax-selectpicker" data-container="#for-picker"
-                         wire:model.lazy="application_id"
+                         wire:model.blur="application_id"
                         data-live-search="true" data-live-search-placeholder="{{ __('content.user_name') }}"
                         title="{{ __('content.user_name') }}">
                             <option value='' selected> {{ __('content.select') }}</option>
@@ -47,7 +47,7 @@
         <div class="form-group row @error('display_name') has-error @enderror">
             <label class="col-md-3 label-control" for="display_name">{{ __('content.offer_display_name') }}</label>
             <div class="col-md-7 my-auto">
-                <input type="text" class="form-control rounded @error('post_code') is-invalid @enderror" wire:model.lazy="display_name" placeholder="{{ __('content.offer_display_name') }}">
+                <input type="text" class="form-control rounded @error('post_code') is-invalid @enderror" wire:model.blur="display_name" placeholder="{{ __('content.offer_display_name') }}">
             </div>
         </div>
 
@@ -61,7 +61,7 @@
             <div class="col-md-9 my-auto">
                 @foreach ($commission_models as $value => $label)
                     <div class="custom-control custom-radio custom-control-inline">
-                        <input value="{{ $value }}" type="radio" class="custom-control-input" id="commission_model_{{ $value }}" wire:model.lazy="commission_model"
+                        <input value="{{ $value }}" type="radio" class="custom-control-input" id="commission_model_{{ $value }}" wire:model.blur="commission_model"
                            @if ($value == old('commission_model')) checked @endif>
                         <label class="custom-control-label" for="commission_model_{{ $value }}">{{ __("content.$label") }}
                         </label>
@@ -82,7 +82,7 @@
                     <div class="custom-control custom-checkbox custom-control-inline">
                         <input target='#container' id="trading_platform_ids_{{$value}}" class="custom-control-input show_field"
                                type="checkbox"
-                               name="trading_platform_ids_{{$value}}" value="{{$value}}" wire:model.lazy="trading_platform_ids"/>
+                               name="trading_platform_ids_{{$value}}" value="{{$value}}" wire:model.blur="trading_platform_ids"/>
                         <label class="custom-control-label" for="trading_platform_ids_{{$value}}"> {{ $label }}</label>
                     </div>
                 @endforeach
@@ -100,7 +100,7 @@
                 @foreach ($currencies as $currency => $currency_code)
                     <div class="custom-control custom-radio custom-control-inline">
                         <input type="radio" class="custom-control-input" id="currency_{{ $currency }}"
-                            wire:model.lazy="currency_id" value="{{ $currency }}">
+                            wire:model.blur="currency_id" value="{{ $currency }}">
                         <label class="custom-control-label"
                             for="currency_{{ $currency }}">{{ $currency_code }}</label>
                     </div>
@@ -122,7 +122,7 @@
                             <input id='offer_scenario_group_id_{{$group->id}}'
                                    value="{{$group->id}}"
                                    class="custom-control-input @error('offer_scenario_group_id') has-error @enderror"
-                                   type="checkbox" wire:model.lazy="selected_offer_scenario_groups"
+                                   type="checkbox" wire:model.blur="selected_offer_scenario_groups"
                             />
                             <label
                                 class="custom-control-label text-uppercase"

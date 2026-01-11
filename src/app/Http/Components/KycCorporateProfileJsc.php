@@ -654,7 +654,7 @@ class KycCorporateProfileJsc extends Component
                 break;
         }
 
-        $this->dispatchBrowserEvent('openModal', $type);
+        $this->dispatch('openModal', $type);
     }
 
     public function deleteToggle($id, $type)
@@ -669,7 +669,7 @@ class KycCorporateProfileJsc extends Component
             $this->individual_id = $id;
         }
 
-        $this->dispatchBrowserEvent('openDeleteModal', $type);
+        $this->dispatch('openDeleteModal', $type);
     }
 
     // handle add new user popup
@@ -961,7 +961,7 @@ class KycCorporateProfileJsc extends Component
                 break;
         }
 
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
     }
 
     public function editUser($id, $type)
@@ -977,7 +977,7 @@ class KycCorporateProfileJsc extends Component
                 if ($this->holder->user_id) {
                     $this->currentStep = 0;
                     $this->getData($this->currentStep);
-                    $this->dispatchBrowserEvent('scrollTo', 'profile_information');
+                    $this->dispatch('scrollTo', 'profile_information');
                 } else {
                     $this->new_holder_name = $this->holder->name;
                     $this->new_holder_email = $this->holder->email;
@@ -1020,7 +1020,7 @@ class KycCorporateProfileJsc extends Component
                         $this->new_holder_politically_exposed_confirm = 1;
                     }
 
-                    $this->dispatchBrowserEvent('openModal', $type);
+                    $this->dispatch('openModal', $type);
                 }
 
                 break;
@@ -1047,7 +1047,7 @@ class KycCorporateProfileJsc extends Component
                         $this->jo_manager_docs = false;
                     }
                 }
-                $this->dispatchBrowserEvent('openModal', $type);
+                $this->dispatch('openModal', $type);
 
                 break;
             case 'signatory':
@@ -1071,7 +1071,7 @@ class KycCorporateProfileJsc extends Component
                         $this->jo_signatory_docs = false;
                     }
                 }
-                $this->dispatchBrowserEvent('openModal', $type);
+                $this->dispatch('openModal', $type);
 
                 break;
             case 'individual':
@@ -1097,7 +1097,7 @@ class KycCorporateProfileJsc extends Component
                         $this->jo_individual_docs = false;
                     }
                 }
-                $this->dispatchBrowserEvent('openModal', $type);
+                $this->dispatch('openModal', $type);
 
                 break;
         }
@@ -1354,7 +1354,7 @@ class KycCorporateProfileJsc extends Component
                 break;
         }
 
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
     }
 
     public function deleteUser($type)
@@ -1403,7 +1403,7 @@ class KycCorporateProfileJsc extends Component
                 break;
         }
 
-        $this->dispatchBrowserEvent('closeDeleteModal');
+        $this->dispatch('closeDeleteModal');
     }
 
     public function validation($form)
@@ -1630,7 +1630,7 @@ class KycCorporateProfileJsc extends Component
             dispatch(new IdwiseUploadTemporaryUserDocumentJob($this->user));
 
             if (has_mobile_token()) {
-                $this->dispatchBrowserEvent('onboardingCompleted');
+                $this->dispatch('onboardingCompleted');
 
                 session()->flash('info', trans('content.updated_successfully'));
 
@@ -2099,7 +2099,7 @@ class KycCorporateProfileJsc extends Component
 
     public function render()
     {
-        $this->dispatchBrowserEvent('DocumentReady');
+        $this->dispatch('DocumentReady');
 
         return view('components.kyc-corporate-profile-jsc');
     }

@@ -1,5 +1,5 @@
 <div>
-    <form wire:submit.prevent="" class="form-horizontal">
+    <form wire:submit="" class="form-horizontal">
         @if($multiSteps)
             @include("templates.crm.forms.$form-form")
         @else

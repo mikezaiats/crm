@@ -1,5 +1,5 @@
 <div>
-    <form class="form-horizontal" wire:submit.prevent="submit" autocomplete="off" autocomplete="chrome-off">
+    <form class="form-horizontal" wire:submit="submit" autocomplete="off" autocomplete="chrome-off">
         @csrf
 
         @if (session()->has('status'))
@@ -15,7 +15,7 @@
         <div class="mb-2">
             <div class="form-floating">
                 <input type="email" class="form-control rounded @error('email') is-invalid @enderror" id="email"
-                    placeholder="{{ __('content.email_address') }}" wire:model.defer="email" wire:key="item-email"
+                    placeholder="{{ __('content.email_address') }}" wire:model="email" wire:key="item-email"
                     autofocus />
                 <label class="text-igray-500 text-base" for="email">{{ __('content.email_address') }}</label>
                 @error('email')
@@ -27,7 +27,7 @@
         <div class="mb-2">
             <div class="form-floating">
                 <input type="password" class="form-control rounded @error('password') is-invalid @enderror"
-                    placeholder="{{ __('content.password') }}" id="password" wire:model.defer="password"
+                    placeholder="{{ __('content.password') }}" id="password" wire:model="password"
                     wire:key="item-password" />
                 <label class="text-igray-500 text-base" for="password">{{ __('content.password') }}</label>
                 @error('password')

@@ -549,7 +549,7 @@ class User extends Authenticatable
     {
         $name = $this->getUserHolderName();
 
-        if (!(strlen($name) != strlen(utf8_decode($name)))) {
+        if (mb_check_encoding($name, 'ASCII')) {
             return $name;
         }
 
@@ -572,7 +572,7 @@ class User extends Authenticatable
     {
         $city = $this->getUserCity();
 
-        if (!(strlen($city) != strlen(utf8_decode($city)))) {
+        if (mb_check_encoding($city, 'ASCII')) {
             return $city;
         }
 

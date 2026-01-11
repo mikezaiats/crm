@@ -1,4 +1,4 @@
-<form wire:submit.prevent="" class="form-horizontal" enctype="multipart/form-data">
+<form wire:submit="" class="form-horizontal" enctype="multipart/form-data">
     <div class="form-body">
         <div class="form-group row">
             @if($multiSteps)
@@ -70,7 +70,7 @@
                                     <input @if($is_user && ( $passed_user_eligibility || $user->can('approved-account')))
                                     disabled @endif id="ans_{{ $a_id }}" value="{{ $a_id }}" type="radio"
                                     class="custom-control-input"
-                                    wire:model.lazy="user_eligibility_answers.{{ $q_id }}" />
+                                    wire:model.blur="user_eligibility_answers.{{ $q_id }}" />
                                     <label class="custom-control-label" for="ans_{{ $a_id }}"> 
                                         @if(is_scalar($answer))
                                             {{ $answer }}

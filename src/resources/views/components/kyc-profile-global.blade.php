@@ -8,7 +8,7 @@
             @endforeach
         @endif
 
-        <form wire:submit.prevent="" class="form-horizontal">
+        <form wire:submit="" class="form-horizontal">
             @if ($app_verification)
                 <div class="form-actions">
                     <div class="form-group row mt-3 mb-0">

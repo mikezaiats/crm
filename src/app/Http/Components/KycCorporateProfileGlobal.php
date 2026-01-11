@@ -219,13 +219,13 @@ class KycCorporateProfileGlobal extends Component
         $this->new_holder_documents_container = [];
         $this->new_holder_documents = [];
 
-        $this->dispatchBrowserEvent('openModal', 'holder');
+        $this->dispatch('openModal', 'holder');
     }
 
     public function deleteToggle($id)
     {
         $this->holder_id = $id;
-        $this->dispatchBrowserEvent('openDeleteModal', 'holder');
+        $this->dispatch('openDeleteModal', 'holder');
     }
 
     public function addHolder()
@@ -288,7 +288,7 @@ class KycCorporateProfileGlobal extends Component
         Application::updateApplicationStrength('company_holders', $this->user);
 
         $this->company_holders_owners[] = $user_holder;
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
     }
 
     public function editHolder($id)
@@ -304,7 +304,7 @@ class KycCorporateProfileGlobal extends Component
             $this->currentStep = 0;
             $this->getData($this->currentStep);
 
-            $this->dispatchBrowserEvent('scrollTo', 'personal_information');
+            $this->dispatch('scrollTo', 'personal_information');
         } else {
             $this->new_holder_name = $this->holder->name;
             $this->new_holder_email = $this->holder->email;
@@ -318,7 +318,7 @@ class KycCorporateProfileGlobal extends Component
             $this->new_holder_percentage_shareholding = $this->holder->percentage_shareholding;
             $this->new_holder_documents_container = $this->holder->userDocument->pluck('path', 'type')->toArray();
 
-            $this->dispatchBrowserEvent('openModal', 'holder');
+            $this->dispatch('openModal', 'holder');
         }
     }
 
@@ -376,7 +376,7 @@ class KycCorporateProfileGlobal extends Component
         }
 
         $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with('user', 'userDocument')->get();
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
     }
 
     public function deleteHolder()
@@ -388,7 +388,7 @@ class KycCorporateProfileGlobal extends Component
             return $value->id != $this->holder_id;
         });
 
-        $this->dispatchBrowserEvent('closeDeleteModal');
+        $this->dispatch('closeDeleteModal');
     }
 
     public function validation($form)
@@ -508,7 +508,7 @@ class KycCorporateProfileGlobal extends Component
             dispatch(new IdwiseUploadTemporaryUserDocumentJob($this->user));
 
             if (has_mobile_token()) {
-                $this->dispatchBrowserEvent('onboardingCompleted');
+                $this->dispatch('onboardingCompleted');
 
                 session()->flash('info', trans('content.updated_successfully'));
 
@@ -939,7 +939,7 @@ class KycCorporateProfileGlobal extends Component
 
     public function render()
     {
-        $this->dispatchBrowserEvent('DocumentReady');
+        $this->dispatch('DocumentReady');
 
         return view('components.kyc-corporate-profile-global');
     }

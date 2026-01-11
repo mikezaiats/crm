@@ -336,13 +336,13 @@ class KycPartnerProfile extends Component
         $this->new_holder_documents_container = [];
         $this->new_holder_documents = [];
 
-        $this->dispatchBrowserEvent('openModal', 'holder');
+        $this->dispatch('openModal', 'holder');
     }
 
     public function deleteToggle($id)
     {
         $this->holder_id = $id;
-        $this->dispatchBrowserEvent('openDeleteModal');
+        $this->dispatch('openDeleteModal');
     }
 
     public function addHolder()
@@ -394,7 +394,7 @@ class KycPartnerProfile extends Component
         Application::updateApplicationStrength('company_holders', $this->user);
 
         $this->company_holders_owners[] = $user_holder;
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
     }
 
     public function editHolder($id)
@@ -406,7 +406,7 @@ class KycPartnerProfile extends Component
         if ($this->holder->user_id) {
             $this->currentStep = 0;
             $this->fetch($this->currentStep);
-            $this->dispatchBrowserEvent('scroolTo', 'personal_information');
+            $this->dispatch('scroolTo', 'personal_information');
         } else {
             $this->new_holder_name = $this->holder->name;
             $this->new_holder_email = $this->holder->email;
@@ -419,7 +419,7 @@ class KycPartnerProfile extends Component
             $this->new_holder_address = $this->holder->address;
             $this->new_holder_percentage_shareholding = $this->holder->percentage_shareholding;
             $this->new_holder_documents_container = $this->holder->userDocument->pluck('path', 'type')->toArray();
-            $this->dispatchBrowserEvent('openModal', 'holder');
+            $this->dispatch('openModal', 'holder');
         }
     }
 
@@ -460,7 +460,7 @@ class KycPartnerProfile extends Component
         }
 
         $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with('user', 'userDocument')->get();
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
     }
 
     public function deleteHolder()
@@ -471,7 +471,7 @@ class KycPartnerProfile extends Component
         $this->company_holders_owners = $this->company_holders_owners->filter(function ($value) {
             return $value->id != $this->holder_id;
         });
-        $this->dispatchBrowserEvent('closeDeleteModal');
+        $this->dispatch('closeDeleteModal');
     }
 
     public function validation($form)
@@ -1778,7 +1778,7 @@ class KycPartnerProfile extends Component
 
     public function render()
     {
-        $this->dispatchBrowserEvent('DocumentReady');
+        $this->dispatch('DocumentReady');
 
         return view('components.kyc-partner-profile');
     }

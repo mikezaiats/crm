@@ -1,5 +1,5 @@
 <div>
-    <form class="form-horizontal" id="otp" wire:submit.prevent="submit" autocomplete="off" autocomplete="chrome-off">
+    <form class="form-horizontal" id="otp" wire:submit="submit" autocomplete="off" autocomplete="chrome-off">
         @csrf
 
         <h3 class="font-weight-bold mb-2">
@@ -20,7 +20,7 @@
             </p>
 
             <div class="form-floating">
-                <input type="number" class="form-control @error('otp') is-invalid @enderror" wire:model.lazy="otp"
+                <input type="number" class="form-control @error('otp') is-invalid @enderror" wire:model.blur="otp"
                     wire:key="item-otp" placeholder="{{ __('content.otp') }}">
                 <label class="text-igray-500 text-base" for="email">{{ __('content.otp') }} </label>
                 @error('otp')

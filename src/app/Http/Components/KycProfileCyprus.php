@@ -626,7 +626,7 @@ class KycProfileCyprus extends Component
             $this->user_extra_id = $this->user->userExtra?->id;
         }
 
-        $this->dispatchBrowserEvent('DocumentReady');
+        $this->dispatch('DocumentReady');
 
         return view('components.kyc-profile-cyprus');
     }

@@ -5,7 +5,7 @@ namespace App\Traits;
 use App\Models\TemporaryUserDocument;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
-use Livewire\TemporaryUploadedFile;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
 trait WithCustomFileUploads

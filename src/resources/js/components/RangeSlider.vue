@@ -319,9 +319,9 @@ export default {
   destroyed: function () {},
   methods: {
     updateValues: function (min, max) {
-      this.$emit("update:min", min);
-      this.$emit("update:max", max);
-      this.$emit("change", { min: min, max: max });
+      this.$dispatch("update:min", min);
+      this.$dispatch("update:max", max);
+      this.$dispatch("change", { min: min, max: max });
     },
     createInstance: function () {
       if (this.instance !== undefined) {

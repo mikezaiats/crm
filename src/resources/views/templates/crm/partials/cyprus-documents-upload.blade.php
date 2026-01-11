@@ -79,7 +79,7 @@
                 <div class="input-group {{ $errors->has('residence') ? 'is-invalid' : '' }}">
                     <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                         x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                        <input type="file" id="residence" name="residence" wire:model.lazy="residence"
+                        <input type="file" id="residence" name="residence" wire:model.blur="residence"
                             class="custom-file-input animated">
                         <label class="custom-file-label" for="residence">
                             <div style="display: none" x-show="state==2">
@@ -183,7 +183,7 @@
 
             <div class="col-md-9">
                 <div class="custom-control custom-radio custom-control-inline">
-                    <input class="custom-control-input" type="radio" wire:model.lazy="document_type"
+                    <input class="custom-control-input" type="radio" wire:model.blur="document_type"
                         id="document_type_id_card" value="id_card">
                     <label class="custom-control-label" for="document_type_id_card">
                         {{ __('content.id_card') }}
@@ -191,7 +191,7 @@
                 </div>
 
                 <div class="custom-control custom-radio custom-control-inline">
-                    <input class="custom-control-input" type="radio" wire:model.lazy="document_type"
+                    <input class="custom-control-input" type="radio" wire:model.blur="document_type"
                         id="document_type_passport" value="passport">
                     <label class="custom-control-label" for="document_type_passport">
                         {{ __('content.passport') }}
@@ -199,7 +199,7 @@
                 </div>
 
                 <div class="custom-control custom-radio custom-control-inline">
-                    <input class="custom-control-input" type="radio" wire:model.lazy="document_type"
+                    <input class="custom-control-input" type="radio" wire:model.blur="document_type"
                         id="document_type_drivers_license" value="drivers_license">
                     <label class="custom-control-label" for="document_type_drivers_license">
                         {{ __('content.drivers_license') }}
@@ -207,7 +207,7 @@
                 </div>
 
                 <div class="custom-control custom-radio custom-control-inline">
-                    <input class="custom-control-input" type="radio" wire:model.lazy="document_type"
+                    <input class="custom-control-input" type="radio" wire:model.blur="document_type"
                         id="document_type_residence_permit" value="residence_permit">
                     <label class="custom-control-label" for="document_type_residence_permit">
                         {{ __('content.residence_permit') }}
@@ -223,7 +223,7 @@
                     <div class="input-group {{ $errors->has('front_id') ? 'is-invalid' : '' }}">
                         <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                            <input type="file" id="front_id" name="front_id" wire:model.lazy="front_id"
+                            <input type="file" id="front_id" name="front_id" wire:model.blur="front_id"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="front_id">
                                 <div style="display: none" x-show="state==2">
@@ -285,7 +285,7 @@
                     <div class="input-group {{ $errors->has('back_id') ? 'is-invalid' : '' }}">
                         <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                            <input type="file" id="back_id" name="back_id" wire:model.lazy="back_id"
+                            <input type="file" id="back_id" name="back_id" wire:model.blur="back_id"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="back_id">
                                 <div style="display: none" x-show="state==2">
@@ -347,7 +347,7 @@
                 </label>
                 <div class="col-md-9">
                     <input type="text" class="form-control @error('id_card_number') is-invalid @enderror"
-                        wire:model.lazy="id_card_number" placeholder="{{ __('content.id_card_number') }}">
+                        wire:model.blur="id_card_number" placeholder="{{ __('content.id_card_number') }}">
                     @error('id_card_number')
                         <div class="help-block">{{ $message }}</div>
                     @enderror
@@ -362,7 +362,7 @@
                     <div class="input-group {{ $errors->has('passport') ? 'is-invalid' : '' }}">
                         <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                            <input type="file" id="passport" name="passport" wire:model.lazy="passport"
+                            <input type="file" id="passport" name="passport" wire:model.blur="passport"
                                 class="custom-file-input">
                             <label class="custom-file-label" for="passport">
                                 <div style="display: none" x-show="state==2">
@@ -425,7 +425,7 @@
                     <div class="input-group {{ $errors->has('optional_passport') ? 'is-invalid' : '' }}">
                         <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                            <input type="file" id="optional_passport" wire:model.lazy="optional_passport"
+                            <input type="file" id="optional_passport" wire:model.blur="optional_passport"
                                 class="custom-file-input">
                             <label class="custom-file-label" for="optional_passport">
                                 <div style="display: none" x-show="state==2">
@@ -487,7 +487,7 @@
                 </label>
                 <div class="col-md-9">
                     <input type="text" class="form-control @error('passport_number') is-invalid @enderror"
-                        wire:model.lazy="passport_number" placeholder="{{ __('content.passport_number') }}">
+                        wire:model.blur="passport_number" placeholder="{{ __('content.passport_number') }}">
                     @error('passport_number')
                         <div class="help-block">{{ $message }}</div>
                     @enderror
@@ -500,7 +500,7 @@
                 </label>
                 <div class="col-md-9 col-12">
                     <input type="date" class="form-control @error('expiration_date_passport') is-invalid @enderror"
-                        wire:model.lazy="expiration_date_passport" wire:key="item-expiration_date_passport"
+                        wire:model.blur="expiration_date_passport" wire:key="item-expiration_date_passport"
                         placeholder="{{ __('content.expiration_date_passport') }}">
                     @error('expiration_date_passport')
                         <div class="help-block">{{ $message }}</div>
@@ -516,7 +516,7 @@
                     <div class="input-group {{ $errors->has('drivers_1') ? 'is-invalid' : '' }}">
                         <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                            <input type="file" id="drivers_1" name="drivers_1" wire:model.lazy="drivers_1"
+                            <input type="file" id="drivers_1" name="drivers_1" wire:model.blur="drivers_1"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="drivers_1">
                                 <div style="display: none" x-show="state==2">
@@ -575,7 +575,7 @@
                     <div class="input-group {{ $errors->has('drivers_2') ? 'is-invalid' : '' }}">
                         <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                            <input type="file" id="drivers_2" name="drivers_2" wire:model.lazy="drivers_2"
+                            <input type="file" id="drivers_2" name="drivers_2" wire:model.blur="drivers_2"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="drivers_2">
                                 <div style="display: none" x-show="state==2">
@@ -638,7 +638,7 @@
                         <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                             <input type="file" id="residence_permit" name="residence_permit"
-                                wire:model.lazy="residence_permit" class="custom-file-input animated">
+                                wire:model.blur="residence_permit" class="custom-file-input animated">
                             <label class="custom-file-label" for="residence_permit">
                                 <div style="display: none" x-show="state==2">
                                     <i class="las la-check text-success"></i>
@@ -700,7 +700,7 @@
                 </label>
                 <div class="col-md-9">
                     <input type="text" class="form-control @error('residence_permit_number') is-invalid @enderror"
-                        wire:model.lazy="residence_permit_number"
+                        wire:model.blur="residence_permit_number"
                         placeholder="{{ __('content.residence_permit_number') }}">
                     @error('residence_permit_number')
                         <div class="help-block">{{ $message }}</div>
@@ -715,7 +715,7 @@
                 <div class="col-md-9">
                     <input type="date"
                         class="form-control @error('residence_permit_expiry_date') is-invalid @enderror"
-                        wire:model.lazy="residence_permit_expiry_date"
+                        wire:model.blur="residence_permit_expiry_date"
                         placeholder="{{ __('content.residence_permit_expiry_date') }}">
                     @error('residence_permit_expiry_date')
                         <div class="help-block">{{ $message }}</div>
@@ -759,7 +759,7 @@
                 <div class="input-group {{ $errors->has('residence') ? 'is-invalid' : '' }}">
                     <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                         x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                        <input type="file" id="residence" name="residence" wire:model.lazy="residence"
+                        <input type="file" id="residence" name="residence" wire:model.blur="residence"
                             class="custom-file-input animated">
                         <label class="custom-file-label" for="residence">
                             <div style="display: none" x-show="state==2">

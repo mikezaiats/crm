@@ -227,7 +227,7 @@ class RecentlyAssignedApps extends Component
             $mail->send();
             session()->flash('success', trans('content.email_has_been_sent'));
             (new ActionToClientLog())->createLog(...$logData);
-            $this->dispatchBrowserEvent('closeModal');
+            $this->dispatch('closeModal');
         } catch (Exception | GuzzleException $e) {
             if (in_array((int) $e->getCode(), [400, 404])) {
                 $this->addError('send-mail', trans('content.email_is_invalid_msg'));
@@ -263,7 +263,7 @@ class RecentlyAssignedApps extends Component
         $reminder->notes = $validatedDate['notes'];
         $reminder->save();
 
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
 
         $this->reminder_model_id = null;
         $this->contact_time = null;
@@ -273,7 +273,7 @@ class RecentlyAssignedApps extends Component
     public function updatedTemplatesTypes()
     {
         if ($this->templates_types == 'other') {
-            $this->dispatchBrowserEvent('generateTextEditor');
+            $this->dispatch('generateTextEditor');
         }
     }
 
