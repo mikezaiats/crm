@@ -14,10 +14,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
-use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -65,17 +63,6 @@ class AppServiceProvider extends ServiceProvider
             Model::preventSilentlyDiscardingAttributes();
             Model::preventsAccessingMissingAttributes();
         }
-
-        // Livewire v3: Configure update route with localization middleware
-        Livewire::setUpdateRoute(function ($handle) {
-            return Route::post('/livewire/update', $handle)
-                ->middleware([
-                    'web',
-                    'localizationRedirectIfNotEnabled',
-                    'localeSessionRedirect',
-                    'localeViewPath',
-                ]);
-        });
 
         Mail::extend('smtp_api', function (array $config = []) {
             return resolve(SmtpApiTransport::class);
