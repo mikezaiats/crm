@@ -9,17 +9,17 @@
         <form class="form-horizontal" id="registration" wire:submit.prevent="submit" autocomplete="off" autocomplete="chrome-off">
             @csrf
 
-            <input type="hidden" wire:model.lazy="provider_id" wire:key="item-provider_id">
-            <input type="hidden" wire:model.lazy="provider" wire:key="item-provider">
-            <input type="hidden" wire:model.lazy="access_token" wire:key="item-access_token">
-            <input type="hidden" wire:model.lazy="referral" wire:key="item-referral">
-            <input type="hidden" wire:model.lazy="referral_value" wire:key="item-referral_value">
+            <input type="hidden" wire:model.blur="provider_id" wire:key="item-provider_id">
+            <input type="hidden" wire:model.blur="provider" wire:key="item-provider">
+            <input type="hidden" wire:model.blur="access_token" wire:key="item-access_token">
+            <input type="hidden" wire:model.blur="referral" wire:key="item-referral">
+            <input type="hidden" wire:model.blur="referral_value" wire:key="item-referral_value">
 
             <div class="row mb-2">
                 <div class="col-lg-6 col-md-6 col-sm-12 col-12 mb-2 mb-md-0">
                     <div class="form-floating">
                         <input type="text" class="form-control  @error('first_name') is-invalid @enderror"
-                               wire:model.lazy="first_name" wire:key="item-first_name" onpaste="return false"
+                               wire:model.blur="first_name" wire:key="item-first_name" onpaste="return false"
                                placeholder="{{ __('content.first_name') }}">
                         <label for="first_name">{{ __('content.first_name') }}
                         </label>
@@ -32,7 +32,7 @@
                 <div class="col-lg-6 col-md-6 col-sm-12 col-12">
                     <div class="form-floating">
                         <input type="text" class="form-control  @error('last_name') is-invalid @enderror"
-                               wire:model.lazy="last_name" wire:key="item-last_name" onpaste="return false"
+                               wire:model.blur="last_name" wire:key="item-last_name" onpaste="return false"
                                placeholder="{{ __('content.last_name') }}">
                         <label for="last_name">{{ __('content.last_name') }} </label>
                         @error('last_name')
@@ -44,7 +44,7 @@
 
             <div class="mb-2">
                 <div class="form-floating">
-                    <input type="email" class="form-control  @error('email') is-invalid @enderror" wire:model.lazy="email"
+                    <input type="email" class="form-control  @error('email') is-invalid @enderror" wire:model.blur="email"
                         wire:key="item-email" onpaste="return false" placeholder="{{ __('content.email_address') }}">
                     <label class="text-igray-500 text-base" for="email">{{ __('content.email_address') }} </label>
                     @error('email')
@@ -60,7 +60,7 @@
 
                 <div class="@error('country') is-invalid @enderror">
                     <div class="form-floating" wire:ignore>
-                        <select wire:model.lazy="country" wire:key="item-country" class="form-select">
+                        <select wire:model.blur="country" wire:key="item-country" class="form-select">
                             <option value="" selected>{{ __('content.select') }}</option>
                             @foreach ($countries as $countryId => $countryName)
                                 <option value="{{ $countryId }}">
@@ -79,7 +79,7 @@
             <div class="mb-2">
                 <div class="@error('citizenship') is-invalid @enderror">
                     <div class="form-floating" wire:ignore>
-                        <select wire:model.lazy="citizenship" wire:key="item-citizenship" class="form-select">
+                        <select wire:model.blur="citizenship" wire:key="item-citizenship" class="form-select">
                             <option value="" selected>{{ __('content.select') }}</option>
                             @foreach ($citizenships as $citizenshipId => $citizenshipName)
                                 <option value="{{ $citizenshipId }}">
@@ -106,7 +106,7 @@
                 <div class="col-lg-4 col-md-6 col-sm-6 col-6">
                     <div class="form-floating">
                         <input type="text" class="form-control  @error('post_code') is-invalid @enderror"
-                                wire:model.lazy="post_code" wire:key="item-post_code" onpaste="return false"
+                                wire:model.blur="post_code" wire:key="item-post_code" onpaste="return false"
                                 placeholder="{{ __('content.post_code') }}">
                         <label class="text-igray-500 text-base" for="post_code">{{ __('content.post_code') }} </label>
                         @error('post_code')
@@ -117,7 +117,7 @@
                 <div class="col-lg-8 col-md-6 col-sm-6 col-6">
                     <div class="form-floating">
                         <input type="tel" class="form-control  @error('phone') is-invalid @enderror"
-                                wire:model.lazy="phone" wire:key="item-phone" onpaste="return false" placeholder="{{ __('content.phone_number') }}">
+                                wire:model.blur="phone" wire:key="item-phone" onpaste="return false" placeholder="{{ __('content.phone_number') }}">
                         <label class="text-igray-500 text-base" for="phone">{{ __('content.phone_number') }}
                         </label>
                         @error('phone')
@@ -131,7 +131,7 @@
                 <div class="form-floating">
                     @if ($showPassword)
                         <input type="password" class="form-control  @error('password') is-invalid @enderror"
-                            wire:model.lazy="password" wire:key="item-password" onpaste="return false"
+                            wire:model.blur="password" wire:key="item-password" onpaste="return false"
                             placeholder="{{ __('content.mt_password_pattern') }}">
                         <label class="text-igray-500 text-base" for="password">{{ __('content.password') }}
                             ({{ __('content.8_char_min') }})
@@ -150,7 +150,7 @@
             @can('access-africa-domain')
                 <div class="mb-2">
                     <div class="form-check">
-                        <input value="1" type="checkbox" wire:model.lazy="unclaimed_assets_policy"
+                        <input value="1" type="checkbox" wire:model.blur="unclaimed_assets_policy"
                             wire:key="item-unclaimed_assets_policy" id="unclaimed_assets_policy"
                             class="form-check-input @error('unclaimed_assets_policy') is-invalid @enderror">
                         <label for="unclaimed_assets_policy" class="form-check-label text-sm">
@@ -175,7 +175,7 @@
             @cannot('access-asic-domain')
                 <div class="mb-2">
                     <div class="form-check">
-                        <input value="1" type="checkbox" wire:model.lazy="receive_email_and_sms"
+                        <input value="1" type="checkbox" wire:model.blur="receive_email_and_sms"
                             wire:key="item-receive_email_and_sms" id="receive_email_and_sms"
                             class="form-check-input @error('receive_email_and_sms') is-invalid @enderror">
                         <label for="receive_email_and_sms" class="form-check-label text-sm">{{ __('content.receive_email_and_sms') }}</label>

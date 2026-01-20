@@ -235,13 +235,13 @@ class KycCorporateProfileAfrica extends Component
         $this->new_holder_documents_container = [];
         $this->new_holder_documents = [];
 
-        $this->dispatchBrowserEvent('openModal', 'holder');
+        $this->dispatch('openModal', data: 'holder');
     }
 
     public function deleteToggle($id)
     {
         $this->holder_id = $id;
-        $this->dispatchBrowserEvent('openDeleteModal', 'holder');
+        $this->dispatch('openDeleteModal', data: 'holder');
     }
 
     public function addHolder()
@@ -299,7 +299,7 @@ class KycCorporateProfileAfrica extends Component
         Application::updateApplicationStrength('company_holders', $this->user);
 
         $this->company_holders_owners[] = $user_holder;
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
     }
 
     public function editHolder($id)
@@ -311,7 +311,7 @@ class KycCorporateProfileAfrica extends Component
         if ($this->holder->user_id) {
             $this->currentStep = 0;
             $this->getData($this->currentStep);
-            $this->dispatchBrowserEvent('scrollTo', 'profile_information');
+            $this->dispatch('scrollTo', data: 'profile_information');
         } else {
             $this->new_holder_name = $this->holder->name;
             $this->new_holder_email = $this->holder->email;
@@ -337,7 +337,7 @@ class KycCorporateProfileAfrica extends Component
                     ])->toArray();
             }
 
-            $this->dispatchBrowserEvent('openModal', 'holder');
+            $this->dispatch('openModal', data: 'holder');
         }
     }
 
@@ -408,7 +408,7 @@ class KycCorporateProfileAfrica extends Component
             'user',
             'userDocument',
         ])->get();
-        $this->dispatchBrowserEvent('closeModal');
+        $this->dispatch('closeModal');
     }
 
     public function deleteHolder()
@@ -419,12 +419,12 @@ class KycCorporateProfileAfrica extends Component
         $this->company_holders_owners = $this->company_holders_owners->filter(function ($value) {
             return $value->id != $this->holder_id;
         });
-        $this->dispatchBrowserEvent('closeDeleteModal');
+        $this->dispatch('closeDeleteModal');
     }
 
     public function render()
     {
-        $this->dispatchBrowserEvent('DocumentReady');
+        $this->dispatch('DocumentReady');
 
         return view('components.kyc-corporate-profile-africa');
     }
@@ -548,7 +548,7 @@ class KycCorporateProfileAfrica extends Component
 
         if (auth()->user()?->can('access-user-account')) {
             if (has_mobile_token()) {
-                $this->dispatchBrowserEvent('onboardingCompleted');
+                $this->dispatch('onboardingCompleted');
 
                 session()->flash('info', trans('content.updated_successfully'));
 

@@ -175,7 +175,7 @@
                         <div class="input-group {{ $errors->has('front_id') ? 'is-invalid' : '' }}">
                             <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                                 x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                <input wire:model.lazy="front_id" type="file" id="front_id" name="front_id"
+                                <input wire:model.blur="front_id" type="file" id="front_id" name="front_id"
                                     class="custom-file-input animated">
                                 <label class="custom-file-label" for="front_id">
                                     <div style="display: none" x-show="state==2">
@@ -236,7 +236,7 @@
                         <div class="input-group {{ $errors->has('back_id') ? 'is-invalid' : '' }}">
                             <div class="custom-file " x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                                 x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                <input wire:model.lazy="back_id" type="file" id="back_id" name="back_id"
+                                <input wire:model.blur="back_id" type="file" id="back_id" name="back_id"
                                     class="custom-file-input ">
                                 <label class="custom-file-label" for="back_id">
                                     <div style="display: none" x-show="state==2">

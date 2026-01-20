@@ -19,7 +19,7 @@
                             <label for="name" class="col-md-3 label-control">{{ __('content.name') }}</label>
                             <div class="col-md-9">
                                 <input wire:ignore type="text" name="name" class="form-control"
-                                    placeholder="{{ __('content.name') }}" wire:model.lazy="new_manager_name" />
+                                    placeholder="{{ __('content.name') }}" wire:model.blur="new_manager_name" />
                                 @if ($errors->has('new_manager_name'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_manager_name') }}</strong>
@@ -33,7 +33,7 @@
                             <div class="col-md-9">
                                 <input wire:ignore type="text" name="occupation" class="form-control"
                                     placeholder="{{ __('content.occupation') }}"
-                                    wire:model.lazy="new_manager_occupation" />
+                                    wire:model.blur="new_manager_occupation" />
                                 @if ($errors->has('new_manager_occupation'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_manager_occupation') }}</strong>
@@ -49,7 +49,7 @@
                             <div class="col-3 {{ $errors->has('new_manager_post_code') ? ' has-error' : '' }}">
                                 <input type="text" class="form-control" name="post_code"
                                     placeholder="{{ __('content.post_code') }}"
-                                    wire:model.lazy="new_manager_post_code">
+                                    wire:model.blur="new_manager_post_code">
                                 @if ($errors->has('new_manager_post_code'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_manager_post_code') }}</strong>
@@ -60,7 +60,7 @@
                             <div
                                 class="col-9 col-md-6 {{ $errors->has('new_manager_post_code') || $errors->has('new_manager_phone') ? ' has-error' : '' }}">
                                 <input type="text" class="form-control" name="phone"
-                                    placeholder="{{ __('content.phone_number') }}" wire:model.lazy="new_manager_phone">
+                                    placeholder="{{ __('content.phone_number') }}" wire:model.blur="new_manager_phone">
                                 @if ($errors->has('new_manager_phone'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_manager_phone') }}</strong>
@@ -74,7 +74,7 @@
                             <div class="col-md-9">
                                 <input type="text" name="email" class="form-control"
                                     placeholder="{{ __('content.email_address') }}"
-                                    wire:model.lazy="new_manager_email" />
+                                    wire:model.blur="new_manager_email" />
                                 @if ($errors->has('new_manager_email'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_manager_email') }}</strong>
@@ -89,7 +89,7 @@
                                 class="col-md-3 label-control">{{ __('content.citizenship') }}</label>
                             <div class="col-md-9">
                                 <select class="form-control selectpicker" wire:change="changeNationalityId('manager')"
-                                    wire:model.lazy="new_manager_nationality_id" name="new_manager_nationality_id"
+                                    wire:model.blur="new_manager_nationality_id" name="new_manager_nationality_id"
                                     data-live-search="true"
                                     data-live-search-placeholder="{{ __('content.citizenship') }}"
                                     title="{{ __('content.citizenship') }}">
@@ -117,7 +117,7 @@
                             </label>
                             <div class="col-md-9">
                                 <input type="text" name="new_manager_identification" class="form-control"
-                                    wire:model.lazy="new_manager_identification"
+                                    wire:model.blur="new_manager_identification"
                                     placeholder=" @if ($jo_manager_docs) {{ __('content.national_number') }} @else {{ __('content.passport_number') }} @endif" />
                                 @if ($errors->has('new_manager_identification'))
                                     <span class="help-block">
@@ -132,7 +132,7 @@
                                 class="col-md-3 label-control">{{ __('content.issue_date') }}</label>
                             <div class="col-md-9">
                                 <input type="date" name="issue_date" class="form-control"
-                                    wire:model.lazy="new_manager_issue_date"
+                                    wire:model.blur="new_manager_issue_date"
                                     placeholder="{{ __('content.issue_date') }}" />
                                 @if ($errors->has('new_manager_issue_date'))
                                     <span class="help-block">
@@ -147,7 +147,7 @@
                                 class="col-md-3 label-control">{{ __('content.expiry_date') }}</label>
                             <div class="col-md-9">
                                 <input type="date" name="expiry_date" class="form-control"
-                                    wire:model.lazy="new_manager_expiry_date"
+                                    wire:model.blur="new_manager_expiry_date"
                                     placeholder="{{ __('content.issue_date') }}" />
                                 @if ($errors->has('new_manager_expiry_date'))
                                     <span class="help-block">
@@ -179,7 +179,7 @@
                                             x-on:livewire-upload-error="state=3">
 
                                             <input type="file" id="front_id" name="front_id"
-                                                wire:model.lazy="new_manager_documents.id_card_1"
+                                                wire:model.blur="new_manager_documents.id_card_1"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_manager_documents[id_card_1]">
                                                 <div style="display: none" x-show="state==2">
@@ -247,7 +247,7 @@
                                             x-on:livewire-upload-error="state=3">
 
                                             <input type="file" id="back_id" name="back_id"
-                                                wire:model.lazy="new_manager_documents.id_card_2"
+                                                wire:model.blur="new_manager_documents.id_card_2"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_manager_documents[id_card_2]">
                                                 <div style="display: none" x-show="state==2">
@@ -316,7 +316,7 @@
                                             x-on:livewire-upload-error="state=3">
 
                                             <input type="file" id="passport" name="passport"
-                                                wire:model.lazy="new_manager_documents.passport"
+                                                wire:model.blur="new_manager_documents.passport"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_manager_documents[passport]">
                                                 <div style="display: none" x-show="state==2">
@@ -387,7 +387,7 @@
                                             x-on:livewire-upload-error="state=3">
 
                                             <input type="file" id="utility_bill" name="utility_bill"
-                                                wire:model.lazy="new_manager_documents.utility_bill"
+                                                wire:model.blur="new_manager_documents.utility_bill"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_manager_documents[utility_bill]">

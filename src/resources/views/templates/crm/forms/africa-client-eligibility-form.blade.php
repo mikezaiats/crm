@@ -21,13 +21,13 @@
 
                         <div class="custom-control custom-radio custom-control-inline">
                             <input id="yes_{{$question->id}}" class="custom-control-input" type="radio" name="user_eligibility_answers.{{ $question->id }}"
-                                value="1"  wire:model.lazy="user_eligibility_answers.{{ $question->id }}" />
+                                value="1"  wire:model.blur="user_eligibility_answers.{{ $question->id }}" />
                             <label class="custom-control-label" for="yes_{{$question->id}}">{{ __('content.yes') }}</label>
                         </div>
 
                         <div class="custom-control custom-radio custom-control-inline">
                             <input id="no_{{$question->id}}" class="custom-control-input" type="radio" name="user_eligibility_answers.{{ $question->id }}"
-                                value="0"  wire:model.lazy="user_eligibility_answers.{{ $question->id }}" />
+                                value="0"  wire:model.blur="user_eligibility_answers.{{ $question->id }}" />
                             <label class="custom-control-label" for="no_{{$question->id}}">{{ __('content.no') }}</label>
 
                         </div>

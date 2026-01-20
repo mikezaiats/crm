@@ -23,7 +23,7 @@
         <div class="mb-2">
             <div class="form-floating">
                 <input type="password" class="form-control @error('password') is-invalid @enderror" id="password"
-                    placeholder="{{ __('content.new_password') }}" wire:model.defer="password" wire:key="item-password"/>
+                    placeholder="{{ __('content.new_password') }}" wire:model="password" wire:key="item-password"/>
                 <label for="password">{{ __('content.new_password') }}</label>
                 @error('password')
                     <div class="has-error">{{ $message }}</div>
@@ -34,7 +34,7 @@
         <div class="mb-2">
             <div class="form-floating">
                 <input type="password" class="form-control @error('password_confirmation') is-invalid @enderror" id="password_confirmation"
-                    placeholder="{{ __('content.confirm_password') }}" wire:model.defer="password_confirmation" wire:key="item-password-confirmation"/>
+                    placeholder="{{ __('content.confirm_password') }}" wire:model="password_confirmation" wire:key="item-password-confirmation"/>
                 <label for="password_confirmation">{{ __('content.confirm_password') }}</label>
                 @error('password_confirmation')
                     <div class="has-error">{{ $message }}</div>

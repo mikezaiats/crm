@@ -11,7 +11,7 @@
         <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
             <input type="file" id="certificate_of_incorporation" name="certificate_of_incorporation"
-                wire:model.lazy="certificate_of_incorporation" class="custom-file-input animated">
+                wire:model.blur="certificate_of_incorporation" class="custom-file-input animated">
             <label class="custom-file-label" for="company_documents[certificate_of_incorporation]">
                 <div style="display: none" x-show="state==2">
                     <i class="las la-check text-success"></i>
@@ -68,7 +68,7 @@
         <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
             <input type="file" id="memorandum_of_association" name="memorandum_of_association"
-                wire:model.lazy="memorandum_of_association" class="custom-file-input animated">
+                wire:model.blur="memorandum_of_association" class="custom-file-input animated">
             <label class="custom-file-label" for="company_documents[memorandum_of_association]">
                 <div style="display: none" x-show="state==2">
                     <i class="las la-check text-success"></i>
@@ -124,7 +124,7 @@
         <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
             <input type="file" id="articles_of_association" name="articles_of_association"
-                wire:model.lazy="articles_of_association" class="custom-file-input animated">
+                wire:model.blur="articles_of_association" class="custom-file-input animated">
             <label class="custom-file-label" for="company_documents[articles_of_association]">
                 <div style="display: none" x-show="state==2">
                     <i class="las la-check text-success"></i>
@@ -181,7 +181,7 @@
         <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
             <input type="file" id="certificate_of_good_standing" name="certificate_of_good_standing"
-                wire:model.lazy="certificate_of_good_standing" class="custom-file-input animated">
+                wire:model.blur="certificate_of_good_standing" class="custom-file-input animated">
             <label class="custom-file-label" for="company_documents[certificate_of_good_standing]">
                 <div style="display: none" x-show="state==2">
                     <i class="las la-check text-success"></i>
@@ -238,7 +238,7 @@
     <div class="input-group col-9">
         <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-            <input type="file" id="board_resolution" name="board_resolution" wire:model.lazy="board_resolution"
+            <input type="file" id="board_resolution" name="board_resolution" wire:model.blur="board_resolution"
                 class="custom-file-input animated">
             <label class="custom-file-label" for="company_documents[board_resolution]">
                 <div style="display: none" x-show="state==2">
@@ -296,7 +296,7 @@
         <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
             <input type="file" id="list_of_directors" name="list_of_directors"
-                wire:model.lazy="list_of_directors" class="custom-file-input animated">
+                wire:model.blur="list_of_directors" class="custom-file-input animated">
             <label class="custom-file-label" for="company_documents[list_of_directors]">
                 <div style="display: none" x-show="state==2">
                     <i class="las la-check text-success"></i>
@@ -352,7 +352,7 @@
         <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
             <input type="file" id="company_objectives" name="company_objectives"
-                wire:model.lazy="company_objectives" class="custom-file-input animated">
+                wire:model.blur="company_objectives" class="custom-file-input animated">
             <label class="custom-file-label" for="company_documents[company_objectives]">
                 <div style="display: none" x-show="state==2">
                     <i class="las la-check text-success"></i>
@@ -408,7 +408,7 @@
     <div class="input-group col-9">
         <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-            <input type="file" id="proof_of_listing" name="proof_of_listing" wire:model.lazy="proof_of_listing"
+            <input type="file" id="proof_of_listing" name="proof_of_listing" wire:model.blur="proof_of_listing"
                 class="custom-file-input animated">
             <label class="custom-file-label" for="company_documents[proof_of_listing]">
                 <div style="display: none" x-show="state==2">

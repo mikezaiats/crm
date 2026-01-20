@@ -26,7 +26,7 @@
                         class="form-group row {{ $errors->has('first_name') || $errors->has('last_name') ? 'has-error' : '' }}">
                         <label class="col-md-3 label-control" for="first_name">{{ __('content.name') }}</label>
                         <div class="col-md-4 col-sm-6 col-6 {{ $errors->has('first_name') ? 'has-error' : '' }}">
-                            <input type="text" wire:model.lazy="first_name" wire:key="item-first_name"
+                            <input type="text" wire:model.blur="first_name" wire:key="item-first_name"
                                 class="form-control" name="first_name" placeholder="{{ __('content.first_name') }}">
                             @if ($errors->has('first_name'))
                                 <span class="help-block">
@@ -35,7 +35,7 @@
                             @endif
                         </div>
                         <div class="col-md-5 col-sm-6 col-6 {{ $errors->has('last_name') ? 'has-error' : '' }}">
-                            <input type="text" wire:model.lazy="last_name" wire:key="item-last_name"
+                            <input type="text" wire:model.blur="last_name" wire:key="item-last_name"
                                 class="form-control" name="last_name" placeholder="{{ __('content.last_name') }}">
                             @if ($errors->has('last_name'))
                                 <span class="help-block">
@@ -49,7 +49,7 @@
                         <label class="col-md-3 label-control" for="email">{{ __('content.email') }}</label>
                         <div class="col-md-9">
                             <input type="text" name="email" class="form-control"
-                                placeholder="{{ __('content.email_address') }}" wire:model.lazy="email"
+                                placeholder="{{ __('content.email_address') }}" wire:model.blur="email"
                                 wire:key="item-email" />
                             @if ($errors->has('email'))
                                 <span class="help-block">
@@ -63,7 +63,7 @@
                         class="form-group row {{ $errors->has('post_code') || $errors->has('phone_number') ? 'has-error' : '' }}">
                         <label class="col-md-3 label-control" for="post_code">{{ __('content.phone_number') }}</label>
                         <div class="col-md-3 col-6 {{ $errors->has('post_code') ? 'has-error' : '' }}">
-                            <input type="text" wire:model.lazy="post_code" wire:key="item-post_code"
+                            <input type="text" wire:model.blur="post_code" wire:key="item-post_code"
                                 class="form-control" name="post_code" placeholder="{{ __('content.post_code') }}">
                             @if ($errors->has('post_code'))
                                 <span class="help-block">
@@ -73,7 +73,7 @@
                         </div>
 
                         <div class="col-md-6 col-6 {{ $errors->has('phone_number') ? 'has-error' : '' }}">
-                            <input type="text" wire:model.lazy="phone_number" class="form-control"
+                            <input type="text" wire:model.blur="phone_number" class="form-control"
                                 name="phone_number" placeholder="{{ __('content.phone_number') }}">
                             @if ($errors->has('phone_number'))
                                 <span class="help-block">
@@ -90,7 +90,7 @@
                             @foreach ($genders as $gender)
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input id="{{ $gender['name'] }}" class="custom-control-input" type="radio"
-                                        name="gender_id" value="{{ $gender['id'] }}" wire:model.lazy="gender_id" />
+                                        name="gender_id" value="{{ $gender['id'] }}" wire:model.blur="gender_id" />
                                     <label class="custom-control-label" for="{{ $gender['name'] }}">
                                         {{ $gender['name'] }}</label>
                                 </div>
@@ -107,7 +107,7 @@
                         <label class="col-md-3 label-control" for="birthdate">{{ __('content.birthdate') }}</label>
                         <div class="col-md-9 col-12 @error('birthdate') has-error @enderror">
                             <input type="date" class="form-control rounded @error('birthdate') is-invalid @enderror"
-                                wire:model.lazy="birthdate" wire:key="item-birthdate"
+                                wire:model.blur="birthdate" wire:key="item-birthdate"
                                 placeholder="{{ __('content.birthdate') }}">
                             @error('birthdate')
                                 <div class="help-block">{{ $message }}</div>
@@ -118,7 +118,7 @@
                     <div class="form-group row {{ $errors->has('country') ? 'has-error' : '' }}">
                         <label class="col-md-3 label-control" for="country_id">{{ __('content.country') }}</label>
                         <div class="col-md-9 col-12">
-                            <select class="form-control selectpicker" wire:model.lazy="country"
+                            <select class="form-control selectpicker" wire:model.blur="country"
                                 data-live-search="true" data-live-search-placeholder="{{ __('content.country') }}"
                                 title="{{ __('content.country') }}">
                                 <option value='' selected>{{ __('content.country') }}</option>
@@ -138,7 +138,7 @@
                         <label class="col-md-3 label-control "
                             for="citizenship_id">{{ __('content.citizenship') }}</label>
                         <div class="col-md-9 col-12">
-                            <select class="form-control selectpicker" wire:model.lazy="citizenship"
+                            <select class="form-control selectpicker" wire:model.blur="citizenship"
                                 name="citizenship_id" data-live-search="true"
                                 data-live-search-placeholder="{{ __('content.citizenship') }}"
                                 title="{{ __('content.citizenship') }}">
@@ -159,7 +159,7 @@
                         <label class="col-md-3 label-control" for="address">{{ __('content.address') }}</label>
                         <div class="col-md-9 col-12">
                             <input type="text" name="address" class="form-control"
-                                placeholder="{{ __('content.address') }}" wire:model.lazy="address" />
+                                placeholder="{{ __('content.address') }}" wire:model.blur="address" />
                             @if ($errors->has('address'))
                                 <span class="help-block">
                                     <strong>{{ $errors->first('address') }}</strong>
@@ -172,7 +172,7 @@
                         <label class="col-md-3 label-control" for="city">{{ __('content.city') }}</label>
                         <div class="col-md-9 col-12">
                             <input type="text" name="city" class="form-control"
-                                placeholder="{{ __('content.city') }}" wire:model.lazy="city" />
+                                placeholder="{{ __('content.city') }}" wire:model.blur="city" />
                             @if ($errors->has('city'))
                                 <span class="help-block">
                                     <strong>{{ $errors->first('city') }}</strong>
@@ -188,7 +188,7 @@
                             <div class="custom-control custom-checkbox custom-control-inline">
                                 <input target='#container' id="user_as_holder"
                                     class="custom-control-input show_field" type="checkbox" name="user_as_holder"
-                                    value="1" wire:model.lazy="user_as_holder" />
+                                    value="1" wire:model.blur="user_as_holder" />
                                 <label class="custom-control-label" for="user_as_holder">
                                     {{ __('content.user_as_holder') }}</label>
                             </div>
@@ -205,7 +205,7 @@
                             <label class="col-md-3 label-control "
                                 for="province_id">{{ __('content.province') }}</label>
                             <div class="col-md-9 col-12">
-                                <select class="form-control selectpicker" wire:model.lazy="province_id"
+                                <select class="form-control selectpicker" wire:model.blur="province_id"
                                     name="province_id" data-live-search="true"
                                     data-live-search-placeholder="{{ __('content.province') }}"
                                     title="{{ __('content.province') }}">
@@ -227,7 +227,7 @@
                                 class="col-md-3 label-control">{{ __('content.percentage_shareholding') }}</label>
                             <div class="col-md-9">
                                 <div id="shareholding_percentage" class="input-group">
-                                    <input type="text" wire:model.lazy="shareholding_percentage"
+                                    <input type="text" wire:model.blur="shareholding_percentage"
                                         placeholder="{{ __('content.percentage_shareholding') }}"
                                         class="form-control">
                                     <div class="input-group-append">
@@ -252,7 +252,7 @@
                                 <div class="col-md-9">
                                     <input type="text" name="subsidiary_name" class="form-control"
                                         placeholder="{{ __('content.subsidiary_name') }}"
-                                        wire:model.lazy="subsidiary_name" />
+                                        wire:model.blur="subsidiary_name" />
                                     @if ($errors->has('subsidiary_name'))
                                         <span class="help-block">
                                             <strong>{{ $errors->first('subsidiary_name') }}</strong>
@@ -266,7 +266,7 @@
                                     class="col-md-3 label-control">{{ __('content.equity') }}</label>
                                 <div class="col-md-9">
                                     <input type="text" name="equity" class="form-control"
-                                        placeholder="{{ __('content.equity') }}" wire:model.lazy="equity" />
+                                        placeholder="{{ __('content.equity') }}" wire:model.blur="equity" />
                                     @if ($errors->has('equity'))
                                         <span class="help-block">
                                             <strong>{{ $errors->first('equity') }}</strong>
@@ -282,7 +282,7 @@
                                 class="col-md-3 label-control">{{ __('content.occupation') }}</label>
                             <div class="col-md-9">
                                 <input type="text" name="occupation" class="form-control"
-                                    placeholder="{{ __('content.occupation') }}" wire:model.lazy="occupation" />
+                                    placeholder="{{ __('content.occupation') }}" wire:model.blur="occupation" />
                                 @if ($errors->has('occupation'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('occupation') }}</strong>
@@ -302,7 +302,7 @@
                             <div class="col-md-9">
                                 <input type="text" name="identification" class="form-control"
                                     placeholder="{{ __('content.identification') }}"
-                                    wire:model.lazy="identification" />
+                                    wire:model.blur="identification" />
                                 @if ($errors->has('identification'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('identification') }}</strong>
@@ -316,7 +316,7 @@
                                 class="col-md-3 label-control">{{ __('content.issue_date') }}</label>
                             <div class="col-md-9">
                                 <input type="date" name="issue_date" class="form-control"
-                                    placeholder="{{ __('content.issue_date') }}" wire:model.lazy="issue_date" />
+                                    placeholder="{{ __('content.issue_date') }}" wire:model.blur="issue_date" />
                                 @if ($errors->has('issue_date'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('issue_date') }}</strong>
@@ -330,7 +330,7 @@
                                 class="col-md-3 label-control">{{ __('content.expiry_date') }}</label>
                             <div class="col-md-9">
                                 <input type="date" name="expiry_date" class="form-control"
-                                    placeholder="{{ __('content.expiry_date') }}" wire:model.lazy="expiry_date" />
+                                    placeholder="{{ __('content.expiry_date') }}" wire:model.blur="expiry_date" />
                                 @if ($errors->has('expiry_date'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('expiry_date') }}</strong>
@@ -346,7 +346,7 @@
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="main_user_political_person" class="custom-control-input" type="radio"
                                     name="main_user_political_person" value="1"
-                                    wire:model.lazy="main_user_political_person" />
+                                    wire:model.blur="main_user_political_person" />
                                 <label class="custom-control-label"
                                     for="main_user_political_person">{{ __('content.yes') }}</label>
                             </div>
@@ -354,7 +354,7 @@
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="not_main_user_political_person" class="custom-control-input"
                                     type="radio" name="main_user_political_person" value="0"
-                                    wire:model.lazy="main_user_political_person" />
+                                    wire:model.blur="main_user_political_person" />
                                 <label class="custom-control-label"
                                     for="not_main_user_political_person">{{ __('content.no') }}</label>
                             </div>
@@ -375,7 +375,7 @@
                                     <input target='#container' id="main_user_political_confirm"
                                         class="custom-control-input" type="checkbox"
                                         name="main_user_political_confirm" value="1"
-                                        wire:model.lazy="main_user_political_confirm" />
+                                        wire:model.blur="main_user_political_confirm" />
                                     <label class="custom-control-label lh-1-8" for="main_user_political_confirm">
                                         {!! __('content.politically_exposed_check', ['entity' => trans('content.jordan')]) !!}
                                     </label>
@@ -397,7 +397,7 @@
                             <div class="col-md-9">
                                 <input type="text" name="main_user_political_position" class="form-control"
                                     placeholder="{{ __('content.public_sector_position') }}"
-                                    wire:model.lazy="main_user_political_position" />
+                                    wire:model.blur="main_user_political_position" />
                                 @error('main_user_political_position')
                                     <span class="help-block">
                                         <strong>{{ $message }}</strong>
@@ -416,7 +416,7 @@
                                 <input target='#container' id="main_user_us_citizenship_confirm"
                                     class="custom-control-input show_field" type="checkbox"
                                     name="main_user_us_citizenship_confirm" value="1"
-                                    wire:model.lazy="main_user_us_citizenship_confirm" />
+                                    wire:model.blur="main_user_us_citizenship_confirm" />
                                 <label class="custom-control-label" for="main_user_us_citizenship_confirm">
                                     {!! __('content.us_citizen_or_declarations') !!}</label>
                             </div>
@@ -451,7 +451,7 @@
                                     <div class="custom-file" x-data="{ state: 0 }"
                                         x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                         x-on:livewire-upload-error="state=3">
-                                        <input type="file" id="front_id" wire:model.lazy="front_id"
+                                        <input type="file" id="front_id" wire:model.blur="front_id"
                                             class="custom-file-input animated">
                                         <label class="custom-file-label" for="front_id">
                                             <div style="display: none" x-show="state==2">
@@ -523,7 +523,7 @@
                                         x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                         x-on:livewire-upload-error="state=3">
                                         <input type="file" id="back_id" name="back_id"
-                                            wire:model.lazy="back_id" class="custom-file-input animated">
+                                            wire:model.blur="back_id" class="custom-file-input animated">
                                         <label class="custom-file-label" for="back_id">
                                             <div style="display: none" x-show="state==2">
                                                 <i class="las la-check text-success"></i>
@@ -596,7 +596,7 @@
                                         x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                         x-on:livewire-upload-error="state=3">
                                         <input type="file" id="passport" name="passport"
-                                            wire:model.lazy="passport" class="custom-file-input animated">
+                                            wire:model.blur="passport" class="custom-file-input animated">
                                         <label class="custom-file-label" for="passport">
                                             <div style="display: none" x-show="state==2">
                                                 <i class="las la-check text-success"></i>
@@ -666,7 +666,7 @@
                                         x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                         x-on:livewire-upload-error="state=3">
                                         <input type="file" id="back_of_the_proof_of_identification" name="back_of_the_proof_of_identification"
-                                            wire:model.lazy="back_of_the_proof_of_identification" class="custom-file-input animated">
+                                            wire:model.blur="back_of_the_proof_of_identification" class="custom-file-input animated">
                                         <label class="custom-file-label" for="back_of_the_proof_of_identification">
                                             <div style="display: none" x-show="state==2">
                                                 <i class="las la-check text-success"></i>
@@ -737,7 +737,7 @@
                                     x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                     x-on:livewire-upload-error="state=3">
                                     <input type="file" id="utility_bills" name="utility_bills"
-                                        wire:model.lazy="utility_bills" class="custom-file-input animated">
+                                        wire:model.blur="utility_bills" class="custom-file-input animated">
                                     <label class="custom-file-label" for="utility_bills">
                                         <div style="display: none" x-show="state==2">
                                             <i class="las la-check text-success"></i>
@@ -816,7 +816,7 @@
                             class="col-md-3 label-control">{{ __('content.company_name') }}</label>
                         <div class="col-md-9">
                             <input type="text" name="company_name" class="form-control"
-                                placeholder="{{ __('content.company_name') }}" wire:model.lazy="company_name"
+                                placeholder="{{ __('content.company_name') }}" wire:model.blur="company_name"
                                 wire:key="item-company_name" />
                             @if ($errors->has('company_name'))
                                 <span class="help-block">
@@ -832,7 +832,7 @@
                         <div class="col-md-9">
                             <input type="text" name="company_trade_name" class="form-control"
                                 placeholder="{{ __('content.company_trade_name') }}"
-                                wire:model.lazy="company_trade_name" />
+                                wire:model.blur="company_trade_name" />
                             @if ($errors->has('company_trade_name'))
                                 <span class="help-block">
                                     <strong>{{ $errors->first('company_trade_name') }}</strong>
@@ -845,7 +845,7 @@
                         <label for="company_type_id"
                             class="col-md-3 label-control">{{ __('content.company_type') }}</label>
                         <div class="col-md-9" wire:ignore>
-                            <select class="form-control selectpicker" wire:model.lazy="company_type_id"
+                            <select class="form-control selectpicker" wire:model.blur="company_type_id"
                                 wire:key="item-company_type_id" id="company_type_id" name="company_type_id"
                                 data-live-search="true"
                                 data-live-search-placeholder="{{ __('content.company_type') }}"
@@ -870,7 +870,7 @@
                         <label for="company_sector_id"
                             class="col-md-3 label-control">{{ __('content.company_sector') }}</label>
                         <div class="col-md-9" wire:ignore>
-                            <select class="form-control selectpicker" wire:model.lazy="company_sector_id"
+                            <select class="form-control selectpicker" wire:model.blur="company_sector_id"
                                 id="company_sector_id" name="company_sector_id" data-live-search="true"
                                 data-live-search-placeholder="{{ __('content.company_sector') }}"
                                 title="{{ __('content.company_sector') }}">
@@ -896,7 +896,7 @@
                                 class="col-md-3 label-control">{{ __('content.company_type') }}</label>
                             <div class="col-md-9">
                                 <input type="text" name="company_type" class="form-control"
-                                    placeholder="{{ __('content.company_type') }}" wire:model.lazy="company_type"
+                                    placeholder="{{ __('content.company_type') }}" wire:model.blur="company_type"
                                     wire:key="item-company_type" />
                                 @if ($errors->has('company_type'))
                                     <span class="help-block">
@@ -915,7 +915,7 @@
                             <div class="col-md-9">
                                 <input type="text" name="company_sector" class="form-control"
                                     placeholder="{{ __('content.company_sector') }}"
-                                    wire:model.lazy="company_sector" />
+                                    wire:model.blur="company_sector" />
                                 @if ($errors->has('company_sector'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('company_sector') }}</strong>
@@ -931,13 +931,13 @@
                         <div class="col-md-9">
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="is_parent" class="custom-control-input" type="radio" name="is_parent"
-                                    value="1" wire:model.lazy="is_parent" />
+                                    value="1" wire:model.blur="is_parent" />
                                 <label class="custom-control-label"
                                     for="is_parent">{{ __('content.is_parent') }}</label>
                             </div>
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="is_subsidiary" class="custom-control-input" type="radio"
-                                    name="is_parent" value="0" wire:model.lazy="is_parent" />
+                                    name="is_parent" value="0" wire:model.blur="is_parent" />
                                 <label class="custom-control-label"
                                     for="is_subsidiary">{{ __('content.is_subsidiary') }}</label>
                             </div>
@@ -955,7 +955,7 @@
                             <label for="nationality_id"
                                 class="col-md-3 label-control">{{ __('content.nationality') }}</label>
                             <div class="col-md-9">
-                                <select class="form-control selectpicker" wire:model.lazy="nationality_id"
+                                <select class="form-control selectpicker" wire:model.blur="nationality_id"
                                     name="nationality_id" data-live-search="true"
                                     data-live-search-placeholder="{{ __('content.nationality') }}"
                                     title="{{ __('content.nationality') }}">
@@ -986,7 +986,7 @@
                             <div class="col-md-9">
                                 <input type="text"
                                     class="form-control @error('company_national_number') has-error @enderror"
-                                    wire:model.lazy="company_national_number"
+                                    wire:model.blur="company_national_number"
                                     placeholder="{{ __('content.company_national_number') }}">
                                 @error('company_national_number')
                                     <div class="help-block">{{ $message }}</div>
@@ -1000,7 +1000,7 @@
                             <label for="country_of_origin"
                                 class="col-md-3 label-control">{{ __('content.country_of_origin') }}</label>
                             <div class="col-md-9">
-                                <select class="form-control selectpicker" wire:model.lazy="country_of_origin"
+                                <select class="form-control selectpicker" wire:model.blur="country_of_origin"
                                     name="country_of_origin" data-live-search="true"
                                     data-live-search-placeholder="{{ __('content.country_of_origin') }}"
                                     title="{{ __('content.country_of_origin') }}">
@@ -1024,7 +1024,7 @@
                             <div class="col-md-9">
                                 <input type="text"
                                     class="form-control @error('registration_authority') has-error @enderror"
-                                    wire:model.lazy="registration_authority"
+                                    wire:model.blur="registration_authority"
                                     placeholder="{{ __('content.registration_authority') }}">
                                 @error('registration_authority')
                                     <div class="help-block">{{ $message }}</div>
@@ -1043,7 +1043,7 @@
                             <div class="col-md-9">
                                 <input type="text"
                                     class="form-control @error('parent_registration_number') has-error @enderror"
-                                    wire:model.lazy="parent_registration_number"
+                                    wire:model.blur="parent_registration_number"
                                     placeholder="{{ __('content.parent_registration_number') }}">
                                 @error('parent_registration_number')
                                     <div class="help-block">{{ $message }}</div>
@@ -1057,7 +1057,7 @@
                                 class="col-md-3 label-control">{{ __('content.parent_registration_date') }}</label>
                             <div class="col-md-9">
                                 <input type="date" name="parent_registration_date" class="form-control"
-                                    wire:model.lazy="parent_registration_date"
+                                    wire:model.blur="parent_registration_date"
                                     placeholder="{{ __('content.parent_registration_date') }}" />
                                 @if ($errors->has('parent_registration_date'))
                                     <span class="help-block">
@@ -1075,14 +1075,14 @@
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input id="operating_sub" class="custom-control-input" type="radio"
                                         name="operating_subsidiary" value="1"
-                                        wire:model.lazy="is_operating_subsidiary" />
+                                        wire:model.blur="is_operating_subsidiary" />
                                     <label class="custom-control-label"
                                         for="operating_sub">{{ __('content.operating_subsidiary') }}</label>
                                 </div>
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input id="non_operating_sub" class="custom-control-input" type="radio"
                                         name="operating_subsidiary" value="0"
-                                        wire:model.lazy="is_operating_subsidiary" />
+                                        wire:model.blur="is_operating_subsidiary" />
                                     <label class="custom-control-label"
                                         for="non_operating_sub">{{ __('content.non_operating_subsidiary') }}</label>
                                 </div>
@@ -1103,7 +1103,7 @@
                             <div class="col-md-9">
                                 <input type="text"
                                     class="form-control @error('registration_number') has-error @enderror"
-                                    wire:model.lazy="registration_number"
+                                    wire:model.blur="registration_number"
                                     placeholder="{{ __('content.registration_number') }}">
                                 @error('registration_number')
                                     <div class="help-block">{{ $message }}</div>
@@ -1116,7 +1116,7 @@
                                 class="col-md-3 label-control">{{ __('content.registration_date') }}</label>
                             <div class="col-md-9">
                                 <input type="date" name="register_date" class="form-control"
-                                    wire:model.lazy="registration_date"
+                                    wire:model.blur="registration_date"
                                     placeholder="{{ __('content.registration_date') }}" />
                                 @if ($errors->has('registration_date'))
                                     <span class="help-block">
@@ -1141,7 +1141,7 @@
                             <div class="col-md-9">
                                 <input type="text" name="registered_address" class="form-control"
                                     placeholder="{{ __('content.registered_address') }}"
-                                    wire:model.lazy="registered_address" />
+                                    wire:model.blur="registered_address" />
                                 @if ($errors->has('registered_address'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('registered_address') }}</strong>
@@ -1156,7 +1156,7 @@
                             <div class="col-md-9">
                                 <input type="text" name="main_operation_address" class="form-control"
                                     placeholder="{{ __('content.main_operation_address') }}"
-                                    wire:model.lazy="main_operation_address" />
+                                    wire:model.blur="main_operation_address" />
                                 @if ($errors->has('main_operation_address'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('main_operation_address') }}</strong>
@@ -1172,7 +1172,7 @@
                                 <div class="col-md-9">
                                     <input type="text" name="parent_address" class="form-control"
                                         placeholder="{{ __('content.parent_address') }}"
-                                        wire:model.lazy="parent_address" />
+                                        wire:model.blur="parent_address" />
                                     @if ($errors->has('parent_address'))
                                         <span class="help-block">
                                             <strong>{{ $errors->first('parent_address') }}</strong>
@@ -1194,7 +1194,7 @@
                                 class="col-md-3 label-control">{{ __('content.mail_box') }}</label>
                             <div class="col-md-9">
                                 <input type="text" name="mail_box" class="form-control"
-                                    placeholder="{{ __('content.mail_box') }}" wire:model.lazy="mail_box" />
+                                    placeholder="{{ __('content.mail_box') }}" wire:model.blur="mail_box" />
                                 @if ($errors->has('mail_box'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('mail_box') }}</strong>
@@ -1208,7 +1208,7 @@
                                 class="col-md-3 label-control">{{ __('content.mail_city') }}</label>
                             <div class="col-md-9">
                                 <input type="text" name="mail_city" class="form-control"
-                                    placeholder="{{ __('content.mail_city') }}" wire:model.lazy="mail_city" />
+                                    placeholder="{{ __('content.mail_city') }}" wire:model.blur="mail_city" />
                                 @if ($errors->has('mail_city'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('mail_city') }}</strong>
@@ -1224,7 +1224,7 @@
                                 class="col-md-3 label-control">{{ __('content.company_email') }}</label>
                             <div class="col-md-9">
                                 <input type="text" class="form-control" placeholder="{{ __('content.email') }}"
-                                    wire:model.lazy="company_email" />
+                                    wire:model.blur="company_email" />
                                 @if ($errors->has('company_email'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('company_email') }}</strong>
@@ -1238,7 +1238,7 @@
                                 class="col-md-3 label-control">{{ __('content.company_website') }}</label>
                             <div class="col-md-9">
                                 <input type="text" name="website" class="form-control"
-                                    placeholder="{{ __('content.website') }}" wire:model.lazy="website" />
+                                    placeholder="{{ __('content.website') }}" wire:model.blur="website" />
                                 @if ($errors->has('website'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('website') }}</strong>
@@ -1253,7 +1253,7 @@
                                 for="postal_code">{{ __('content.company_mobile') }}</label>
 
                             <div class="col-md-3 col-6 {{ $errors->has('postal_code') ? 'has-error' : '' }}">
-                                <input type="text" wire:model.lazy="postal_code" class="form-control"
+                                <input type="text" wire:model.blur="postal_code" class="form-control"
                                     name="postal_code" placeholder="{{ __('content.postal_code') }}">
                                 @if ($errors->has('postal_code'))
                                     <span class="help-block">
@@ -1263,7 +1263,7 @@
                             </div>
 
                             <div class="col-md-6 col-6 {{ $errors->has('company_mobile') ? 'has-error' : '' }}">
-                                <input type="text" wire:model.lazy="company_mobile" class="form-control"
+                                <input type="text" wire:model.blur="company_mobile" class="form-control"
                                     name="mobile" placeholder="{{ __('content.mobile') }}">
                                 @if ($errors->has('company_mobile'))
                                     <span class="help-block">
@@ -1279,7 +1279,7 @@
                             <div class="col-md-9">
                                 <input type="text" name="company_telephone" class="form-control"
                                     placeholder="{{ __('content.telephone') }}"
-                                    wire:model.lazy="company_telephone" />
+                                    wire:model.blur="company_telephone" />
                                 @if ($errors->has('company_telephone'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('company_telephone') }}</strong>
@@ -1293,7 +1293,7 @@
                                 class="col-md-3 label-control">{{ __('content.company_fax') }}</label>
                             <div class="col-md-9">
                                 <input type="text" name="company_fax" class="form-control"
-                                    placeholder="{{ __('content.fax') }}" wire:model.lazy="company_fax" />
+                                    placeholder="{{ __('content.fax') }}" wire:model.blur="company_fax" />
                                 @if ($errors->has('company_fax'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('company_fax') }}</strong>
@@ -1309,7 +1309,7 @@
                             <div class="col-md-9">
                                 <input type="text" name="profession_license_number" class="form-control"
                                     placeholder="{{ __('content.profession_license_number') }}"
-                                    wire:model.lazy="profession_license_number" />
+                                    wire:model.blur="profession_license_number" />
                                 @if ($errors->has('profession_license_number'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('profession_license_number') }}</strong>
@@ -1324,7 +1324,7 @@
                                 class="col-md-3 label-control">{{ __('content.profession_license_issue_date') }}</label>
                             <div class="col-md-9">
                                 <input type="date" name="profession_license_issue_date" class="form-control"
-                                    wire:model.lazy="profession_license_issue_date"
+                                    wire:model.blur="profession_license_issue_date"
                                     placeholder="{{ __('content.profession_license_issue_date') }}" />
                                 @if ($errors->has('profession_license_issue_date'))
                                     <span class="help-block">
@@ -1340,7 +1340,7 @@
                                 class="col-md-3 label-control">{{ __('content.profession_license_expiry_date') }}</label>
                             <div class="col-md-9">
                                 <input type="date" name="profession_license_expiry_date" class="form-control"
-                                    wire:model.lazy="profession_license_expiry_date"
+                                    wire:model.blur="profession_license_expiry_date"
                                     placeholder="{{ __('content.profession_license_expiry_date') }}" />
                                 @if ($errors->has('profession_license_expiry_date'))
                                     <span class="help-block">
@@ -1354,7 +1354,7 @@
                             <label for="capital" class="col-md-3 label-control">{{ __('content.capital') }}</label>
                             <div class="col-md-9">
                                 <input type="text" name="capital" class="form-control"
-                                    placeholder="{{ __('content.capital') }}" wire:model.lazy="capital" />
+                                    placeholder="{{ __('content.capital') }}" wire:model.blur="capital" />
                                 @if ($errors->has('capital'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('capital') }}</strong>
@@ -1368,7 +1368,7 @@
                                 for="company_objectives">{{ __('content.company_objectives') }}</label>
                             <div class="col-md-9">
                                 <textarea id="company_objectives" rows="6" name="company_objectives" class="form-control wysiwyg-no-tool"
-                                    wire:model.lazy="company_objectives" placeholder="{{ __('content.company_objectives') }}"></textarea>
+                                    wire:model.blur="company_objectives" placeholder="{{ __('content.company_objectives') }}"></textarea>
                                 @if ($errors->has('company_objectives'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('company_objectives') }}</strong>
@@ -1383,13 +1383,13 @@
                             <div class="col-md-9">
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input id="in_stock_market" class="custom-control-input" type="radio"
-                                        name="stock_market" value="1" wire:model.lazy="list_in_stock_market" />
+                                        name="stock_market" value="1" wire:model.blur="list_in_stock_market" />
                                     <label class="custom-control-label"
                                         for="in_stock_market">{{ __('content.yes') }}</label>
                                 </div>
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input id="out_stock_market" class="custom-control-input" type="radio"
-                                        name="stock_market" value="0" wire:model.lazy="list_in_stock_market" />
+                                        name="stock_market" value="0" wire:model.blur="list_in_stock_market" />
                                     <label class="custom-control-label"
                                         for="out_stock_market">{{ __('content.no') }}</label>
                                 </div>
@@ -1408,7 +1408,7 @@
                                 <div class="col-md-9">
                                     <input type="text" name="stock_market_name" class="form-control"
                                         placeholder="{{ __('content.stock_market_name') }}"
-                                        wire:model.lazy="stock_market_name" />
+                                        wire:model.blur="stock_market_name" />
                                     @if ($errors->has('stock_market_name'))
                                         <span class="help-block">
                                             <strong>{{ $errors->first('stock_market_name') }}</strong>
@@ -1468,7 +1468,7 @@
                                 class="custom-control custom-checkbox custom-control-inline @error('receive_calls') has-error @enderror">
                                 <input id='receive_calls' value="1"
                                     class="custom-control-input @error('receive_calls') has-error @enderror"
-                                    type="checkbox" wire:model.lazy="receive_calls" />
+                                    type="checkbox" wire:model.blur="receive_calls" />
                                 <label class="custom-control-label" for="receive_calls">
                                     <p>{!! __('content.receive_calls') !!}</p>
                                 </label>
@@ -1483,7 +1483,7 @@
                                 class="custom-control custom-checkbox custom-control-inline @error('real_beneficiary') has-error @enderror">
                                 <input id='real_beneficiary' value="1"
                                     class="custom-control-input @error('real_beneficiary') has-error @enderror"
-                                    type="checkbox" wire:model.lazy="real_beneficiary" />
+                                    type="checkbox" wire:model.blur="real_beneficiary" />
                                 <label class="custom-control-label" for="real_beneficiary">
                                     <p>{!! __('content.real_beneficiary') !!}</p>
                                 </label>

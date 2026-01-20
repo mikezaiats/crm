@@ -29,7 +29,7 @@
 			<div class="form-floating">
 				<input type="text"
 					id="{{ $inputName }}"
-					wire:model.lazy="{{ $inputName }}"
+					wire:model.blur="{{ $inputName }}"
                     onpaste="return false"
 					class="form-control @error($inputName) is-invalid @enderror"
 					placeholder="{{ __('content.enter_captcha') }}"
