@@ -30,3 +30,4 @@ phpstan-baseline.neon
 duster.json
 healthy.html
 qodana.yaml
+/.rector_cache
