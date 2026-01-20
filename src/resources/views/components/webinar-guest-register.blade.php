@@ -25,7 +25,7 @@
             <div class="form-floating">
                 <div class="form-floating">
                     <input type="text" class="form-control rounded @error('first_name') is-invalid @enderror"
-                        wire:model.lazy="first_name" wire:key="item-first_name" placeholder="{{ __('content.first_name') }}">
+                        wire:model.blur="first_name" wire:key="item-first_name" placeholder="{{ __('content.first_name') }}">
                     <label class="text-gray-500 text-base" for="first_name">{{ __('content.first_name') }}</label>
                     @error('first_name')
                         <div class="has-error">{{ $message }}</div>
@@ -38,7 +38,7 @@
             <div class="form-floating">
                 <div class="form-floating">
                     <input type="text" class="form-control rounded @error('last_name') is-invalid @enderror"
-                        wire:model.lazy="last_name" wire:key="item-last_name" placeholder="{{ __('content.last_name') }}">
+                        wire:model.blur="last_name" wire:key="item-last_name" placeholder="{{ __('content.last_name') }}">
                     <label class="text-gray-500 text-base" for="last_name">{{ __('content.last_name') }}</label>
                     @error('last_name')
                         <div class="has-error">{{ $message }}</div>
@@ -50,7 +50,7 @@
         <div class="mb-3">
             <div class="form-floating">
                 <input type="email" class="form-control rounded @error('email') is-invalid @enderror"
-                    wire:model.lazy="email" wire:key="item-email" placeholder="{{ __('content.email_address') }}">
+                    wire:model.blur="email" wire:key="item-email" placeholder="{{ __('content.email_address') }}">
                 <label class="text-gray-500 text-base" for="email">{{ __('content.email_address') }}</label>
                 @error('email')
                     <div class="has-error">{{ $message }}</div>
@@ -62,7 +62,7 @@
             <div class="lg:w-2/6 w-4/5 lg:pe-3 pe-2">
                 <div class="form-floating">
                     <input type="text" class="form-control rounded @error('post_code') is-invalid @enderror"
-                        wire:model.lazy="post_code" wire:key="item-post_code" placeholder="{{ __('content.post_code') }}">
+                        wire:model.blur="post_code" wire:key="item-post_code" placeholder="{{ __('content.post_code') }}">
                     <label class="text-gray-500 text-base" for="post_code">{{ __('content.post_code') }}</label>
                     @error('post_code')
                         <div class="has-error">{{ $message }}</div>
@@ -72,7 +72,7 @@
             <div class="lg:w-4/6 w-3/5">
                 <div class="form-floating">
                     <input type="tel" class="form-control rounded @error('phone') is-invalid @enderror"
-                        wire:model.lazy="phone" wire:key="item-phone" placeholder="{{ __('content.phone_number') }}">
+                        wire:model.blur="phone" wire:key="item-phone" placeholder="{{ __('content.phone_number') }}">
                     <label class="text-gray-500 text-base" for="phone">{{ __('content.phone_number') }}</label>
                     @error('phone')
                         <div class="has-error">{{ $message }}</div>
@@ -85,7 +85,7 @@
         <div class="mb-2">
             <div class=" @error('country_id') is-invalid @enderror">
                 <div class="form-floating bg-white">
-                    <select wire:model.lazy="country_id" class="form-control" id="country_id">
+                    <select wire:model.blur="country_id" class="form-control" id="country_id">
                         <option value="" selected>{{ __('content.country') }}</option>
                         @foreach ($countries as $country)
                             <option value="{{ $country->id }}">{{ $country->name }}</option>

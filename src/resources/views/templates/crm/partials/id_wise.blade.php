@@ -90,7 +90,7 @@
                 <div class="input-group {{ $errors->has('residence') ? 'is-invalid' : '' }}">
                     <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                         x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                        <input type="file" id="residence" name="residence" wire:model.lazy="residence"
+                        <input type="file" id="residence" name="residence" wire:model.blur="residence"
                             class="custom-file-input animated">
                         <label class="custom-file-label" for="residence">
                             <div style="display: none" x-show="state==2">
@@ -335,7 +335,7 @@
                         <div class="input-group {{ $errors->has('passport') ? 'is-invalid' : '' }}">
                             <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                                 x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                <input type="file" id="passport" name="passport" wire:model.lazy="passport"
+                                <input type="file" id="passport" name="passport" wire:model.blur="passport"
                                     class="custom-file-input">
                                 <label class="custom-file-label" for="passport">
                                     <div style="display: none" x-show="state==2">
@@ -398,7 +398,7 @@
                         <div class="input-group {{ $errors->has('optional_passport') ? 'is-invalid' : '' }}">
                             <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                                 x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                <input type="file" id="optional_passport" wire:model.lazy="optional_passport"
+                                <input type="file" id="optional_passport" wire:model.blur="optional_passport"
                                     class="custom-file-input">
                                 <label class="custom-file-label" for="optional_passport">
                                     <div style="display: none" x-show="state==2">
@@ -460,7 +460,7 @@
                     </label>
                     <div class="col-md-9">
                         <input type="text" class="form-control @error('passport_number') is-invalid @enderror"
-                            wire:model.lazy="passport_number" placeholder="{{ __('content.passport_number') }}">
+                            wire:model.blur="passport_number" placeholder="{{ __('content.passport_number') }}">
                         @error('passport_number')
                             <div class="help-block">{{ $message }}</div>
                         @enderror
@@ -480,7 +480,7 @@
                     <div class="input-group {{ $errors->has('front_id') ? 'is-invalid' : '' }}">
                         <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                            <input type="file" id="front_id" name="front_id" wire:model.lazy="front_id"
+                            <input type="file" id="front_id" name="front_id" wire:model.blur="front_id"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="front_id">
                                 <div style="display: none" x-show="state==2">
@@ -542,7 +542,7 @@
                     <div class="input-group {{ $errors->has('back_id') ? 'is-invalid' : '' }}">
                         <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                             x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                            <input type="file" id="back_id" name="back_id" wire:model.lazy="back_id"
+                            <input type="file" id="back_id" name="back_id" wire:model.blur="back_id"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="back_id">
                                 <div style="display: none" x-show="state==2">
@@ -606,7 +606,7 @@
                 </label>
                 <div class="col-md-9">
                     <input type="text" class="form-control @error('serial_number') is-invalid @enderror"
-                        wire:model.lazy="serial_number" placeholder="{{ __('content.serial_number') }}">
+                        wire:model.blur="serial_number" placeholder="{{ __('content.serial_number') }}">
                     @error('serial_number')
                         <div class="help-block">{{ $message }}</div>
                     @enderror
@@ -620,7 +620,7 @@
             </label>
             <div class="col-md-9">
                 <input type="text" class="form-control @error('id_card_number') is-invalid @enderror"
-                    wire:model.lazy="id_card_number" placeholder="{{ __('content.id_card_number') }}">
+                    wire:model.blur="id_card_number" placeholder="{{ __('content.id_card_number') }}">
                 @error('id_card_number')
                     <div class="help-block">{{ $message }}</div>
                 @enderror
@@ -634,7 +634,7 @@
                 </label>
                 <div class="col-md-9">
                     <input type="text" class="form-control @error('id_number') is-invalid @enderror"
-                        wire:model.lazy="id_number" placeholder="{{ __('content.national_number') }}">
+                        wire:model.blur="id_number" placeholder="{{ __('content.national_number') }}">
                     @error('id_number')
                         <div class="help-block">{{ $message }}</div>
                     @enderror
@@ -647,7 +647,7 @@
                 <label class="col-md-3 label-control" for="expiry_date">{{ __('content.expiry_date') }}</label>
                 <div class="col-md-9">
                     <input type="date" class="form-control" placeholder="YYYY-MM-DD"
-                        wire:model.lazy="expiry_date" />
+                        wire:model.blur="expiry_date" />
                     @if ($errors->has('expiry_date'))
                         <span class="help-block">
                             <strong>{{ $errors->first('expiry_date') }}</strong>
@@ -662,7 +662,7 @@
                 </label>
                 <div class="col-md-9">
                     <input type="text" class="form-control @error('place_of_issue') is-invalid @enderror"
-                        wire:model.lazy="place_of_issue" placeholder="{{ __('content.place_of_issue') }}">
+                        wire:model.blur="place_of_issue" placeholder="{{ __('content.place_of_issue') }}">
                     @error('place_of_issue')
                         <div class="help-block">{{ $message }}</div>
                     @enderror
@@ -675,7 +675,7 @@
                 </label>
                 <div class="col-md-9">
                     <input type="text" class="form-control @error('electrical_meter_number') is-invalid @enderror"
-                        wire:model.lazy="electrical_meter_number"
+                        wire:model.blur="electrical_meter_number"
                         placeholder="{{ __('content.electrical_meter_number') }}">
                     @error('electrical_meter_number')
                         <div class="help-block">{{ $message }}</div>
@@ -688,7 +688,7 @@
                 </label>
                 <div class="col-md-9">
                     <input type="text" class="form-control @error('water_meter_number') is-invalid @enderror"
-                        wire:model.lazy="water_meter_number" placeholder="{{ __('content.water_meter_number') }}">
+                        wire:model.blur="water_meter_number" placeholder="{{ __('content.water_meter_number') }}">
                     @error('water_meter_number')
                         <div class="help-block">{{ $message }}</div>
                     @enderror
@@ -741,7 +741,7 @@
                 <div class="input-group {{ $errors->has('residence') ? 'is-invalid' : '' }}">
                     <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                         x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                        <input type="file" id="residence" name="residence" wire:model.lazy="residence"
+                        <input type="file" id="residence" name="residence" wire:model.blur="residence"
                             class="custom-file-input animated">
                         <label class="custom-file-label" for="residence">
                             <div style="display: none" x-show="state==2">

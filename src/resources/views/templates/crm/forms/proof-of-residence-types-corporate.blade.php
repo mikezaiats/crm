@@ -27,7 +27,7 @@
                     <input
                         class="custom-control-input
                         @error($scope.'.proof_of_residence_type') is-invalid @enderror"
-                           type="radio" wire:model.lazy="{{ $scope }}.proof_of_residence_type" id="{{ $proofOfResidenceType }}" value="{{ $type }}">
+                           type="radio" wire:model.blur="{{ $scope }}.proof_of_residence_type" id="{{ $proofOfResidenceType }}" value="{{ $type }}">
                     <label class="custom-control-label" for="{{ $proofOfResidenceType }}">{{ __('content.' . $type) }}</label>
                 </div>
             @endforeach
@@ -81,7 +81,7 @@
                      x-on:reset-upload.window="state = 0"
                 >
                     <input type="file" id="utility_bills" name="utility_bills"
-                           wire:model.lazy="{{ $scope }}.utility_bills" class="custom-file-input animated">
+                           wire:model.blur="{{ $scope }}.utility_bills" class="custom-file-input animated">
                     <label class="custom-file-label" for="utility_bills">
                         <div style="display: none" x-show="state==2">
                             <i class="las la-check text-success"></i>
@@ -153,7 +153,7 @@
                 <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                      x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3" x-on:reset-upload.window="state = 0">
                     <input type="file" id="utility_bills" name="utility_bills"
-                           wire:model.lazy="{{ $scope }}.utility_bills" class="custom-file-input animated">
+                           wire:model.blur="{{ $scope }}.utility_bills" class="custom-file-input animated">
                     <label class="custom-file-label" for="utility_bills">
                         <div style="display: none" x-show="state==2">
                             <i class="las la-check text-success"></i>
@@ -212,7 +212,7 @@
         <div class="col-md-9">
             <input type="text"
                    class="form-control @error($scope.'.name_as_per_id') is-invalid @enderror"
-                   wire:model.lazy="{{ $scope }}.name_as_per_id"
+                   wire:model.blur="{{ $scope }}.name_as_per_id"
                    placeholder="{{ __('content.names_as_per_id') }}">
             @error($scope.'.name_as_per_id')
             <div class="help-block">{{ $message }}</div>
@@ -226,7 +226,7 @@
         </label>
         <div class="col-md-9">
             <input type="text" class="form-control @error($scope.'.residence_address') is-invalid @enderror"
-                   wire:model.lazy="{{ $scope }}.residence_address" placeholder="{{ __('content.address') }}">
+                   wire:model.blur="{{ $scope }}.residence_address" placeholder="{{ __('content.address') }}">
             @error($scope.'.residence_address')
             <div class="help-block">{{ $message }}</div>
             @enderror
@@ -240,7 +240,7 @@
         <div class="col-md-9">
             <input type="text"
                    class="form-control @error($scope.'.apartment') is-invalid @enderror"
-                   wire:model.lazy="{{ $scope }}.apartment" placeholder="{{ __('content.apartment') }}">
+                   wire:model.blur="{{ $scope }}.apartment" placeholder="{{ __('content.apartment') }}">
             @error($scope.'.apartment')
             <div class="help-block">{{ $message }}</div>
             @enderror
@@ -253,7 +253,7 @@
         </label>
         <div class="col-md-9">
             <input type="text" class="form-control @error($scope.'.street') is-invalid @enderror"
-                   wire:model.lazy="{{ $scope }}.street" placeholder="{{ __('content.street') }}">
+                   wire:model.blur="{{ $scope }}.street" placeholder="{{ __('content.street') }}">
             @error($scope.'.street')
             <div class="help-block">{{ $message }}</div>
             @enderror
@@ -266,7 +266,7 @@
         </label>
         <div class="col-md-9">
             <input type="text" class="form-control @error($scope.'.town') is-invalid @enderror"
-                   wire:model.lazy="{{ $scope }}.town" placeholder="{{ __('content.town') }}">
+                   wire:model.blur="{{ $scope }}.town" placeholder="{{ __('content.town') }}">
             @error($scope.'.town')
             <div class="help-block">{{ $message }}</div>
             @enderror
@@ -279,7 +279,7 @@
         </label>
         <div class="col-md-9">
             <input type="text" class="form-control @error($scope.'.country_declaration') is-invalid @enderror"
-                   wire:model.lazy="{{ $scope }}.country_declaration" placeholder="{{ __('content.country') }}">
+                   wire:model.blur="{{ $scope }}.country_declaration" placeholder="{{ __('content.country') }}">
             @error($scope.'.country_declaration')
             <div class="help-block">{{ $message }}</div>
             @enderror
@@ -292,7 +292,7 @@
         </label>
         <div class="col-md-9">
             <input type="text" class="form-control @error($scope.'.signature') is-invalid @enderror"
-                   wire:model.lazy="{{ $scope }}.signature" placeholder="{{ __('content.signature/initials') }}">
+                   wire:model.blur="{{ $scope }}.signature" placeholder="{{ __('content.signature/initials') }}">
             @error($scope.'.signature')
             <div class="help-block">{{ $message }}</div>
             @enderror
@@ -318,7 +318,7 @@
             <div class="custom-control custom-checkbox custom-control-inline">
                 <input id='address_confirm' value="1"
                        class="custom-control-input @error($scope.'.address_confirm') is-invalid @enderror"
-                       type="checkbox" wire:model.lazy="{{ $scope }}.address_confirm" />
+                       type="checkbox" wire:model.blur="{{ $scope }}.address_confirm" />
                 <label class="custom-control-label" for="address_confirm">
                     <p>
                         {!! __('content.global_address_confirm_1') !!}

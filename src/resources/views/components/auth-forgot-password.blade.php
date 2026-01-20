@@ -16,7 +16,7 @@
             <div class="mb-2">
                 <div class="form-floating">
                     <input type="text" class="form-control @error('email') is-invalid @enderror" id="email"
-                        placeholder="{{ __('content.email_address') }}" wire:model.defer="email" wire:key="item-email"
+                        placeholder="{{ __('content.email_address') }}" wire:model="email" wire:key="item-email"
                         autofocus />
                     <label for="email">{{ __('content.email_address') }}</label>
                     @error('email')

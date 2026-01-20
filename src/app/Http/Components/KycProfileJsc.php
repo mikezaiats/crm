@@ -504,7 +504,7 @@ class KycProfileJsc extends Component
 
     public function render()
     {
-        $this->dispatchBrowserEvent('DocumentReady');
+        $this->dispatch('DocumentReady');
 
         return view('components.kyc-profile-jsc');
     }

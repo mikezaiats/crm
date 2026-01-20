@@ -11,9 +11,7 @@ return [
     | your application. This value affects component auto-discovery and
     | any Livewire file helper commands, like `artisan make:livewire`.
     |
-    | After changing this item, run: `php artisan livewire:discover`.
-    |
-     */
+    */
 
     'class_namespace' => 'App\\Http\\Components',
 
@@ -25,7 +23,7 @@ return [
     | This value sets the path for Livewire component views. This affects
     | file manipulation helper commands like `artisan make:livewire`.
     |
-     */
+    */
 
     'view_path' => resource_path('views/components'),
 
@@ -37,39 +35,70 @@ return [
     | Route::get('/some-endpoint', SomeComponent::class);. In this case the
     | the view returned by SomeComponent will be wrapped in "layouts.app"
     |
-     */
+    */
+
     'layout' => 'layouts.app',
 
     /*
     |--------------------------------------------------------------------------
-    | Livewire Assets URL
+    | Legacy Model Binding
     |--------------------------------------------------------------------------
     |
-    | This value sets the path to Livewire JavaScript assets, for cases where
-    | your app's domain root is not the correct path. By default, Livewire
-    | will load its JavaScript assets from the app's "relative root".
+    | If you want to keep using Eloquent model binding directly in wire:model
+    | (e.g., wire:model="post.title"), set this to true. Otherwise, you'll
+    | need to use individual properties or Form Objects.
     |
-    | Examples: "/assets", "myurl.com/app".
-    |
-     */
+    */
 
-    'asset_url' => null,
+    'legacy_model_binding' => false,
 
     /*
     |--------------------------------------------------------------------------
-    | Livewire Endpoint Middleware Group
+    | Inject Assets
     |--------------------------------------------------------------------------
     |
-    | This value sets the middleware group that will be applied to the main
-    | Livewire "message" endpoint (the endpoint that gets hit everytime
-    | a Livewire component updates). It is set to "web" by default.
+    | Livewire v3 can automatically inject its JavaScript and styles into
+    | your pages. Set to false if you want to manually include them.
     |
-     */
+    */
 
-    'middleware_group' => [
-        'web',
-        'localize',
-    ],
+    'inject_assets' => true,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Inject Morph Markers
+    |--------------------------------------------------------------------------
+    |
+    | Livewire uses "morph markers" (HTML comments) to track DOM changes.
+    | These are automatically injected by default.
+    |
+    */
+
+    'inject_morph_markers' => true,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Navigate (SPA Mode)
+    |--------------------------------------------------------------------------
+    |
+    | When enabled, Livewire will intercept link clicks and load pages
+    | without full page refreshes, providing an SPA-like experience.
+    |
+    */
+
+    'navigate' => false,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Pagination Theme
+    |--------------------------------------------------------------------------
+    |
+    | The default pagination theme to use when rendering pagination links.
+    | Options: 'tailwind', 'bootstrap', 'simple-tailwind', 'simple-bootstrap'
+    |
+    */
+
+    'pagination_theme' => 'bootstrap',
 
     /*
     |--------------------------------------------------------------------------
@@ -81,31 +110,16 @@ return [
     | are directed to a global endpoint for temporary storage. The config
     | items below are used for customizing the way the endpoint works.
     |
-     */
+    */
 
     'temporary_file_upload' => [
-        'disk' => env('LIVEWIRE_TEMP_FILE_DISK', 'local'), // Example: 'local', 's3'              Default: 'default'
-        'rules' => ['file', 'mimes:jpeg,png,jpg,gif,pdf,docs', 'max:12288'], // Example: ['file', 'mimes:png,jpg']  Default: ['required', 'file', 'max:12288'] (12MB)
-        'directory' => 'livewire-tmp', // Example: 'tmp'                      Default  'livewire-tmp'
-        'middleware' => null, // Example: 'throttle:5,1'             Default: 'throttle:60,1'
-        'preview_mimes' => [// Supported file types for temporary pre-signed file URLs.
-        ],
-        'max_upload_time' => 5, // Max duration (in minutes) before an upload gets invalidated.
+        'disk' => env('LIVEWIRE_TEMP_FILE_DISK', 'local'),
+        'rules' => ['file', 'mimes:jpeg,png,jpg,gif,pdf,docs', 'max:12288'],
+        'directory' => 'livewire-tmp',
+        'middleware' => null,
+        'preview_mimes' => [],
+        'max_upload_time' => 5,
+        'cleanup' => true,
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Manifest File Path
-    |--------------------------------------------------------------------------
-    |
-    | This value sets the path to the Livewire manifest file.
-    | The default should work for most cases (which is
-    | "<app_root>/bootstrap/cache/livewire-components.php)", but for specific
-    | cases like when hosting on Laravel Vapor, it could be set to a different value.
-    |
-    | Example: for Laravel Vapor, it would be "/tmp/storage/bootstrap/cache/livewire-components.php".
-    |
-     */
-
-    'manifest_path' => null,
 ];

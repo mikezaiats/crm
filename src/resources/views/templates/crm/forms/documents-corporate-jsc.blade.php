@@ -13,7 +13,7 @@
                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                     <input type="file" id="jo_parent_register_certificate" name="jo_parent_register_certificate"
-                        wire:model.lazy="jo_parent_register_certificate" class="custom-file-input animated">
+                        wire:model.blur="jo_parent_register_certificate" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[jo_parent_register_certificate]">
                         <div style="display: none" x-show="state==2">
                             <i class="las la-check text-success"></i>
@@ -70,7 +70,7 @@
                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                     <input type="file" id="jo_parent_concern_certificate" name="jo_parent_concern_certificate"
-                        wire:model.lazy="jo_parent_concern_certificate" class="custom-file-input animated">
+                        wire:model.blur="jo_parent_concern_certificate" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[concern_certificate]">
                         <div style="display: none" x-show="state==2">
                             <i class="las la-check text-success"></i>
@@ -128,7 +128,7 @@
                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                     <input type="file" id="jo_parent_incorporation_certificate"
                         name="jo_parent_incorporation_certificate"
-                        wire:model.lazy="jo_parent_incorporation_certificate" class="custom-file-input animated">
+                        wire:model.blur="jo_parent_incorporation_certificate" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[jo_parent_concern_certificate]">
                         <div style="display: none" x-show="state==2">
                             <i class="las la-check text-success"></i>
@@ -186,7 +186,7 @@
                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                     <input type="file" id="jo_parent_profession_license" name="jo_parent_profession_license"
-                        wire:model.lazy="jo_parent_profession_license" class="custom-file-input animated">
+                        wire:model.blur="jo_parent_profession_license" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[jo_parent_profession_license]">
                         <div style="display: none" x-show="state==2">
                             <i class="las la-check text-success"></i>
@@ -244,7 +244,7 @@
                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                     <input type="file" id="jo_parent_authorized_dealers" name="jo_parent_authorized_dealers"
-                        wire:model.lazy="jo_parent_authorized_dealers" class="custom-file-input animated">
+                        wire:model.blur="jo_parent_authorized_dealers" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[jo_parent_authorized_dealers]">
                         <div style="display: none" x-show="state==2">
                             <i class="las la-check text-success"></i>
@@ -302,7 +302,7 @@
                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                     <input type="file" id="not_jo_parent_register_certificate"
-                        name="not_jo_parent_register_certificate" wire:model.lazy="not_jo_parent_register_certificate"
+                        name="not_jo_parent_register_certificate" wire:model.blur="not_jo_parent_register_certificate"
                         class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[not_jo_parent_register_certificate]">
                         <div style="display: none" x-show="state==2">
@@ -361,7 +361,7 @@
                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                     <input type="file" id="not_jo_parent_concern_certificate"
-                        name="not_jo_parent_concern_certificate" wire:model.lazy="not_jo_parent_concern_certificate"
+                        name="not_jo_parent_concern_certificate" wire:model.blur="not_jo_parent_concern_certificate"
                         class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[not_jo_parent_concern_certificate]">
                         <div style="display: none" x-show="state==2">
@@ -420,7 +420,7 @@
                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                     <input type="file" id="good_standing_certificate" name="good_standing_certificate"
-                        wire:model.lazy="good_standing_certificate" class="custom-file-input animated">
+                        wire:model.blur="good_standing_certificate" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[good_standing_certificate]">
                         <div style="display: none" x-show="state==2">
                             <i class="las la-check text-success"></i>
@@ -479,7 +479,7 @@
                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                     <input type="file" id="not_jo_parent_incorporation_certificate"
                         name="not_jo_parent_incorporation_certificate"
-                        wire:model.lazy="not_jo_parent_incorporation_certificate" class="custom-file-input animated">
+                        wire:model.blur="not_jo_parent_incorporation_certificate" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[not_jo_parent_incorporation_certificate]">
                         <div style="display: none" x-show="state==2">
                             <i class="las la-check text-success"></i>
@@ -537,7 +537,7 @@
                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                     <input type="file" id="authorized_signatories" name="authorized_signatories"
-                        wire:model.lazy="authorized_signatories" class="custom-file-input animated">
+                        wire:model.blur="authorized_signatories" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[authorized_signatories]">
                         <div style="display: none" x-show="state==2">
                             <i class="las la-check text-success"></i>
@@ -595,7 +595,7 @@
                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                     <input type="file" id="subsidiary_register_certificate" name="subsidiary_register_certificate"
-                        wire:model.lazy="subsidiary_register_certificate" class="custom-file-input animated">
+                        wire:model.blur="subsidiary_register_certificate" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[subsidiary_register_certificate]">
                         <div style="display: none" x-show="state==2">
                             <i class="las la-check text-success"></i>
@@ -653,7 +653,7 @@
                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                     <input type="file" id="parent_register_certificate" name="parent_register_certificate"
-                        wire:model.lazy="parent_register_certificate" class="custom-file-input animated">
+                        wire:model.blur="parent_register_certificate" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[parent_register_certificate]">
                         <div style="display: none" x-show="state==2">
                             <i class="las la-check text-success"></i>
@@ -711,7 +711,7 @@
                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                     <input type="file" id="subsidiary_profession_license" name="subsidiary_profession_license"
-                        wire:model.lazy="subsidiary_profession_license" class="custom-file-input animated">
+                        wire:model.blur="subsidiary_profession_license" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[subsidiary_profession_license]">
                         <div style="display: none" x-show="state==2">
                             <i class="las la-check text-success"></i>
@@ -769,7 +769,7 @@
                 <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
                     <input type="file" id="subsidiary_authorized_dealers" name="subsidiary_authorized_dealers"
-                        wire:model.lazy="subsidiary_authorized_dealers" class="custom-file-input animated">
+                        wire:model.blur="subsidiary_authorized_dealers" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[subsidiary_authorized_dealers]">
                         <div style="display: none" x-show="state==2">
                             <i class="las la-check text-success"></i>

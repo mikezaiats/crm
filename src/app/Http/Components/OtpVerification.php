@@ -104,7 +104,7 @@ class OtpVerification extends Component
                     session()->put('user_register_step.current_verification', 'sms');
                     session()->put('user_register_step.sms_failed', false);
 
-                    $this->emit('channelChanged', 'sms');
+                    $this->dispatch('channelChanged', channel: 'sms');
 
                     return;
                 }
@@ -191,10 +191,7 @@ class OtpVerification extends Component
             $this->resendAttempts[$channel]++;
             session()->put('otp_resend_attempts', $this->resendAttempts);
 
-            $this->emit('otpResent', [
-                'attempts' => $this->resendAttempts,
-                'channel' => $channel,
-            ]);
+            $this->dispatch('otpResent', attempts: $this->resendAttempts, channel: $channel);
         } catch (Exception $e) {
             return back()->with('status', trans('content.failed_to_send_otp', [], locale()));
         }

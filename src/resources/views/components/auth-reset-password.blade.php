@@ -18,7 +18,7 @@
             <div class="mb-2">
                 <div class="form-floating">
                     <input type="text" class="form-control @error('email') is-invalid @enderror" id="email"
-                        placeholder="{{ __('content.email_address') }}" wire:model.lazy="email" wire:key="item-email"
+                        placeholder="{{ __('content.email_address') }}" wire:model.blur="email" wire:key="item-email"
                         autofocus />
                     <label for="email">{{ __('content.email_address') }}</label>
                     @error('email')
@@ -31,7 +31,7 @@
                 <div class="form-floating">
                     <input type="password" class="form-control @error('password_confirmation') is-invalid @enderror"
                         id="password_confirmation" placeholder="{{ __('content.password') }}"
-                        wire:model.defer="password_confirmation" />
+                        wire:model="password_confirmation" />
                     <label for="password">{{ __('content.password') }} ({{ __('content.8_char_min') }})</label>
                     @error('password_confirmation')
                         <div class="has-error">{{ $message }}</div>
@@ -42,7 +42,7 @@
             <div class="mb-2">
                 <div class="form-floating">
                     <input type="password" class="form-control @error('password') is-invalid @enderror" id="password"
-                        placeholder="{{ __('content.confirm_password') }}" wire:model.defer="password"
+                        placeholder="{{ __('content.confirm_password') }}" wire:model="password"
                         wire:key="item-password" />
                     <label for="password">{{ __('content.confirm_password') }}</label>
                     @error('password')
