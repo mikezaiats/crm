@@ -7,14 +7,12 @@ use Closure;
 
 class RejectedTransactions extends Component
 {
-    public $applicationId;
-
     /**
      * Create a new component instance.
      *
      * @return void
      */
-    public function __construct($applicationId)
+    public function __construct(public $applicationId)
     {
         $this->applicationId = $applicationId;
     }

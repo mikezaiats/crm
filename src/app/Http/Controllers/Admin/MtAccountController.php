@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Helpers\LeadsAssignHelper;
 use App\Helpers\MailHelper;
 use App\Http\Controllers\Controller;
 use App\Libraries\Manaf\Customers;
@@ -123,13 +122,6 @@ class MtAccountController extends Controller
 
         # assign lead to retention
         $application = Application::query()->where('id', $application_id)->with(['mainUser'])->first();
-        LeadsAssignHelper::autoAssignRetention(
-            $application_id,
-            $application->mainUser->country_id,
-            $application->app_type_id,
-            $application->mainUser->citizenship_id,
-            $application->mainUser->pref_lang
-        );
 
         if ($application->isEligibleForManaf()) {
             $this->integrationWithManaf(

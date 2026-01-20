@@ -34,6 +34,7 @@ use App\Traits\WithCustomFileUploads;
 use App\Models\UserSourceOfFundAnswer;
 use App\Rules\AcceptedRegulationCountry;
 use App\Models\PoliticallyPersonQuestion;
+use App\Traits\HandlesKycStepNavigation;
 use App\Traits\RedirectsImpersonationUser;
 use Carbon\Carbon;
 
@@ -46,12 +47,11 @@ class KycProfileAfrica extends Component
     use WithCustomFileUploads;
     use RedirectsImpersonationUser;
     use KYCSubmission;
+    use HandlesKycStepNavigation;
 
     public $currentStep = 0;
 
     public $totalStep;
-
-    public $last_step_fetched = 0;
 
     public $birthdate;
 
@@ -251,6 +251,8 @@ class KycProfileAfrica extends Component
 
     public $risk_warning_disclosure_document;
 
+    public $stepsStatus = [];
+
     public function updatedDocsUploaded()
     {
         $this->docs_uploaded = true;
@@ -319,140 +321,116 @@ class KycProfileAfrica extends Component
         $this->initUserValues($user);
     }
 
-    public function fetch()
+    public function fetch($step)
     {
         // fetch data based on step
-        if ($this->currentStep == $this->last_step_fetched || !$this->multiSteps) {
-            // to prevent fetching same data every form
-            if ($this->form == 'africa-personal-information' || !$this->multiSteps) {
-                $this->countries = resolve(CountryRepositoryInterface::class)->getAllActiveCountriesPluckNameAndId(
-                    all: !$this->multiSteps
-                );
+        $this->form = str_replace('_', '-', $this->forms[$step]);
 
-                $this->nationalities = resolve(CountryRepositoryInterface::class)->getAllActiveCitizenshipsPluckNameAndId(
-                    all: !$this->multiSteps
-                );
+        if ($this->form == 'africa-personal-information' || !$this->multiSteps) {
+            $this->countries = resolve(CountryRepositoryInterface::class)->getAllActiveCountriesPluckNameAndId(
+                all: !$this->multiSteps
+            );
 
-                $this->genders = Gender::getGenders()->toArray();
-                $this->userTitles = UserTitle::getTitles()->toArray();
+            $this->nationalities = resolve(CountryRepositoryInterface::class)->getAllActiveCitizenshipsPluckNameAndId(
+                all: !$this->multiSteps
+            );
+
+            $this->genders = Gender::getGenders()->toArray();
+            $this->userTitles = UserTitle::getTitles()->toArray();
+        }
+
+        if ($this->form == 'africa-employment-information' || !$this->multiSteps) {
+            $this->professionalisms = collect(Professionalism::getProfessionalisms()->where('key', '!=', 'retired'))
+                ->mapWithKeys(function ($value, $key) {
+                    if ($value->key == 'business_owner') {
+                        $value->key = 'self_employed';
+                        $value->name = trans('content.self_employed');
+                    }
+
+                    return [$key => $value];
+                })->toArray();
+
+            $this->professionalism_titles = Professionalism::$titles[$this->affiliate_website_id];
+
+            $this->employment_data = [
+                'business_sector' => BusinessSector::getBusinessSectors()->toArray(),
+                'business_country' => Country::getCountries(!$this->multiSteps)->toArray(),
+                'business_province_id' => $this->business_provinces_ids ?? [],
+            ];
+
+            if (count($this->professionalisms) > 0 && $this->professionalism) {
+                $value = $this->professionalism;
+                $professionalism = Arr::first($this->professionalisms, function ($x) use ($value) {
+                    return $x['id'] == $value;
+                });
+
+                $key = $professionalism['key'];
+                $this->professionalism_fields = $this->professionalism_titles[$key] ?? [];
             }
+        }
 
-            if ($this->form == 'africa-employment-information' || !$this->multiSteps) {
-                $this->professionalisms = collect(Professionalism::getProfessionalisms()->where('key', '!=', 'retired'))
-                    ->mapWithKeys(function ($value, $key) {
-                        if ($value->key == 'business_owner') {
-                            $value->key = 'self_employed';
-                            $value->name = trans('content.self_employed');
-                        }
-
-                        return [$key => $value];
-                    })->toArray();
-
-                $this->professionalism_titles = Professionalism::$titles[$this->affiliate_website_id];
-
-                $this->employment_data = [
-                    'business_sector' => BusinessSector::getBusinessSectors()->toArray(),
-                    'business_country' => Country::getCountries(!$this->multiSteps)->toArray(),
-                    'business_province_id' => $this->business_provinces_ids ?? [],
-                ];
-
-                if (count($this->professionalisms) > 0 && $this->professionalism) {
-                    $value = $this->professionalism;
-                    $professionalism = Arr::first($this->professionalisms, function ($x) use ($value) {
-                        return $x['id'] == $value;
-                    });
-
-                    $key = $professionalism['key'];
-                    $this->professionalism_fields = $this->professionalism_titles[$key] ?? [];
-                }
+        if ($this->form == 'africa-source-of-income' || !$this->multiSteps) {
+            $source_of_fund = SourceOfFundQuestion::getTranslatedContent(SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), session('locale'));
+            foreach ($source_of_fund as $question) {
+                $question->answers = $question->getTranslatedAnswers(session('locale'))->toArray();
+                $this->source_of_fund_questions[] = $question->toArray();
             }
+            $user_answers = UserSourceOfFundAnswer::with(['sourceOfFundQuestion'])->where('user_id', $this->user->id)->get()->groupBy('source_of_fund_question_id');
 
-            if ($this->form == 'africa-source-of-income' || !$this->multiSteps) {
-                $source_of_fund = SourceOfFundQuestion::getTranslatedContent(SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), session('locale'));
-                foreach ($source_of_fund as $question) {
-                    $question->answers = $question->getTranslatedAnswers(session('locale'))->toArray();
-                    $this->source_of_fund_questions[] = $question->toArray();
-                }
-                $user_answers = UserSourceOfFundAnswer::with(['sourceOfFundQuestion'])->where('user_id', $this->user->id)->get()->groupBy('source_of_fund_question_id');
-
-                if ($user_answers) {
-                    foreach ($user_answers as $question_id => $answers) {
-                        if (count($answers) == 1 && $answers[0]->sourceOfFundQuestion?->type != 'checkbox') {
-                            $key = ($answers[0]['answer_text'] ? 'answer_text' : 'source_of_fund_answer_id');
-                            $this->source_of_fund_answers[$key . '-' . $question_id] = $answers[0][$key];
-                        } else {
-                            foreach ($answers as $answer) {
-                                $this->source_of_fund_multi_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['source_of_fund_answer_id'];
-                            }
+            if ($user_answers) {
+                foreach ($user_answers as $question_id => $answers) {
+                    if (count($answers) == 1 && $answers[0]->sourceOfFundQuestion?->type != 'checkbox') {
+                        $key = ($answers[0]['answer_text'] ? 'answer_text' : 'source_of_fund_answer_id');
+                        $this->source_of_fund_answers[$key . '-' . $question_id] = $answers[0][$key];
+                    } else {
+                        foreach ($answers as $answer) {
+                            $this->source_of_fund_multi_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['source_of_fund_answer_id'];
                         }
                     }
                 }
             }
+        }
 
-            if ($this->form == 'africa-client-eligibility' || !$this->multiSteps) {
-                $this->user_eligibility_answers = $this->user->userPoliticallyPersonAnswers()->whereNotNull('answer_text')->pluck('answer_text', 'kyc_questionnaire_id');
+        if ($this->form == 'africa-client-eligibility' || !$this->multiSteps) {
+            $this->user_eligibility_answers = $this->user->userPoliticallyPersonAnswers()->whereNotNull('answer_text')->pluck('answer_text', 'kyc_questionnaire_id');
 
-                $this->political_questions = PoliticallyPersonQuestion::getTranslatedContent(
-                    PoliticallyPersonQuestion::query()
-                        ->where('affiliate_website_id', $this->affiliate_website_id)->get(),
-                    session('locale')
-                );
+            $this->political_questions = PoliticallyPersonQuestion::getTranslatedContent(
+                PoliticallyPersonQuestion::query()
+                    ->where('affiliate_website_id', $this->affiliate_website_id)->get(),
+                session('locale')
+            );
 
-                if (isset($this->user_eligibility_answers[$this->political_questions->last()?->id])) {
+            if (isset($this->user_eligibility_answers[$this->political_questions->last()?->id])) {
+                $this->show_next_question = true;
+            }
+
+            if (isset($this->user_eligibility_answers[$this->political_questions->first()?->id])) {
+                if ($this->user_eligibility_answers[$this->political_questions->first()?->id] == '0') {
                     $this->show_next_question = true;
                 }
-
-                if (isset($this->user_eligibility_answers[$this->political_questions->first()?->id])) {
-                    if ($this->user_eligibility_answers[$this->political_questions->first()?->id] == '0') {
-                        $this->show_next_question = true;
-                    }
-                }
             }
+        }
 
-            if ($this->form == 'africa-documents') {
-                $this->user_identity_documents = $this->user->userDocument->pluck('path', 'type')->toArray();
+        if ($this->form == 'africa-documents') {
+            $this->user_identity_documents = $this->user->userDocument->pluck('path', 'type')->toArray();
 
-                $userExtra = UserExtra::query()->where('user_id', $this->user->id)->first();
+            $userExtra = UserExtra::query()->where('user_id', $this->user->id)->first();
 
-                if ($userExtra) {
-                    $this->residence_address = $userExtra->residence_address;
-                    $this->town = $userExtra->town;
-                    $this->country = $userExtra->country;
-                    $this->signature = $userExtra->signature;
-                    $this->date = $userExtra->date;
-                    $this->address_confirm = isset($userExtra->address_confirm) && $userExtra->address_confirm == '1' ? true : false;
-                    $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at;
-                }
+            if ($userExtra) {
+                $this->residence_address = $userExtra->residence_address;
+                $this->town = $userExtra->town;
+                $this->country = $userExtra->country;
+                $this->signature = $userExtra->signature;
+                $this->date = $userExtra->date;
+                $this->address_confirm = isset($userExtra->address_confirm) && $userExtra->address_confirm == '1' ? true : false;
+                $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at;
             }
-
-            $this->last_step_fetched++;
-        }
-    }
-
-    public function next()
-    {
-        $this->redirectIfNotAllowed();
-
-        $this->store();
-
-        if ($this->currentStep < $this->numberOfSteps) {
-            $this->currentStep++;
-            $this->form = $this->forms[$this->currentStep];
-            $this->fetch();
-        }
-    }
-
-    public function back()
-    {
-        if ($this->currentStep > 0) {
-            $this->currentStep--;
-            $this->form = $this->forms[$this->currentStep];
         }
     }
 
     public function render()
     {
-        $this->dispatch('DocumentReady');
+        $this->dispatchBrowserEvent('DocumentReady');
 
         return view('components.kyc-profile-africa');
     }
@@ -522,11 +500,13 @@ class KycProfileAfrica extends Component
         if (!$this->multiSteps) {
             if ($this->checkRequiredFields($this->form)) {
                 // update strength after check required fields
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('profile_information->' . $this->user->id, $this->user);
             } else {
                 Application::updateApplicationStrength('profile_information->' . $this->user->id, $this->user, '0.5');
             }
         } else {
+            $this->markStepCompleted();
             Application::updateApplicationStrength('profile_information->' . $this->user->id, $this->user);
         }
 
@@ -574,6 +554,7 @@ class KycProfileAfrica extends Component
         }
 
         if ($userExtra->professionalism_id) {
+            $this->markStepCompleted();
             Application::updateApplicationStrength('employment_information', $this->user);
         }
         $userExtra->save();
@@ -591,6 +572,7 @@ class KycProfileAfrica extends Component
             }
 
             if ($user->userPoliticallyPersonAnswers->count() > 0) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('politically_person', $this->user);
             } else {
                 Application::updateApplicationStrength('politically_person', $this->user, '0');
@@ -647,6 +629,7 @@ class KycProfileAfrica extends Component
                 }
             }
             if ($user->userSourceOfFundAnswers()->exists()) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('source_of_income', $this->user);
             }
         }
@@ -674,6 +657,7 @@ class KycProfileAfrica extends Component
         }
 
         if ($userExtra->professionalism_id) {
+            $this->markStepCompleted();
             Application::updateApplicationStrength('employment_information', $this->user);
         }
 
@@ -775,6 +759,7 @@ class KycProfileAfrica extends Component
                 && array_key_exists('id_card_2', $this->user_identity_documents)
                 && ($this->kra_completed || $this->affidavit_completed)
                 || array_key_exists('passport', $this->user_identity_documents) && ($this->kra_completed || $this->affidavit_completed)) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('documents->' . $user->id, $user);
             }
         }
@@ -788,6 +773,7 @@ class KycProfileAfrica extends Component
             $this->send_extra_signed_doc = $this->client_is_in_advanced_age && $this->user->application->completed != Application::COMPLETED;
 
             if (isset($userExtra->politically_person, $userExtra->citizenship_confirmed_at)) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('terms_and_conditions', $this->user);
             }
 
@@ -1072,10 +1058,35 @@ class KycProfileAfrica extends Component
 
         $this->totalStep = count($this->forms) - 1;
 
-        $this->fetch();
+        $missing = $this->getMissingStrengthForms();
+
+        $this->currentStep = $this->resolveCurrentStep(
+            $missing,
+            $this->forms,
+            $this->multiSteps,
+            $this->id_wise_enabled
+        );
+
+        $formToStrengthKey = [
+            'africa-personal-information' => 'profile_information',
+            'africa-source-of-income' => 'source_of_income',
+            'africa-client-eligibility' => 'politically_person',
+            'africa-employment-information' => 'employment_information',
+            'africa-documents' => 'documents',
+            'africa-terms-and-conditions' => 'terms_and_conditions',
+            'upload-options' => 'documents',
+        ];
+
+        $this->stepsStatus = $this->getStepsStatus(
+            $this->forms,
+            $this->app_strength,
+            $formToStrengthKey
+        );
+
+        $this->fetch($this->currentStep);
     }
 
-    private function stepRules($tab = null)
+    private function stepRules($form = null)
     {
         $userPhone = $this->post_code . '-' . $this->phone_number;
         $userPhone = convert_to_e164_with_hyphen($this->phone_number, $this->post_code);
@@ -1136,7 +1147,7 @@ class KycProfileAfrica extends Component
                 'professionalism' => 'nullable|exists:professionalisms,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps),
             ],
             'upload-options' => [
-                'upload_type' => ($this->id_wise_enabled && $this->multiSteps && !has_mobile_token()) ? ['required', Rule::in(['scan_qr'])] : 'nullable',
+                'upload_type' => ($this->id_wise_enabled && $this->multiSteps && !has_mobile_token()) ? ['required', Rule::in(['upload', 'scan_qr'])] : 'nullable',
             ],
             'africa-documents' => [
                 'front_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' .

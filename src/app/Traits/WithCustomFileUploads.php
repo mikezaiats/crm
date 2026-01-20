@@ -5,12 +5,14 @@ namespace App\Traits;
 use App\Models\TemporaryUserDocument;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
 trait WithCustomFileUploads
 {
     use WithFileUploads;
+
+    public bool $isDocumentsDirty = false;
 
     public function storeFile($file, string $toPath): string
     {
@@ -34,15 +36,27 @@ trait WithCustomFileUploads
         }
     }
 
-    public function prepareUserDocument($id, $documentable, $file, $type, $path, $defaultName, $modelName, $forgingKey, $isIdWiseEnabled = false, $returnOnlyPath = true)
+    public function getAllFilesInputs(): array
     {
-        $directory = $isIdWiseEnabled
-            ? "storage/temp-user-documents/{$id}"
-            : "storage/{$path}";
+        return collect($this->all())->whereInstanceOf(TemporaryUploadedFile::class)->keys()->toArray();
+    }
+
+    public function prepareUserDocument(
+        $id,
+        $documentable,
+        $file,
+        $type,
+        $path,
+        $modelName,
+        $forgingKey,
+        $defaultName = null,
+        $isIdWiseEnabled = false,
+        $returnOnlyPath = true
+    ) {
+        $directory = $isIdWiseEnabled ? 'storage/temp-user-documents' : "storage/{$path}";
 
         $storedPath = $this->storeFile($file, $directory);
         $name = $file->getClientOriginalName() ?? $defaultName ?? 'document';
-
         if ($isIdWiseEnabled) {
             TemporaryUserDocument::query()->updateOrCreate(
                 [
@@ -56,7 +70,13 @@ trait WithCustomFileUploads
                 ]
             );
 
-            return $storedPath;
+            $this->isDocumentsDirty = true;
+
+            return [
+                'name' => $name,
+                'type' => $type,
+                'path' => $storedPath,
+            ];
         } else {
             $modelName::query()->updateOrCreate([
                 $forgingKey => $id,
@@ -70,6 +90,7 @@ trait WithCustomFileUploads
             }
 
             return [
+                'name' => $name,
                 'type' => $type,
                 'path' => $storedPath,
             ];

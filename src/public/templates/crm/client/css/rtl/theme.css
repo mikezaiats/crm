@@ -472,6 +472,16 @@ body.vertical-layout.vertical-menu-modern.menu-collapsed .main-menu .navigation>
     border-left: 1px solid;
 }
 
+.stepper-label {
+     margin-left: 0;
+     margin-right: 12px;
+}
+
+.stepper-item:not(:last-child)::after {
+    right: calc(50% + 22px);
+    left: calc(-50% + 22px);
+}
+
 @media (max-width: 1199px) {
     .cover .cover-dark .profile-nav li+li {
         border-right: 0px solid #e2e9e6;
@@ -532,6 +542,12 @@ body.vertical-layout.vertical-menu-modern.menu-collapsed .main-menu .navigation>
     .header-navbar .nav-item+.nav-item {
         margin-right: 0.5rem;
     }
+
+    .stepper-item:not(:last-child)::after {
+    left: auto;
+    right: 16px;
+}
+
 }
 
 .main-menu.menu-light .navigation>li.hover>a {

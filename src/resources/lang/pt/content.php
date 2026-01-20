@@ -2244,7 +2244,7 @@ return [
     'edited' => 'Edited',
     'national_number' => 'National ID',
     'payment_method_webhook_logs' => 'payment method Logs',
-    'include_mt_transactions' => 'Display internal MetaTrader Transactions',
+    'include_mt_transactions' => 'Display MetaTrader Transactions',
     'seminars' => 'Seminars',
     'seminar' => 'Seminar',
     'attend' => 'Attend',

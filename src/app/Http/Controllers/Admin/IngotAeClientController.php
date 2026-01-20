@@ -23,7 +23,7 @@ class IngotAeClientController extends Controller
             ->when($request->country, function ($c) use ($request) {
                 $c->where('country', 'like', '%' . $request->country . '%');
             })
-            ->latest()
+            ->latest('created_at')
             ->paginate();
 
         return view('templates.crm.admin.ingot_ae.index', compact('request', 'clients'));
@@ -35,6 +35,7 @@ class IngotAeClientController extends Controller
     public function destroy(string $id)
     {
         $registration = Registration::findOrFail($id);
+
         $registration->delete();
 
         session()->flash('success', trans('content.deleted_successfully'));

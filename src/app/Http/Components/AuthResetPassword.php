@@ -137,7 +137,7 @@ class AuthResetPassword extends Component
             return new JsonResponse(['message' => trans($response)], 200);
         }
 
-        if (!$this->user->isMobileReferral()) {
+        if (!$this->user?->isMobileReferral()) {
             return redirect($this->redirectPath());
         }
 

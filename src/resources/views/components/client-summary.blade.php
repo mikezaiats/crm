@@ -1,9 +1,9 @@
-<div class="card min-height-125">
+<div class="card">
     <div class="card-header pb-1">
         <h4 class="card-title">{{ __('content.client_summary') }}</h4>
     </div>
     <div class="card-body pt-0">
-        <ul class="list-group list-group-flush" id="client-summary">
+        <ul class="list-group list-group-flush min-height-100" id="client-summary">
             <li class="list-group-item px-0" id="app_status-block" style="display: none">
                 <h6 class="mb-05 font-weight-medium">{{ __('content.app_status') }}</h6>
                 <p id="client-summary-app_status" class="font-small-3 text-secondary mb-0"></p>

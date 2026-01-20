@@ -60,6 +60,7 @@ class IngotAeCreateAppJob implements ShouldQueue
                 'phone' => $mainUser->phone ?? null,
                 'country' => $mainUser->country?->name ?? null,
                 'account_manager' => $account_manager,
+                'created_at' => $app->created_at ?? now(),
             ]
         );
     }

@@ -208,7 +208,6 @@ class OrderController extends Controller
             'orderType',
             'comments',
             'mtAccount.mtGroup.tradingPlatform',
-            'viewers.user.role',
         ])->findOrFail($id);
 
         PageView::createView($order);
@@ -259,8 +258,6 @@ class OrderController extends Controller
         }
 
         $order_user = $application->user->first()->getUserHolderName();
-
-        $viewers = $order->viewers->sortByDesc('created_at');
 
         switch ($order->orderType->key) {
             case 'complete_ib_offer':
@@ -389,7 +386,6 @@ class OrderController extends Controller
         }
 
         $data_view = compact(
-            'viewers',
             'application',
             'order',
             'departments',

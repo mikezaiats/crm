@@ -1,5 +1,10 @@
 <div>
-    <form wire:submit="" class="form-horizontal">
+    @if($multiSteps)
+        @include('components.kyc-profile-wizard-header', [
+            'currentStep' => $currentStep
+        ])
+    @endif
+    <form wire:submit.prevent="" class="form-horizontal">
         @if($multiSteps)
             @include("templates.crm.forms.$form-form")
         @else

@@ -37,6 +37,7 @@ use App\Models\AccountForm;
 use App\Models\Order;
 use App\Models\OrderType;
 use App\Models\QuestionDependency;
+use App\Traits\HandlesKycStepNavigation;
 use Carbon\Carbon;
 
 /*
@@ -48,10 +49,9 @@ class KycProfileAsic extends Component
     use WithCustomFileUploads;
     use RedirectsImpersonationUser;
     use KYCSubmission;
+    use HandlesKycStepNavigation;
 
     public $currentStep = 0;
-
-    public $last_step_fetched = 0;
 
     public $numberOfSteps = 5;
 
@@ -256,111 +256,131 @@ class KycProfileAsic extends Component
 
     public $cfd_trading_knowledge = null;
 
-    public $ignored_proof_residence_ctes = [];
+    public $stepsStatus = [];
 
-    public $show_residence = true;
-
-    public function fetch()
+    public function fetch($step)
     {
+        $this->form = str_replace('-', '_', $this->forms[$step]);
+
         // fetch data based on step
-        if ($this->currentStep == $this->last_step_fetched || !$this->multiSteps) {
-            // to prevent fetching same data every form
-            if ($this->form == 'personal_information' || !$this->multiSteps) {
-                $this->countries = resolve(CountryRepositoryInterface::class)->getAllActiveCountriesPluckNameAndId(
-                    all: !$this->multiSteps
-                );
+        if ($this->form == 'profile_information' || !$this->multiSteps) {
+            $this->countries = resolve(CountryRepositoryInterface::class)->getAllActiveCountriesPluckNameAndId(
+                all: !$this->multiSteps
+            );
 
-                $this->nationalities = resolve(CountryRepositoryInterface::class)->getAllActiveCitizenshipsPluckNameAndId(
-                    all: !$this->multiSteps
-                );
+            $this->nationalities = resolve(CountryRepositoryInterface::class)->getAllActiveCitizenshipsPluckNameAndId(
+                all: !$this->multiSteps
+            );
 
-                $this->userTitles = UserTitle::getTitles()->toArray();
+            $this->userTitles = UserTitle::getTitles()->toArray();
+        }
+
+        if ($this->form == 'employment_information' || !$this->multiSteps) {
+            $this->professionalisms = Professionalism::getProfessionalisms()->toArray();
+            $this->professionalism_titles = Professionalism::$titles[$this->affiliate_website_id];
+
+            if ($this->business_country) {
+                $this->business_provinces_ids = Province::getTranslatedContent(Province::query()->where('country_id', $this->business_country)->get(), session('locale'))->toArray();
             }
 
-            if ($this->form == 'employment_information' || !$this->multiSteps) {
-                $this->professionalisms = Professionalism::getProfessionalisms()->toArray();
-                $this->professionalism_titles = Professionalism::$titles[$this->affiliate_website_id];
+            $this->employment_data = [
+                'business_sector' => BusinessSector::getBusinessSectors()->toArray(),
+                'business_country' => Country::getCountries(!$this->multiSteps)->toArray(),
+                'business_province_id' => $this->business_provinces_ids ?? [],
+            ];
 
-                if ($this->business_country) {
-                    $this->business_provinces_ids = Province::getTranslatedContent(Province::query()->where('country_id', $this->business_country)->get(), session('locale'))->toArray();
-                }
+            if (count($this->professionalisms) > 0 && $this->professionalism) {
+                $value = $this->professionalism;
+                $professionalism = Arr::first($this->professionalisms, function ($x) use ($value) {
+                    return $x['id'] == $value;
+                });
 
-                $this->employment_data = [
-                    'business_sector' => BusinessSector::getBusinessSectors()->toArray(),
-                    'business_country' => Country::getCountries(!$this->multiSteps)->toArray(),
-                    'business_province_id' => $this->business_provinces_ids ?? [],
-                ];
+                $key = $professionalism['key'];
+                $this->professionalism_fields = $this->professionalism_titles[$key];
+            }
+        }
 
-                if (count($this->professionalisms) > 0 && $this->professionalism) {
-                    $value = $this->professionalism;
-                    $professionalism = Arr::first($this->professionalisms, function ($x) use ($value) {
-                        return $x['id'] == $value;
-                    });
-
-                    $key = $professionalism['key'];
-                    $this->professionalism_fields = $this->professionalism_titles[$key];
-                }
+        if ($this->form == 'source_of_income' || ($this->multiSteps == false && in_array('source_of_income', $this->forms))) {
+            $this->source_of_fund_questions = [];
+            $source_of_fund = SourceOfFundQuestion::getTranslatedContent(SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), session('locale'));
+            foreach ($source_of_fund as $question) {
+                $question->answers = $question->getTranslatedAnswers(session('locale'))->toArray();
+                $this->source_of_fund_questions[] = $question->toArray();
             }
 
-            if ($this->form == 'source_of_income' || ($this->multiSteps == false && in_array('source_of_income', $this->forms))) {
-                $source_of_fund = SourceOfFundQuestion::getTranslatedContent(SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), session('locale'));
-                foreach ($source_of_fund as $question) {
-                    $question->answers = $question->getTranslatedAnswers(session('locale'))->toArray();
-                    $this->source_of_fund_questions[] = $question->toArray();
-                }
-
-                $user_answers = $this->user->userSourceOfFundAnswers()->with(['sourceOfFundQuestion'])->get()->groupBy('source_of_fund_question_id');
-                if ($user_answers) {
-                    foreach ($user_answers as $question_id => $answers) {
-                        if (count($answers) == 1 && $answers[0]->sourceOfFundQuestion?->type != 'checkbox') {
-                            $key = ($answers[0]['answer_text'] ? 'answer_text' : 'source_of_fund_answer_id');
-                            $this->source_of_fund_answers[$key . '-' . $question_id] = $answers[0][$key];
-                        } else {
-                            foreach ($answers as $answer) {
-                                $this->source_of_fund_multi_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['source_of_fund_answer_id'];
-                            }
+            $user_answers = $this->user->userSourceOfFundAnswers()->with(['sourceOfFundQuestion'])->get()->groupBy('source_of_fund_question_id');
+            if ($user_answers) {
+                foreach ($user_answers as $question_id => $answers) {
+                    if (count($answers) == 1 && $answers[0]->sourceOfFundQuestion?->type != 'checkbox') {
+                        $key = ($answers[0]['answer_text'] ? 'answer_text' : 'source_of_fund_answer_id');
+                        $this->source_of_fund_answers[$key . '-' . $question_id] = $answers[0][$key];
+                    } else {
+                        foreach ($answers as $answer) {
+                            $this->source_of_fund_multi_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['source_of_fund_answer_id'];
                         }
                     }
                 }
             }
+        }
 
-            if ($this->form == 'politically_person' || !$this->multiSteps) {
-                $politically_person = PoliticallyPersonQuestion::getTranslatedContent(PoliticallyPersonQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), session('locale'));
-                foreach ($politically_person as $question) {
-                    $question->answers = $question->getTranslatedAnswers(session('locale'))->toArray();
-                    $this->politically_person_questions[] = $question->toArray();
-                }
+        if ($this->form == 'terms_and_conditions' || !$this->multiSteps) {
+            $politically_person = PoliticallyPersonQuestion::getTranslatedContent(PoliticallyPersonQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), session('locale'));
+            foreach ($politically_person as $question) {
+                $question->answers = $question->getTranslatedAnswers(session('locale'))->toArray();
+                $this->politically_person_questions[] = $question->toArray();
+            }
 
-                $user_answers = $this->user->userPoliticallyPersonAnswers->groupBy('kyc_questionnaire_id');
-                if ($user_answers) {
-                    foreach ($user_answers as $question_id => $answers) {
-                        if (count($answers) == 1 && $answers[0]->politicallyPersonQuestion->type != 'checkbox') {
-                            $key = ($answers[0]['answer_text'] ? 'answer_text' : 'kyc_questionnaire_answer_id');
-                            $this->politically_person_answers[$key . '-' . $question_id] = $answers[0][$key];
-                        } else {
-                            foreach ($answers as $answer) {
-                                $this->politically_person_multi_answers[$question_id][$answer['kyc_questionnaire_answer_id']] = $answer['kyc_questionnaire_answer_id'];
-                            }
+            $user_answers = $this->user->userPoliticallyPersonAnswers->groupBy('kyc_questionnaire_id');
+            if ($user_answers) {
+                foreach ($user_answers as $question_id => $answers) {
+                    if (count($answers) == 1 && $answers[0]->politicallyPersonQuestion->type != 'checkbox') {
+                        $key = ($answers[0]['answer_text'] ? 'answer_text' : 'kyc_questionnaire_answer_id');
+                        $this->politically_person_answers[$key . '-' . $question_id] = $answers[0][$key];
+                    } else {
+                        foreach ($answers as $answer) {
+                            $this->politically_person_multi_answers[$question_id][$answer['kyc_questionnaire_answer_id']] = $answer['kyc_questionnaire_answer_id'];
                         }
                     }
                 }
             }
+        }
 
-            if ($this->form == 'client_eligibility' || ($this->multiSteps == false && in_array('client_eligibility', $this->forms))) {
-                $this->passed_user_eligibility = $this->app_strength['strength_data']['client_eligibility'] ?? [];
+        if ($this->form == 'client_eligibility' || ($this->multiSteps == false && in_array('client_eligibility', $this->forms))) {
+            $this->passed_user_eligibility = $this->app_strength['strength_data']['client_eligibility'] ?? [];
 
-                // check if the client in the new questions (V3)
-                $questionsType = AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST;
+            // check if the client in the new questions (V3)
+            $questionsType = AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST;
+            $trialType = UserEligibilityTrial::ELIGIBILITY_ASSESSMENT_TEST;
+
+            $this->eligibility_question = $this->user->application->userEligibility()
+                ->whereHas('asicQuestion', function ($query) use ($questionsType) {
+                    $query->where('type', $questionsType)
+                        ->orWhere('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST);
+                })
+                ->with(['asicQuestion' => function ($query) {
+                    $query->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST)
+                        ->orWhere('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST)
+                    ->with(['asicAnswer' => function ($subQuery) {
+                        $subQuery->orderBy('sort_order');
+                    }]);
+                }])
+                ->withAggregate('asicQuestion', 'sort_order')
+                ->orderBy('asic_question_sort_order')
+                ->get();
+
+            // if ELIGIBILITY_ASSESSMENT_TEST not found, so check for old questions (V2)
+            if ($this->eligibility_question->count() == 0) {
+                $questionsType = AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD;
                 $trialType = UserEligibilityTrial::ELIGIBILITY_ASSESSMENT_TEST;
 
                 $this->eligibility_question = $this->user->application->userEligibility()
                     ->whereHas('asicQuestion', function ($query) use ($questionsType) {
                         $query->where('type', $questionsType)
-                            ->orWhere('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST);
+                            ->orWhere('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST_OLD);
                     })
                     ->with(['asicQuestion' => function ($query) {
-                        $query->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST)
-                            ->orWhere('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST)
+                        $query->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD)
+                            ->orWhere('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST_OLD)
                         ->with(['asicAnswer' => function ($subQuery) {
                             $subQuery->orderBy('sort_order');
                         }]);
@@ -368,232 +388,208 @@ class KycProfileAsic extends Component
                     ->withAggregate('asicQuestion', 'sort_order')
                     ->orderBy('asic_question_sort_order')
                     ->get();
+            }
 
-                // if ELIGIBILITY_ASSESSMENT_TEST not found, so check for old questions (V2)
-                if ($this->eligibility_question->count() == 0) {
-                    $questionsType = AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD;
-                    $trialType = UserEligibilityTrial::ELIGIBILITY_ASSESSMENT_TEST;
+            //  if there is no new questions, so the client in oldest questions (V1)
+            if ($this->eligibility_question->count() == 0) {
+                $questionsType = AsicQuestion::KYC;
+                $trialType = UserEligibilityTrial::KYC;
+                $this->eligibility_question = $this->user->application->userEligibility()
+                    ->whereHas('asicQuestion', function ($query) use ($questionsType) {
+                        $query->where('type', $questionsType);
+                    })
+                    ->with(['asicQuestion' => function ($query) {
+                        $query->where('type', AsicQuestion::KYC)
+                        ->with(['asicAnswer' => function ($subQuery) {
+                            $subQuery->orderBy('sort_order');
+                        }]);
+                    }])
+                    ->withAggregate('asicQuestion', 'sort_order')
+                    ->orderBy('asic_question_sort_order')
+                    ->get();
+            }
 
-                    $this->eligibility_question = $this->user->application->userEligibility()
-                        ->whereHas('asicQuestion', function ($query) use ($questionsType) {
-                            $query->where('type', $questionsType)
-                                ->orWhere('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST_OLD);
-                        })
-                        ->with(['asicQuestion' => function ($query) {
-                            $query->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD)
-                                ->orWhere('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST_OLD)
-                            ->with(['asicAnswer' => function ($subQuery) {
-                                $subQuery->orderBy('sort_order');
-                            }]);
-                        }])
-                        ->withAggregate('asicQuestion', 'sort_order')
-                        ->orderBy('asic_question_sort_order')
-                        ->get();
-                }
+            $this->user_trial = UserEligibilityTrial::query()
+                    ->firstOrCreate([
+                        'application_id' => $this->user->application_id,
+                        'type' => $trialType,
+                    ], [
+                        'count' => 0,
+                    ]);
 
-                //  if there is no new questions, so the client in oldest questions (V1)
-                if ($this->eligibility_question->count() == 0) {
-                    $questionsType = AsicQuestion::KYC;
-                    $trialType = UserEligibilityTrial::KYC;
-                    $this->eligibility_question = $this->user->application->userEligibility()
-                        ->whereHas('asicQuestion', function ($query) use ($questionsType) {
-                            $query->where('type', $questionsType);
-                        })
-                        ->with(['asicQuestion' => function ($query) {
-                            $query->where('type', AsicQuestion::KYC)
-                            ->with(['asicAnswer' => function ($subQuery) {
-                                $subQuery->orderBy('sort_order');
-                            }]);
-                        }])
-                        ->withAggregate('asicQuestion', 'sort_order')
-                        ->orderBy('asic_question_sort_order')
-                        ->get();
-                }
-
-                $this->user_trial = UserEligibilityTrial::query()
-                     ->firstOrCreate([
-                         'application_id' => $this->user->application_id,
-                         'type' => $trialType,
-                     ], [
-                         'count' => 0,
-                     ]);
-
-                if ($this->user_trial?->count >= 3 && $this->multiSteps) {
-                    $this->pass = false;
-                    $this->errorMessage = true;
+            if ($this->user_trial?->count >= 3 && $this->multiSteps) {
+                $this->pass = false;
+                $this->errorMessage = true;
+            } else {
+                if ($this->user_trial?->count == 2 && now() <= Carbon::parse($this->user_trial?->updated_at)->addDay()->setTimezone(config('app.timezone'))) {
+                    $this->today_trials = false;
                 } else {
-                    if ($this->user_trial?->count == 2 && now() <= Carbon::parse($this->user_trial?->updated_at)->addDay()->setTimezone(config('app.timezone'))) {
-                        $this->today_trials = false;
-                    } else {
-                        $this->today_trials = true;
-                    }
-                }
-
-                $this->user_eligibility_answers = $this->eligibility_question
-                        ->whereNotNull('asic_answer_id')
-                        ->pluck('asic_answer_id', 'asic_question_id')
-                        ->toArray();
-
-                $this->user_eligibility = [];
-
-                foreach ($this->eligibility_question as $question) {
-                    if (!blank($question->answer_text)) {
-                        $this->shouldBeTextAnswers[] = $question->asic_answer_id;
-                        $this->user_eligibility_text_answers[$question->asic_question_id] = $question->answer_text;
-                    }
-
-                    foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
-                        $translated_answers = $translated_question->getTranslatedAsicAnswer(session('locale'));
-                        if ($translated_answers->isEmpty()) {
-                            continue;
-                        }
-
-                        $this->user_eligibility[$question->asic_question_id]['question'] = $translated_question->question;
-                        $this->user_eligibility[$question->asic_question_id]['note'] = $translated_question->note;
-                        $this->user_eligibility[$question->asic_question_id]['sort_order'] = $translated_question->sort_order ?? $question->asic_question_sort_order ?? 0;
-
-                        foreach ($translated_answers as $answer) {
-                            $this->user_eligibility[$question->asic_question_id]['answer'][$answer->id] =
-                            [
-                                'question_answer' => $answer->question_answer,
-                                'correct' => $answer->correct,
-                                'sort_order' => $answer->sort_order ?? 0,
-                                'is_text' => $answer->is_text,
-                            ];
-                        }
-                    }
+                    $this->today_trials = true;
                 }
             }
 
-            if ($this->form == 'target_market_determination' || ($this->multiSteps == false && in_array('target_market_determination', $this->forms))) {
-                $this->passed_user_eligibility_new = $this->app_strength['strength_data']['target_market_determination'];
+            $this->user_eligibility_answers = $this->eligibility_question
+                    ->whereNotNull('asic_answer_id')
+                    ->pluck('asic_answer_id', 'asic_question_id')
+                    ->toArray();
 
+            $this->user_eligibility = [];
+
+            foreach ($this->eligibility_question as $question) {
+                if (!blank($question->answer_text)) {
+                    $this->shouldBeTextAnswers[] = $question->asic_answer_id;
+                    $this->user_eligibility_text_answers[$question->asic_question_id] = $question->answer_text;
+                }
+
+                foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
+                    $translated_answers = $translated_question->getTranslatedAsicAnswer(session('locale'));
+                    if ($translated_answers->isEmpty()) {
+                        continue;
+                    }
+
+                    $this->user_eligibility[$question->asic_question_id]['question'] = $translated_question->question;
+                    $this->user_eligibility[$question->asic_question_id]['note'] = $translated_question->note;
+                    $this->user_eligibility[$question->asic_question_id]['sort_order'] = $translated_question->sort_order ?? $question->asic_question_sort_order ?? 0;
+
+                    foreach ($translated_answers as $answer) {
+                        $this->user_eligibility[$question->asic_question_id]['answer'][$answer->id] =
+                        [
+                            'question_answer' => $answer->question_answer,
+                            'correct' => $answer->correct,
+                            'sort_order' => $answer->sort_order ?? 0,
+                            'is_text' => $answer->is_text,
+                        ];
+                    }
+                }
+            }
+        }
+
+        if ($this->form == 'target_market_determination' || ($this->multiSteps == false && in_array('target_market_determination', $this->forms))) {
+            $this->passed_user_eligibility_new = $this->app_strength['strength_data']['target_market_determination'];
+
+            $this->target_market_determination_question = $this->user->application->userEligibility()
+                ->whereHas('asicQuestion', function ($query) {
+                    $query->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION);
+                })
+                ->with(['asicQuestion' => function ($query) {
+                    $query->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION)
+                    ->with(['asicAnswer' => function ($subQuery) {
+                        $subQuery->orderBy('sort_order');
+                    }]);
+                }])
+                ->withAggregate('asicQuestion', 'sort_order')
+                ->orderBy('asic_question_sort_order')
+                ->get();
+
+            if ($this->target_market_determination_question->count() == 0) {
                 $this->target_market_determination_question = $this->user->application->userEligibility()
                     ->whereHas('asicQuestion', function ($query) {
-                        $query->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION);
+                        $query->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION_OLD);
                     })
                     ->with(['asicQuestion' => function ($query) {
-                        $query->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION)
+                        $query->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION_OLD)
                         ->with(['asicAnswer' => function ($subQuery) {
                             $subQuery->orderBy('sort_order');
                         }]);
                     }])
+                    ->take(10)
                     ->withAggregate('asicQuestion', 'sort_order')
                     ->orderBy('asic_question_sort_order')
                     ->get();
+            }
 
-                if ($this->target_market_determination_question->count() == 0) {
-                    $this->target_market_determination_question = $this->user->application->userEligibility()
-                        ->whereHas('asicQuestion', function ($query) {
-                            $query->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION_OLD);
-                        })
-                        ->with(['asicQuestion' => function ($query) {
-                            $query->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION_OLD)
-                            ->with(['asicAnswer' => function ($subQuery) {
-                                $subQuery->orderBy('sort_order');
-                            }]);
-                        }])
-                        ->take(10)
-                        ->withAggregate('asicQuestion', 'sort_order')
-                        ->orderBy('asic_question_sort_order')
-                        ->get();
-                }
+            $this->user_eligibility_answers_new = $this->target_market_determination_question
+                    ->whereNotNull('asic_answer_id')
+                    ->pluck('asic_answer_id', 'asic_question_id')
+                    ->toArray();
 
-                $this->user_eligibility_answers_new = $this->target_market_determination_question
-                        ->whereNotNull('asic_answer_id')
-                        ->pluck('asic_answer_id', 'asic_question_id')
-                        ->toArray();
+            $this->user_eligibility_new = [];
 
-                $this->user_eligibility_new = [];
+            foreach ($this->target_market_determination_question as $question) {
+                foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
+                    $translated_answers = $translated_question->getTranslatedAsicAnswer(session('locale'));
 
-                foreach ($this->target_market_determination_question as $question) {
-                    foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
-                        $translated_answers = $translated_question->getTranslatedAsicAnswer(session('locale'));
+                    if ($translated_answers->isEmpty()) {
+                        continue;
+                    }
 
-                        if ($translated_answers->isEmpty()) {
-                            continue;
-                        }
+                    $this->user_eligibility_new[$question->asic_question_id]['question'] = $translated_question->question;
+                    $this->user_eligibility_new[$question->asic_question_id]['note'] = $translated_question->note;
+                    $this->user_eligibility_new[$question->asic_question_id]['sort_order'] = $translated_question->sort_order ?? $question->asic_question_sort_order ?? 0;
 
-                        $this->user_eligibility_new[$question->asic_question_id]['question'] = $translated_question->question;
-                        $this->user_eligibility_new[$question->asic_question_id]['note'] = $translated_question->note;
-                        $this->user_eligibility_new[$question->asic_question_id]['sort_order'] = $translated_question->sort_order ?? $question->asic_question_sort_order ?? 0;
-
-                        foreach ($translated_answers as $answer) {
-                            $this->user_eligibility_new[$question->asic_question_id]['answer'][$answer->id] =
-                            [
-                                'question_answer' => $answer->question_answer,
-                                'correct' => $answer->correct,
-                                'sort_order' => $answer->sort_order ?? 0,
-                            ];
-                        }
+                    foreach ($translated_answers as $answer) {
+                        $this->user_eligibility_new[$question->asic_question_id]['answer'][$answer->id] =
+                        [
+                            'question_answer' => $answer->question_answer,
+                            'correct' => $answer->correct,
+                            'sort_order' => $answer->sort_order ?? 0,
+                        ];
                     }
                 }
             }
+        }
 
-            if ($this->form == 'questionnaire_for_client_risk' || ($this->multiSteps == false && in_array('questionnaire_for_client_risk', $this->forms))) {
-                $this->passed_user_eligibility_risk = $this->app_strength['strength_data']['questionnaire_for_client_risk'];
+        if ($this->form == 'questionnaire_for_client_risk' || ($this->multiSteps == false && in_array('questionnaire_for_client_risk', $this->forms))) {
+            $this->passed_user_eligibility_risk = $this->app_strength['strength_data']['questionnaire_for_client_risk'];
 
+            $this->questionnaire_for_client_risk = $this->user->application->userEligibility()
+                ->whereHas('asicQuestion', function ($query) {
+                    $query->where('type', AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK);
+                })
+                ->with(['asicQuestion' => function ($query) {
+                    $query->where('type', AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK)
+                    ->with(['asicAnswer' => function ($subQuery) {
+                        $subQuery->orderBy('sort_order');
+                    }]);
+                }])
+                ->withAggregate('asicQuestion', 'sort_order')
+                ->orderBy('asic_question_sort_order')
+                ->get();
+
+            if ($this->questionnaire_for_client_risk->count() == 0) {
                 $this->questionnaire_for_client_risk = $this->user->application->userEligibility()
-                    ->whereHas('asicQuestion', function ($query) {
-                        $query->where('type', AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK);
-                    })
-                    ->with(['asicQuestion' => function ($query) {
-                        $query->where('type', AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK)
-                        ->with(['asicAnswer' => function ($subQuery) {
-                            $subQuery->orderBy('sort_order');
-                        }]);
+                    ->with(['asicQuestion.asicAnswer' => function ($subQuery) {
+                        $subQuery->orderBy('sort_order');
                     }])
                     ->withAggregate('asicQuestion', 'sort_order')
                     ->orderBy('asic_question_sort_order')
                     ->get();
+            }
 
-                if ($this->questionnaire_for_client_risk->count() == 0) {
-                    $this->questionnaire_for_client_risk = $this->user->application->userEligibility()
-                        ->with(['asicQuestion.asicAnswer' => function ($subQuery) {
-                            $subQuery->orderBy('sort_order');
-                        }])
-                        ->withAggregate('asicQuestion', 'sort_order')
-                        ->orderBy('asic_question_sort_order')
-                        ->get();
+            $this->user_eligibility_answers_risk = $this->questionnaire_for_client_risk
+                    ->whereNotNull('asic_answer_id')
+                    ->pluck('asic_answer_id', 'asic_question_id')
+                    ->toArray();
+
+            $this->user_eligibility_risk = [];
+
+            foreach ($this->questionnaire_for_client_risk as $question) {
+                if (!blank($question->answer_text)) {
+                    $this->shouldBeTextAnswersRisk[] = $question->asic_answer_id;
+                    $this->user_eligibility_text_answers_risk[$question->asic_question_id] = $question->answer_text;
                 }
 
-                $this->user_eligibility_answers_risk = $this->questionnaire_for_client_risk
-                        ->whereNotNull('asic_answer_id')
-                        ->pluck('asic_answer_id', 'asic_question_id')
-                        ->toArray();
+                foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
+                    $translated_answers = $translated_question->getTranslatedAsicAnswer(session('locale'));
 
-                $this->user_eligibility_risk = [];
-
-                foreach ($this->questionnaire_for_client_risk as $question) {
-                    if (!blank($question->answer_text)) {
-                        $this->shouldBeTextAnswersRisk[] = $question->asic_answer_id;
-                        $this->user_eligibility_text_answers_risk[$question->asic_question_id] = $question->answer_text;
+                    if ($translated_answers->isEmpty()) {
+                        continue;
                     }
 
-                    foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
-                        $translated_answers = $translated_question->getTranslatedAsicAnswer(session('locale'));
+                    $this->user_eligibility_risk[$question->asic_question_id]['question'] = $translated_question->question;
+                    $this->user_eligibility_risk[$question->asic_question_id]['note'] = $translated_question->note;
+                    $this->user_eligibility_risk[$question->asic_question_id]['sort_order'] = $translated_question->sort_order ?? $question->asic_question_sort_order ?? 0;
 
-                        if ($translated_answers->isEmpty()) {
-                            continue;
-                        }
-
-                        $this->user_eligibility_risk[$question->asic_question_id]['question'] = $translated_question->question;
-                        $this->user_eligibility_risk[$question->asic_question_id]['note'] = $translated_question->note;
-                        $this->user_eligibility_risk[$question->asic_question_id]['sort_order'] = $translated_question->sort_order ?? $question->asic_question_sort_order ?? 0;
-
-                        foreach ($translated_answers as $answer) {
-                            $this->user_eligibility_risk[$question->asic_question_id]['answer'][$answer->id] = [
-                                'question_answer' => $answer->question_answer,
-                                'correct' => $answer->correct,
-                                'is_text' => $answer->is_text,
-                                'sort_order' => $answer->sort_order ?? 0,
-                            ];
-                        }
+                    foreach ($translated_answers as $answer) {
+                        $this->user_eligibility_risk[$question->asic_question_id]['answer'][$answer->id] = [
+                            'question_answer' => $answer->question_answer,
+                            'correct' => $answer->correct,
+                            'is_text' => $answer->is_text,
+                            'sort_order' => $answer->sort_order ?? 0,
+                        ];
                     }
                 }
             }
-
-            $this->last_step_fetched++;
         }
     }
 
@@ -614,36 +610,36 @@ class KycProfileAsic extends Component
         $this->employment_data['business_province_id'] = $this->business_provinces_ids;
     }
 
-    public function next()
+    /**
+     * Override trait's next() to add ASIC-specific eligibility checks.
+     */
+    public function next(): void
     {
         $this->redirectIfNotAllowed();
 
         $this->store();
 
-        if ($this->form == 'client_eligibility' && !$this->pass && $this->multiSteps == true) {
-            return;
+        // ASIC-specific: Block progression if eligibility checks fail
+        if ($this->multiSteps) {
+            if ($this->form == 'client_eligibility' && !$this->pass) {
+                return;
+            }
+
+            if ($this->form == 'target_market_determination' && !$this->pass) {
+                return;
+            }
+
+            if ($this->form == 'questionnaire_for_client_risk' && !$this->pass) {
+                return;
+            }
         }
 
-        if ($this->form == 'target_market_determination' && !$this->pass && $this->multiSteps == true) {
-            return;
-        }
+        $maxStep = $this->getMaxStepIndex();
 
-        if ($this->form == 'questionnaire_for_client_risk' && !$this->pass && $this->multiSteps == true) {
-            return;
-        }
-
-        if ($this->currentStep < $this->numberOfSteps) {
+        if ($this->currentStep < $maxStep) {
             $this->currentStep++;
-            $this->form = $this->forms[$this->currentStep];
-            $this->fetch();
-        }
-    }
-
-    public function back()
-    {
-        if ($this->currentStep > 0) {
-            $this->currentStep--;
-            $this->form = $this->forms[$this->currentStep];
+            $this->form = $this->forms[$this->currentStep] ?? $this->form;
+            $this->fetchStepData($this->currentStep);
         }
     }
 
@@ -684,10 +680,10 @@ class KycProfileAsic extends Component
 
         // base forms
         $this->forms = [
-            'personal_information',
+            'profile_information',
             'client_eligibility',
             'employment_information',
-            'politically_person',
+            'terms_and_conditions',
         ];
 
         // check for old clients
@@ -778,6 +774,11 @@ class KycProfileAsic extends Component
             ],
         ]), session('locale'))->pluck('file', 'name')->first();
 
+        $this->stepsStatus = $this->getStepsStatus(
+            $this->forms,
+            $this->app_strength
+        );
+
         $this->initUserValues($user);
     }
 
@@ -833,11 +834,18 @@ class KycProfileAsic extends Component
             $this->show_political_position_confirm = isset($userExtraDetails->politically_person) && $userExtraDetails->politically_person == '0' ? true : false;
         }
 
-        if ($this->user->userCitizenship) {
-            $this->updatedCitizinship($this->user->userCitizenship->id);
-        }
+        $missing = $this->getMissingStrengthForms();
 
-        $this->fetch();
+        $sumsub_enabled = site_config('sumsub', $this->user->application->affiliateWebsite?->name) == 'true' ?? false;
+
+        $this->currentStep = $this->resolveCurrentStep(
+            $missing,
+            $this->forms,
+            $this->multiSteps,
+            $sumsub_enabled
+        );
+
+        $this->fetch($this->currentStep);
     }
 
     public function updatedProfessionalism($value)
@@ -863,7 +871,7 @@ class KycProfileAsic extends Component
 
     public function render()
     {
-        $this->dispatch('DocumentReady');
+        $this->dispatchBrowserEvent('DocumentReady');
 
         return view('components.kyc-profile-asic');
     }
@@ -875,7 +883,7 @@ class KycProfileAsic extends Component
         $user = $this->user;
         $userExtraDetails = UserExtra::firstOrNew(['user_id' => $user->id]);
 
-        if ($this->form == 'personal_information' || !$this->multiSteps) {
+        if ($this->form == 'profile_information' || !$this->multiSteps) {
             $user->first_name = $this->first_name;
             $user->last_name = $this->last_name;
             $user->citizenship_id = $this->citizenship_id;
@@ -921,11 +929,13 @@ class KycProfileAsic extends Component
             if (!$this->multiSteps) {
                 if ($this->checkRequiredFields($this->form)) {
                     // update strength after check required fields
+                    $this->markStepCompleted();
                     Application::updateApplicationStrength('profile_information->' . $this->user->id, $this->user);
                 } else {
                     Application::updateApplicationStrength('profile_information->' . $this->user->id, $this->user, '0.5');
                 }
             } else {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('profile_information->' . $this->user->id, $this->user);
             }
         }
@@ -1034,6 +1044,7 @@ class KycProfileAsic extends Component
                         ->exists();
 
                     if ($hasDataKyc) {
+                        $this->markStepCompleted();
                         Application::updateApplicationStrength('client_eligibility', $this->user);
                     }
                     $this->pass = true;
@@ -1136,6 +1147,7 @@ class KycProfileAsic extends Component
                         ->exists();
 
                     if ($hasDataClientEligibility) {
+                        $this->markStepCompleted();
                         Application::updateApplicationStrength('client_eligibility', $this->user);
                     }
 
@@ -1262,6 +1274,7 @@ class KycProfileAsic extends Component
                         ->exists();
 
                     if ($hasDataClientEligibilityTest) {
+                        $this->markStepCompleted();
                         Application::updateApplicationStrength('client_eligibility', $this->user);
                     }
 
@@ -1358,6 +1371,7 @@ class KycProfileAsic extends Component
                     ->exists();
 
                 if ($hasDataTmd) {
+                    $this->markStepCompleted();
                     Application::updateApplicationStrength('target_market_determination', $this->user);
                 }
 
@@ -1392,6 +1406,7 @@ class KycProfileAsic extends Component
                 ->exists();
 
             if ($hasDataRisk) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('questionnaire_for_client_risk', $this->user);
             }
 
@@ -1423,6 +1438,7 @@ class KycProfileAsic extends Component
             $this->user_extra_id = $userExtraDetails->id;
 
             if ($userExtraDetails->professionalism_id) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('employment_information', $this->user);
             }
         }
@@ -1478,11 +1494,12 @@ class KycProfileAsic extends Component
             }
 
             if ($this->source_of_fund_questions && (count($this->source_of_fund_questions) <= $user->userSourceOfFundAnswers()->count())) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('source_of_income', $this->user);
             }
         }
 
-        if ($this->form == 'politically_person' || !$this->multiSteps) {
+        if ($this->form == 'terms_and_conditions' || !$this->multiSteps) {
             $this->politically_person_answers = array_filter($this->politically_person_answers);
             $postArr = array_map('array_filter', $this->politically_person_multi_answers);
             $this->politically_person_multi_answers = array_filter($postArr);
@@ -1515,6 +1532,7 @@ class KycProfileAsic extends Component
             }
 
             if (isset($userExtraDetails->politically_person, $userExtraDetails->citizenship_confirmed_at, $userExtraDetails->trading_on_behalf)) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('terms_and_conditions', $this->user);
             }
         }
@@ -1603,33 +1621,19 @@ class KycProfileAsic extends Component
             }
 
             if (count($this->user_identity_documents) >= 2) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('documents->' . $user->id, $user);
             }
         }
 
         if ($this->form == 'contact_method' || !$this->multiSteps) {
             if (!empty($this->contact_method)) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('contact_method', $this->user);
             }
 
             $userExtraDetails->contact_method = $this->contact_method;
             $userExtraDetails->save();
-        }
-    }
-
-    public function updatedCitizinship($id)
-    {
-        $nationality_code = Country::query()->where('id', $id)->pluck('country_code')->first();
-        if ($nationality_code) {
-            $is_admin = auth()->user()?->isAdmin();
-            $nationality_allowed = !in_array($nationality_code, $this->ignored_proof_residence_ctes);
-            $not_allowed_nationality_and_admin = !$nationality_allowed && $is_admin;
-
-            if ($nationality_allowed || $not_allowed_nationality_and_admin) {
-                $this->show_residence = true;
-            } elseif (!$nationality_allowed && !$is_admin) {
-                $this->show_residence = false;
-            }
         }
     }
 
@@ -1780,14 +1784,14 @@ class KycProfileAsic extends Component
             })->toArray();
     }
 
-    private function stepRules($tab = null)
+    private function stepRules($form = null)
     {
         $userPhone = $this->post_code . '-' . $this->phone_number;
         $userPhone = convert_to_e164_with_hyphen($this->phone_number, $this->post_code);
 
         // rules based steps
         $rules = [
-            'personal_information' => [
+            'profile_information' => [
                 'user_title_id' => 'nullable|exists:user_titles,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps),
                 'first_name' => 'required|string|regex:/^[\pL\s\-\']+$/u|max:191',
                 'last_name' => 'required|string|regex:/^[\pL\s\-\']+$/u|max:191',
@@ -1845,7 +1849,7 @@ class KycProfileAsic extends Component
             'source_of_income' => [
                 'source_of_fund_answers.*' => 'nullable',
             ],
-            'politically_person' => [
+            'terms_and_conditions' => [
                 'trading_on_behalf' => 'nullable|in:0,1|' . Rule::requiredIf($this->multiSteps),
                 'real_beneficiary_name' => 'nullable|' . Rule::requiredIf($this->trading_on_behalf == '1'),
                 'politically_person' => 'nullable|' . Rule::requiredIf($this->multiSteps),
@@ -1882,9 +1886,9 @@ class KycProfileAsic extends Component
             ],
         ];
 
-        if ($this->form == 'politically_person' || !$this->multiSteps) {
+        if ($this->form == 'terms_and_conditions' || !$this->multiSteps) {
             if ($this->politically_person == '0') {
-                $rules['politically_person']['politically_exposed_confirm'] = 'required|in:1';
+                $rules['terms_and_conditions']['politically_exposed_confirm'] = 'required|in:1';
             }
         }
 
@@ -1934,10 +1938,10 @@ class KycProfileAsic extends Component
             }
         }
 
-        if ($this->politically_person && ($this->form == 'politically_person' || !$this->multiSteps)) {
+        if ($this->politically_person && ($this->form == 'terms_and_conditions' || !$this->multiSteps)) {
             foreach ($this->politically_person_questions as $question) {
                 if ($question['type'] == 'checkbox') {
-                    $rules['politically_person']['politically_person_multi_answers.' . $question['id']] = ($question['is_required'] ? 'required' : 'nullable') . '|exists:kyc_questionnaire_answers,id,deleted_at,NULL';
+                    $rules['terms_and_conditions']['politically_person_multi_answers.' . $question['id']] = ($question['is_required'] ? 'required' : 'nullable') . '|exists:kyc_questionnaire_answers,id,deleted_at,NULL';
                 } else {
                     $variable_name = 'politically_person_answers.' . ($question['has_answer'] ? 'kyc_questionnaire_answer_id-' : 'answer_text-') . $question['id'];
                     $rules_text = $question['is_required'] ? 'required' : 'nullable';
@@ -1946,7 +1950,7 @@ class KycProfileAsic extends Component
                     } else {
                         $rules_text .= $question['type'] == 'text' ? '|string|max:191' : '|numeric';
                     }
-                    $rules['politically_person'][$variable_name] = $rules_text;
+                    $rules['terms_and_conditions'][$variable_name] = $rules_text;
                 }
             }
         }

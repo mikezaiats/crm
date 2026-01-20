@@ -3,8 +3,13 @@
 namespace Database\Seeders;
 
 use App\Models\AppAvailableGroup;
+use App\Models\Application;
+use App\Models\AppRelation;
+use App\Models\AppType;
 use App\Models\AppWallet;
 use App\Models\Complaint;
+use App\Models\InternalEvent;
+use App\Models\Referral;
 use App\Models\Ticket;
 use App\Models\Transaction;
 use Illuminate\Database\Seeder;
@@ -15,11 +20,8 @@ class FixDataSeeder extends Seeder
 {
     public function run(): void
     {
-        // delete duplications for Ticket, Complaint, AppAvailableGroup, AppWallet
-        // adjust data for Transaction
-
+        // tickets
         try {
-            // tickets
             $tickets = Ticket::query()
             ->select(
                 'user_id',
@@ -67,8 +69,8 @@ class FixDataSeeder extends Seeder
             $this->command->error('Error occurred: ' . $e->getMessage());
         }
 
+        // complaints
         try {
-            // complaints
             $complaints = Complaint::query()
             ->select(
                 'user_id',
@@ -117,8 +119,8 @@ class FixDataSeeder extends Seeder
             $this->command->error('Error occurred: ' . $e->getMessage());
         }
 
+        // app available groups
         try {
-            // app available groups
             $app_available_groups = AppAvailableGroup::query()
             ->select(
                 'application_id',
@@ -158,8 +160,8 @@ class FixDataSeeder extends Seeder
             $this->command->error('Error occurred: ' . $e->getMessage());
         }
 
+        // fix usd amount for transactions
         try {
-            // fix usd amount for transactions
             $usd_tx_refund = Transaction::query()
             ->whereHas('transactionType', function ($query) {
                 $query->where('key', 'mt_re_fund');
@@ -184,8 +186,8 @@ class FixDataSeeder extends Seeder
             $this->command->error('Error occurred: ' . $e->getMessage());
         }
 
+        // debug duplicate app wallets
         try {
-            // debug duplicate app wallets
             $app_wallets = AppWallet::query()
             ->select(
                 'application_id',
@@ -213,6 +215,104 @@ class FixDataSeeder extends Seeder
                     $wallet->delete();
                     $this->command->info("deleted duplicated App Wallet with Application ID: {$wallet->application_id} and Wallet ID: {$wallet->id}");
                 }
+            }
+        } catch (Throwable $e) {
+            $this->command->error('Error occurred: ' . $e->getMessage());
+        }
+
+        // fix internal events
+        try {
+            $duplicate_internal_events = InternalEvent::query()
+            ->select(
+                'application_id',
+                'event_name',
+                DB::raw('COUNT(*) as duplicate_count')
+            )->groupBy(
+                'application_id',
+                'event_name'
+            )
+            ->having('duplicate_count', '>', 1)
+            ->get();
+
+            if ($duplicate_internal_events->isEmpty()) {
+                $this->command->warn('No duplicated internal events found.');
+            }
+
+            foreach ($duplicate_internal_events as $event) {
+                $eventsInGroup = InternalEvent::query()
+                    ->where('application_id', $event->application_id)
+                    ->where('event_name', $event->event_name)
+                    ->orderBy('created_at')
+                    ->get();
+
+                if ($eventsInGroup->count() <= 1) {
+                    $this->command->info("No duplicates found for Application ID: {$event->application_id} with Event Name: {$event->event_name}");
+
+                    continue;
+                }
+
+                $eventsToDelete = $eventsInGroup->slice(1);
+
+                foreach ($eventsToDelete as $event) {
+                    $event->delete();
+
+                    $this->command->info("Deleted duplicated Internal Event with Application ID: {$event->application_id} and Event Name: {$event->event_name}");
+                }
+            }
+        } catch (Throwable $e) {
+            $this->command->error('Error occurred: ' . $e->getMessage());
+        }
+
+        // fix the registration under partners but not parent not assigned
+        try {
+            $under_parent = Application::query()
+                ->where('created_at', '>=', '2026-01-01 00:00:00')
+                ->whereHas('referral', function ($q) {
+                    $q->whereIn('ref_code', Referral::$partnership_referrals);
+                })
+                ->whereHas('appAvailableGroups.mtGroup.mtAccount')
+                ->where(function ($q) {
+                    $q->whereDoesntHave('appRelation')
+                        ->orWhereHas('appRelation', function ($q2) {
+                            $q2->whereNull('parent_app_id');
+                        });
+                })
+                ->with([
+                    'appAvailableGroups.mtGroup.mtAccount.application.appType:id,name',
+                    'appRelation',
+                ])
+                ->get();
+
+            if (!$under_parent->count()) {
+                $this->command->warn('No duplicated app wallets found.');
+            }
+
+            foreach ($under_parent as $app) {
+                $parent_app = $app->appAvailableGroups?->first()->mtGroup?->mtAccount->application ?? null;
+
+                if (!$parent_app) {
+                    $this->command->warn("Cannot find parent for Application ID: {$app->id}");
+
+                    continue;
+                }
+
+                $parent_app_type = $parent_app?->appType?->name ?? null;
+
+                if (!in_array($parent_app_type, AppType::$partnerAppTypes)) {
+                    $this->command->warn("Parent Application ID: {$parent_app->id} is not partnership type for Application ID: {$app->id}");
+
+                    continue;
+                }
+
+                $assign = $app->appRelation;
+                if (!$assign) {
+                    $assign = new AppRelation();
+                    $assign->child_app_id = $app->id;
+                }
+                $assign->parent_app_id = $parent_app->id;
+                $assign->save();
+
+                $this->command->info("Assigned parent Application ID: {$parent_app->id} to Application ID: {$app->id}");
             }
         } catch (Throwable $e) {
             $this->command->error('Error occurred: ' . $e->getMessage());

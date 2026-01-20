@@ -222,6 +222,29 @@
                     </div>
                 @endif
 
+                @if(isset($newData['qr_code']) && !$isUpdateOrder)
+                    <div class="form-group row {{ $errors->has('qr_code') ? ' has-error' : '' }}">
+                        <label class="col-md-3 label-control" for="qr_code">{{__('content.qr_code')}}</label>
+                        <div class="col-md-9">
+                            <div class="custom-file">
+                                <input disabled type="file" id="qr_code" name="qr_code" value="{{ old('qr_code')}}" class="custom-file-input">
+                                <label class="custom-file-label" for="qr_code">{{ __('content.choose_file') }}</label>
+                            </div>
+                            @if ($errors->has('qr_code'))
+                                <span class="help-block">
+                                    <strong>{{ $errors->first('qr_code') }}</strong>
+                                </span>
+                            @endif
+
+                            @if ($newData['qr_code'])
+                                <a class="img-viewer-modal d-block mt-1" href="#img-viewer-modal" data-toggle="modal" data-asset-url="{{ asset('storage/qr-codes/'. $newData['qr_code']) }}">
+                                    <span class="bg-image-icn w-20" style="background-image:url({{ asset('storage/qr-codes/'. $newData['qr_code']) }}); background-size:cover;height:6rem"></span>
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                @endif 
+
                 @if($isUpdateOrder)
                     <div class="form-group row">
                         <div class="offset-md-3 col-md-9">
@@ -236,25 +259,34 @@
                                     </thead>
                                     <tbody>
                                         @foreach ($newData as $col => $value)
+                                            @php
+                                                $isQrCode = $col === 'qr_code';
+                                                $storagePath = $isQrCode ? 'storage/qr-codes/' : 'storage/payments/';
+                                                $fileRegex = '/\.(png|jpg|jpeg|gif|pdf|docx|txt)$/i';
+                                            @endphp
                                             <tr>
                                                 <td class="text-capitalize">
                                                     {{ str_replace(['_', 'id', 'show'], ' ', $col) }}
                                                 </td>
                                                 <td>
-                                                    @if (isset($oldData[$col]) && is_string($oldData[$col]) && preg_match('/\.(png|jpg|jpeg|gif|pdf|docx|txt)$/i', $oldData[$col]))
+                                                    @if (isset($oldData[$col]) && is_string($oldData[$col]) && preg_match($fileRegex, $oldData[$col]))
                                                         <a class="img-viewer-modal d-block mt-1" href="#img-viewer-modal" data-toggle="modal"
-                                                            data-asset-url="{{  asset('storage/payments/'.$oldData[$col])}}">
-                                                            <span class="bg-image-icn w-20" style="background-image:url({{  asset('storage/payments/'.$oldData[$col]) }}); background-size:cover;height:6rem"></span>
+                                                            data-asset-url="{{ asset($storagePath . $oldData[$col]) }}">
+                                                            <span class="bg-image-icn w-20"
+                                                                style="background-image:url({{ asset($storagePath . $oldData[$col]) }}); background-size:cover; height:6rem">
+                                                            </span>
                                                         </a>
                                                     @else
-                                                        {!! $oldData[$col] ?? "-"!!}
+                                                        {!! $oldData[$col] ?? '-' !!}
                                                     @endif
                                                 </td>
                                                 <td>
-                                                    @if(isset($value) && is_string($value) && preg_match('/\.(png|jpg|jpeg|gif|pdf|docx|txt)$/i', $value))
+                                                    @if (isset($value) && is_string($value) && preg_match($fileRegex, $value))
                                                         <a class="img-viewer-modal d-block mt-1" href="#img-viewer-modal" data-toggle="modal"
-                                                            data-asset-url="{{  asset('storage/payments/'.$value)}}">
-                                                            <span class="bg-image-icn w-20" style="background-image:url({{  asset('storage/payments/'.$value) }}); background-size:cover;height:6rem"></span>
+                                                            data-asset-url="{{ asset($storagePath . $value) }}">
+                                                            <span class="bg-image-icn w-20"
+                                                                style="background-image:url({{ asset($storagePath . $value) }}); background-size:cover; height:6rem">
+                                                            </span>
                                                         </a>
                                                     @else
                                                         {{ $value ?? '-' }}

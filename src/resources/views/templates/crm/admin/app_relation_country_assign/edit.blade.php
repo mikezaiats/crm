@@ -15,10 +15,10 @@
                         <div class="form-group row {{ $errors->has('entities') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="entities">{{__('content.entities') }}  </label>
                             <div class="col-md-9">
-                                <select {{ $readonly ?? '' }} name="entities[]" id="entities" class="form-control selectpicker" 
-                                    data-live-search="true" 
-                                    data-live-search-placeholder="{{__('content.entities')}}" 
-                                    title="{{__('content.entities')}}" 
+                                <select {{ $readonly ?? '' }} name="entities[]" id="entities" class="form-control selectpicker"
+                                    data-live-search="true"
+                                    data-live-search-placeholder="{{__('content.entities')}}"
+                                    title="{{__('content.entities')}}"
                                     multiple data-actions-box="true">
                                     @foreach ($entities as $key => $name)
                                         <option value="{{$key}}"
@@ -37,11 +37,11 @@
                         <div class="form-group row {{ $errors->has('country_ids') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="country_ids">{{__('content.countries') }}  </label>
                             <div class="col-md-9">
-                                <select {{ $readonly ?? '' }} name="country_ids[]" id="country_ids" 
-                                    class="form-control selectpicker" 
-                                    data-live-search="true" 
-                                    data-live-search-placeholder="{{__('content.countries')}}" 
-                                    title="{{__('content.countries')}}" 
+                                <select {{ $readonly ?? '' }} name="country_ids[]" id="country_ids"
+                                    class="form-control selectpicker"
+                                    data-live-search="true"
+                                    data-live-search-placeholder="{{__('content.countries')}}"
+                                    title="{{__('content.countries')}}"
                                     multiple data-actions-box="true">
                                     @foreach ($countries as $country_key => $country_name)
                                         <option value="{{$country_key}}"
@@ -60,10 +60,10 @@
                         <div class="form-group row {{ $errors->has('citizenship_ids') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="citizenship_ids">{{__('content.citizenship') }}  </label>
                             <div class="col-md-9">
-                                <select {{ $readonly ?? '' }} name="citizenship_ids[]" id="citizenship_ids" class="form-control selectpicker" 
-                                    data-live-search="true" 
-                                    data-live-search-placeholder="{{__('content.citizenship')}}" 
-                                    title="{{__('content.citizenship')}}" 
+                                <select {{ $readonly ?? '' }} name="citizenship_ids[]" id="citizenship_ids" class="form-control selectpicker"
+                                    data-live-search="true"
+                                    data-live-search-placeholder="{{__('content.citizenship')}}"
+                                    title="{{__('content.citizenship')}}"
                                     multiple data-actions-box="true">
                                     @foreach ($citizenships as $citizenship_key => $citizenship_name)
                                         <option value="{{$citizenship_key}}"
@@ -82,9 +82,9 @@
                         <div class="form-group row {{ $errors->has('language_ids') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="language_ids">{{__('content.language') }}  </label>
                             <div class="col-md-9">
-                                <select {{ $readonly ?? '' }} name="language_ids[]" id="language_ids" class="form-control selectpicker" 
-                                    data-live-search="true" 
-                                    data-live-search-placeholder="{{__('content.language')}}" 
+                                <select {{ $readonly ?? '' }} name="language_ids[]" id="language_ids" class="form-control selectpicker"
+                                    data-live-search="true"
+                                    data-live-search-placeholder="{{__('content.language')}}"
                                     title="{{__('content.language')}}" multiple data-actions-box="true">
                                     @foreach ($languages as $language_key => $language_name)
                                         <option value="{{$language_key}}"
@@ -126,40 +126,13 @@
                             </div>
                         </div>
 
-                        <div class="form-group row {{ $errors->has('mt_group_ids') ? ' has-error' : '' }}">
-                            <label class="col-md-3 label-control" for="mt_group_ids">{{ __('content.metatrader_groups') }}</label>
-                            <div class="col-md-9">
-                                <select {{ $readonly ?? '' }} id="mt_group_ids" name="mt_group_ids[]" class="form-control selectpicker" 
-                                    data-live-search="true" 
-                                    data-live-search-placeholder="{{ __('content.metatrader_groups') }}" 
-                                    title="{{ __('content.metatrader_groups') }}"
-                                    multiple data-actions-box="true">
-                                <option value="">{{ __('content.metatrader_groups') }}</option>
-                                    @foreach($mt_groups as $mt_group)
-                                        <option value='{{$mt_group->id}}'
-                                            @if (old('mt_group_ids') && in_array($mt_group->id, old('mt_group_ids')))
-                                                selected
-                                            @elseif($appRelation->mt_group_ids && is_array($appRelation->mt_group_ids) && in_array($mt_group->id, $appRelation->mt_group_ids))
-                                                selected
-                                            @endif>
-                                            {{ ($mt_group->mtAccount->login ?? 'INGOT') }} [{{ ($mt_group->tradingPlatform->name ?? 'INGOT') }} - {{$mt_group->currency->code}}]: {{$mt_group->name}} </option>
-                                    @endforeach
-                                </select>
-                                @if ($errors->has('mt_group_ids'))
-                                    <span class="help-block">
-                                        <strong>{{ $errors->first('mt_group_ids') }}</strong>
-                                    </span>
-                                @endif
-                            </div>
-                        </div>
-
                         <div class="form-group row {{ $errors->has('referral_ids') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="name">{{__('content.lead_source') }}  </label>
                             <div class="col-md-9">
-                                <select {{ $readonly ?? '' }} name="referral_ids[]" id="referral_ids" class="form-control selectpicker" 
-                                    data-live-search="true" 
-                                    data-live-search-placeholder="{{__('content.lead_source')}}" 
-                                    title="{{__('content.countries')}}" 
+                                <select {{ $readonly ?? '' }} name="referral_ids[]" id="referral_ids" class="form-control selectpicker"
+                                    data-live-search="true"
+                                    data-live-search-placeholder="{{__('content.lead_source')}}"
+                                    title="{{__('content.countries')}}"
                                     multiple data-actions-box="true">
                                     @foreach ($lead_sources as $key => $name)
                                         <option value="{{$key}}" @if ($appRelation->referral_ids && is_array($appRelation->referral_ids) && in_array($key, $appRelation->referral_ids)) selected @endif>{{$name}}</option>
@@ -176,8 +149,8 @@
                         <div class="form-group row {{ $errors->has('app_type_ids') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="app_type_ids">{{ __('content.application_types') }}</label>
                             <div class="col-md-9">
-                                <select id="app_type_ids" name="app_type_ids[]" class="form-control selectpicker" 
-                                    data-live-search="true" 
+                                <select id="app_type_ids" name="app_type_ids[]" class="form-control selectpicker"
+                                    data-live-search="true"
                                     data-live-search-placeholder="{{ __('content.application_types') }}"
                                     title="{{ __('content.application_types') }}" multiple data-actions-box="true">
                                     @foreach($app_types as $type_id => $type_name)
@@ -196,20 +169,20 @@
                             <div class="offset-md-3 col-md-9"><hr class="my-0"/></div>
                         </div>
 
-                        <div class="form-group row {{ $errors->has('application_ids') ? ' has-error' : '' }}">
-                            <label class="col-md-3 label-control" for="application_ids">{{__('content.account_manager')}}</label>
+                        <div class="form-group row {{ $errors->has('acquisition_app_ids') ? ' has-error' : '' }}">
+                            <label class="col-md-3 label-control" for="acquisition_app_ids">{{__('content.acquisition_manager')}}</label>
                             <div class="col-md-9">
-                                <select id="application_ids" name="application_ids[]" class="form-control selectpicker" 
-                                    data-live-search="true" 
-                                    data-live-search-placeholder="{{__('content.account_manager')}}" 
-                                    title="{{__('content.account_manager')}}"
+                                <select id="acquisition_app_ids" name="acquisition_app_ids[]" class="form-control selectpicker"
+                                    data-live-search="true"
+                                    data-live-search-placeholder="{{__('content.acquisition_manager')}}"
+                                    title="{{__('content.acquisition_manager')}}"
                                     multiple data-actions-box="true">
-                                    <option value="">{{ __('content.account_manager') }}</option>
+                                    <option value="">{{ __('content.acquisition_manager') }}</option>
                                     @foreach($account_manager_ids as $m_app)
                                         <option value="{{$m_app->application_id}}"
-                                            @if (old('application_ids') && is_array(old('application_ids')) && in_array($m_app->application_id, old('application_ids')))
+                                            @if (old('acquisition_app_ids') && is_array(old('acquisition_app_ids')) && in_array($m_app->application_id, old('acquisition_app_ids')))
                                                 selected
-                                            @elseif (is_array($appRelation->application_ids) && in_array($m_app->application_id, $appRelation->application_ids))
+                                            @elseif (is_array($appRelation->acquisition_app_ids) && in_array($m_app->application_id, $appRelation->acquisition_app_ids))
                                                 selected
                                             @endif
                                             >
@@ -217,35 +190,38 @@
                                         </option>
                                     @endforeach
                                 </select>
-                                @if ($errors->has('application_ids'))
+                                @if ($errors->has('acquisition_app_ids'))
                                     <span class="help-block">
-                                        <strong>{{ $errors->first('application_ids') }}</strong>
+                                        <strong>{{ $errors->first('acquisition_app_ids') }}</strong>
                                     </span>
                                 @endif
                             </div>
                         </div>
 
-                        <div class="form-group row {{ $errors->has('assign_role') ? ' has-error' : '' }}">
-                            <label class="col-md-3 label-control" for="assign_role">{{ __('content.assign_role') }}</label>
+                        <div class="form-group row {{ $errors->has('retention_app_ids') ? ' has-error' : '' }}">
+                            <label class="col-md-3 label-control" for="retention_app_ids">{{__('content.retention_manager')}}</label>
                             <div class="col-md-9">
-                                <select id="assign_role" name="assign_role" class="form-control selectpicker" 
-                                    data-live-search="true" 
-                                    data-live-search-placeholder="{{ __('content.application_types') }}"
-                                    title="{{ __('content.assign_role') }}" data-actions-box="true">
-                                    @foreach($assign_roles as $id => $role)
-                                        <option value="{{$role}}"
-                                            @if (old('assign_role') == $appRelation->assign_role)
+                                <select id="retention_app_ids" name="retention_app_ids[]" class="form-control selectpicker"
+                                    data-live-search="true"
+                                    data-live-search-placeholder="{{__('content.retention_manager')}}"
+                                    title="{{__('content.retention_manager')}}"
+                                    multiple data-actions-box="true">
+                                    <option value="">{{ __('content.retention_manager') }}</option>
+                                    @foreach($account_manager_ids as $m_app)
+                                        <option value="{{$m_app->application_id}}"
+                                            @if (old('retention_app_ids') && is_array(old('retention_app_ids')) && in_array($m_app->application_id, old('retention_app_ids')))
                                                 selected
-                                            @elseif ($appRelation->assign_role == $role )
+                                            @elseif (is_array($appRelation->retention_app_ids) && in_array($m_app->application_id, $appRelation->retention_app_ids))
                                                 selected
-                                            @endif >
-                                            {{$role}}
+                                            @endif
+                                            >
+                                            {{$m_app->display_name}} {{$m_app->first_name}} {{$m_app->last_name ?? ''}}
                                         </option>
                                     @endforeach
                                 </select>
-                                @if ($errors->has('assign_role'))
+                                @if ($errors->has('retention_app_ids'))
                                     <span class="help-block">
-                                        <strong>{{ $errors->first('assign_role') }}</strong>
+                                        <strong>{{ $errors->first('retention_app_ids') }}</strong>
                                     </span>
                                 @endif
                             </div>
@@ -254,7 +230,7 @@
                         <div class="form-group row {{ $errors->has('relation_type') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="relation_type">{{ __('content.relation_type') }}</label>
                             <div class="col-md-9">
-                                <select id="relation_type" name="relation_type" class="form-control selectpicker" 
+                                <select id="relation_type" name="relation_type" class="form-control selectpicker"
                                     data-live-search="true"
                                     data-live-search-placeholder="{{ __('content.relation_type') }}"
                                     title="{{ __('content.relation_type') }}" data-actions-box="true">
@@ -277,6 +253,7 @@
                             </div>
                         </div>
                     </div>
+
                     @if (!$readonly)
                         <div class="form-actions">
                             <div class="row">

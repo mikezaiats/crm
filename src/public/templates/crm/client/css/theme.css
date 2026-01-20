@@ -3890,6 +3890,11 @@ html body .content {
     overflow: auto;
 }
 
+.max-height-200-x-overflow {
+    max-height: 200px;
+    overflow: auto;
+}
+
 .max-height-300-x-overflow {
     max-height: 300px;
     overflow: auto;
@@ -6799,17 +6804,143 @@ tr.no-hover:hover {
 }
 
 .sm-flex {
-    gap: 15px; 
+    gap: 15px;
 }
 
 .modal-backdrop {
     background-color: rgba(0, 0, 0, 0.5);
 }
 
+
+.stepper-wrapper {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    position: relative;
+    width: 100%;
+}
+.stepper-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    flex: 1;
+}
+.stepper-item>.link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    width: 100%;
+    cursor: pointer;
+}
+/* Add line between items using item::after */
+.stepper-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 18px;
+    left: calc(50% + 22px);
+    right: calc(-50% + 22px);
+    height: 2px;
+    background-color: #e9ecef;
+    z-index: 1;
+}
+.stepper-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #dee2e6;
+    border: 2px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 14px;
+    color: #adb5bd;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 2;
+}
+/* Show step number by default */
+.stepper-circle::before {
+    content: attr(data-step);
+}
+/* Completed state - Blue with check icon */
+.stepper-item.completed .stepper-circle {
+    background-color: #bd1c80;
+    border-color: #bd1c80;
+    color: #fff;
+}
+/* Replace number with check icon for completed */
+.stepper-item.completed .stepper-circle::before {
+    content: "✓";
+    font-size: 18px;
+    font-weight: bold;
+}
+/* Active state - Blue with number and glow */
+.stepper-item.active .stepper-circle {
+    background-color: #e378ba;
+    border-color: #e378ba;
+    color: #fff;
+    animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 #bd1c8026;
+    }
+    50% {
+        box-shadow: 0 0 0 5px #bd1c8026;
+    }
+}
+.dark-layout .stepper-item.active .stepper-circle {
+    animation: pulse-glow-dark 2s ease-in-out infinite;
+}
+
+@keyframes pulse-glow-dark {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgb(255 255 255 / 20%);
+    }
+    50% {
+        box-shadow: 0 0 0 5px rgb(255 255 255 / 20%);
+    }
+}
+
+.stepper-label {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #6c757d;
+    text-align: center;
+    max-width: 150px;
+}
+
+.dark-layout .stepper-item.completed .stepper-label,
+.dark-layout .stepper-item.active .stepper-label {
+    color: #b7b7b7;
+}
+
+.stepper-item.active .stepper-label {
+    color: #bd1c80;
+    font-weight: 600;
+}
+
+.dark-layout .stepper-item:not(:last-child)::after {
+    background-color: #898989;
+}
+
 .modal-backdrop.show {
     opacity: 1;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
+}
+
+.break-word {
+  overflow-wrap: break-word;  
+  word-wrap: break-word;      
+  word-break: break-word;     
 }
 
 @media (min-width: 768px) {
@@ -6845,6 +6976,69 @@ tr.no-hover:hover {
 
     .top-alert {
         margin: 1rem;
+    }
+
+    .stepper-wrapper {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0;
+    }
+
+    .stepper-item {
+        flex: 0 0 auto;
+        width: 100%;
+        flex-direction: row;
+        align-items: flex-start;
+        margin-bottom: 0;
+    }
+
+    .stepper-item>.link {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: flex-start;
+    }
+
+    .stepper-item:not(:last-child) {
+        margin-bottom: 10px;
+    }
+
+    /* Reposition line vertically on mobile */
+    .stepper-item:not(:last-child)::after {
+        top: 32px;
+        left: 16px;
+        right: auto;
+        width: 2px;
+        height: 50px;
+        background-color: #e9ecef;
+    }
+
+    .dark-layout .stepper-item:not(:last-child)::after {
+        background-color: #898989;
+    }
+
+    .stepper-circle {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+        flex-shrink: 0;
+    }
+
+    .stepper-circle::before {
+        font-size: 12px;
+    }
+
+    .stepper-item.completed .stepper-circle::before {
+        font-size: 16px;
+    }
+
+    .stepper-label {
+        margin-top: 0;
+        margin-left: 12px;
+        margin-right: 0;
+        font-size: 14px;
+        text-align: left;
+        max-width: none;
+        padding-top: 6px;
     }
 }
 

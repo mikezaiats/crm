@@ -95,7 +95,7 @@
                             <img class="rounded" src="{{ asset_local('templates/pub/imgs/mini-dark-logo.png')}}" alt="{{__('content.ingot_brokers')}}">
                         </span>
                     </div>
-                    <div class="media-body">
+                    <div class="media-body break-word">
                         <p class="text-dark text-bold-600">{{__('content.ingot_brokers')}}</p>
                         <p class="text-secondary m-0 small">{{__('content.hello')}}, {{ auth()->user()?->first_name }},</p>
                         <ul class="list-inline mb-05 small">

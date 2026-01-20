@@ -19,6 +19,30 @@ trait KYCSubmission
 
     public array $dirtyFields = [];
 
+    /**
+     * Computed property to determine if email and phone fields should be disabled.
+     * Based on the existing KYC submission workflow:
+     * - CS users can always edit email/phone
+     * - Users editing their own unapproved account can edit email/phone
+     * - Non-CS users editing someone else's unapproved account cannot edit email/phone
+     * - Non-CS users editing approved accounts cannot edit email/phone
+     */
+    public function getShouldDisableEmailAndPhoneProperty(): bool
+    {
+        // CS users can always edit email/phone
+        if ($this->isAuthCS()) {
+            return false;
+        }
+
+        // Users editing their own unapproved account can edit email/phone (Case 2)
+        if (auth()->user()->is($this->user) && !$this->user->can('approved-account')) {
+            return false;
+        }
+
+        // All other cases: disable email/phone
+        return true;
+    }
+
     public function submit(): mixed
     {
         // Case 1: no changes made
@@ -184,7 +208,7 @@ trait KYCSubmission
 
     private function isAuthCS(): bool
     {
-        return in_array(auth()->user()?->role?->name, Role::$customer_services);
+        return in_array(auth()->user()?->role?->name, array_merge(Role::$customer_services, Role::$admin_role));
     }
 
     private function isUserUnderRestrictedRegulation(): bool
@@ -196,7 +220,7 @@ trait KYCSubmission
     {
         if (in_array(auth()->user()?->role?->name, Role::$client_roles)) {
             if (has_mobile_token()) {
-                $this->dispatch('onboardingCompleted');
+                $this->dispatchBrowserEvent('onboardingCompleted');
 
                 return null;
             }
@@ -299,8 +323,7 @@ trait KYCSubmission
         if ($this->isAuthCS()) {
             $assignedRole = Role::query()
                 ->where('name', 'compliance')
-                ->where(fn ($q) => $q->whereJsonContains('website_ids', (string) $affiliateWebsiteId)
-                    ->orWhereJsonContains('website_ids', ['all']))
+                ->where(fn ($q) => $q->whereJsonContains('website_ids', (string) $affiliateWebsiteId)->orWhereJsonContains('website_ids', ['all']))
                 ->first();
         } else {
             $assignedRole = Role::assigneeBasedWorkflow(
@@ -333,7 +356,7 @@ trait KYCSubmission
     {
         return [
             'currentStep', 'multiSteps', 'dirtyFields', 'forms', 'form', 'numberOfSteps',
-            'last_step_fetched', 'user', 'password', 'password_confirmation', 'userTitles',
+            'user', 'password', 'password_confirmation', 'userTitles',
             'countries', 'genders', 'marital_statuses', 'user_extra_id', 'professionalisms',
             'professionalism_titels', 'employment_data', 'affiliate_website_id', 'joCountryId',
             'professionalism_fields', 'provinces_ids', 'app_verification', 'id_wise_enabled',
@@ -348,7 +371,7 @@ trait KYCSubmission
             'user_eligibility' , 'user_eligibility_new' , 'user_eligibility_risk' , 'user_eligibility_answers_new',
             'user_eligibility_answers_risk' , 'passed_user_eligibility' , 'shouldBeTextAnswers' , 'shouldBeTextAnswersRisk',
             'user_eligibility_text_answers', 'user_eligibility_text_answers_risk', 'order_documents',
-            'proof_of_residence_types', 'proof_of_residence_type', 'company_types', 'company_holders_owners',
+            'proof_of_residence_types', 'company_types', 'company_holders_owners', 'stepsStatus'
         ];
     }
 
@@ -432,6 +455,10 @@ trait KYCSubmission
         }
 
         $old = new Fluent($this->except($notRequiredKeys));
+
+        if ($old->get('proof_of_residence_type') == 'proof_of_residence') {
+            $old['declaration_country'] = null;
+        }
 
         $oldPhone = $old->get('phone', $old->get('phone_number'));
         $old['phone'] = implode('-', [$old['post_code'], $oldPhone]);
@@ -588,6 +615,7 @@ trait KYCSubmission
             'show_political_position_name' => 'politically_person',
             'id_card_number' => 'document_number',
             'place_of_residence' => 'country_id',
+            'country' => 'country_id',
         ];
 
         foreach (array_keys($newValues) as $key) {

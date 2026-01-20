@@ -92,11 +92,17 @@
                             </a>
 
                             <a class="dropdown-item user-image" href="#">{{ __('content.profile_picture') }}</a>
-                            <form  enctype="multipart/form-data" action="{{ route('store-profile-image' )}}" method="POST">
+                            <form enctype="multipart/form-data" action="{{ route('store-profile-image' )}}" method="POST">
                                 {{ method_field('PUT') }}
                                 {{ csrf_field() }}
                                 <input type="file" class="file form-control d-none profile_pic" name="profile_pic">
                             </form>
+
+                            @if (auth()->user()->isAdmin())
+                                <a class="dropdown-item" href="{{ route('app-version') }}">
+                                    {{ __('content.app_version') }}
+                                </a>
+                            @endif
 
                             <div class="dropdown-divider"></div>
 

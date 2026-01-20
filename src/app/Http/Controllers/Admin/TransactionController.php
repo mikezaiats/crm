@@ -364,7 +364,6 @@ class TransactionController extends Controller
             'application.appWallet',
             'application.affiliateWebsite.regulationEntity',
             'user',
-            'viewers.user.role',
         ])->findOrFail($id);
 
         PageView::createView($transaction);
@@ -490,8 +489,6 @@ class TransactionController extends Controller
             ];
         }
 
-        $viewers = $transaction->viewers->sortByDesc('id');
-
         $flag_types = null;
         if (in_array($transaction->status, ['1', '-1'])) {
             $flag_types = $transaction->flagType()->with(['commenter', 'flagTypeLogs']);
@@ -563,7 +560,6 @@ class TransactionController extends Controller
             'flag_types',
             'user_app_payments',
             'site_banking_accounts',
-            'viewers'
         ));
     }
 

@@ -3,19 +3,22 @@
 namespace App\Http\Components;
 
 use Exception;
-use App\Mail\OTPMail;
 use Livewire\Component;
-
 use App\Models\Application;
 use App\Services\OtpService;
 use App\Services\TwilioService;
-use Illuminate\Support\Facades\Mail;
+use App\Traits\WithOtpSending;
 
 class OtpVerification extends Component
 {
+    use WithOtpSending;
+
     public $phone_number;
 
-    public $resendAttempts = 0;
+    public $resendAttempts = [
+        'sms' => 0,
+        'email' => 0,
+    ];
 
     public $maxResendAttempts = 3;
 
@@ -27,15 +30,27 @@ class OtpVerification extends Component
 
     public $email;
 
+    public $otp_channels;
+
+    public $currentVerification;
+
     public function mount()
     {
         $this->registerData = session()->get('user_register_step');
 
-        $this->smsFailed = $this->registerData['sms_failed'] ?? false;
+        // Set the trait's user data for reuse
+        $this->otpUserData = $this->registerData ?? [];
 
-        if ($this->smsFailed) {
-            $this->email = $this->registerData['email'];
-        }
+        $this->smsFailed = $this->registerData['sms_failed'] ?? false;
+        $this->otp_channels = $this->registerData['otp_channels'] ?? null;
+        $this->currentVerification = $this->registerData['current_verification'] ?? ($this->smsFailed ? 'email' : 'sms');
+        $this->email = $this->registerData['email'] ?? null;
+
+        // Load resend attempts from session
+        $this->resendAttempts = session()->get('otp_resend_attempts', [
+            'sms' => 0,
+            'email' => 0,
+        ]);
 
         if ($this->registerData) {
             $this->phone_number = convert_to_e164($this->registerData['post_code'] . $this->registerData['phone']);
@@ -60,34 +75,60 @@ class OtpVerification extends Component
             'otp' => 'required|string|min:6|max:6',
         ]);
 
-        if ($this->smsFailed) {
+        if ($this->currentVerification === 'email') {
             $isValid = resolve(OtpService::class)->validateOtp(
                 identifier: $this->email,
                 otp: $validate['otp']
             );
 
-            if ($isValid) {
-                $userData = session()->get('user_register_step');
-                $userData['verifications'] = 'email';
-                session()->put('user_register_step', $userData);
-
-                $this->register();
-            } else {
+            if (!$isValid) {
                 $this->addError('otp', trans('validation.invalid_otp'));
+
+                return;
             }
+
+            // Email verified - update session
+            $userData = session()->get('user_register_step');
+            $userData['verifications'] = 'email';
+            session()->put('user_register_step', $userData);
+
+            // For "both" channels flow, attempt SMS after email verification
+            if ($this->otp_channels === 'both') {
+                $smsResult = $this->sendSmsOtp($this->phone_number);
+
+                if ($smsResult['success']) {
+                    // Switch to SMS verification on the same page
+                    $this->currentVerification = 'sms';
+                    $this->smsFailed = false;
+                    $this->otp = '';
+                    session()->put('user_register_step.current_verification', 'sms');
+                    session()->put('user_register_step.sms_failed', false);
+
+                    $this->emit('channelChanged', 'sms');
+
+                    return;
+                }
+
+                // SMS failed - silently complete registration
+            }
+
+            $this->register();
+
+            return;
+        }
+
+        // SMS verification
+        $twilioService = new TwilioService();
+        $verificationResult = $twilioService->verifyVerificationCode($validate['otp'], $this->phone_number);
+
+        if ($verificationResult) {
+            $userData = session()->get('user_register_step');
+            $userData['verifications'] = 'sms';
+            session()->put('user_register_step', $userData);
+
+            $this->register();
         } else {
-            $twilioService = new TwilioService();
-
-            $verificationResult = $twilioService->verifyVerificationCode($validate['otp'], $this->phone_number);
-            if ($verificationResult) {
-                $userData = session()->get('user_register_step');
-                $userData['verifications'] = 'sms';
-                session()->put('user_register_step', $userData);
-
-                $this->register();
-            } else {
-                $this->addError('otp', trans('validation.invalid_otp'));
-            }
+            $this->addError('otp', trans('validation.invalid_otp'));
         }
     }
 
@@ -102,34 +143,58 @@ class OtpVerification extends Component
             auth()->loginUsingId($userObj->id);
         }
 
+        session()->forget('otp_resend_attempts');
+
         return redirect()->route('dashboard', ['type' => $appType]);
     }
 
     public function resendOtp()
     {
-        if ($this->resendAttempts == $this->maxResendAttempts) {
-            $this->addError('otp', trans(('content.otp_max_attempts')));
+        $channel = $this->currentVerification;
+
+        if ($this->resendAttempts[$channel] >= $this->maxResendAttempts) {
+            $this->addError('otp', trans('content.otp_max_attempts'));
 
             return;
         }
 
         try {
-            if ($this->smsFailed) {
-                // send via email
-                $otp = resolve(OtpService::class)->generateOtp($this->email);
+            if ($channel === 'email') {
+                // Ensure email is available
+                if (empty($this->email)) {
+                    $this->addError('otp', trans('content.failed_to_send_otp'));
 
-                Mail::to($this->email)->send(new OTPMail($otp));
+                    return;
+                }
+
+                // Send via email - use component properties directly
+                $firstName = $this->registerData['first_name'] ?? '';
+                $this->sendEmailOtp($this->email, $firstName);
             } else {
-                // send via sms
-                $twilioService = new TwilioService();
+                // Ensure phone number is available
+                if (empty($this->phone_number)) {
+                    $this->addError('otp', trans('content.failed_to_send_otp'));
 
-                $isSent = $twilioService->sendVerificationCode($this->phone_number);
-                if (!$isSent['status']) {
+                    return;
+                }
+
+                // Send via SMS using trait helper
+                $smsResult = $this->sendSmsOtp($this->phone_number);
+
+                if (!$smsResult['success']) {
                     $this->addError('otp', trans('validation.invalid_otp'));
+
+                    return;
                 }
             }
 
-            $this->resendAttempts++;
+            $this->resendAttempts[$channel]++;
+            session()->put('otp_resend_attempts', $this->resendAttempts);
+
+            $this->emit('otpResent', [
+                'attempts' => $this->resendAttempts,
+                'channel' => $channel,
+            ]);
         } catch (Exception $e) {
             return back()->with('status', trans('content.failed_to_send_otp', [], locale()));
         }

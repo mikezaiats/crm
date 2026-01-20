@@ -178,6 +178,11 @@ class Order extends Model implements CommentInterface
         return $this->hasMany(OrderLog::class);
     }
 
+    public function firstOrderLog()
+    {
+        return $this->hasOne(OrderLog::class)->oldestOfMany();
+    }
+
     public function temporaryData()
     {
         return $this->hasOne(TemporaryData::class, 'order_id', 'id')->withTrashed();

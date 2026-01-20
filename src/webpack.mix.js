@@ -112,7 +112,8 @@ mix.scripts([
 	'public/templates/pub/js/popper.js',
 	'public/templates/pub/js/moment.js',
 	'public/templates/pub/js/bootstrap.js',
-], 'public/templates/site/default/js/auth-script.min.js');
+	'public/templates/pub/js/human-input-guard.js',
+],  'public/templates/site/default/js/auth-script.min.js');
 
 /* EXTERNAL LAYOUT   */
 mix.scripts([

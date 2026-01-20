@@ -2,33 +2,34 @@
 
 namespace App\Http\Controllers\Admin;
 
-use Throwable;
-use App\Models\Order;
+use App\Enums\MtGroupAllowLeverageOptions;
+use App\Enums\MtGroupEnum;
+use App\Helpers\CacheHelper;
+use App\Http\Controllers\Controller;
+use App\Jobs\ProcessDataExportJob;
+use App\Jobs\TRActionHandleGroup;
 use App\Models\Comment;
-use App\Models\MtGroup;
 use App\Models\Currency;
 use App\Models\ErrorLog;
 use App\Models\GroupTag;
-use App\Models\MtAccount;
-use App\Enums\MtGroupEnum;
-use Illuminate\Http\Request;
-use App\Models\TradingServer;
-use App\Models\TradingPlatform;
-use Illuminate\Validation\Rule;
 use App\Models\GroupTagCategory;
-use App\Models\OfferAccountType;
-use App\Models\RegulationEntity;
-use App\Jobs\TRActionHandleGroup;
+use App\Models\MtAccount;
+use App\Models\MtGroup;
 use App\Models\MtGroupAllocation;
-use App\Jobs\ProcessDataExportJob;
-use Illuminate\Support\Collection;
-use App\Http\Controllers\Controller;
-use App\Enums\MtGroupAllowLeverageOptions;
+use App\Models\OfferAccountType;
+use App\Models\Order;
+use App\Models\RegulationEntity;
+use App\Models\TradingPlatform;
+use App\Models\TradingServer;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 use App\Repositories\Interfaces\CurrencyRepositoryInterface;
-use App\Repositories\Interfaces\TradingServerRepositoryInterface;
-use App\Repositories\Interfaces\TradingPlatformRepositoryInterface;
 use App\Repositories\Interfaces\RegulationEntityRepositoryInterface;
+use App\Repositories\Interfaces\TradingPlatformRepositoryInterface;
+use App\Repositories\Interfaces\TradingServerRepositoryInterface;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
+use Throwable;
 
 class MtGroupController extends Controller
 {
@@ -120,9 +121,7 @@ class MtGroupController extends Controller
             $mtGroup->hasCashback($request->get('cashback'));
         }
 
-        if ($request->has('free_risk')) {
-            $mtGroup->firstFreeTrader();
-        }
+        $mtGroup = $mtGroup->firstFreeTrader($request->get('free_risk'));
 
         if ($request->has('enabled_for')) {
             $mtGroup->enabledFor($request->get('enabled_for'));
@@ -817,6 +816,10 @@ class MtGroupController extends Controller
 
         $mtGroup->save();
 
+        resolve(CacheHelper::class)->flushTags([
+            'legal_forms_cache'
+        ]);
+
         $old_tags = $mtGroup->groupTagCategory->pluck('group_tag_id')->toArray();
         $new_tags = array_diff($request->group_tag_ids ?? [], $old_tags);
         $deleted_tags = array_diff($old_tags, $request->group_tag_ids ?? []);
@@ -844,6 +847,10 @@ class MtGroupController extends Controller
 
         if ($mtGroup->mtAccounts->count() == 0) {
             $mtGroup->delete();
+
+            resolve(CacheHelper::class)->flushTags([
+                'legal_forms_cache'
+            ]);
 
             session()->flash('success', trans('content.deleted_successfully'));
         } else {

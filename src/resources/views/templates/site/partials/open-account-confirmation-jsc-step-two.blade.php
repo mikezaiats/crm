@@ -16,120 +16,120 @@
             {{ __('content.reg_confirm_1_jsc_acknowledgment') }}
 
             @isset($ingot_forms['financial-brokerage-agreement-for-foreign-exchanges'])
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['financial-brokerage-agreement-for-foreign-exchanges']['path'] }}">
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['financial-brokerage-agreement-for-foreign-exchanges']['path'] }}">
                     {{ $ingot_forms['financial-brokerage-agreement-for-foreign-exchanges']['name'] }}
                 </a>
             @endisset
 
             @isset($ingot_forms['annex-1-online-trading-agreement'])
-                , <span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['annex-1-online-trading-agreement']['path'] }}">
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['annex-1-online-trading-agreement']['path'] }}">
                     {{ $ingot_forms['annex-1-online-trading-agreement']['name'] }}
                 </a>
             @endisset
 
             @isset($ingot_forms['annex-2-smart-applications-usage-agreement'])
-                , <span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['annex-2-smart-applications-usage-agreement']['path'] }}">
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['annex-2-smart-applications-usage-agreement']['path'] }}">
                     {{ $ingot_forms['annex-2-smart-applications-usage-agreement']['name'] }}
                 </a>
             @endisset
 
             @isset($ingot_forms['annex-3-fees'])
-                , <span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['annex-3-fees']['path'] }}">
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['annex-3-fees']['path'] }}">
                     {{ $ingot_forms['annex-3-fees']['name'] }}  
                 </a>
             @endisset
 
             @isset($ingot_forms['annex-no-4-client-right-to-submit-a-complaint'])
-                , <span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['annex-no-4-client-right-to-submit-a-complaint']['path'] }}">
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['annex-no-4-client-right-to-submit-a-complaint']['path'] }}">
                     {{ $ingot_forms['annex-no-4-client-right-to-submit-a-complaint']['name'] }}  
                 </a>
             @endisset
 
             @isset($ingot_forms['limited-power-of-attorney'])
-                , <span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['limited-power-of-attorney']['path'] }}">
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['limited-power-of-attorney']['path'] }}">
                     {{ $ingot_forms['limited-power-of-attorney']['name'] }}  
                 </a>
             @endisset
 
             @isset($ingot_forms['risk-warning-disclosure'])
-                , <span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['risk-warning-disclosure']['path'] }}">
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['risk-warning-disclosure']['path'] }}">
                     {{ $ingot_forms['risk-warning-disclosure']['name'] }}  
                 </a>
             @endisset
 
             @isset($ingot_forms['guiding-bulletin'])
-                , <span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['guiding-bulletin']['path'] }}">
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['guiding-bulletin']['path'] }}">
                     {{ $ingot_forms['guiding-bulletin']['name'] }}  
                 </a>
             @endisset
 
             @isset($ingot_forms['refund-policy'])
-                , <span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['refund-policy']['path'] }}">
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['refund-policy']['path'] }}">
                     {{ $ingot_forms['refund-policy']['name'] }}  
                 </a>
             @endisset
 
             @isset($ingot_forms['deposit-and-withdrawal-policy'])
-                , <span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['deposit-and-withdrawal-policy']['path'] }}">
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['deposit-and-withdrawal-policy']['path'] }}">
                     {{ $ingot_forms['deposit-and-withdrawal-policy']['name'] }}  
                 </a>
             @endisset
 
             @isset($ingot_forms['website-acceptable-use-policy'])
-                , <span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['website-acceptable-use-policy']['path'] }}">
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['website-acceptable-use-policy']['path'] }}">
                     {{ $ingot_forms['website-acceptable-use-policy']['name'] }}  
                 </a>
             @endisset
 
-            @isset($ingot_forms['swap-Free account-terms-and-conditions'])
-                , <span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['swap-Free account-terms-and-conditions']['path'] }}">
-                    {{ $ingot_forms['swap-Free account-terms-and-conditions']['name'] }}  
+            @isset($ingot_forms['swap-free-account-terms-and-conditions'])
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['swap-free-account-terms-and-conditions']['path'] }}">
+                    {{ $ingot_forms['swap-free-account-terms-and-conditions']['name'] }}  
                 </a>
             @endisset
 
             @isset($ingot_forms['complaint-management-policy'])
-                , <span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['complaint-management-policy']['path'] }}">
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['complaint-management-policy']['path'] }}">
                     {{ $ingot_forms['complaint-management-policy']['name'] }}  
                 </a>
             @endisset
 
             @isset($ingot_forms['stock-etf-s-and-spot-indices-terms-and-conditions'])
-                , <span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['stock-etf-s-and-spot-indices-terms-and-conditions']['path'] }}">
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['stock-etf-s-and-spot-indices-terms-and-conditions']['path'] }}">
                     {{ $ingot_forms['stock-etf-s-and-spot-indices-terms-and-conditions']['name'] }}  
                 </a>
             @endisset
 
             @isset($ingot_forms['order-execution-policy'])
-                , <span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['order-execution-policy']['path'] }}">
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['order-execution-policy']['path'] }}">
                     {{ $ingot_forms['order-execution-policy']['name'] }}  
                 </a>
             @endisset
 
             @isset($ingot_forms['secure-start-by-ingot'])
-                , <span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['secure-start-by-ingot']['path'] }}">
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['secure-start-by-ingot']['path'] }}">
                     {{ $ingot_forms['secure-start-by-ingot']['name'] }}  
                 </a>
             @endisset
 
-            @isset($ingot_forms['dynamic-leverage-terms-and-conditions'])
-                , <span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" class="dashed-border" href="{{ $ingot_forms['dynamic-leverage-terms-and-conditions']['path'] }}">
-                    {{ $ingot_forms['dynamic-leverage-terms-and-conditions']['name'] }}  
+            @isset ($ingot_forms['dynamic-leverage-terms-and-conditions'])
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['dynamic-leverage-terms-and-conditions']['path'] }}">
+                     {{ $ingot_forms['dynamic-leverage-terms-and-conditions']['name'] }}
                 </a>
             @endisset
         </label>
@@ -142,9 +142,7 @@
         <input value="1" type="checkbox" class="custom-control-input @error('confirm3') is-invalid @enderror" name="confirm3" id="confirm3">
         <label class="lh-1-8 custom-control-label small" data-for="confirm3">
             {!! __('content.reg_confirm_2_jsc', [
-                'PRIVACY_URL' => isset($ingot_forms['privacy-policy'])
-                    ? $ingot_forms['privacy-policy']['path']
-                    : ''
+                'PRIVACY_URL' => isset($ingot_forms['privacy-policy']) ? $ingot_forms['privacy-policy']['path'] : ''
             ]) !!}
         </label>
         <span class="help-block" for="confirm3" style="display: none"></span>

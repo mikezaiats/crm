@@ -43,7 +43,7 @@ class MaxDepositCap implements Rule
     public function passes($attribute, $amount)
     {
         if ($this->max_deposit_cap) {
-            $net_value = $amount;
+            $net_amount = $amount;
 
             $from_currency = request()->currency ?? request()->from_currency;
             if ($from_currency) {
@@ -64,12 +64,14 @@ class MaxDepositCap implements Rule
                     return false;
                 }
 
-                $net_value = $exchange_details['data']['net_amount'];
+                $net_amount = $exchange_details['data']['net_amount'];
             }
 
-            $total_deposits = $this->user->application->totalTransactions(['deposit', 'deposit_correction']) + $net_value;
+            $total_deposits = $this->user->application->totalTransactions(['deposit', 'deposit_correction']) ;
 
-            if ($total_deposits > $this->max_deposit_cap) {
+            $net_deposit = (float) $total_deposits + (float) $net_amount;
+
+            if ($net_deposit > $this->max_deposit_cap) {
                 return false;
             }
         }

@@ -1,14 +1,20 @@
+
 <div>
+    @if($multiSteps)
+        @include('components.kyc-profile-wizard-header', [
+            'currentStep' => $currentStep
+        ])
+    @endif
     <div id='user-profile-information' class="form-horizontal">
         @if ($multiSteps)
-            @include("templates.crm.forms.$tab-form")
+            @include("templates.crm.forms.$form-form")
         @else
-            @foreach ($tabs as $tab)
-                @include("templates.crm.forms.$tab-form")
+            @foreach ($forms as $form)
+                @include("templates.crm.forms.$form-form")
             @endforeach
         @endif
 
-        <form wire:submit="" class="form-horizontal">
+        <form wire:submit.prevent="" class="form-horizontal">
             @if ($app_verification)
                 <div class="form-actions">
                     <div class="form-group row mt-3 mb-0">
@@ -28,7 +34,7 @@
                             </div>
                         @else
                             @if (current_affiliate_config_key('id_wise', $user->application->affiliateWebsite?->iso))
-                                @if (!in_array($this->tab, ['seych-documents', 'upload-options']) || (($this->tab == 'seych-documents' && $this->docs_uploaded) || $this->docs_saved))
+                                @if (!in_array($this->form, ['seych-documents', 'upload-options']) || (($this->form == 'seych-documents' && $this->docs_uploaded) || $this->docs_saved))
                                     <div @if ($currentStep == 0) class="col-6 offset-6 text-right" @else class="col-md-3 offset-md-3  col-6 text-right" @endif>
                                         <x-button wire:click="next">
                                             {{ __('content.next') }}

@@ -20,6 +20,7 @@ use App\Rules\StrongPassword;
 use App\Rules\UniquePhone;
 use App\Rules\UnsignedInteger;
 use App\Rules\WithoutNumbers;
+use App\Traits\HandlesKycStepNavigation;
 use App\Traits\RedirectsImpersonationUser;
 use App\Traits\WithCustomFileUploads;
 use Illuminate\Support\Facades\Mail;
@@ -36,6 +37,7 @@ class KycProfileGlobal extends Component
     use WithCustomFileUploads;
     use RedirectsImpersonationUser;
     use KYCSubmission;
+    use HandlesKycStepNavigation;
 
     public $user;
 
@@ -51,7 +53,7 @@ class KycProfileGlobal extends Component
 
     public $completed_profile;
 
-    public $tab;
+    public $form;
 
     public $countries;
 
@@ -61,7 +63,7 @@ class KycProfileGlobal extends Component
 
     public $multiSteps;
 
-    public $tabs;
+    public $forms;
 
     public $totalStep;
 
@@ -195,9 +197,10 @@ class KycProfileGlobal extends Component
 
     public $date;
 
-    private function stepRules($tab)
+    public $stepsStatus = [];
+
+    private function stepRules($form)
     {
-        $userPhone = $this->post_code . '-' . $this->phone_number;
         $userPhone = convert_to_e164_with_hyphen($this->phone_number, $this->post_code);
 
         $rules = [
@@ -377,7 +380,7 @@ class KycProfileGlobal extends Component
             }
         }
 
-        if ($tab == 'seych-source-of-income' || !$this->multiSteps) {
+        if ($form == 'seych-source-of-income' || !$this->multiSteps) {
             foreach ($this->source_of_fund_questions as $question) {
                 if ($question['type'] == 'checkbox') {
                     $rules['seych-source-of-income']['source_of_fund_multi_answers.' . $question['id']] = null;
@@ -410,7 +413,7 @@ class KycProfileGlobal extends Component
             }
         }
 
-        if ($tab == 'seych-terms-and-conditions' || !$this->multiSteps) {
+        if ($form == 'seych-terms-and-conditions' || !$this->multiSteps) {
             if ($this->politically_person == '0') {
                 $rules['seych-terms-and-conditions']['politically_exposed_confirm'] = 'required|in:1';
             }
@@ -418,8 +421,8 @@ class KycProfileGlobal extends Component
 
         if (!$this->multiSteps) {
             $oneStepRules = [];
-            foreach ($rules as $tab => $value) {
-                if (in_array(str_replace('-', '_', $tab), $this->tabs) || $tab == 'seych-personal-information') {
+            foreach ($rules as $form => $value) {
+                if (in_array(str_replace('-', '_', $form), $this->forms) || $form == 'seych-personal-information') {
                     foreach ($value as $k => $r) {
                         $oneStepRules[$k] = $r;
                     }
@@ -429,17 +432,17 @@ class KycProfileGlobal extends Component
             return $oneStepRules;
         }
 
-        return $rules[$tab];
+        return $rules[$form];
     }
 
-    public function validation($tab)
+    public function validation($form)
     {
-        $this->validate($this->stepRules($tab));
+        $this->validate($this->stepRules($form));
     }
 
     public function getData($step)
     {
-        $this->tab = str_replace('_', '-', $this->tabs[$step]);
+        $this->form = str_replace('_', '-', $this->forms[$step]);
 
         $user = $this->user;
 
@@ -451,7 +454,7 @@ class KycProfileGlobal extends Component
 
         $this->affiliate_website_id = $this->user->application->affiliate_website_id;
 
-        if ($this->tab == 'seych-personal-information' || ($this->multiSteps == false && in_array('seych-personal-information', $this->tabs))) {
+        if ($this->form == 'seych-personal-information' || ($this->multiSteps == false && in_array('seych-personal-information', $this->forms))) {
             $this->first_name = $user->isAnonymous() ? null : $user->first_name;
             $this->last_name = $user->last_name;
             $this->email = $user->email;
@@ -489,10 +492,10 @@ class KycProfileGlobal extends Component
                 $this->affiliate_additional_info = $user->userExtra->additional_info ?? null;
             }
 
-            $this->tab = 'seych-personal-information';
+            $this->form = 'seych-personal-information';
         }
 
-        if ($this->tab == 'seych-source-of-income' || !$this->multiSteps) {
+        if ($this->form == 'seych-source-of-income' || !$this->multiSteps) {
             $this->source_of_fund_questions = [];
 
             $source_of_fund = SourceOfFundQuestion::getTranslatedContent(SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), session('locale'));
@@ -530,7 +533,7 @@ class KycProfileGlobal extends Component
             }
         }
 
-        if ($this->tab == 'seych-documents' || ($this->multiSteps == false && in_array('seych-documents', $this->tabs))) {
+        if ($this->form == 'seych-documents' || ($this->multiSteps == false && in_array('seych-documents', $this->forms))) {
             // in case proof_of_residence_types = declaration_of_address
             $this->name_as_per_id = $userExtra?->name_as_per_id;
             $this->residence_address = $userExtra?->residence_address;
@@ -570,7 +573,7 @@ class KycProfileGlobal extends Component
             }
         }
 
-        if ($this->tab == 'upload-options' && $this->multiSteps) {
+        if ($this->form == 'upload-options' && $this->multiSteps) {
             $this->upload_type = null;
         }
 
@@ -578,7 +581,7 @@ class KycProfileGlobal extends Component
         $this->user_extra_id = $userExtra ? $userExtra->id : null;
 
         if ($userExtra) {
-            if ($this->tab == 'seych-terms-and-conditions' || ($this->multiSteps == false && in_array('seych-terms-and-conditions', $this->tabs))) {
+            if ($this->form == 'seych-terms-and-conditions' || ($this->multiSteps == false && in_array('seych-terms-and-conditions', $this->forms))) {
                 $this->trading_on_behalf = $userExtra->trading_on_behalf;
                 $this->show_beneficiary_name = $userExtra->trading_on_behalf ? true : false;
                 $this->real_beneficiary_name = $userExtra->real_beneficiary_name;
@@ -602,35 +605,14 @@ class KycProfileGlobal extends Component
         }
     }
 
-    public function next()
-    {
-        $this->redirectIfNotAllowed();
-
-        if ($this->currentStep < $this->totalStep) {
-            $this->store();
-
-            $this->currentStep++;
-
-            $this->getData($this->currentStep);
-        }
-    }
-
-    public function back()
-    {
-        if ($this->currentStep > 0) {
-            $this->currentStep--;
-            $this->getData($this->currentStep);
-        }
-    }
-
     public function store()
     {
-        $this->validation($this->tab);
+        $this->validation($this->form);
 
         $user = $this->user;
         $userExtra = UserExtra::firstOrNew(['user_id' => $user->id]);
 
-        if ($this->tab == 'seych-personal-information' || !$this->multiSteps) {
+        if ($this->form == 'seych-personal-information' || !$this->multiSteps) {
             // store personal information
             $user = $this->user;
             $user->first_name = $this->first_name;
@@ -677,18 +659,20 @@ class KycProfileGlobal extends Component
             ], $user->application));
 
             if (!$this->multiSteps) {
-                if ($this->checkRequiredFields($this->tab)) {
+                if ($this->checkRequiredFields($this->form)) {
                     // update strength after check required fields
+                    $this->markStepCompleted();
                     Application::updateApplicationStrength('profile_information->' . $this->user->id, $this->user);
                 } else {
                     Application::updateApplicationStrength('profile_information->' . $this->user->id, $this->user, '0.5');
                 }
             } else {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('profile_information->' . $this->user->id, $this->user);
             }
         }
 
-        if ($this->tab == 'seych-source-of-income' || !$this->multiSteps) {
+        if ($this->form == 'seych-source-of-income' || !$this->multiSteps) {
             if ($this->source_of_fund_answers) {
                 foreach ($this->source_of_fund_answers as $key => $value) {
                     $answer = explode('-', $key);
@@ -718,6 +702,7 @@ class KycProfileGlobal extends Component
 
             if ($user->userSourceOfFundAnswers()->exists()) {
                 if ((count($this->source_of_fund_questions) <= $user->userSourceOfFundAnswers()->count())) {
+                    $this->markStepCompleted();
                     Application::updateApplicationStrength('source_of_income', $this->user);
                 } else {
                     Application::updateApplicationStrength('source_of_income', $this->user, '0');
@@ -725,7 +710,7 @@ class KycProfileGlobal extends Component
             }
         }
 
-        if ($this->tab == 'seych-documents' || !$this->multiSteps) {
+        if ($this->form == 'seych-documents' || !$this->multiSteps) {
             if ($this->certificate_of_incorporation) {
                 $path = $this->storeFile($this->certificate_of_incorporation, 'storage/user-documents');
                 UserDocument::query()->updateOrCreate([
@@ -844,11 +829,12 @@ class KycProfileGlobal extends Component
 
             // return true if all required documents is uploaded
             if (!array_diff_key(array_flip($required_documents), $this->user_documents)) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('documents->' . $this->user->id, $user);
             }
         }
 
-        if ($this->tab == 'seych-terms-and-conditions' || (!$this->multiSteps)) {
+        if ($this->form == 'seych-terms-and-conditions' || (!$this->multiSteps)) {
             // update user jscs extra attributes
             $userExtra = UserExtra::firstOrNew(['user_id' => $user->id]);
             $userExtra->trading_on_behalf = $this->trading_on_behalf;
@@ -864,6 +850,7 @@ class KycProfileGlobal extends Component
             $userExtra->save();
 
             if (isset($userExtra->trading_on_behalf, $userExtra->politically_person, $userExtra->citizenship_confirmed_at)) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('terms_and_conditions', $this->user);
             } else {
                 Application::updateApplicationStrength('terms_and_conditions', $this->user, '0');
@@ -878,6 +865,7 @@ class KycProfileGlobal extends Component
 
         // return true if all required documents is uploaded
         if (!array_diff_key(array_flip($required_documents), $this->user_documents)) {
+            $this->markStepCompleted();
             Application::updateApplicationStrength('documents->' . $this->user->id, $user);
         }
     }
@@ -916,7 +904,7 @@ class KycProfileGlobal extends Component
             $this->docs_saved = true;
         }
 
-        $this->tabs = [
+        $this->forms = [
             'seych-personal-information',
             'seych-source-of-income',
             'seych-documents',
@@ -924,24 +912,20 @@ class KycProfileGlobal extends Component
         ];
 
         if ($this->id_wise_enabled && $multiSteps) {
-            array_splice($this->tabs, 2, 0, 'upload-options');
+            array_splice($this->forms, 2, 0, 'upload-options');
         }
 
         $source_of_fund = SourceOfFundQuestion::query()->where('affiliate_website_id', $this->user->application->affiliate_website_id)->pluck('id')->toArray();
         $del_val = 'seych-source-of-income';
         if (!$source_of_fund) {
-            if ($key = array_search($del_val, $this->tabs)) {
-                array_splice($this->tabs, $key, 1);
+            if ($key = array_search($del_val, $this->forms)) {
+                array_splice($this->forms, $key, 1);
             }
         }
 
-        if ($this->user->citizenship_id) {
-            $this->updatedCitizinship($this->user->citizenship_id);
-        }
-
         if (has_mobile_token()) {
-            $this->tabs = array_values(
-                collect($this->tabs)
+            $this->forms = array_values(
+                collect($this->forms)
                     ->reject(fn ($form) => in_array($form, [
                         'upload-options',
                         'seych-documents'
@@ -950,14 +934,37 @@ class KycProfileGlobal extends Component
             );
         }
 
-        $this->totalStep = count($this->tabs) - 1;
+        $this->totalStep = count($this->forms) - 1;
+
+        $missing = $this->getMissingStrengthForms();
+
+        $this->currentStep = $this->resolveCurrentStep(
+            $missing,
+            $this->forms,
+            $this->multiSteps,
+            $this->id_wise_enabled
+        );
+
+        $formToStrengthKey = [
+            'seych-personal-information' => 'profile_information',
+            'seych-source-of-income' => 'source_of_income',
+            'upload-options' => 'documents',
+            'seych-documents' => 'documents',
+            'seych-terms-and-conditions' => 'terms_and_conditions',
+        ];
+
+        $this->stepsStatus = $this->getStepsStatus(
+            $this->forms,
+            $this->app_strength,
+            $formToStrengthKey
+        );
 
         $this->getData($this->currentStep);
     }
 
     public function render()
     {
-        $this->dispatch('DocumentReady');
+        $this->dispatchBrowserEvent('DocumentReady');
 
         return view('components.kyc-profile-global');
     }

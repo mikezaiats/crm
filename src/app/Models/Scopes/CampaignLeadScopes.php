@@ -63,4 +63,13 @@ trait CampaignLeadScopes
     {
         return $query->where('utm_data->utm_content', $content);
     }
+
+    public function scopeYear($query, $year)
+    {
+        if (empty($year)) {
+            $year = date('Y');
+        }
+
+        return $query->whereYear('created_at', $year);
+    }
 }

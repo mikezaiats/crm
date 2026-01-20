@@ -135,6 +135,7 @@ Route::group([
     Route::get('/account-transactions/{app_id}', 'UserTransactionController@accountTransactions')->name('wallet-summary');
     Route::get('/account-transactions-export/{app_id?}', 'UserTransactionController@export')->name('wallet-summary-export');
     Route::get('/fraud-dashboard/{app_id}', 'FraudManagementController@show')->name('fraud-dashboard');
+    Route::get('/app-version', 'DashboardController@appVersion')->name('app-version');
 });
 
 # routes shared with admin and user
@@ -170,7 +171,6 @@ Route::group([
     Route::get('/seminar/{id}/users/{export?}', 'SeminarController@seminarUsers')->name('seminar-users');
     Route::post('/sort-asic-questions', 'AsicQuestionController@updateSortOrder')->name('sortAsicQuestions.sort');
     Route::post('/sort-asic-answers', 'AsicAnswerController@updateSortOrder')->name('sortAsicAnswers.sort');
-
     Route::group(['middleware' => ['can:access-security-preferences']], function () {
         Route::get('/security-preferences', 'ProfileController@profileSecurityPreferences')->name('security-preferences');
     });
@@ -226,7 +226,6 @@ Route::group([
         Route::get('/metatrader-positions/{mt_account_id}', 'UserMtAccountController@accountPositions')->name('mt-positions');
         Route::get('/metatrader-orders/{mt_account_id}', 'UserMtAccountController@accountOrders')->name('mt-orders');
     });
-
     Route::get('/account-commissions/{mt_account_id}', 'UserMtAccountController@accountCommissions')->name('account-commissions');
     Route::get('/account-label/{mt_account_id}', 'UserMtAccountController@accountLabel')->name('account-label');
     Route::put('/store-account-label', 'UserMtAccountController@storeAccountLabel')->name('store-account-label');
@@ -363,6 +362,7 @@ Route::group([
     Route::post('/store-u-wallet-deposit', 'UserPaymentController@storeUWalletDeposit')->name('store-u-wallet-deposit');
     Route::get('/exchange', 'UserPaymentController@exchange')->name('exchange');
     Route::post('/exchange', 'UserPaymentController@exchange')->name('store-exchange');
+    Route::get('/social-media', 'SocialMedialLinksController@index')->name('social-media')->middleware(['can:access-social-media-links']);
     Route::get('/offers', 'OffersController@index')->name('offers');
     Route::group(['middleware' => ['can:access-offers']], function () {
         Route::get('/offers/view/{id}', 'OffersController@show')->name('offer');
@@ -398,6 +398,4 @@ Route::group([
 
     Route::post('/verify-financial-information', 'UserTransactionController@verifyFinancialInformation')->name('verify-financial-information');
     Route::post('/step-two-submit', 'ProfileController@storeStepTowRegistration')->name('step-two-submit');
-    Route::post('/change-stop-out-level', 'HandelInternalEventsController@storeChangeStopOutLevel')->name('change-stop-out-level');
-    Route::get('/social-media', 'SocialMedialLinksController@index')->name('social-media')->middleware(['can:access-social-media-links']);
 });

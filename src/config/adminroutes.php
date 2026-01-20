@@ -3656,6 +3656,24 @@ $models_config = [
             ],
         ],
     ],
+    244 => [
+        'permission' => 'client_activity_report',
+        'table' => 'reports',
+        'controller' => 'ClientActivityReport',
+        'url' => 'client-activity-report',
+        'description' => 'clients activity and account data report for management to see the clients information.',
+        'has_crud' => false,
+        'other_permissions' => [
+            'export' => [
+                'name' => 'export',
+                'fname' => 'export',
+                'method' => 'get',
+                'permission' => null,
+                'params' => [],
+            ],
+        ],
+    ],
+
     ####################
 
     ####################
@@ -4403,6 +4421,7 @@ return [
                 'mt_wallets_report' => $models_config[192],
                 'deposit_and_withdrawal_report' => $models_config[142],
                 'client_summary' => $models_config[147],
+                'clients_activity_report' => $models_config[244],
                 'client_timeline' => $models_config[169],
                 'clients_deposit_withdrawal_report' => $models_config[27],
                 'agent_transaction_report' => $models_config[202],

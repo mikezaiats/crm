@@ -25,6 +25,7 @@ enum OrderTypesEnum: string
     case BECOME_WHOLESALE = 'become_wholesale';
     case CREATE_FINANCIAL_INFORMATION = 'create_financial_information';
     case DOCUMENTS_VERIFICATION = 'documents_verification';
+    case UPDATE_USER_PASSWORD = 'update_user_password';
 
     /**
      * Check if this order type is document-related.

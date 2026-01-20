@@ -6,7 +6,7 @@
 
         <div class="mb-3">
             <div class="form-floating">
-                <input type="text" class="form-control @error('name') is-invalid @enderror" wire:model.blur="name" placeholder="{{ __('content.name') }}">
+                <input type="text" class="form-control @error('name') is-invalid @enderror" wire:model.lazy="name" placeholder="{{ __('content.name') }}">
                 <label for="name">{{ __('content.name') }}</label>
                 @error('name') <div class="has-error">{{ $message }}</div> @enderror
             </div>
@@ -14,7 +14,7 @@
 
         <div class="mb-3">
             <div class="form-floating">
-                <input type="text" class="form-control @error('job_title') is-invalid @enderror" wire:model.blur="job_title" placeholder="{{ __('content.job_title') }}">
+                <input type="text" class="form-control @error('job_title') is-invalid @enderror" wire:model.lazy="job_title" placeholder="{{ __('content.job_title') }}">
                 <label for="job_title">{{ __('content.job_title') }}</label>
                 @error('job_title') <div class="has-error">{{ $message }}</div> @enderror
             </div>
@@ -23,14 +23,14 @@
         <div class="mb-3 flex flex-row">
             <div class="lg:w-2/6 w-2/5 lg:pe-3 pe-2">
                 <div class="form-floating">
-                    <input type="text" class="form-control rounded @error('post_code') is-invalid @enderror" wire:model.blur="post_code" wire:key="item-post_code" placeholder="{{ __('content.post_code') }}">
+                    <input type="text" class="form-control rounded @error('post_code') is-invalid @enderror" wire:model.lazy="post_code" wire:key="item-post_code" placeholder="{{ __('content.post_code') }}">
                     <label class="text-igray-500 text-base" for="post_code">{{ __('content.post_code') }}</label>
                     @error('post_code') <div class="has-error">{{ $message }}</div> @enderror
                 </div>
             </div>
             <div class="lg:w-4/6 w-3/5">
                 <div class="form-floating">
-                    <input type="tel" class="form-control rounded @error('phone') is-invalid @enderror" wire:model.blur="phone" wire:key="item-phone" placeholder="{{ __('content.phone_number') }}">
+                    <input type="tel" class="form-control rounded @error('phone') is-invalid @enderror" wire:model.lazy="phone" wire:key="item-phone" placeholder="{{ __('content.phone_number') }}">
                     <label class="text-igray-500 text-base" for="phone">{{ __('content.phone_number') }}</label>
                     @error('phone') <div class="has-error">{{ $message }}</div> @enderror
                 </div>
@@ -40,7 +40,7 @@
         <div class="mb-3 flex flex-row">
             <div class="lg:w-4/6 w-3/5 lg:pe-3 pe-2">
                 <div class="form-floating">
-                    <input type="tel" class="form-control rounded @error('company_number') is-invalid @enderror" wire:model.blur="company_number" placeholder="{{ __('content.company_number') }}">
+                    <input type="tel" class="form-control rounded @error('company_number') is-invalid @enderror" wire:model.lazy="company_number" placeholder="{{ __('content.company_number') }}">
                     <label class="text-igray-500 text-base" for="company_number">{{ __('content.company_number') }}</label>
                     @error('company_number') <div class="has-error">{{ $message }}</div> @enderror
                 </div>
@@ -48,7 +48,7 @@
 
             <div class="lg:w-2/6 w-2/5">
                 <div class="form-floating">
-                    <input type="text" class="form-control rounded @error('extension') is-invalid @enderror" wire:model.blur="extension" placeholder="{{ __('content.extension') }}">
+                    <input type="text" class="form-control rounded @error('extension') is-invalid @enderror" wire:model.lazy="extension" placeholder="{{ __('content.extension') }}">
                     <label class="text-igray-500 text-base" for="extension">{{ __('content.extension') }}</label>
                     @error('extension') <div class="has-error">{{ $message }}</div> @enderror
                 </div>
@@ -57,7 +57,7 @@
 
         <div class="mb-3">
             <div class="form-floating">
-                <input type="text" class="form-control @error('email') is-invalid @enderror" wire:model.blur="email" wire:key="item-email" placeholder="{{ __('content.email_address') }}">
+                <input type="text" class="form-control @error('email') is-invalid @enderror" wire:model.lazy="email" wire:key="item-email" placeholder="{{ __('content.email_address') }}">
                 <label for="email">{{ __('content.email_address') }}</label>
                 @error('email') <div class="has-error">{{ $message }}</div> @enderror
             </div>
@@ -67,7 +67,7 @@
             <div class="@error('personal_image') is-invalid @enderror">
                 <div wire:ignore>
                     <div class="input-group">
-                        <input wire:model.blur="personal_image" type="file" class="form-control @error('personal_image') is-invalid @enderror p-3" id="inputGroup" aria-describedby="inputGroupFil">
+                        <input wire:model.lazy="personal_image" type="file" class="form-control @error('personal_image') is-invalid @enderror p-3" id="inputGroup" aria-describedby="inputGroupFil">
                         <label class="input-group-text" for="inputGroup">{{ __('content.personal_image') }}</label>
                     </div>
                 </div>

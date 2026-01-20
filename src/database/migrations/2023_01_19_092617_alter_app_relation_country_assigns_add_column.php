@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use App\Models\AppRelationCountryAssign;
 
 return new class() extends Migration {
     /**
@@ -16,11 +15,6 @@ return new class() extends Migration {
         Schema::table('app_relation_country_assigns', function (Blueprint $table) {
             $table->string('assign_role')->after('app_type_ids')->nullable();
         });
-
-        # update all existing app relations set the role to acquisition
-        AppRelationCountryAssign::query()->update([
-            'assign_role' => AppRelationCountryAssign::ASSIGN_ROLE_ACQUISITION
-        ]);
     }
 
     /**

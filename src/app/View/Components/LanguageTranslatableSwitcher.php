@@ -8,8 +8,6 @@ use Closure;
 
 class LanguageTranslatableSwitcher extends Component
 {
-    public $model;
-
     public $routeName;
 
     /**
@@ -17,7 +15,7 @@ class LanguageTranslatableSwitcher extends Component
      *
      * @return void
      */
-    public function __construct($model)
+    public function __construct(public $model)
     {
         $this->model = $model;
 

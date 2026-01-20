@@ -15,39 +15,52 @@
             {{ __('content.reg_confirm') }}
 
             @isset($ingot_forms['client-agreement'])
-                <a class="dashed-border hover:text-ired" target="_blank"
-                   href="{{ $ingot_forms['client-agreement']['path'] }}">{{ $ingot_forms['client-agreement']['name'] }}</a>
+                <a class="dashed-border" target="_blank"  href="{{ $ingot_forms['client-agreement']['path'] }}">
+                    {{ $ingot_forms['client-agreement']['name'] }}
+                </a>
             @endisset
 
-           @isset ($ingot_forms['terms-and-conditions'])
-                , <a class="dashed-border hover:text-ired" target="_blank" 
-                    href="{{ $ingot_forms['terms-and-conditions']['path'] }}">{{ $ingot_forms['terms-and-conditions']['name'] }}
+            @isset ($ingot_forms['terms-and-conditions'])
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['terms-and-conditions']['path'] }}">
+                    {{ $ingot_forms['terms-and-conditions']['name'] }}
                 </a>
-           @endisset
+            @endisset
 
-           @isset ($ingot_forms['privacy-policy'])
-                , <a class="dashed-border hover:text-ired" target="_blank" 
-                    href="{{ $ingot_forms['privacy-policy']['path'] }}">{{ $ingot_forms['privacy-policy']['name'] }}
+            @isset ($ingot_forms['privacy-policy'])
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['privacy-policy']['path'] }}">
+                    {{ $ingot_forms['privacy-policy']['name'] }}
                 </a>
-           @endisset
+            @endisset
+            
+            @isset ($ingot_forms['secure-start-by-ingot'])
+                ,<span>{{ __('content.and_comma') }}</span> 
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['secure-start-by-ingot']['path'] }}">
+                    {{ $ingot_forms['secure-start-by-ingot']['name'] }}
+                </a>
+            @endisset
 
-           @isset ($ingot_forms['pds'])
-                , <a class="dashed-border hover:text-ired" target="_blank" 
-                    href="{{ $ingot_forms['pds']['path'] }}">{{ $ingot_forms['pds']['name'] }}
+            @isset ($ingot_forms['pds'])
+                ,<span>{{ __('content.and_comma') }}</span> 
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['pds']['path'] }}">
+                    {{ $ingot_forms['pds']['name'] }}
                 </a>
-           @endisset
+            @endisset
 
-           @isset ($ingot_forms['tmd'])
-                , <a class="dashed-border hover:text-ired" target="_blank" 
-                    href="{{ $ingot_forms['tmd']['path'] }}">{{ $ingot_forms['tmd']['name'] }}
+            @isset ($ingot_forms['tmd'])
+                ,<span>{{ __('content.and_comma') }}</span> 
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['tmd']['path'] }}">
+                    {{ $ingot_forms['tmd']['name'] }}
                 </a>
-           @endisset
+            @endisset
 
-           @isset ($ingot_forms['fsg'])
-                {{ __('content.and') }} <a class="dashed-border hover:text-ired" target="_blank"
-                     href="{{ $ingot_forms['fsg']['path'] }}">{{ $ingot_forms['fsg']['name'] }}
+            @isset ($ingot_forms['fsg'])
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['fsg']['path'] }}">
+                    {{ $ingot_forms['fsg']['name'] }}
                 </a>
-           @endisset
+            @endisset
         </label>
         <span class="help-block" for="confirm1"></span>
     </div>

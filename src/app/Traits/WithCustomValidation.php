@@ -22,7 +22,14 @@ trait WithCustomValidation
             $this->buttonLabel = 'notify_me_once_available';
         } else {
             $this->showPassword = true;
-            $this->buttonLabel = $this->hasOtp ? 'send_otp' : 'register';
+
+            if (!$this->hasOtp || blank($this->otpChannels)) {
+                $this->buttonLabel = 'register';
+
+                return;
+            }
+
+            $this->buttonLabel = 'send_otp';
         }
     }
 

@@ -1,4 +1,4 @@
-<form id="id_wise_documents" wire:submit="" class="setup-content form-horizontal">
+<form id="id_wise_documents" wire:submit.prevent="" class="setup-content form-horizontal">
     <div class="form-body">
         <div class="form-group row">
             <div class="col-3 label-control">
@@ -12,21 +12,21 @@
         </div>
 
         <div class="form-group row">
-            @if (!isset($this->affiliate_website_id) || (isset($this->affiliate_website_id) && $this->affiliate_website_id != 4))
-                <div class="offset-md-3 col">
-                    <x-button type="submit" class="text-uppercase" block wire:click="uploadOptions('upload')">
-                        <span class="mr-1"><i class="las la-4x la-cloud align-middle"></i></span>
-                        {{ __('content.upload') }}
+            <div class="offset-md-3 col">
+                <x-button type="submit" class="text-uppercase" block wire:click="uploadOptions('upload')">
+                    <span class="mr-1"><i class="las la-4x la-cloud align-middle"></i></span>
+                    {{ __('content.upload') }}
+                </x-button>
+            </div>
+
+            @if (!is_mobile_browser())
+                <div class="col">
+                    <x-button type="submit" class="text-uppercase" block wire:click="uploadOptions('scan_qr')">
+                        <span class="mr-1"><i class="las la-4x la-qrcode align-middle"></i></span>
+                        {{ __('content.qr_scan') }}
                     </x-button>
                 </div>
             @endif
-
-            <div class="@if (isset($this->affiliate_website_id) && $this->affiliate_website_id === 4) offset-md-3 @endif col">
-                <x-button type="submit" class="text-uppercase" block wire:click="uploadOptions('scan_qr')">
-                    <span class="mr-1"><i class="las la-4x la-qrcode align-middle"></i></span>
-                    {{ __('content.qr_scan') }}
-                </x-button>
-            </div>
         </div>
 
         @error('upload_type')

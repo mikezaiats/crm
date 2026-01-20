@@ -2,8 +2,7 @@
 
 namespace App\Services;
 
-use Intervention\Image\Laravel\Facades\Image;
-use Intervention\Image\Interfaces\ImageInterface;
+use Intervention\Image\Facades\Image;
 use Throwable;
 
 class MediaService
@@ -40,11 +39,13 @@ class MediaService
         }
 
         try {
-            $image = Image::read($imageData);
+            $image = Image::make($imageData);
             $targetDimensions = $this->calculateTargetDimensions($image, $maxSizeBytes, $minWidth, $minHeight);
 
-            // scaleDown maintains aspect ratio and won't upsize
-            $image->scaleDown($targetDimensions['width'], $targetDimensions['height']);
+            $image->resize($targetDimensions['width'], $targetDimensions['height'], function ($constraint) {
+                $constraint->aspectRatio();
+                $constraint->upsize();
+            });
 
             $resizedData = $this->compressImage($image, $imageData, $maxSizeBytes, $compressionQualities);
             $filename = $this->ensureJpegExtension($filename);
@@ -66,9 +67,9 @@ class MediaService
     /**
      * Calculate target dimensions for image resize based on size requirements.
      */
-    private function calculateTargetDimensions(ImageInterface $image, int $maxSizeBytes, int $minWidth, int $minHeight): array
+    private function calculateTargetDimensions($image, int $maxSizeBytes, int $minWidth, int $minHeight): array
     {
-        $currentSize = strlen((string) $image->toJpeg(quality: 75));
+        $currentSize = strlen($image->encode('jpg', 75));
         $reductionRatio = sqrt($maxSizeBytes / $currentSize);
 
         $targetWidth = (int) ($image->width() * $reductionRatio);
@@ -89,10 +90,10 @@ class MediaService
     /**
      * Compress image by trying different quality levels.
      */
-    private function compressImage(ImageInterface $image, string $originalImageData, int $maxSizeBytes, array $compressionQualities): string
+    private function compressImage($image, string $originalImageData, int $maxSizeBytes, array $compressionQualities): string
     {
         foreach ($compressionQualities as $quality) {
-            $testData = (string) $image->toJpeg(quality: $quality);
+            $testData = (string) $image->encode('jpg', $quality);
 
             if (strlen($testData) <= $maxSizeBytes) {
                 return $testData;
@@ -100,10 +101,13 @@ class MediaService
         }
 
         // If still too large, reduce dimensions by 20% and try again
-        $image = Image::read($originalImageData);
-        $image->scaleDown((int) ($image->width() * 0.8), (int) ($image->height() * 0.8));
+        $image = Image::make($originalImageData);
+        $image->resize((int) ($image->width() * 0.8), (int) ($image->height() * 0.8), function ($constraint) {
+            $constraint->aspectRatio();
+            $constraint->upsize();
+        });
 
-        return (string) $image->toJpeg(quality: 70);
+        return (string) $image->encode('jpg', 70);
     }
 
     /**

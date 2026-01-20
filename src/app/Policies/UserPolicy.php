@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Enums\AccountFormVersionStatus;
+use App\Enums\OrderTypesEnum;
 use App\Enums\UserPreferencesKeysEnum;
 use App\Models\AffiliateWebsite;
 use App\Models\Application;
@@ -52,7 +53,9 @@ class UserPolicy
 
     public function show_whatsapp_icon_for_client(User $user)
     {
-        return ($this->access_global_regulation($user) || $this->access_uae_regulation($user)) && $user->application?->getAccountManager()?->conversAccount?->phone_number;
+        return ($this->access_global_regulation($user)
+            || $this->access_uae_regulation($user))
+            && $user->application?->getAccountManager()?->conversAccount?->phone_number;
     }
 
     public function show_whatsapp_icon_for_account_manager(User $user, Application $clientApp)
@@ -282,9 +285,10 @@ class UserPolicy
     {
         $fieldsToCheck = ['email', 'last_name', 'first_name', 'phone'];
 
-        $hasRecentProfileUpdate = Order::query()
+        $orders = Order::query()
             ->where('application_id', $user->application_id)
-            ->where('status', Order::STATUS_APPROVED)
+            ->where('status', Order::STATUS_APPROVED) // current order status
+            ->where('updated_at', '>=', now()->subDay()) // we dont have executed_at with orders
             ->whereRelation('orderType', 'key', 'update_profile_information')
             ->whereHas('temporaryData', function ($q) use ($fieldsToCheck) {
                 $q->where(function ($s) use ($fieldsToCheck) {
@@ -293,12 +297,40 @@ class UserPolicy
                     }
                 });
             })
-            ->whereHas('orderLog', function ($q) {
-                $q->where('status', Order::STATUS_APPROVED)->where('created_at', '>=', now()->subDay());
-            })
+            ->with([
+                'firstOrderLog.executedBy.application.appType:id,name'
+            ])
+            ->get();
+
+        $hasRecentProfileUpdate = false;
+
+        foreach ($orders as $order) {
+            $firstApprovedLog = $order->firstOrderLog;
+
+            if (!in_array($firstApprovedLog?->executedBy?->application?->appType?->name, ['employee', 'admin'])) {
+                $hasRecentProfileUpdate = true;
+
+                break;
+            }
+        }
+
+        if ($hasRecentProfileUpdate) {
+            return false;
+        }
+
+        // Check for recent password change (user changed their own password)
+        $hasRecentPasswordChange = Order::query()
+            ->where('application_id', $user->application_id)
+            ->where('status', Order::STATUS_APPROVED)
+            ->where('created_at', '>=', now()->subDay())
+            ->whereRelation('orderType', 'key', OrderTypesEnum::UPDATE_USER_PASSWORD->value)
             ->exists();
 
-        return !$hasRecentProfileUpdate;
+        if ($hasRecentPasswordChange) {
+            return false;
+        }
+
+        return true;
     }
 
     public function auth_withdrawal(User $user): bool

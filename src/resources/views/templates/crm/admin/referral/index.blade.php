@@ -87,7 +87,17 @@
                                                 -
                                             @endforelse
                                         </td>
-                                        <td>{{ trans_choice('content.apps_number', $referral->applications_count) }}</td>
+                                        <td>
+                                            @can('view-manage_application')
+                                                <a class="dashed-border" target="_blank" href="{{ route('manage-applications.index', ['referral_id' => $referral->id]) }}">
+                                            @endcan
+
+                                            {{ trans_choice('content.apps_number', $referral->applications_count) }}
+
+                                            @can('view-manage_application')
+                                                </a>
+                                            @endcan
+                                        </td>
                                         <td>{{ $referral->created_at ?? '-' }}</td>
                                         <td>{{ $referral->updated_at ?? '-' }}</td>
                                         <td>

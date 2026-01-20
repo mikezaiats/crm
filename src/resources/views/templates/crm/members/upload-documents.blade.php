@@ -51,8 +51,10 @@
                 referenceNo: {{ $application_id }},
                 eventHandlers: {
                     onFinished: function (details) {
-                        console.log('onFinished', details);
                         window.location.href = '{{ route('profile-document') }}';
+                    },
+                    onJourneyCancelled: function() {
+                        window.location.reload();
                     }
                 }
             })

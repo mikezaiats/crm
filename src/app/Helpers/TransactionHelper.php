@@ -272,15 +272,6 @@ class TransactionHelper
                     }
 
                     try {
-                        # Auto assign retention after deposit
-                        LeadsAssignHelper::autoAssignRetention(
-                            $application->id,
-                            $user->country_id,
-                            $application->app_type_id,
-                            $user->citizenship_id,
-                            $user->pref_lang,
-                        );
-
                         # If first deposit && client under jsc regulation, notify CS department
                         if ($transaction->isFirstDeposit()) {
                             $cs_email = site_config('site_support_email', $application->affiliateWebsite->name);

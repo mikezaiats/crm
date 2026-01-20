@@ -57,7 +57,8 @@ class User extends Authenticatable
     public static $test_keywords = [
         'test', 'dummy', 'sample', 'demo',
         'example', 'sandbox', 'mailinator',
-        'invalid', 'spoof',
+        'invalid', 'spoof', 'tempmail', 'fake',
+        'internal', 'uat'
     ];
 
     public static function boot()
@@ -411,6 +412,11 @@ class User extends Authenticatable
         return $this->hasMany(UserLoginLog::class);
     }
 
+    public function latestLoginLog()
+    {
+        return $this->hasOne(UserLoginLog::class)->latestOfMany();
+    }
+
     public function temporaryData()
     {
         return $this->hasOne(TemporaryData::class);
@@ -549,7 +555,7 @@ class User extends Authenticatable
     {
         $name = $this->getUserHolderName();
 
-        if (mb_check_encoding($name, 'ASCII')) {
+        if (!(strlen($name) != strlen(utf8_decode($name)))) {
             return $name;
         }
 
@@ -572,7 +578,7 @@ class User extends Authenticatable
     {
         $city = $this->getUserCity();
 
-        if (mb_check_encoding($city, 'ASCII')) {
+        if (!(strlen($city) != strlen(utf8_decode($city)))) {
             return $city;
         }
 
@@ -914,16 +920,26 @@ class User extends Authenticatable
 
     public function isTest(): bool
     {
-        $test_keywords = self::$test_keywords;
+        $keywords = self::$test_keywords;
 
-        $attributesToCheck = array_filter([
+        $latest_login_log = $this->latestLoginLog;
+
+        $local_ips = array_keys(UserLoginLog::$local_ip_address_lookup);
+
+        if (!is_null($latest_login_log?->ip_address) && !in_array($latest_login_log?->ip_address, $local_ips)) {
+            // client from outside local/test IPs
+            return false;
+        }
+
+        // keyword exists in any attribute
+        $attributes_to_check = array_filter([
             strtolower(trim($this->first_name)),
             strtolower(trim($this->last_name)),
             strtolower(trim($this->email)),
         ]);
 
-        foreach ($attributesToCheck as $attribute) {
-            foreach ($test_keywords as $keyword) {
+        foreach ($attributes_to_check as $attribute) {
+            foreach ($keywords as $keyword) {
                 if (str_contains($attribute, $keyword)) {
                     return true;
                 }

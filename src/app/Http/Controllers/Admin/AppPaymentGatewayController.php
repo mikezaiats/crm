@@ -140,6 +140,12 @@ class AppPaymentGatewayController extends Controller
             $attachment = file_upload('storage/payments', $request->file('id_card'));
         }
 
+        if ($request->hasFile('qr_code')) {
+            $file = $request->file('qr_code');
+            $file_name = file_upload('storage/qr-codes', $file);
+            $app_payment_gateway['qr_code'] = $file_name;
+        }
+
         if ($slugname == 'cliq-g2p') {
             $response = resolve(CliQGate2Pay::class)->checkUserData($app_payment_gateway, $application->mainUser);
 
@@ -332,6 +338,12 @@ class AppPaymentGatewayController extends Controller
         $attachment = null;
         if ($request->hasFile('id_card')) {
             $attachment = file_upload('storage/payments', $request->file('id_card'));
+        }
+
+        if ($request->hasFile('qr_code')) {
+            $file = $request->file('qr_code');
+            $file_name = file_upload('storage/qr-codes', $file);
+            $validated_data['qr_code'] = $file_name;
         }
 
         if ($slugname == 'cliq-g2p') {

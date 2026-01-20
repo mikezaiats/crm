@@ -493,11 +493,8 @@
         </div>
 
         <div class="col-xl-3 col-lg-4 col-12">
-            @if (isset($viewers))
-                @include('templates.crm.partials.page-viewers', [
-                    'type' => class_basename($complaint),
-                ])
-            @endif
+            <x-model-views :model="class_basename($complaint)" :id="$complaint->id" />
+                
             @include('templates.crm.partials.comments')
         </div>
     </div>

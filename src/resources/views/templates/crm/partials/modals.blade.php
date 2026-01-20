@@ -25,7 +25,7 @@
                                 <p> {!! __('content.dear_client') !!}</p>
                                 <p> {!! __('content.stop_out_change_notice_2') !!}</p>
 
-                                <div class="custom-control custom-checkbox custom-control small mt-1 @error('legal_forms_approved') is-invalid @enderror">
+                                <div class="custom-control custom-checkbox custom-control mt-1 @error('legal_forms_approved') is-invalid @enderror">
                                     <input value="1" type="checkbox" name="legal_forms_approved" id="legal_forms_approved" class="custom-control-input">
                                     @php
                                         $fivePercentLink = isset($ingot_forms['stop-out-five-percent']) ? $ingot_forms['stop-out-five-percent']['path'] : '';
@@ -273,6 +273,38 @@
                                     </div>
                                 </div>
                             </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endcan
+        @can('approved-account')
+            <div class="modal fade" id="disclaimer-modal" tabindex="-1" role="dialog" aria-labelledby="disclaimerLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title font-weight-bold" id="disclaimerLabel">
+                                <span class="text-warning"><i class="las la-exclamation-triangle"></i></span>
+                                {{ __('content.important_notice') }}
+                            </h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('content.close') }}">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+
+                        <div class="modal-body">
+                            <p class="font-weight-bold mb-2">{{ (__('emails.dear')) }} {{ auth()->user()->getUserHolderName() }},</p>
+                            <p>{{ __('content.disclaimer_line_1') }}</p>
+                            <p>{{ __('content.disclaimer_line_2') }}</p>
+                            <div class="alert alert-danger mb-0">
+                                <i class="las la-exclamation-circle"></i>
+                                <strong>{{ __('content.disclaimer_line_3') }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('content.cancel') }}</button>
+                            <button type="button" class="btn btn-dark" id="acknowledgeBtn">{{ __('content.i_acknowledge') }}</button>
                         </div>
                     </div>
                 </div>

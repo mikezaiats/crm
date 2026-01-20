@@ -88,6 +88,7 @@
                                 <th>{{ __('content.provinces') }}</th>
                                 <th>{{ __('content.websites') }} ({{ __('content.countries') }})</th>
                                 <th>{{ __('content.websites') }} ({{ __('content.nationality') }})</th>
+                                <th>{{ __('content.otp_verification_channels') }}</th>
                                 <th>{{ __('content.region') }}</th>
                                 <th>{{ __('content.sms_sender_name') }}</th>
                                 <th>{{ __('content.time_zones') }}</th>
@@ -119,6 +120,15 @@
                                                 {!!  implode('</br>', array_intersect_key($affiliateWebsiteArr, array_flip($country->nationalities_websites) ))!!}
                                             @else
                                             -
+                                            @endif
+                                        </td>
+                                        <td>
+                                            @if(!empty($country->otp_verification_channels))
+                                                {!! collect($country->otp_verification_channels)
+                                                    ->map(fn ($channel) => __('content.' . $channel))
+                                                    ->implode('<br>') !!}
+                                            @else
+                                                -
                                             @endif
                                         </td>
                                         <td>{{ $country->region ?? '-' }}</td>

@@ -9,7 +9,6 @@ use App\Events\Transaction\WithdrawalApproved;
 use App\Events\Transaction\WithdrawalRejected;
 use App\Helpers\ExchangeRateHelper;
 use App\Helpers\FinancialInformationHelper;
-use App\Helpers\LeadsAssignHelper;
 use App\Helpers\MailHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTransactionRequest;
@@ -282,7 +281,6 @@ class TransactionManagementController extends Controller
             'senderMtAccount.mtGroup.tradingPlatform',
             'recMtAccount.mtGroup.tradingPlatform',
             'flagType',
-            'viewers.user.role',
         ])->findOrFail($id);
 
         PageView::createView($transaction);
@@ -440,8 +438,6 @@ class TransactionManagementController extends Controller
         $country = $transaction->application->affiliateWebsite?->iso == 'global' ? $user->country?->name : $user->userCitizenship?->name;
         $address = implode(', ', array_filter([$user->address, $user->city, $country]));
 
-        $viewers = $transaction->viewers->sortByDesc('id');
-
         $flag_types = $transaction->flagType()->with([
             'commenter',
             'flagTypeLogs'
@@ -469,7 +465,6 @@ class TransactionManagementController extends Controller
                 'comments',
                 'auth_user',
                 'mt_tag_keys',
-                'viewers',
                 'users_data',
                 'site_banking_accounts',
                 'user_front_id_path',
@@ -1615,13 +1610,6 @@ class TransactionManagementController extends Controller
 
                     if (isset($call_auto_assign) && $call_auto_assign) {
                         # assign lead to retention
-                        LeadsAssignHelper::autoAssignRetention(
-                            $transaction->application_id,
-                            $transaction->user->country_id,
-                            $transaction->application->app_type_id,
-                            $transaction->user->citizenship_id,
-                            $transaction->user->pref_lang
-                        );
                     }
                 } catch (Exception $e) {
                 }

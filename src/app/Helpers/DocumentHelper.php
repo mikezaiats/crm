@@ -35,7 +35,6 @@ class DocumentHelper
         if (!file_exists($tempDirPath)) {
             mkdir($tempDirPath, 0775, true);
         }
-
         $updatedForms = [];
         foreach ($accountForms as $name => $fileID) {
             $tempFilePath = $tempDirPath . '/' . $name . '.pdf';
@@ -70,8 +69,6 @@ class DocumentHelper
     {
         $websiteId = $user->application->affiliate_website_id;
         $appType = $user->application->appType?->name ?? null;
-        $isEligibleForDubaiExpo = $user->application->isEligibleForDubaiExpo();
-        $isEligibleForIngotAe = $user->application->isEligibleForIngotAe();
 
         // partner registration keys
         if (in_array($appType, AppType::$partnerAppTypes)) {
@@ -126,11 +123,10 @@ class DocumentHelper
                     'refund-policy',
                     'deposit-and-withdrawal-policy',
                     'website-acceptable-use-policy',
-                    'swap-Free account-terms-and-conditions',
+                    'swap-free-account-terms-and-conditions',
                     'complaint-management-policy',
                     'stock-etf-s-and-spot-indices-terms-and-conditions',
                     'order-execution-policy',
-                    'secure-start-by-ingot',
                     'dynamic-leverage-terms-and-conditions',
                 ],
                 3 => [ // global
@@ -165,18 +161,16 @@ class DocumentHelper
         }
 
         // Append additional keys for specific cases
-        if (($isEligibleForIngotAe || $isEligibleForDubaiExpo)) {
+        if ($user?->application?->isEligibleForIngotAe()) {
             $keys = array_merge($keys, [
                 'client-referral-agreement-ae',
             ]);
         }
 
-        // append Ib offer in case its already created
-        if ($isEligibleForDubaiExpo) {
+        // if the user is eligible for Secure Start
+        if ($user?->application?->isEligibleForSecureStart()) {
             $keys = array_merge($keys, [
-                'expo-ib-offer',
-                'client-service-agreement',
-                'best-execution-policy',
+                'secure-start-by-ingot',
             ]);
         }
 

@@ -1,4 +1,4 @@
-<form id="id_wise_documents" wire:submit="" class="setup-content form-horizontal">
+<form id="id_wise_documents" wire:submit.prevent="" class="setup-content form-horizontal">
     <div class="form-body">
         <div class="form-group row">
             <div class="col-3 label-control">
@@ -19,12 +19,14 @@
                 </x-button>
             </div>
 
-            <div class="col">
-                <x-button type="submit" class="text-uppercase" block wire:click="uploadOptions('scan_qr')">
-                    <span class="mr-1"><i class="las la-4x la-qrcode align-middle"></i></span>
-                    {{ __('content.qr_scan') }}
-                </x-button>
-            </div>
+            @if (!is_mobile_browser())
+                <div class="col">
+                    <x-button type="submit" class="text-uppercase" block wire:click="uploadOptions('scan_qr')">
+                        <span class="mr-1"><i class="las la-4x la-qrcode align-middle"></i></span>
+                        {{ __('content.qr_scan') }}
+                    </x-button>
+                </div>
+            @endif
         </div>
     </div>
 </form>

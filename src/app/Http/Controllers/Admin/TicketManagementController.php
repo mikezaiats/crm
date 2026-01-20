@@ -170,7 +170,6 @@ class TicketManagementController extends Controller
             'user.country:id,name',
             'user.userCitizenship:id,name',
             'userTicketTags',
-            'viewers.user.role',
         ])->findOrFail($id);
 
         PageView::createView($ticket);
@@ -212,8 +211,6 @@ class TicketManagementController extends Controller
             $comments = $comments->withTrashed();
         }
 
-        $viewers = $ticket->viewers->sortByDesc('created_at');
-
         $old_tags = $ticket->userTicketTags->pluck('ticket_tag_id')->toArray();
 
         $ticket_tags = TicketTag::pluck('name', 'id')->toArray();
@@ -244,7 +241,6 @@ class TicketManagementController extends Controller
             'client_roles',
             'ticket_tags',
             'old_tags',
-            'viewers'
         ));
     }
 

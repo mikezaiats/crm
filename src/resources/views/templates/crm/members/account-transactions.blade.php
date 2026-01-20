@@ -166,6 +166,15 @@
                                         <label class="custom-control-label" for="ignore_rejected">
                                             {!! __('content.ignore_rejected_txs') !!}</label>
                                     </div>
+
+                                    
+                                    <div class="custom-control custom-checkbox">
+                                        <input type="checkbox" value="1" class="custom-control-input font-weight-bold"
+                                            name="ignore_internals" id="ignore_internals"
+                                            @if ($request->ignore_internals || old('ignore_internals')) checked @endif>
+                                        <label class="custom-control-label" for="ignore_internals">
+                                            {!! __('content.ignore_internals_txs') !!}</label>
+                                    </div>
                                 </div>
                             </div>
 

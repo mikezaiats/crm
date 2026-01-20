@@ -16,18 +16,10 @@ class MPDFAdapter extends PDF
      */
     protected function template(): mixed
     {
-        $mpdf = new Mpdf([
-            'tempDir' => storage_path('app/uploads'),
-            'simpleTables' => true,
-            'useSubstitutions' => false,
-            'default_font' => 'sans-serif',
-            'autoScriptToLang' => false,
-            'autoLangToFont' => false,
-        ]);
-        $mpdf->showImageErrors = false;
-        $mpdf->shrink_tables_to_fit = 1;
+        $mpdf = new Mpdf(['tempDir' => storage_path('app/uploads')]);
         $mpdf->SetDisplayMode('fullpage');
-
+        $mpdf->autoScriptToLang = true;
+        $mpdf->autoLangToFont = true;
         $html = $this->loadView($this->view, ['data' => $this->data]);
         $mpdf->WriteHTML($html);
 

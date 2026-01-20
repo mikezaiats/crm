@@ -550,6 +550,25 @@ enum OrderEnum
                     ],
                     'notification' => [],
                 ],
+                'update_user_password' => [
+                    'assign_to_role' => 'jr-customer-service',
+                    'departments' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'approval_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'rejectal_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'notification' => [],
+                ],
             ],
             // jo
             2 => [
@@ -1075,6 +1094,25 @@ enum OrderEnum
                     'notification' => [],
                 ],
                 'change_application_type' => [
+                    'assign_to_role' => 'jr-customer-service',
+                    'departments' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'approval_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'rejectal_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'notification' => [],
+                ],
+                'update_user_password' => [
                     'assign_to_role' => 'jr-customer-service',
                     'departments' => [
                         'jr-customer-service',
@@ -1637,6 +1675,25 @@ enum OrderEnum
                     ],
                     'notification' => [],
                 ],
+                'update_user_password' => [
+                    'assign_to_role' => 'jr-customer-service',
+                    'departments' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'approval_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'rejectal_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'notification' => [],
+                ],
             ],
             // africa
             4 => [
@@ -2181,6 +2238,25 @@ enum OrderEnum
                     ],
                     'notification' => [],
                 ],
+                'update_user_password' => [
+                    'assign_to_role' => 'jr-customer-service',
+                    'departments' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'approval_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'rejectal_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'notification' => [],
+                ],
             ],
             // cyprus
             5 => [
@@ -2605,6 +2681,25 @@ enum OrderEnum
                     'notification' => [],
                 ],
                 'change_application_type' => [
+                    'assign_to_role' => 'jr-customer-service',
+                    'departments' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'approval_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'rejectal_role' => [
+                        'jr-customer-service',
+                        'sr-customer-service',
+                        'mg-customer-service',
+                    ],
+                    'notification' => [],
+                ],
+                'update_user_password' => [
                     'assign_to_role' => 'jr-customer-service',
                     'departments' => [
                         'jr-customer-service',

@@ -96,6 +96,7 @@
                     $config = $actionConfig[$action] ?? $actionConfig['default'];
                     $subjectName = Str::headline(str_replace('App\\Models\\', '', $log->subject_type));
                 @endphp
+                
                 <ul class="timeline">
                     <li class="timeline-line"></li>
                     <li class="timeline-item">
@@ -133,7 +134,7 @@
                                         <div class="d-flex align-items-center">
                                             @if ($log->ip_address)
                                                 <span class="badge badge-light mr-1">
-                                                    <i class="la la-map-marker"></i> {{ $log->ip_address }}
+                                                    {{ $log->ip_address }}
                                                 </span>
                                             @endif
                                             <i class="la la-angle-down font-medium-2 text-muted"></i>

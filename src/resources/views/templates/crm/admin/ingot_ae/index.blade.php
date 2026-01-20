@@ -106,7 +106,9 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="@can('delete-ingot_ae_clients') 9 @else 8 @endif">{{ __('content.no_data_available') }}</td>
+                                    <td colspan="@can('delete-ingot_ae_clients') 9 @else 8 @endif">
+                                        {{ __('content.no_data_available') }}
+                                    </td>
                                 </tr>
                             @endif
                         </tbody>

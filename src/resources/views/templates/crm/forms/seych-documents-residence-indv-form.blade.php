@@ -1,4 +1,4 @@
-<form id="proof_of_residence" wire:submit="" class="form-horizontal">
+<form id="proof_of_residence" wire:submit.prevent="" class="form-horizontal">
     <div class="form-body">
         <div class="form-group row">
             @if ($multiSteps && !is_mobile_user())
@@ -46,7 +46,7 @@
                 <div class="input-group {{ $errors->has('utility_bills') ? 'is-invalid' : '' }}">
                     <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                         x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                        <input type="file" id="utility_bills" name="utility_bills" wire:model.blur="utility_bills"
+                        <input type="file" id="utility_bills" name="utility_bills" wire:model.lazy="utility_bills"
                             class="custom-file-input animated">
                         <label class="custom-file-label" for="utility_bills">
                             <div style="display: none" x-show="state==2">

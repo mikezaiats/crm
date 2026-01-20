@@ -17,8 +17,7 @@ class ProfitWithdrawalThresholdRule extends BaseHedgingRule
 
     public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
     {
-        $applicationId = $user->application_id;
-
+        $applicationId = $transaction->senderMtAccount->application_id;
         if ($amount < self::PROFIT_WITHDRAWAL_THRESHOLD_USD) {
             return false;
         }

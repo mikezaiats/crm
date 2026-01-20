@@ -1,6 +1,6 @@
 @php
     $values = [];
-    foreach(['account_number','payment_gateway_id', 'extra_data'] as $field){
+    foreach(['account_number','payment_gateway_id', 'extra_data', 'qr_code'] as $field){
         if(old($field) || !isset($app_payment_gateway)){
             $values[$field] = old($field);
         }else{
@@ -69,6 +69,27 @@
     </div>
 </div>
 
+<div class="form-group row {{ $errors->has('qr_code') ? ' has-error' : '' }}" style="display: none" id="qr_code">
+    <label class="col-md-3 label-control" for="qr_code">{{__('content.qr_code')}}</label>
+    <div class="col-md-9">
+        <div class="custom-file">
+            <input type="file" id="qr_code" name="qr_code" value="{{ old('qr_code') }}" class="custom-file-input">
+            <label class="custom-file-label" for="qr_code">{{ __('content.choose_file') }}</label>
+        </div>
+        @if ($errors->has('qr_code'))
+            <span class="help-block">
+                <strong>{{ $errors->first('qr_code') }}</strong>
+            </span>
+        @endif
+
+        @if ($values['qr_code'])
+            <a class="img-viewer-modal d-block mt-1" href="#img-viewer-modal" data-toggle="modal" data-asset-url="{{ asset('storage/qr-codes/'. $values['qr_code']) }}">
+                <span class="bg-image-icn w-20" style="background-image:url({{ asset('storage/qr-codes/'. $values['qr_code']) }}); background-size:cover;height:6rem"></span>
+            </a>
+        @endif
+    </div>
+</div>
+
 <div class="form-group row {{ $errors->has('account_number') ? ' has-error' : '' }}">
     <label class="col-md-3 label-control" for="account_number">{{__('content.account_number')}}</label>
     <div class="col-md-9">
@@ -111,4 +132,3 @@
         </div>
     </div>
 </div>
-

@@ -3,29 +3,32 @@
 namespace App\Http\Components;
 
 use App\Jobs\IdwiseUploadTemporaryUserDocumentJob;
-use App\Models\CompanyDocument;
-use App\Models\UserDocument;
-use App\Repositories\Interfaces\CountryRepositoryInterface;
-use Exception;
-use App\Models\Role;
-use App\Models\User;
-use App\Models\Gender;
-use App\Models\Country;
-use Livewire\Component;
-use App\Rules\UniquePhone;
-use App\Models\Application;
-use App\Models\CompanyType;
-use App\Rules\StrongPassword;
-use App\Rules\UnsignedInteger;
-use Illuminate\Validation\Rule;
 use App\Jobs\UpdateMtAccountInfoJob;
 use App\Mail\ChangePasswordNotifyCS;
+use App\Models\Application;
+use App\Models\CompanyDocument;
 use App\Models\CompanyHoldersOwners;
-use App\Models\SourceOfFundQuestion;
-use Illuminate\Support\Facades\Mail;
-use App\Traits\WithCustomFileUploads;
-use App\Traits\RedirectsImpersonationUser;
 use App\Models\CompanyHoldersOwnersDocument;
+use App\Models\CompanyType;
+use App\Models\Country;
+use App\Models\CountryEntityRiskLevel;
+use App\Models\Gender;
+use App\Models\Role;
+use App\Models\SourceOfFundQuestion;
+use App\Models\User;
+use App\Models\UserDocument;
+use App\Models\UserExtra;
+use App\Repositories\Interfaces\CountryRepositoryInterface;
+use App\Rules\StrongPassword;
+use App\Rules\UniquePhone;
+use App\Rules\UnsignedInteger;
+use App\Traits\HandlesKycStepNavigation;
+use App\Traits\RedirectsImpersonationUser;
+use App\Traits\WithCustomFileUploads;
+use Exception;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
+use Livewire\Component;
 
 /*
 Account type: Corporate & Agent (Corporate)
@@ -35,6 +38,9 @@ class KycCorporateProfileGlobal extends Component
 {
     use WithCustomFileUploads;
     use RedirectsImpersonationUser;
+    use HandlesKycStepNavigation;
+
+    public $shouldDisableEmailAndPhone;
 
     public $isIdWiseEnabled = false;
 
@@ -145,6 +151,8 @@ class KycCorporateProfileGlobal extends Component
 
     public $new_holder_post_code;
 
+    public bool $showHolderModal = false;
+
     public $new_holder_phone;
 
     public $new_holder_gender_id;
@@ -203,8 +211,44 @@ class KycCorporateProfileGlobal extends Component
 
     public $app_verification = 1;
 
+    public $stepsStatus = [];
+
+    // Proof Of Declaration for main ShareHolder
+    public array $main = [
+        'proof_of_residence_type' => null,
+        'utility_bills' => null,
+        'name_as_per_id' => null,
+        'residence_address' => null,
+        'apartment' => null,
+        'street' => null,
+        'town' => null,
+        'country_declaration' => null,
+        'signature' => null,
+        'address_confirm' => null,
+        'date' => null,
+    ];
+
+    // Proof Of Declaration for other ShareHolders
+    public array $new_holder = [
+        'proof_of_residence_type' => null,
+        'utility_bills' => null,
+        'name_as_per_id' => null,
+        'residence_address' => null,
+        'apartment' => null,
+        'street' => null,
+        'town' => null,
+        'country_declaration' => null,
+        'signature' => null,
+        'address_confirm' => null,
+        'date' => null,
+    ];
+
+    public $proof_of_residence_types = [];
+
     public function toggle()
     {
+        $this->showHolderModal = true;
+
         $this->is_edit_holder = false;
         $this->new_holder_name = '';
         $this->new_holder_email = '';
@@ -219,13 +263,36 @@ class KycCorporateProfileGlobal extends Component
         $this->new_holder_documents_container = [];
         $this->new_holder_documents = [];
 
-        $this->dispatch('openModal', 'holder');
+        $this->new_holder = [
+            'proof_of_residence_type' => null,
+            'utility_bills' => null,
+            'name_as_per_id' => null,
+            'residence_address' => null,
+            'apartment' => null,
+            'street' => null,
+            'town' => null,
+            'country_declaration' => null,
+            'signature' => null,
+            'address_confirm' => null,
+            'date' => null,
+        ];
+
+        $this->reset([
+            'new_holder_documents',
+            'new_holder_documents_container',
+        ]);
+
+        $this->proof_of_residence_types = [];
+        $this->resetValidation();
+
+        $this->dispatchBrowserEvent('reset-upload');
+        $this->dispatchBrowserEvent('openModal', 'holder');
     }
 
     public function deleteToggle($id)
     {
         $this->holder_id = $id;
-        $this->dispatch('openDeleteModal', 'holder');
+        $this->dispatchBrowserEvent('openDeleteModal', 'holder');
     }
 
     public function addHolder()
@@ -245,7 +312,34 @@ class KycCorporateProfileGlobal extends Component
             'new_holder_documents.id_card_2' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->new_holder_citizenship_id == $this->seychel),
             'new_holder_documents.passport' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->new_holder_citizenship_id != $this->seychel),
             'new_holder_documents.back_of_the_proof_of_identification_holders' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
-            'new_holder_documents.utility_bill' => 'required|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
+
+            // New Holder - Proof Of Declaration
+            'new_holder.utility_bills' => 'required|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
+            'new_holder.proof_of_residence_type' => 'required|in:' . implode(',', (array) $this->proof_of_residence_types),
+            'new_holder.name_as_per_id' => 'nullable|' . Rule::requiredIf(
+                $this->multiSteps && $this->new_holder['proof_of_residence_type'] === 'declaration_of_address'
+            ),
+            'new_holder.residence_address' => 'nullable|string|max:255|' . Rule::requiredIf(
+                $this->multiSteps && $this->new_holder['proof_of_residence_type'] === 'declaration_of_address'
+            ),
+            'new_holder.apartment' => 'nullable|' . Rule::requiredIf(
+                $this->multiSteps && $this->new_holder['proof_of_residence_type'] === 'declaration_of_address'
+            ),
+            'new_holder.street' => 'nullable|' . Rule::requiredIf(
+                $this->multiSteps && $this->new_holder['proof_of_residence_type'] === 'declaration_of_address'
+            ),
+            'new_holder.town' => 'nullable|string|max:255|' . Rule::requiredIf(
+                $this->multiSteps && $this->new_holder['proof_of_residence_type'] === 'declaration_of_address'
+            ),
+            'new_holder.country_declaration' => 'nullable|string|max:255|' . Rule::requiredIf(
+                $this->multiSteps && $this->new_holder['proof_of_residence_type'] === 'declaration_of_address'
+            ),
+            'new_holder.signature' => 'nullable|string|max:255|' . Rule::requiredIf(
+                $this->multiSteps && $this->new_holder['proof_of_residence_type'] === 'declaration_of_address'
+            ),
+            'new_holder.address_confirm' => 'nullable|' . Rule::requiredIf(
+                $this->multiSteps && $this->new_holder['proof_of_residence_type'] === 'declaration_of_address'
+            ),
         ]);
 
         $companyHolder = [
@@ -263,39 +357,52 @@ class KycCorporateProfileGlobal extends Component
 
         $user_holder = CompanyHoldersOwners::query()->create($companyHolder);
 
+        $user_holder->load([
+            'user.country',
+            'user.companyHolder',
+            'country'
+        ]);
+
+        $this->upsertCompanyHolderExtras(
+            $user_holder,
+            $this->new_holder
+        );
+
+        $this->new_holder_documents['utility_bill'] = $this->new_holder['utility_bills'];
+
         // prepare documents to insert into database
-        $user_documents = [];
         foreach ($this->new_holder_documents as $type => $uploaded_file) {
-            $user_documents [] = $this->prepareUserDocument(
-                id :$user_holder->id,
+            $this->prepareUserDocument(
+                id: $user_holder->id,
                 documentable: $user_holder,
                 file: $uploaded_file,
                 type: $type,
                 path: 'user-documents',
-                defaultName: null,
-                returnOnlyPath: false,
-                isIdWiseEnabled: $this->isIdWiseEnabled,
                 modelName: CompanyHoldersOwnersDocument::class,
-                forgingKey:'company_holders_owners_id'
+                forgingKey: 'company_holders_owners_id',
+                isIdWiseEnabled: $this->isIdWiseEnabled,
+                returnOnlyPath: false
             );
         }
 
-        // insert documents
-        $relation = $this->isIdWiseEnabled == true ? 'temporaryDocuments' : 'userDocument';
-        $user_holder->$relation()->createMany($user_documents);
-
-        //update profile strength
+        // update profile strength
         Application::updateApplicationStrength('company_holders', $this->user);
 
         $this->company_holders_owners[] = $user_holder;
-        $this->dispatch('closeModal');
+
+        $this->dispatchBrowserEvent('reset-upload');
+        $this->dispatchBrowserEvent('closeModal');
+        $this->showHolderModal = false;
     }
 
     public function editHolder($id)
     {
+        $this->showHolderModal = true;
+
         $this->holder = CompanyHoldersOwners::with([
             'userDocument',
-            'user'
+            'user',
+            'companyHoldersOwnersExtra',
         ])->find($id);
 
         $this->is_edit_holder = true;
@@ -304,7 +411,7 @@ class KycCorporateProfileGlobal extends Component
             $this->currentStep = 0;
             $this->getData($this->currentStep);
 
-            $this->dispatch('scrollTo', 'personal_information');
+            $this->dispatchBrowserEvent('scrollTo', 'profile_information');
         } else {
             $this->new_holder_name = $this->holder->name;
             $this->new_holder_email = $this->holder->email;
@@ -316,17 +423,62 @@ class KycCorporateProfileGlobal extends Component
             $this->new_holder_country_id = $this->holder->country_id;
             $this->new_holder_address = $this->holder->address;
             $this->new_holder_percentage_shareholding = $this->holder->percentage_shareholding;
-            $this->new_holder_documents_container = $this->holder->userDocument->pluck('path', 'type')->toArray();
 
-            $this->dispatch('openModal', 'holder');
+            $this->new_holder_documents_container = $this->holder->userDocument->pluck('path', 'type')
+                ->map(fn ($value, $key) => [
+                    'path' => asset('/storage/user-documents/'.$value),
+                    'file_name' => $value,
+                ])->toArray();
+
+            if (blank($this->new_holder_documents_container)) {
+                $this->new_holder_documents_container = $this->holder->temporaryDocuments()->pluck('path', 'type')
+                    ->map(fn ($value, $key) => [
+                        'path' => asset('/storage/temp-user-documents/'.$value),
+                        'file_name' => $value,
+                    ])->toArray();
+            }
+
+            $companyHolderExtras = $this->holder->companyHoldersOwnersExtra;
+            if ($companyHolderExtras) {
+                $this->new_holder = [
+                    'proof_of_residence_type' => $companyHolderExtras->proof_of_residence_type,
+                    'name_as_per_id' => $companyHolderExtras->name_as_per_id,
+                    'residence_address' => $companyHolderExtras->residence_address,
+                    'apartment' => $companyHolderExtras->apartment,
+                    'street' => $companyHolderExtras->street,
+                    'town' => $companyHolderExtras->town,
+                    'country_declaration' => $companyHolderExtras->country,
+                    'signature' => $companyHolderExtras->signature,
+                    'address_confirm' => $companyHolderExtras->address_confirm === '1',
+                    'date' => $companyHolderExtras->date,
+                ];
+            }
+
+            if ($this->new_holder_country_id) {
+                $this->resolveProofOfResidenceTypes((int) $this->new_holder_country_id, 'new_holder');
+            }
+
+            $this->dispatchBrowserEvent('openModal', 'holder');
         }
     }
 
     public function updateHolder()
     {
-        $this->new_holder_documents_container = $this->holder->userDocument->pluck('path', 'type')->toArray();
+        $this->new_holder_documents_container = $this->holder->userDocument->pluck('path', 'type')
+            ->map(fn ($value, $key) => [
+                'path' => asset('/storage/user-documents/'.$value),
+                'file_name' => $value,
+            ])->toArray();
 
-        $this->validate([
+        if (blank($this->new_holder_documents_container)) {
+            $this->new_holder_documents_container = $this->holder->temporaryDocuments()->pluck('path', 'type')
+                ->map(fn ($value, $key) => [
+                    'path' => asset('/storage/temp-user-documents/'.$value),
+                    'file_name' => $value,
+                ])->toArray();
+        }
+
+        $rules = [
             'new_holder_name' => 'required|string|max:191',
             'new_holder_gender_id' => 'required|numeric|exists:genders,id,deleted_at,NULL',
             'new_holder_birthdate' => 'required|date|max:191',
@@ -341,8 +493,41 @@ class KycCorporateProfileGlobal extends Component
             'new_holder_documents.id_card_2' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->new_holder_citizenship_id == $this->seychel && !array_key_exists('id_card_2', $this->new_holder_documents_container)),
             'new_holder_documents.passport' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->new_holder_citizenship_id != $this->seychel && !array_key_exists('passport', $this->new_holder_documents_container)),
             'new_holder_documents.back_of_the_proof_of_identification_holders' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
-            'new_holder_documents.utility_bill' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf(!array_key_exists('utility_bill', $this->new_holder_documents_container)),
-        ]);
+
+            // New Holder - Proof Of Declaration
+            'new_holder.utility_bills' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->multiSteps && !array_key_exists('utility_bill', $this->new_holder_documents_container)),
+            'new_holder.proof_of_residence_type' => 'required|in:' . implode(',', (array) $this->proof_of_residence_types),
+            'new_holder.name_as_per_id' => 'nullable|' . Rule::requiredIf(
+                $this->multiSteps && $this->new_holder['proof_of_residence_type'] === 'declaration_of_address'
+            ),
+            'new_holder.residence_address' => 'nullable|string|max:255|' . Rule::requiredIf(
+                $this->multiSteps && $this->new_holder['proof_of_residence_type'] === 'declaration_of_address'
+            ),
+            'new_holder.apartment' => 'nullable|' . Rule::requiredIf(
+                $this->multiSteps && $this->new_holder['proof_of_residence_type'] === 'declaration_of_address'
+            ),
+            'new_holder.street' => 'nullable|' . Rule::requiredIf(
+                $this->multiSteps && $this->new_holder['proof_of_residence_type'] === 'declaration_of_address'
+            ),
+            'new_holder.town' => 'nullable|string|max:255|' . Rule::requiredIf(
+                $this->multiSteps && $this->new_holder['proof_of_residence_type'] === 'declaration_of_address'
+            ),
+            'new_holder.country_declaration' => 'nullable|string|max:255|' . Rule::requiredIf(
+                $this->multiSteps && $this->new_holder['proof_of_residence_type'] === 'declaration_of_address'
+            ),
+            'new_holder.signature' => 'nullable|string|max:255|' . Rule::requiredIf(
+                $this->multiSteps && $this->new_holder['proof_of_residence_type'] === 'declaration_of_address'
+            ),
+            'new_holder.address_confirm' => 'nullable',
+        ];
+
+        if ($this->multiSteps) {
+            if ($this->new_holder['proof_of_residence_type'] === 'declaration_of_address') {
+                $rules['new_holder.address_confirm'] = 'required|accepted';
+            }
+        }
+
+        $this->validate($rules);
 
         $this->holder->name = $this->new_holder_name;
         $this->holder->email = $this->new_holder_email;
@@ -356,39 +541,54 @@ class KycCorporateProfileGlobal extends Component
 
         $this->holder->save();
 
+        $this->upsertCompanyHolderExtras(
+            $this->holder,
+            $this->new_holder
+        );
+
+        if (!empty($this->new_holder['utility_bills'])) {
+            $this->new_holder_documents['utility_bill'] = $this->new_holder['utility_bills'];
+        }
+
         if ($this->new_holder_documents) {
             foreach ($this->new_holder_documents as $type => $uploaded_file) {
-                $path = $this->storeFile($uploaded_file, 'storage/user-documents');
-                $exists = CompanyHoldersOwnersDocument::query()
-                    ->where('type', $type)->where('company_holders_owners_id', $this->holder->id)
-                    ->first();
-
-                if ($exists) {
-                    $exists->update(['path' => $path]);
-                } else {
-                    CompanyHoldersOwnersDocument::query()->create([
-                        'type' => $type,
-                        'company_holders_owners_id' => $this->holder->id,
-                        'path' => $path,
-                    ]);
-                }
+                $this->prepareUserDocument(
+                    id: $this->holder->id,
+                    documentable: $this->holder,
+                    file: $uploaded_file,
+                    type: $type,
+                    path: 'user-documents',
+                    modelName: CompanyHoldersOwnersDocument::class,
+                    forgingKey: 'company_holders_owners_id',
+                    isIdWiseEnabled: $this->isIdWiseEnabled,
+                    returnOnlyPath: false
+                );
             }
         }
 
-        $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with('user', 'userDocument')->get();
-        $this->dispatch('closeModal');
+        $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with([
+            'user.country',
+            'user.companyHolder',
+            'userDocument',
+            'country'
+        ])->get();
+
+        $this->dispatchBrowserEvent('reset-upload');
+        $this->dispatchBrowserEvent('closeModal');
+        $this->showHolderModal = false;
     }
 
     public function deleteHolder()
     {
         $companyHolder = CompanyHoldersOwners::query()->where('id', $this->holder_id)->where('company_id', $this->user->application->company->id)->first();
+
         $companyHolder->delete();
 
         $this->company_holders_owners = $this->company_holders_owners->filter(function ($value) {
             return $value->id != $this->holder_id;
         });
 
-        $this->dispatch('closeDeleteModal');
+        $this->dispatchBrowserEvent('closeDeleteModal');
     }
 
     public function validation($form)
@@ -404,12 +604,15 @@ class KycCorporateProfileGlobal extends Component
             $user = User::query()
             ->where('id', $this->user->id)
             ->with([
+                'userExtra',
                 'companyHolder',
                 'application.company.companyHoldersOwners.userDocument',
                 'application.company.companyHoldersOwners.country',
                 'application.company.companyHoldersOwners.user.country',
             ])
             ->first();
+
+            $userExtra = $user->userExtra;
 
             $this->first_name = $user->first_name;
             $this->last_name = $user->last_name;
@@ -420,6 +623,18 @@ class KycCorporateProfileGlobal extends Component
             $this->citizenship = $user->citizenship_id;
             $this->address = $user->address;
             $this->city = $user->city;
+
+            $this->main['name_as_per_id'] = $userExtra?->name_as_per_id;
+            $this->main['residence_address'] = $userExtra?->residence_address;
+            $this->main['apartment'] = $userExtra?->apartment;
+            $this->main['street'] = $userExtra?->street;
+            $this->main['town'] = $userExtra?->town;
+            $this->main['country_declaration'] = $userExtra?->country;
+            $this->main['signature'] = $userExtra?->signature;
+            $this->main['address_confirm'] = isset($userExtra?->address_confirm) && $userExtra->address_confirm == '1' ? true : false;
+            $this->main['date'] = $userExtra?->date;
+
+            $this->resolveProofOfResidenceTypes((int) $this->country, 'main');
 
             $this->show_contact_docs_section = true;
             if ($this->user->citizenship_id == $this->seychel) {
@@ -438,7 +653,11 @@ class KycCorporateProfileGlobal extends Component
             $this->user_as_holder = $user->companyHolder ? 1 : null;
 
             $this->completed_profile = $this->app_strength['strength_data']['profile_information'][$this->user->id] == 1 ?? false;
-            $this->company_holders_owners = $this->user->application->company?->companyHoldersOwners()?->get();
+            $this->company_holders_owners = $this->user->application->company?->companyHoldersOwners()?->with([
+                'user.country',
+                'user.companyHolder',
+                'country'
+            ])->get();
         }
 
         if ($this->form == 'company_profile' || ($this->multiSteps == false && in_array('company_profile', $this->forms))) {
@@ -490,7 +709,15 @@ class KycCorporateProfileGlobal extends Component
             }
             $company = $this->user->application->company()->first();
             $this->company = $company;
-            $this->company_holders_owners = $company->companyHoldersOwners()->with(['user', 'userDocument', 'country'])->get();
+            $this->company_holders_owners = $company->companyHoldersOwners()
+                ->with([
+                    'user.country',
+                    'user.companyHolder',
+                    'userDocument',
+                    'country',
+                    'temporaryDocuments'
+                ])
+                ->get();
         }
 
         if ($this->form == 'company_documents' || ($this->multiSteps == false && in_array('company_documents', $this->forms))) {
@@ -504,11 +731,13 @@ class KycCorporateProfileGlobal extends Component
 
         $this->clearTemp();
 
-        if (auth()->user()?->can('access-user-account')) {
+        if ($this->isDocumentsDirty) {
             dispatch(new IdwiseUploadTemporaryUserDocumentJob($this->user));
+        }
 
+        if (auth()->user()?->can('access-user-account')) {
             if (has_mobile_token()) {
-                $this->dispatch('onboardingCompleted');
+                $this->dispatchBrowserEvent('onboardingCompleted');
 
                 session()->flash('info', trans('content.updated_successfully'));
 
@@ -523,35 +752,15 @@ class KycCorporateProfileGlobal extends Component
         return redirect()->route('manage-applications.show', [$this->user->application_id, 'application-information']);
     }
 
-    public function next()
-    {
-        $this->redirectIfNotAllowed();
-
-        $this->store();
-
-        if ($this->currentStep < $this->totalStep) {
-            $this->currentStep++;
-            $this->form = $this->forms[$this->currentStep];
-            $this->getData($this->currentStep);
-        }
-    }
-
-    public function back()
-    {
-        if ($this->currentStep > 0) {
-            $this->currentStep--;
-            $this->form = $this->forms[$this->currentStep];
-            $this->getData($this->currentStep);
-        }
-    }
-
     public function store()
     {
         $this->validation($this->form);
 
+        $user = $this->user;
+        $userExtra = UserExtra::firstOrNew(['user_id' => $user->id]);
+
         if ($this->form == 'profile_information' || ($this->multiSteps == false && in_array('profile_information', $this->forms))) {
             // store personal information
-            $user = $this->user;
             $user->first_name = $this->first_name;
             $user->last_name = $this->last_name;
             $user->email = $this->email;
@@ -578,6 +787,30 @@ class KycCorporateProfileGlobal extends Component
             }
 
             $user->save();
+
+            if ($this->main['proof_of_residence_type'] && $this->main['proof_of_residence_type'] == 'declaration_of_address') {
+                $userExtra->name_as_per_id = $this->main['name_as_per_id'];
+                $userExtra->residence_address = $this->main['residence_address'];
+                $userExtra->apartment = $this->main['apartment'];
+                $userExtra->street = $this->main['street'];
+                $userExtra->town = $this->main['town'];
+                $userExtra->country = $this->main['country_declaration'];
+                $userExtra->signature = $this->main['signature'];
+                $userExtra->date = now();
+                $userExtra->address_confirm = isset($this->main['address_confirm']) && $this->main['address_confirm'] ? '1' : null;
+            } else {
+                $userExtra->name_as_per_id = null;
+                $userExtra->residence_address = null;
+                $userExtra->apartment = null;
+                $userExtra->street = null;
+                $userExtra->town = null;
+                $userExtra->country = null;
+                $userExtra->signature = null;
+                $userExtra->date = null;
+                $userExtra->address_confirm = null;
+            }
+
+            $userExtra->save();
 
             // update the metatrader account information with the new data
             dispatch(new UpdateMtAccountInfoJob([
@@ -607,11 +840,13 @@ class KycCorporateProfileGlobal extends Component
             if (!$this->multiSteps) {
                 if ($this->checkRequiredFields($this->form)) {
                     // update strength after check required fields
+                    $this->markStepCompleted();
                     Application::updateApplicationStrength('profile_information->' . $this->user->id, $this->user);
                 } else {
                     Application::updateApplicationStrength('profile_information->' . $this->user->id, $this->user, '0.5');
                 }
             } else {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('profile_information->' . $this->user->id, $this->user);
             }
 
@@ -623,11 +858,17 @@ class KycCorporateProfileGlobal extends Component
                     file: $this->front_id,
                     type: 'id_card_1',
                     path: 'user-documents',
-                    isIdWiseEnabled: $this->isIdWiseEnabled,
                     modelName: UserDocument::class,
-                    forgingKey:'user_id'
+                    forgingKey: 'user_id',
+                    defaultName: 'front_id',
+                    isIdWiseEnabled: $this->isIdWiseEnabled,
+                    returnOnlyPath: false,
                 );
-                $this->user_documents['id_card_1'] = $path;
+
+                $this->user_documents['id_card_1'] = [
+                    'path' => asset($path['path']),
+                    'file_name' => $path['name'],
+                ];
             }
 
             if ($this->other_document) {
@@ -637,12 +878,17 @@ class KycCorporateProfileGlobal extends Component
                     file: $this->other_document,
                     type: 'others',
                     path: 'user-documents',
-                    isIdWiseEnabled: $this->isIdWiseEnabled,
                     modelName: UserDocument::class,
-                    forgingKey:'user_id'
+                    forgingKey: 'user_id',
+                    defaultName: 'other_document',
+                    isIdWiseEnabled: $this->isIdWiseEnabled,
+                    returnOnlyPath: false,
                 );
 
-                $this->user_documents['others'] = $path;
+                $this->user_documents['others'] = [
+                    'path' => asset($path['path']),
+                    'file_name' => $path['name'],
+                ];
             }
 
             if ($this->back_id) {
@@ -652,12 +898,17 @@ class KycCorporateProfileGlobal extends Component
                     file: $this->back_id,
                     type: 'id_card_2',
                     path: 'user-documents',
+                    modelName: UserDocument::class,
+                    forgingKey: 'user_id',
                     defaultName: 'back_id',
                     isIdWiseEnabled: $this->isIdWiseEnabled,
-                    modelName: UserDocument::class,
-                    forgingKey:'user_id'
+                    returnOnlyPath: false,
                 );
-                $this->user_documents['id_card_2'] = $path;
+
+                $this->user_documents['id_card_2'] = [
+                    'path' => asset($path['path']),
+                    'file_name' => $path['name'],
+                ];
             }
 
             if ($this->passport) {
@@ -667,28 +918,37 @@ class KycCorporateProfileGlobal extends Component
                     file: $this->passport,
                     type: 'passport',
                     path: 'user-documents',
+                    modelName: UserDocument::class,
+                    forgingKey: 'user_id',
                     defaultName: 'passport',
                     isIdWiseEnabled: $this->isIdWiseEnabled,
-                    modelName: UserDocument::class,
-                    forgingKey:'user_id'
+                    returnOnlyPath: false,
                 );
-                $this->user_documents['passport'] = $path;
+
+                $this->user_documents['passport'] = [
+                    'path' => asset($path['path']),
+                    'file_name' => $path['name'],
+                ];
             }
 
-            if ($this->utility_bills) {
+            if (!empty($this->main['utility_bills'])) {
                 $path = $this->prepareUserDocument(
                     id: $this->user->id,
                     documentable: $this->user,
-                    file: $this->utility_bills,
+                    file: $this->main['utility_bills'],
                     type: 'utility_bill',
                     path: 'user-documents',
+                    modelName: UserDocument::class,
+                    forgingKey: 'user_id',
                     defaultName: 'utility_bill',
                     isIdWiseEnabled: $this->isIdWiseEnabled,
-                    modelName: UserDocument::class,
-                    forgingKey:'user_id'
+                    returnOnlyPath: false,
                 );
 
-                $this->user_documents['utility_bill'] = $path;
+                $this->user_documents['utility_bill'] = [
+                    'path' => asset($path['path']),
+                    'file_name' => $path['name'],
+                ];
             }
 
             if ($this->back_of_the_proof_of_identification) {
@@ -698,12 +958,17 @@ class KycCorporateProfileGlobal extends Component
                     file: $this->back_of_the_proof_of_identification,
                     type: 'back_of_the_proof_of_identification',
                     path: 'user-documents',
+                    modelName: UserDocument::class,
+                    forgingKey: 'user_id',
                     defaultName: 'back_of_the_proof_of_identification',
                     isIdWiseEnabled: $this->isIdWiseEnabled,
-                    modelName: UserDocument::class,
-                    forgingKey:'user_id'
+                    returnOnlyPath: false,
                 );
-                $this->user_documents['back_of_the_proof_of_identification'] = $path;
+
+                $this->user_documents['back_of_the_proof_of_identification'] = [
+                    'path' => asset($path['path']),
+                    'file_name' => $path['name'],
+                ];
             }
 
             // check if user or admin upload all document
@@ -822,9 +1087,11 @@ class KycCorporateProfileGlobal extends Component
 
             // get required docs and assign them in array and update profile strength with documents key
             if (isset($this->all_company_documents['articles_of_association'], $this->all_company_documents['certificate_of_good_standing'])) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('company_documents', $this->user);
             }
         }
+
         if ($this->form == 'company_profile' || ($this->multiSteps == false && in_array('company_profile', $this->forms))) {
             $company_details = $this->user->application->company()->first();
             $company_details->company_name = $this->company_name;
@@ -838,6 +1105,7 @@ class KycCorporateProfileGlobal extends Component
 
             if (isset($company_details->company_name, $company_details->company_name, $company_details->company_number, $company_details->country_id,
                 $company_details->business_phone, $company_details->registered_address)) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('company_profile', $this->user);
             }
         }
@@ -874,6 +1142,7 @@ class KycCorporateProfileGlobal extends Component
             }
 
             if ($user->userSourceOfFundAnswers()->exists()) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('source_of_income', $this->user);
             }
         }
@@ -881,9 +1150,14 @@ class KycCorporateProfileGlobal extends Component
         if ($this->form == 'company_holders' || (!$this->multiSteps && in_array('company_holders', $this->forms))) {
             $company = $this->user->application->company()->first();
             $this->company = $company;
-            $this->company_holders_owners = $company->companyHoldersOwners()->with('user')->get();
+            $this->company_holders_owners = $company->companyHoldersOwners()->with([
+                'user.country',
+                'user.companyHolder',
+                'country'
+            ])->get();
 
-            if ($company->companyHoldersOwners()->with('user')->exists()) {
+            if ($company->companyHoldersOwners()->with(['user', 'country'])->exists()) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('company_holders', $this->user);
             } else {
                 Application::updateApplicationStrength('company_holders', $this->user, '0');
@@ -896,7 +1170,25 @@ class KycCorporateProfileGlobal extends Component
         $this->isIdWiseEnabled = config('services.idwise_corporate.enabled');
 
         $this->user = $user;
-        $this->user_documents = $this->user->userDocument()->pluck('path', 'type')->toArray();
+
+        $this->user_documents = $this->user->userDocument()->pluck('path', 'type')
+            ->map(fn ($value, $key) => [
+                'path' => asset('/storage/user-documents/'.$value),
+                'file_name' => $value,
+            ])->toArray();
+
+        if (blank($this->user_documents)) {
+            $this->user_documents = $this->user->temporaryDocuments()->pluck('path', 'type')
+                ->map(fn ($value, $key) => [
+                    'path' => asset('/storage/temp-user-documents/'.$value),
+                    'file_name' => $value,
+                ])->toArray();
+
+            if (count($this->user_documents) > 0 && $this->isDocumentsDirty) {
+                $this->isDocumentsDirty = true;
+            }
+        }
+
         $this->company_documents = optional($this->user->application->company)->companyDocuments()?->pluck('path', 'type')?->toArray() ?? [];
         $this->seychel = Country::query()->where('name', 'Seychelles')->value('id');
 
@@ -923,8 +1215,10 @@ class KycCorporateProfileGlobal extends Component
             'source_of_income',
             'company_documents',
         ];
+
         $source_of_fund = SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)
             ->pluck('id')->toArray();
+
         $del_val = 'source_of_income';
         if (!$source_of_fund) {
             if ($key = array_search($del_val, $this->forms)) {
@@ -934,12 +1228,27 @@ class KycCorporateProfileGlobal extends Component
 
         $this->totalStep = count($this->forms);
         $this->form = $this->forms[$this->currentStep];
+
+        $missing = $this->getMissingStrengthForms();
+
+        $this->currentStep = $this->resolveCurrentStep(
+            $missing,
+            $this->forms,
+            $this->multiSteps,
+            $this->isIdWiseEnabled
+        );
+
+        $this->stepsStatus = $this->getStepsStatus(
+            $this->forms,
+            $this->app_strength
+        );
+
         $this->getData($this->currentStep);
     }
 
     public function render()
     {
-        $this->dispatch('DocumentReady');
+        $this->dispatchBrowserEvent('DocumentReady');
 
         return view('components.kyc-corporate-profile-global');
     }
@@ -1021,7 +1330,6 @@ class KycCorporateProfileGlobal extends Component
     private function stepRules($form)
     {
         $user_as_holder = $this->user_as_holder ? true : false;
-        $userPhone = $this->post_code . '-' . $this->phone_number;
         $userPhone = convert_to_e164_with_hyphen($this->phone_number, $this->post_code);
 
         if ($form == 'source_of_income' || !$this->multiSteps) {
@@ -1071,9 +1379,33 @@ class KycCorporateProfileGlobal extends Component
                 'passport' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->citizenship != $this->seychel && $this->is_user && !array_key_exists('passport', $this->user_documents)),
                 'front_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->citizenship == $this->seychel && $this->is_user && !array_key_exists('id_card_1', $this->user_documents)),
                 'back_id' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->citizenship == $this->seychel && $this->is_user && !array_key_exists('id_card_2', $this->user_documents)),
-                'utility_bills' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->is_user && !array_key_exists('utility_bill', $this->user_documents)),
                 'back_of_the_proof_of_identification' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
                 'other_document' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
+
+                'main.utility_bills' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288|' . Rule::requiredIf($this->is_user && !array_key_exists('utility_bill', $this->user_documents)),
+                'main.proof_of_residence_type' => 'nullable',
+                'main.name_as_per_id' => 'nullable|' . Rule::requiredIf(
+                    $this->multiSteps && $this->main['proof_of_residence_type'] === 'declaration_of_address'
+                ),
+                'main.residence_address' => 'nullable|string|max:255|' . Rule::requiredIf(
+                    $this->multiSteps && $this->main['proof_of_residence_type'] === 'declaration_of_address'
+                ),
+                'main.apartment' => 'nullable|' . Rule::requiredIf(
+                    $this->multiSteps && $this->main['proof_of_residence_type'] === 'declaration_of_address'
+                ),
+                'main.street' => 'nullable|' . Rule::requiredIf(
+                    $this->multiSteps && $this->main['proof_of_residence_type'] === 'declaration_of_address'
+                ),
+                'main.town' => 'nullable|string|max:255|' . Rule::requiredIf(
+                    $this->multiSteps && $this->main['proof_of_residence_type'] === 'declaration_of_address'
+                ),
+                'main.country_declaration' => 'nullable|string|max:255|' . Rule::requiredIf(
+                    $this->multiSteps && $this->main['proof_of_residence_type'] === 'declaration_of_address'
+                ),
+                'main.signature' => 'nullable|string|max:255|' . Rule::requiredIf(
+                    $this->multiSteps && $this->main['proof_of_residence_type'] === 'declaration_of_address'
+                ),
+                'main.address_confirm' => 'nullable',
             ],
 
             'source_of_income' => $rules['source_of_income'] ?? [],
@@ -1099,11 +1431,19 @@ class KycCorporateProfileGlobal extends Component
                 'board_resolution' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
                 'list_of_directors' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
                 'company_objectives' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
-                'proof_of_listing' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
+                'proof_of_listing' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288'
             ],
         ];
 
-        if (!$this->multiSteps) {
+        if ($this->multiSteps) {
+            if (count($this->proof_of_residence_types) > 1) {
+                $rules['profile_information']['main.proof_of_residence_type'] = 'required|in:' . implode(',', (array) $this->proof_of_residence_types);
+            }
+
+            if ($this->main['proof_of_residence_type'] === 'declaration_of_address') {
+                $rules['profile_information']['main.address_confirm'] = 'required|accepted';
+            }
+        } else {
             $oneStepRules = [];
 
             array_merge($rules, [
@@ -1124,5 +1464,115 @@ class KycCorporateProfileGlobal extends Component
         }
 
         return $rules[$form];
+    }
+
+    private function resolveProofOfResidenceTypes(int $countryId, string $scope): void
+    {
+        $this->{$scope}['proof_of_residence_type'] = 'proof_of_residence';
+
+        if (!empty($this->{$scope}['name_as_per_id'])) {
+            $this->{$scope}['proof_of_residence_type'] = 'declaration_of_address';
+        }
+
+        $this->proof_of_residence_types = UserDocument::$proof_of_residence_types;
+
+        if ($countryId && $this->affiliate_website_id) {
+            $risk = CountryEntityRiskLevel::query()
+                ->where('country_id', $countryId)
+                ->where('affiliate_website_id', $this->affiliate_website_id)
+                ->value('risk_level');
+
+            if ($risk && in_array(
+                CountryEntityRiskLevel::RISK_RATING[$risk],
+                ['medium_risk', 'high_risk', 'enhanced_high_risk'],
+                true
+            )) {
+                $this->proof_of_residence_types = ['proof_of_residence'];
+                $this->{$scope}['proof_of_residence_type'] = 'proof_of_residence';
+            }
+        }
+    }
+
+    public function updatedCountry(): void
+    {
+        if ($this->country) {
+            $this->resolveProofOfResidenceTypes((int) $this->country, 'main');
+        }
+    }
+
+    public function updatedNewHolderCountryId(): void
+    {
+        if ($this->new_holder_country_id) {
+            $this->resolveProofOfResidenceTypes((int) $this->new_holder_country_id, 'new_holder');
+        }
+    }
+
+    public function updatedMainProofOfResidenceType()
+    {
+        $this->main = [
+            'proof_of_residence_type' => $this->main['proof_of_residence_type'],
+            'name_as_per_id' => null,
+            'residence_address' => null,
+            'apartment' => null,
+            'street' => null,
+            'town' => null,
+            'country_declaration' => null,
+            'signature' => null,
+            'address_confirm' => null,
+            'date' => null,
+        ];
+    }
+
+    public function updatedNewHolderProofOfResidenceType()
+    {
+        $this->new_holder = [
+            'proof_of_residence_type' => $this->new_holder['proof_of_residence_type'],
+            'name_as_per_id' => null,
+            'residence_address' => null,
+            'apartment' => null,
+            'street' => null,
+            'town' => null,
+            'country_declaration' => null,
+            'signature' => null,
+            'address_confirm' => null,
+            'date' => null,
+        ];
+    }
+
+    private function upsertCompanyHolderExtras(CompanyHoldersOwners $holder, array $data): void
+    {
+        $payload = [
+            'identification' => $holder->companyHoldersOwnersExtra?->identification ?? '',
+        ];
+
+        $payload += match ($data['proof_of_residence_type']) {
+            'declaration_of_address' => [
+                'name_as_per_id' => $data['name_as_per_id'],
+                'residence_address' => $data['residence_address'],
+                'apartment' => $data['apartment'],
+                'street' => $data['street'],
+                'town' => $data['town'],
+                'country' => $data['country_declaration'],
+                'signature' => $data['signature'],
+                'address_confirm' => $data['address_confirm'] ? '1' : '0',
+                'date' => now(),
+            ],
+            'proof_of_residence' => [
+                'name_as_per_id' => null,
+                'residence_address' => null,
+                'apartment' => null,
+                'street' => null,
+                'town' => null,
+                'country' => null,
+                'signature' => null,
+                'address_confirm' => null,
+                'date' => null,
+            ]
+        };
+
+        $holder->companyHoldersOwnersExtra()->updateOrCreate(
+            ['company_holders_owners_id' => $holder->id],
+            $payload
+        );
     }
 }

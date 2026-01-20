@@ -244,7 +244,15 @@ class FinancialInformationRequest extends FormRequest
             $rules['beneficiary_name'] = ['required', 'string:191', new EnglishAlphaNumberDash()];
         } elseif (in_array($gateway_slug, ['zain-cash-iraq'])) {
             $rules['account_number'][] = ['required', 'regex:/^(\+964|964|\+962|962)(7[78]|79)[0-9]{7}$/'];
-            $rules['qr_code'] = ['required', 'file', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'];
+            $rules['qr_code'] = [
+                Rule::RequiredIf(function () {
+                    return in_array($this->method(), ['POST']);
+                }),
+                'file',
+                'image',
+                'mimes:jpeg,png,jpg,gif',
+                'max:2048'
+            ];
         } elseif (in_array($gateway_slug, ['orange-money'])) {
             $rules['account_number'][] = ['required', 'regex:/^(\+962|962|0)(7[78]|79)[0-9]{7}$/'];
             $rules['beneficiary_name'] = ['required', 'string:191', new EnglishAlphaNumberDash()];

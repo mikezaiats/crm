@@ -93,7 +93,7 @@
                                             <i class="las la-comment la-3x font-widht-bold"></i>
                                         @endif
                                     </span>
-                                    <div class="media-body">
+                                    <div class="media-body break-word">
                                         @isset($item['comment'])
                                             <p>{!! $item['comment'] !!}</p>
                                         @endisset

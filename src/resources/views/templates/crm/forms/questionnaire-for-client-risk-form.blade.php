@@ -1,4 +1,4 @@
-<form wire:submit="" class="form-horizontal" enctype="multipart/form-data">
+<form wire:submit.prevent="" class="form-horizontal" enctype="multipart/form-data">
     <div id='client_eligibility'>
         <div class="form-group row">
             @if($multiSteps)
@@ -68,14 +68,14 @@
                                     <input @if($is_user && ($passed_user_eligibility_risk || $user->can('approved-account'))) disabled @endif 
                                     id="ans_{{ $a_id }}" value="{{ $a_id }}" type="radio"
                                     class="custom-control-input"
-                                    wire:model.blur="user_eligibility_answers_risk.{{ $q_id }}" />
+                                    wire:model.lazy="user_eligibility_answers_risk.{{ $q_id }}" />
                                     <label class="custom-control-label" for="ans_{{ $a_id }}">{{ $answer['question_answer'] }}</label>
 
                                 </div>
                                 @if(array_key_exists('is_text', $answer) && $answer['is_text'] && in_array($a_id, $shouldBeTextAnswersRisk))
                                     <input type="text"
                                         class="form-control mt-1 @error('user_eligibility_text_answers_risk.' . $q_id) is-invalid @enderror"
-                                        wire:model.blur="user_eligibility_text_answers_risk.{{ $q_id }}"
+                                        wire:model.lazy="user_eligibility_text_answers_risk.{{ $q_id }}"
                                         placeholder="{{ __('content.enter_your_answer') }}"
                                         name="user_eligibility_text_answers_risk[{{ $q_id }}]">
                                 @endif

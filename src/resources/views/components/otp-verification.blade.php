@@ -1,9 +1,9 @@
 <div>
-    <form class="form-horizontal" id="otp" wire:submit="submit" autocomplete="off" autocomplete="chrome-off">
+    <form class="form-horizontal" id="otp" wire:submit.prevent="submit" autocomplete="off" autocomplete="chrome-off">
         @csrf
 
         <h3 class="font-weight-bold mb-2">
-            @if($smsFailed)
+            @if($currentVerification === 'email')
                 {{ __('content.verify_email') }}
             @else
                 {{ __('content.verify_phone_number') }}
@@ -12,7 +12,7 @@
 
         <div class="mt-6">
             <p>
-                @if($smsFailed)
+                @if($currentVerification === 'email')
                     {!! __('auth.sent_verification_code_note_email', ['email' => string_mask($email)]) !!}
                 @else
                     {!! __('auth.sent_verification_code_note', ['phone_number' => string_mask($phone_number)]) !!}
@@ -20,7 +20,7 @@
             </p>
 
             <div class="form-floating">
-                <input type="number" class="form-control @error('otp') is-invalid @enderror" wire:model.blur="otp"
+                <input type="number" class="form-control @error('otp') is-invalid @enderror" wire:model.lazy="otp"
                     wire:key="item-otp" placeholder="{{ __('content.otp') }}">
                 <label class="text-igray-500 text-base" for="email">{{ __('content.otp') }} </label>
                 @error('otp')
@@ -50,8 +50,12 @@
 
                 <div class="mt-2" id="resend-otp-wrapper" style="display: none;">
                     <button type="button" class="btn p-0" id="resend-otp" wire:loading.attr="disabled" wire:click="resendOtp" wire:target="resendOtp">
-                        <span wire:loading.remove>
+                        <span wire:loading.remove wire:target="resendOtp">
                             {{ __('content.resend_otp_info') }}
+                        </span>
+                        <span wire:loading wire:target="resendOtp">
+                            <span class="spinner-border spinner-border-sm" role="status"></span>
+                            {{ __('content.sending') }}...
                         </span>
                     </button>
                 </div>
@@ -64,36 +68,61 @@
     </form>
 
     <script>
-        let resendAttempts = {{ $resendAttempts }};
+        let resendAttempts = {
+            sms: {{ $resendAttempts['sms'] }},
+            email: {{ $resendAttempts['email'] }}
+        };
         let maxResendAttempts = {{ $maxResendAttempts }};
+        let currentChannel = '{{ $currentVerification }}';
+        let countdownInterval = null;
 
         $(document).ready(function() {
-            startCountdown();
+            checkMaxAttemptsOrStartCountdown();
 
-            $('#resend-otp').click(function() {
-                if (resendAttempts < maxResendAttempts) {
-                    resendAttempts++;
-                    startCountdown();
-                }
+            Livewire.on('otpResent', function(data) {
+                resendAttempts = data.attempts;
+                currentChannel = data.channel;
+                startCountdown();
+            });
+
+            Livewire.on('channelChanged', function(channel) {
+                currentChannel = channel;
+                checkMaxAttemptsOrStartCountdown();
             });
         });
 
+        function checkMaxAttemptsOrStartCountdown() {
+            if (resendAttempts[currentChannel] >= maxResendAttempts) {
+                $('#resend-otp-wrapper').hide();
+                $('#countdown-wrapper').hide();
+                $('#max-attempts-wrapper').show();
+            } else {
+                startCountdown();
+            }
+        }
+
         function startCountdown() {
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+
             let countdownTime = 60;
 
             $('#countdown-number').text(countdownTime);
             $('#resend-otp-wrapper').hide();
             $('#countdown-wrapper').show();
+            $('#max-attempts-wrapper').hide();
 
-            const countdownInterval = setInterval(function() {
+            countdownInterval = setInterval(function() {
                 countdownTime--;
 
                 $('#countdown-number').text(countdownTime);
 
                 if (countdownTime <= 0) {
                     clearInterval(countdownInterval);
+                    countdownInterval = null;
 
-                    if (resendAttempts >= maxResendAttempts) {
+                    if (resendAttempts[currentChannel] >= maxResendAttempts) {
                         $('#resend-otp-wrapper').hide();
                         $('#countdown-wrapper').hide();
                         $('#max-attempts-wrapper').show();

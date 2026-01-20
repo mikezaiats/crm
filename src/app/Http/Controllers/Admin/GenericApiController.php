@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
+use App\Models\Application;
+use App\Models\AppType;
+use App\Models\Complaint;
+use App\Models\MtAccount;
+use App\Models\MtGroup;
 use App\Models\Role;
 use App\Models\Symbol;
-use App\Models\AppType;
-use App\Models\MtGroup;
-use App\Models\MtAccount;
-use App\Models\Application;
+use App\Models\Ticket;
+use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
 
 class GenericApiController extends Controller
 {
@@ -139,6 +142,54 @@ class GenericApiController extends Controller
                 return ['id' => $id, 'value' => $login];
             })
             ->values();
+
+        return response()->json($result);
+    }
+
+    public function getModelViewersResults(Request $request, $model, $id)
+    {
+        $allowedModels = [
+            'Application',
+            'Transaction',
+            'Ticket',
+            'Complaint',
+        ];
+
+        $modelClass = '\\App\\Models\\' . $model;
+        if (!class_exists($modelClass)) {
+            return response()->json(['error' => 'Model not found'], 404);
+        }
+
+        if (!in_array($model, $allowedModels, true)) {
+            return response()->json(['error' => 'Model not allowed'], 422);
+        }
+
+        $instance = $modelClass::query()->where('id', $id)
+        ->when($modelClass instanceof Application || $modelClass instanceof Transaction, function ($q) {
+            $q->userApplications();
+        })
+        ->when($modelClass instanceof Ticket || $modelClass instanceof Complaint, function ($q) {
+            $q->whereHas('user.application', function ($a) {
+                $a->userApplications();
+            });
+        })
+        ->first();
+
+        if (!$instance) {
+            return response()->json(['error' => 'Record not found'], 404);
+        }
+
+        $viewers = $instance->viewers()->with([
+            'user.role:id,display_name',
+        ])->orderByDesc('id')->get();
+
+        $result = $viewers->map(function ($viewer) {
+            return [
+                'user_name' => $viewer->user->full_name ?? 'Guest',
+                'role' => $viewer->user->role->display_name ?? 'N/A',
+                'viewed_at' => $viewer->created_at?->diffForHumans() ?? 'N/A',
+            ];
+        });
 
         return response()->json($result);
     }

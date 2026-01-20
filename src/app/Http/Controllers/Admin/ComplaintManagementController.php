@@ -221,7 +221,6 @@ class ComplaintManagementController extends Controller
             'user.country:id,name',
             'user.userCitizenship:id,name',
             'userComplaintTags',
-            'viewers.user.role',
         ])->findOrFail($id);
 
         PageView::createView($complaint);
@@ -263,8 +262,6 @@ class ComplaintManagementController extends Controller
             $comments = $comments->withTrashed();
         }
 
-        $viewers = $complaint->viewers->sortByDesc('created_at');
-
         $email_keys = EmailTag::query()->where('type', 'complaint')->pluck('key', 'id')->toArray();
 
         $latest_transactions = Transaction::query()->where('application_id', $complaint->user->application_id)
@@ -292,7 +289,6 @@ class ComplaintManagementController extends Controller
             'latest_transactions',
             'latest_complaints',
             'client_roles',
-            'viewers'
         ));
     }
 

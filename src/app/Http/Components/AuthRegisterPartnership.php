@@ -147,11 +147,14 @@ class AuthRegisterPartnership extends CountrySelect2Component
             'provider_id' => 'nullable|string',
             'provider' => 'nullable|string',
             'access_token' => 'nullable|string',
-            # for affilaite only
             'website' => 'nullable|url|max:191',
             'additional_info' => 'nullable|string|max:191',
             'company' => 'nullable|string|max:191',
-            'agent_app_type' => 'nullable|' . Rule::requiredIf($this->app_type == AppType::AGENT) . '|in:' . implode(',', array_keys($this->agent_app_types)),
+            'agent_app_type' => [
+                'nullable',
+                Rule::in(array_keys($this->agent_app_types ?? [])),
+                Rule::requiredIf(in_array($this->app_type, [AppType::AGENT, AppType::AGENT_CORPORATE])),
+            ],
             # additions for corporate agent
             'company_name' => 'nullable|' . Rule::requiredIf($this->app_type == AppType::AGENT_CORPORATE),
             'company_type_id' => 'nullable|' . Rule::requiredIf($this->app_type == AppType::AGENT_CORPORATE),
@@ -174,6 +177,7 @@ class AuthRegisterPartnership extends CountrySelect2Component
 
         $this->agent_app_types = AppType::getAppTypes([AppType::AGENT, AppType::AGENT_CORPORATE])->pluck('display_name', 'id')->toArray();
 
+        // set a default agent app type value
         if ($this->agent_app_types) {
             $this->agent_app_type = array_key_first($this->agent_app_types);
         }
@@ -277,6 +281,12 @@ class AuthRegisterPartnership extends CountrySelect2Component
 
     public function updatedAgentAppType()
     {
+        if (!$this->agent_app_type) {
+            $this->show_corporate_fields = false;
+
+            return;
+        }
+
         // get agent app type
         $this->app_type = AppType::where('id', $this->agent_app_type)->value('name');
 

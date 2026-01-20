@@ -21,6 +21,13 @@ use Illuminate\Support\Facades\DB;
 
 trait ApplicationScopes
 {
+    public function scopeReferralId($query, $referral_id)
+    {
+        return $query->whereHas('referral', function ($r) use ($referral_id) {
+            $r->where('id', (int) $referral_id);
+        });
+    }
+
     public function scopeUserPreferredLanguage($query, $language_id)
     {
         return $query->whereHas('user', function ($u) use ($language_id) {

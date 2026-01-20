@@ -205,6 +205,7 @@ return [
         App\Providers\EventServiceProvider::class,
         App\Providers\RouteServiceProvider::class,
         App\Providers\MembersServiceProvider::class,
+        Intervention\Image\ImageServiceProvider::class,
         App\Providers\CallerServiceProvider::class,
         Mews\Captcha\CaptchaServiceProvider::class
     ],
@@ -267,7 +268,7 @@ return [
         'ArrayPaginationHelper' => App\Helpers\ArrayPaginationHelper::class,
         'LocationHelper' => App\Helpers\LocationHelper::class,
         'DomPDF' => Barryvdh\DomPDF\Facade\Pdf::class,
-        'Image' => Intervention\Image\Laravel\Facades\Image::class,
+        'Image' => Intervention\Image\Facades\Image::class,
         'Excel' => Maatwebsite\Excel\Facades\Excel::class,
         'Captcha' => Mews\Captcha\Facades\Captcha::class
     ],

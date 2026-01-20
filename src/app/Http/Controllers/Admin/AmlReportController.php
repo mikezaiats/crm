@@ -232,4 +232,20 @@ class AmlReportController extends Controller
 
         return $activeAccounts;
     }
+
+    public function getAmlResults($applicationId)
+    {
+        $aml_results = AmlResult::query()
+            ->select('id', 'user_id', 'result')
+            ->whereHas('user.application', function ($a) use ($applicationId) {
+                $a->userApplications();
+                $a->where('id', $applicationId);
+            })
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $aml_results,
+        ]);
+    }
 }

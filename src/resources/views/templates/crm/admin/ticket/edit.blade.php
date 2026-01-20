@@ -256,7 +256,10 @@
         </div>
 
         <div class="col-xl-3 col-lg-4 col-12">
+            <x-model-views :model="class_basename($ticket)" :id="$ticket->id" />
+
             @include('templates.crm.partials.ticket-tags')
+
             @include('templates.crm.partials.comments')
         </div>
     </div>

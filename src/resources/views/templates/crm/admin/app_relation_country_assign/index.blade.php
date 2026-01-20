@@ -29,14 +29,6 @@
                         </div>
 
                         <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
-                            <select name="assign_role" class="form-control selectpicker" title="{{ __('content.assign_role') }}" data-live-search="true" >
-                                <option value="">{{ __('content.assign_role') }}</option>
-                                <option value="acquisition" @if($request->get('assign_role') == 'acquisition') selected @endif>{{ __('content.acquisition') }}</option>
-                                <option value="retention" @if($request->get('assign_role') == 'retention') selected @endif>{{ __('content.retention') }}</option>
-                            </select>
-                        </div>
-
-                        <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
                             <select name="country_id" class="form-control selectpicker"
                                 data-live-search="true" data-live-search-placeholder="{{ __('content.countries') }}"
                                 title="{{ __('content.countries') }}">
@@ -57,9 +49,7 @@
                                 @endforeach
                             </select>
                         </div>
-                    </div>
-
-                    <div class="form-group row mb-0">
+             
                         <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
                             <select name="lead_source" class="form-control selectpicker"
                                 data-live-search="true" data-live-search-placeholder="{{ __('content.lead_source') }}"
@@ -77,15 +67,15 @@
                             <div>
                                 <h6 class="card-title font-weight-bold mb-1 text-uppercase text-secondary">{{ __('content.referral') }}</h6>
                                 <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" value="" id="all_referral" name="referral" checked="checked" class="custom-control-input" @if (!$request->referral) checked @endif> 
+                                    <input type="radio" value="" id="all_referral" name="referral" checked="checked" class="custom-control-input" @if (!$request->referral) checked @endif>
                                     <label for="all_referral" class="custom-control-label text-capitalize">{{ __('content.all') }}</label>
                                 </div>
                                 <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" value="yes" id="has_referral" name="referral" class="custom-control-input" @if ($request->referral == 'yes') checked @endif> 
+                                    <input type="radio" value="yes" id="has_referral" name="referral" class="custom-control-input" @if ($request->referral == 'yes') checked @endif>
                                     <label for="has_referral" class="custom-control-label text-capitalize">{{ __('content.has_referral') }}</label>
                                 </div>
                                 <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" value="no" id="has_no_referral" name="referral" class="custom-control-input" @if ($request->referral == 'no') checked @endif> 
+                                    <input type="radio" value="no" id="has_no_referral" name="referral" class="custom-control-input" @if ($request->referral == 'no') checked @endif>
                                     <label for="has_no_referral" class="custom-control-label text-capitalize">{{ __('content.has_no_referral') }}</label>
                                 </div>
                             </div>
@@ -112,7 +102,7 @@
             <div class="heading-elements">
                 @can('create-app_relation_country_assign')
                     <a class="btn btn-success" href="{{ route('app-relation-country-assigns.create') }}">
-                        <i class="la la-plus"></i> 
+                        <i class="la la-plus"></i>
                         <span class="d-lg-inline-block d-none">{{ __('content.create') }}</span>
                     </a>
                 @endcan
@@ -133,8 +123,8 @@
                                 <th>{{ __('content.countries') }}</th>
                                 <th>{{ __('content.citizenship') }}</th>
                                 <th>{{ __('content.language') }}</th>
-                                <th>{{ __('content.assign_role') }}</th>
-                                <th>{{ __('content.account_manager') }}</th>
+                                <th>{{ __('content.acquisition_manager') }}</th>
+                                <th>{{ __('content.retention_manager') }}</th>
                                 <th>{{ __('content.created_at') }}</th>
                                 <th>{{ __('content.updated_at') }}</th>
                                 <th>{{ __('content.action') }}</th>
@@ -215,9 +205,20 @@
                                                 -
                                             @endforelse
                                         </td>
-                                        <td class="text-uppercase">{{ $app_relation->assign_role }}</td>
                                         <td>
-                                            @forelse ((array) $app_relation->application_ids as $app_id)
+                                            @forelse ((array) $app_relation->acquisition_app_ids as $app_id)
+                                                @if (array_key_exists($app_id, $account_managers))
+                                                    {{ $account_managers[$app_id] }}
+                                                    ({{ $app_id ?? '' }})
+
+                                                    {!! !$loop->last ? '<br/>' : '' !!}
+                                                @endif
+                                            @empty
+                                                -
+                                            @endforelse
+                                        </td>
+                                        <td>
+                                            @forelse ((array) $app_relation->retention_app_ids as $app_id)
                                                 @if (array_key_exists($app_id, $account_managers))
                                                     {{ $account_managers[$app_id] }}
                                                     ({{ $app_id ?? '' }})

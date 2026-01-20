@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\MtGroupAllowLeverageOptions;
 use App\Helpers\CacheHelper;
 use App\Mail\ApproveUpdateAccountLeverage;
+use App\Services\TradingGroupEligibilityService;
 use Exception;
 use App\Models\Role;
 use App\Models\Order;
@@ -21,7 +22,6 @@ use App\Models\Application;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use App\Mail\MTPasswordReset;
-use App\Models\MtGroupShared;
 use App\Rules\StrongPassword;
 use App\Models\PaymentGateway;
 use App\MetaTrader\MetaTrader4;
@@ -30,9 +30,7 @@ use App\Models\TradingPlatform;
 use App\Models\TransactionType;
 use Illuminate\Validation\Rule;
 use App\Models\OfferAccountType;
-use App\Models\AppAvailableGroup;
 use App\Models\AppAvailableOffer;
-use App\Helpers\LeadsAssignHelper;
 use App\Libraries\Manaf\Customers;
 use App\Models\MtAgentRestriction;
 use Illuminate\Support\Collection;
@@ -565,13 +563,6 @@ class UserMtAccountController extends MtAccountManagementController
                 CellxpertAccount::createMtAccount($new_account);
 
                 # assign lead to retention
-                LeadsAssignHelper::autoAssignRetention(
-                    $user->application_id,
-                    $user->country_id,
-                    $user->application->app_type_id,
-                    $user->citizenship_id,
-                    $user->pref_lang
-                );
 
                 // create new order
                 $order = Order::query()->create([
@@ -1811,165 +1802,21 @@ class UserMtAccountController extends MtAccountManagementController
     {
         $account_type = $request->get('account_type');
 
-        $available_groups = $this->getTradingGroupsBuilder($request, $ignore_currency);
+        $available_groups = TradingGroupEligibilityService::getEligibleGroups(
+            request: $request,
+            user: $this->user,
+            ignoreCurrency: $ignore_currency
+        );
 
-        if ($account_type == 'demo' && count($available_groups) == 0) {
-            $available_groups = $this->getTradingGroupsBuilder($request, true);
+        if ($account_type === 'demo' && count($available_groups) === 0) {
+            $available_groups = TradingGroupEligibilityService::getEligibleGroups(
+                request: $request,
+                user: $this->user,
+                ignoreCurrency: true
+            );
         }
 
         return response(['groups' => $available_groups]);
-    }
-
-    private function getTradingGroupsBuilder(Request $request, $ignore_currency = false)
-    {
-        $user = $this->user;
-
-        $where_arr = $app_av_groups = $groups = [];
-        $parent_relation = $parent_app_type = null;
-
-        $account_type = $request->get('account_type');
-        $currency_id = $request->get('currency_id');
-        $trading_platform_id = $request->get('trading_platform');
-
-        $affiliate_website_id = $user->application->affiliate_website_id;
-        $app_relation = $user->application->appRelation;
-        if ($app_relation) {
-            // if has parent application, referral or partner
-            $parent_relation = $app_relation->parentApplication;
-            $parent_app_type = $app_relation->parentApplication->appType?->name ?? null;
-        }
-
-        $available_groups = MtGroup::query()->active();
-
-        // display accounts for device mode
-        if (has_mobile_token() == true) {
-            $available_groups->whereIn('enabled_for', [1, 3]); // all and mobile
-        } else {
-            $available_groups->whereIn('enabled_for', [2, 3]); // all and crm
-        }
-
-        $where_arr = [
-            'trading_platform_id' => $trading_platform_id,
-        ];
-
-        if (!empty($account_type)) {
-            $where_arr['account_type'] = $account_type;
-        }
-
-        if ($user->role->name == 'whitelabel') {
-            $available_groups->whereHas('mtAccount', function ($q) use ($user) {
-                $q->where('application_id', $user->application_id);
-            })->where($where_arr);
-        } else {
-            // if user want to open a real account
-            if ($account_type != 'demo') {
-                $app_av_groups = AppAvailableGroup::query()->where('application_id', $user->application_id)->pluck('mt_group_id')->toArray() ?? [];
-                $app_av_offer = AppAvailableOffer::query()->where('application_id', $user->application_id)->first()?->mtGroups() ?? [];
-
-                if (!is_array($app_av_offer)) {
-                    $app_av_offer = $app_av_offer->toArray();
-                }
-
-                $groups = array_merge($app_av_offer, $app_av_groups);
-
-                /**
-                 * IF: has no app available groups and
-                 * - has no referral or has referral but not agent
-                 * - has referral and app available groups is empty
-                 */
-
-                // if the client has an app available groups OR app available offer
-                if ($groups) {
-                    $available_groups->where($where_arr)->whereIn('id', $groups);
-                    // has parent and the parent has referral link config
-                } elseif ($parent_relation && $parent_relation?->referralLinksConfig?->type) {
-                    $shared_groups = MtGroupShared::query()
-                        ->where(function ($sg) use ($parent_relation) {
-                            $sg->where('application_id', $parent_relation->id);
-                        })
-                        ->whereHas('mtGroup', function ($group) use ($where_arr) {
-                            $group->where($where_arr);
-                        })
-                        ->pluck('mt_group_id')
-                        ->toArray();
-
-                    # In case there is existing shared group
-                    if ($shared_groups) {
-                        $available_groups->whereIn('id', $shared_groups);
-                    } else {
-                        $available_groups->where($where_arr)->whereHas('mtAccount', function ($m) use ($parent_relation) {
-                            $m->where('application_id', $parent_relation->id)->activeAccount();
-                        });
-                    }
-                } else {
-                    if (!$user->can('auth-wallet')) {
-                        // DEFAULT IS USD FOR THE CLIENTS WHO DON'T HAVE A WALLET
-                        $where_arr['currency_id'] = Currency::query()->where('code', 'USD')->value('id');
-                    } else {
-                        $app_wallet = $user->application->appWallet()->first();
-                        if ($app_wallet) {
-                            $where_arr['currency_id'] = $app_wallet->currency_id;
-                        } else {
-                            // fall back currency
-                            $where_arr['currency_id'] = $currency_id;
-                        }
-                    }
-                }
-            }
-
-            $parent_demo_groups = [];
-
-            // check if the client under parent and their parent has dedicated demo groups
-            if ($account_type == 'demo' && $app_relation?->parent_app_id) {
-                $parent_demo_groups = MtGroup::query()->where('account_type', 'demo')
-                    ->whereHas('mtAccount', function ($m) use ($app_relation) {
-                        $m->where('application_id', $app_relation->parent_app_id);
-                    })->pluck('id')->toArray();
-            }
-
-            if ($account_type == 'demo' && $parent_relation && count($parent_demo_groups) > 0) {
-                $available_groups->where($where_arr)->whereHas('mtAccount', function ($m) use ($parent_relation) {
-                    $m->where('application_id', $parent_relation->id);
-                });
-            } elseif ($account_type == 'demo' || ($account_type == 'real' && empty($groups) && !$parent_relation?->referralLinksConfig?->type)) {
-                $available_groups->where(function ($q) use ($user, $affiliate_website_id, $parent_relation, $account_type, $ignore_currency) {
-                    $q->whereHas('offerAccountType', function ($s) use ($user) {
-                        $s->where(function ($u) use ($user) {
-                            $u->whereJsonContains('authorized_regions', (string) $user->country_id)->orWhereJsonContains('authorized_regions', ['all']);
-                        });
-                    });
-
-                    $q->where('affiliate_website_id', $affiliate_website_id);
-
-                    if ($account_type == 'demo') {
-                        $app_wallet = $user->application->mainAppWallet;
-
-                        if (!$app_wallet || $ignore_currency) {
-                            $currency_id = Currency::query()->where('code', 'USD')->value('id');
-                        } else {
-                            $currency_id = $app_wallet->currency_id;
-                        }
-
-                        $q->where('currency_id', $currency_id);
-                    }
-
-                    if ($parent_relation) {
-                        $q->orWhereHas('mtGroupShareds', function ($a) use ($parent_relation) {
-                            $a->where('application_id', $parent_relation->id);
-                        });
-                    }
-                });
-
-                $available_groups->where($where_arr);
-            }
-        }
-
-        // display test groups only is user is testing user and not referred by a partner
-        $isTestingUser = $user->isTest() && !in_array($parent_app_type, AppType::$partnerAppTypes) && $account_type != 'demo';
-
-        $available_groups->testingClassification($isTestingUser);
-
-        return  $available_groups->get()->toArray() ?? [];
     }
 
     public function swapFreeRequest($account_id)

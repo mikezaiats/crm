@@ -55,7 +55,15 @@
             <div class="form-actions">
                 <div class="row">
                     <div class="col-md-3 offset-md-3">
-                        <x-button type="submit">{{ __('content.update') }}</x-button>
+                        @if ($user->can('approved-account') && $user->isClient())
+                            <x-button type="button" id="showDisclaimerBtn" class="btn btn-md btn-outline-dark">
+                                {{ __('content.update') }}
+                            </x-button>
+                        @else
+                            <x-button type="submit" class="btn btn-md btn-outline-dark btn-loading">
+                                {{ __('content.update') }}
+                            </x-button>
+                        @endif
                     </div>
                 </div>
             </div>

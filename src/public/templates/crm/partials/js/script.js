@@ -41,6 +41,20 @@ $(function () {
         }
     }
 
+
+    // Show disclaimer modal for storing profile information changes when clicking the request button
+    $(document).on('click', '#showDisclaimerBtn', function (e) {
+        e.preventDefault();
+        window.showDisclaimer = true;
+        $('#disclaimer-modal').modal('show');
+    });
+
+    // When user acknowledges
+    $(document).on('click', '#acknowledgeBtn', function () {
+        $('form.form-horizontal').submit();
+    });
+
+
     if ($.fn.daterangepicker) {
         $('.daterange').daterangepicker({
             locale: {
@@ -138,7 +152,7 @@ $(function () {
         var base_url = $('meta[name=base-url]').attr("content");
 
         $.ajax({
-            url: base_url + "/change-stop-out-level" ,
+            url: base_url + "/api/change-stop-out-level" ,
             method: "POST",
             headers: {
                 'X-CSRF-TOKEN': $('input[name="_token"]').val()
@@ -171,11 +185,11 @@ $(function () {
         });
     }
 
-    $('#approve-btn').click(function () {
+    $('#approve-btn').on('click', function () {
         submitStopOutForm('approve');
     });
 
-    $('#reject-btn').click(function () {
+    $('#reject-btn').on('click', function () {
         submitStopOutForm('reject');
     });
 
@@ -543,7 +557,7 @@ $(function () {
     $("[name=execution_type]").trigger('change');
 
     $('#edit-account-form input[name="should_create_version"]').trigger('change');
-    
+
     $('#withdraw_option, #country_select, #cellulant_country_id').trigger('change');
 
     $("#manage-order input[name=role_id]").trigger('change');
@@ -1631,6 +1645,7 @@ $("body").on('change', 'select[name=payment_gateway_id]', function () {
             } else if (['zain-cash-iraq'].includes(slug)) {
                 $('#account_number_input').show();
                 $('#qr_code').fadeIn();
+                $(".req-if-nace").hide();
             } else if (['u-wallet'].includes(slug)) {
                 $('.wallet_type').show();
                 $(".fa-label").hide();
@@ -5496,8 +5511,8 @@ function prepareJSChart(canvas_id, result) {
         };
 
         if (result['color'] != undefined) {
-            data['backgroundColor'] = result['backgroundColor'] != undefined 
-                ? result['backgroundColor'][x] : 
+            data['backgroundColor'] = result['backgroundColor'] != undefined
+                ? result['backgroundColor'][x] :
                 result['color'][x];
             data.borderColor = result['color'][x];
         }
@@ -5813,8 +5828,8 @@ function checkWireTransferRequired() {
 
         slug != 'cellulant' ? $('#iban_input').fadeIn() : $('#iban_input').hide();
 
-        ['cellulant', 'thunderx-instant'].includes(slug) && selected_option.routing == '1' 
-            ? $('#routing_input').fadeIn() 
+        ['cellulant', 'thunderx-instant'].includes(slug) && selected_option.routing == '1'
+            ? $('#routing_input').fadeIn()
             : $('#routing_input').hide();
 
         if (slug != 'cellulant') {
@@ -6054,9 +6069,17 @@ window?.addEventListener('closeDeleteModal', () => {
 });
 
 window?.addEventListener('scrollTo', (params) => {
-    $(`#${params.detail}`).addClass('is-ivaled');
+    const id = params.detail;
+    const $el = $(`#${id}`);
+
+    if (!$el.length || !$el.offset()) {
+        return;
+    }
+
+    $el.addClass('is-ivaled');
+
     $('html, body').animate({
-        scrollTop: $(`#${params.detail}`).offset().top - 180
+        scrollTop: $el.offset().top - 180
     }, 1000);
 });
 

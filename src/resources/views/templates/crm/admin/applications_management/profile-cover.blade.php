@@ -50,7 +50,7 @@
     </div>
 
     <div class="cover-dark position-relative">
-        <div class="user-avatar position-absolute mb-1 ml-1 rounded bg-white @if($application->is_do_not_contact) dnc-avatar @endif">
+        <div class="user-avatar position-absolute mb-1 ml-1 rounded bg-white align-self-center @if($application->is_do_not_contact) dnc-avatar @endif">
             @if ($application->is_do_not_contact)
                 @php
                     $dnc_comment = $application->appOpportunityOption?->comment;
@@ -62,23 +62,29 @@
 
                 <i class="las la-ban la-6x text-danger h-100 align-content-center" data-title="tooltip" data-html="true" data-original-title="{{ $dnc_tooltip }}"></i>
             @else
-                @if ($application->appType->name == 'admin')
-                    <i class="las la-user-shield la-6x text-dark h-100 align-content-center"></i>
-                @elseif ($application->appType->name == 'employee')
-                    <i class="las la-user-astronaut la-6x text-dark h-100 align-content-center"></i>
-                @elseif ($application->appType->name == 'joint')
-                    <i class="las la-users la-6x text-dark h-100 align-content-center"></i>
-                @elseif ($application->appType->name == 'corporate')
-                    <i class="las la-building la-6x text-dark h-100 align-content-center"></i>
-                @elseif ($application->appType->name == 'demo')
-                    <i class="las la-user la-6x text-dark h-100 align-content-center"></i>
-                @elseif ($application->appType->name == 'agent')
-                    <i class="las la-user-tie la-6x text-dark h-100 align-content-center"></i>
-                @elseif ($application->appType->name == 'whitelabel')
-                    <i class="las la-handshake la-6x text-dark h-100 align-content-center"></i>
+                @isset($application->mainUser->profile_pic)
+                    <div class="h-100 d-flex align-items-center justify-content-center">
+                        <img src="{{ asset('storage/users/' . $application->mainUser->profile_pic) }}" class="profile-avatar z-index-up" alt="Client Image">
+                    </div>
                 @else
-                    <i class="las la-user-alt la-6x text-dark h-100 align-content-center"></i>
-                @endif
+                    @if ($application->appType->name == 'admin')
+                        <i class="las la-user-shield la-6x text-dark h-100 align-content-center"></i>
+                    @elseif ($application->appType->name == 'employee')
+                        <i class="las la-user-astronaut la-6x text-dark h-100 align-content-center"></i>
+                    @elseif ($application->appType->name == 'joint')
+                        <i class="las la-users la-6x text-dark h-100 align-content-center"></i>
+                    @elseif ($application->appType->name == 'corporate')
+                        <i class="las la-building la-6x text-dark h-100 align-content-center"></i>
+                    @elseif ($application->appType->name == 'demo')
+                        <i class="las la-user la-6x text-dark h-100 align-content-center"></i>
+                    @elseif ($application->appType->name == 'agent')
+                        <i class="las la-user-tie la-6x text-dark h-100 align-content-center"></i>
+                    @elseif ($application->appType->name == 'whitelabel')
+                        <i class="las la-handshake la-6x text-dark h-100 align-content-center"></i>
+                    @else
+                        <i class="las la-user-alt la-6x text-dark h-100 align-content-center"></i>
+                    @endif
+                @endisset
             @endif
 
             <div class="d-xl-block d-none">
@@ -90,7 +96,8 @@
                     @endphp
                     <div class="ribbon-wrap">
                         <div class="ribbon">
-                            <div class="data" data-title="tooltip" data-placement="top" class="btn btn-dark btn-sm" data-html="true" data-original-title="{!! $archived_comment . "<br/>" . $application->archivedApplication->created_at !!}">
+                            <div class="data" data-title="tooltip" data-placement="top" class="btn btn-dark btn-sm" data-html="true" 
+                                data-original-title="{!! $archived_comment . "<br/>" . $application->archivedApplication->created_at !!}">
                                 <i class="la la-file"></i>
                                 <span> {{ __('content.archived') }}</span>
                             </div>

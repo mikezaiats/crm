@@ -35,6 +35,7 @@ use App\Rules\EnglishAlphaNumberDash;
 use App\Traits\WithCustomFileUploads;
 use App\Models\UserSourceOfFundAnswer;
 use App\Rules\AcceptedRegulationCountry;
+use App\Traits\HandlesKycStepNavigation;
 use App\Traits\RedirectsImpersonationUser;
 use Illuminate\Validation\ConditionalRules;
 
@@ -48,10 +49,9 @@ class KycProfileJsc extends Component
     use ManafIntegration;
     use RedirectsImpersonationUser;
     use KYCSubmission;
+    use HandlesKycStepNavigation;
 
     public $currentStep = 0;
-
-    public $last_step_fetched = 0;
 
     public $numberOfSteps = 5;
 
@@ -231,6 +231,10 @@ class KycProfileJsc extends Component
 
     public $id_wise_enabled = false;
 
+    public $app_strength;
+
+    public $stepsStatus = [];
+
     private $clientFields = [
         'first_name' => 'first_name',
         'last_name' => 'last_name',
@@ -272,27 +276,18 @@ class KycProfileJsc extends Component
         $this->employment_data['business_province_id'] = $this->business_provinces_ids;
     }
 
-    public function next()
-    {
-        $this->redirectIfNotAllowed();
-
-        $this->store();
-
-        if ($this->currentStep < $this->numberOfSteps) {
-            $this->currentStep++;
-            $this->form = $this->forms[$this->currentStep];
-            $this->fetch();
-        }
-    }
-
-    public function back()
+    /**
+     * Override trait's back() to reset upload_type when navigating back to upload-options step.
+     */
+    public function back(): void
     {
         if ($this->currentStep > 0) {
-            if ($this->forms[$this->currentStep - 1] == 'upload-options') {
+            if (($this->forms[$this->currentStep - 1] ?? null) == 'upload-options') {
                 $this->upload_type = null;
             }
             $this->currentStep--;
-            $this->form = $this->forms[$this->currentStep];
+            $this->form = $this->forms[$this->currentStep] ?? $this->form;
+            $this->fetchStepData($this->currentStep);
         }
     }
 
@@ -379,120 +374,137 @@ class KycProfileJsc extends Component
             }
         }
 
-        $this->fetch();
+        $missing = $this->getMissingStrengthForms();
+
+        $this->currentStep = $this->resolveCurrentStep(
+            $missing,
+            $this->forms,
+            $this->multiSteps,
+            $this->id_wise_enabled
+        );
+
+        $formToStrengthKey = [
+            'profile_information' => 'profile_information',
+            'employment_information' => 'employment_information',
+            'source_of_income' => 'source_of_income',
+            'proof_of_identity' => 'documents',
+            'terms_and_conditions' => 'terms_and_conditions',
+        ];
+
+        $this->stepsStatus = $this->getStepsStatus(
+            $this->forms,
+            $this->app_strength,
+            $formToStrengthKey
+        );
+
+        $this->fetch($this->currentStep);
     }
 
-    public function fetch()
+    public function fetch($step)
     {
-        if ($this->user->userCitizenship) {
-            $this->updatedCitizinship($this->user->userCitizenship->id);
+        $form = $this->forms[$step];
+
+        $this->form = $form === 'upload-options'
+            ? $form
+            : str_replace('-', '_', $form);
+
+        if ($this->form == 'profile_information' || !$this->multiSteps) {
+            $this->is_jordanian = ($this->citizenship_id && $this->citizenship_id == $this->joCountryId) && $this->country_id == $this->joCountryId;
+
+            $this->countries = resolve(CountryRepositoryInterface::class)->getAllActiveCountriesPluckNameAndId(
+                all: !$this->multiSteps
+            );
+
+            $this->nationalities = resolve(CountryRepositoryInterface::class)->getAllActiveCitizenshipsPluckNameAndId(
+                all: !$this->multiSteps
+            );
+
+            $this->genders = Gender::getGenders()->toArray();
+            $this->marital_statuses = MaritalStatus::getStatuses()->toArray();
+            $this->userTitles = UserTitle::getTitles()->toArray();
         }
 
-        // fetch data based on step
-        if ($this->currentStep == $this->last_step_fetched || !$this->multiSteps) {
-            // to prevent fetching same data every form
-
-            if ($this->form == 'personal_information' || !$this->multiSteps) {
-                $this->is_jordanian = ($this->citizenship_id && $this->citizenship_id == $this->joCountryId) && $this->country_id == $this->joCountryId;
-
-                $this->countries = resolve(CountryRepositoryInterface::class)->getAllActiveCountriesPluckNameAndId(
-                    all: !$this->multiSteps
-                );
-
-                $this->nationalities = resolve(CountryRepositoryInterface::class)->getAllActiveCitizenshipsPluckNameAndId(
-                    all: !$this->multiSteps
-                );
-
-                $this->genders = Gender::getGenders()->toArray();
-                $this->marital_statuses = MaritalStatus::getStatuses()->toArray();
-                $this->userTitles = UserTitle::getTitles()->toArray();
+        if ($this->form == 'employment_information' || !$this->multiSteps) {
+            $this->professionalisms = Professionalism::getProfessionalisms()->toArray();
+            $this->professionalism_titles = Professionalism::$titles[$this->affiliate_website_id];
+            if ($this->business_country) {
+                $this->business_provinces_ids = Province::getTranslatedContent(Province::query()->where('country_id', $this->business_country)->get(), session('locale'))->toArray();
             }
 
-            if ($this->form == 'employment_information' || !$this->multiSteps) {
-                $this->professionalisms = Professionalism::getProfessionalisms()->toArray();
-                $this->professionalism_titles = Professionalism::$titles[$this->affiliate_website_id];
-                if ($this->business_country) {
-                    $this->business_provinces_ids = Province::getTranslatedContent(Province::query()->where('country_id', $this->business_country)->get(), session('locale'))->toArray();
-                }
+            $this->employment_data = [
+                'business_sector' => BusinessSector::getBusinessSectors()->toArray(),
+                'business_country' => Country::getCountries(!$this->multiSteps)->toArray(),
+                'business_province_id' => $this->business_provinces_ids ?? [],
+            ];
 
-                $this->employment_data = [
-                    'business_sector' => BusinessSector::getBusinessSectors()->toArray(),
-                    'business_country' => Country::getCountries(!$this->multiSteps)->toArray(),
-                    'business_province_id' => $this->business_provinces_ids ?? [],
-                ];
+            if (count($this->professionalisms) > 0 && $this->professionalism) {
+                $value = $this->professionalism;
+                $professionalism = Arr::first($this->professionalisms, function ($x) use ($value) {
+                    return $x['id'] == $value;
+                });
 
-                if (count($this->professionalisms) > 0 && $this->professionalism) {
-                    $value = $this->professionalism;
-                    $professionalism = Arr::first($this->professionalisms, function ($x) use ($value) {
-                        return $x['id'] == $value;
-                    });
+                $key = $professionalism['key'];
+                $this->professionalism_fields = $this->professionalism_titles[$key] ?? [];
+            }
+        }
 
-                    $key = $professionalism['key'];
-                    $this->professionalism_fields = $this->professionalism_titles[$key] ?? [];
-                }
+        if ($this->form == 'source_of_income' || !$this->multiSteps) {
+            $this->source_of_fund_questions = [];
+            // get row data each question and their answers
+            $source_of_fund = SourceOfFundQuestion::getTranslatedContent(SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), session('locale'));
+            foreach ($source_of_fund as $question) {
+                $question->answers = $question->getTranslatedAnswers(session('locale'))->toArray();
+                $this->source_of_fund_questions[] = $question->toArray();
             }
 
-            if ($this->form == 'source_of_income' || !$this->multiSteps) {
-                // get row data each question and their answers
-                $source_of_fund = SourceOfFundQuestion::getTranslatedContent(SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), session('locale'));
-                foreach ($source_of_fund as $question) {
-                    $question->answers = $question->getTranslatedAnswers(session('locale'))->toArray();
-                    $this->source_of_fund_questions[] = $question->toArray();
-                }
+            // handle user answers
+            $user_answers = UserSourceOfFundAnswer::with(['sourceOfFundQuestion'])->where('user_id', $this->user->id)->where(function ($q) {
+                $q->whereNotNull('answer_text')->orWhereNotNull('source_of_fund_answer_id');
+            })->get()->groupBy('source_of_fund_question_id');
 
-                // handle user answers
-                $user_answers = UserSourceOfFundAnswer::with(['sourceOfFundQuestion'])->where('user_id', $this->user->id)->where(function ($q) {
-                    $q->whereNotNull('answer_text')->orWhereNotNull('source_of_fund_answer_id');
-                })->get()->groupBy('source_of_fund_question_id');
+            if ($user_answers?->isNotEmpty()) {
+                $init_source_of_fund_answers = [];
+                $init_source_of_fund_multi_answers = [];
 
-                if ($user_answers?->isNotEmpty()) {
-                    $init_source_of_fund_answers = [];
-                    $init_source_of_fund_multi_answers = [];
-
-                    foreach ($user_answers as $question_id => $answers) {
-                        if (count($answers) == 1 && $answers[0]->sourceOfFundQuestion?->type != 'checkbox') {
-                            $key = ($answers[0]['answer_text'] ? 'answer_text' : 'source_of_fund_answer_id');
-                            $init_source_of_fund_answers[$key . '-' . $question_id] = $answers[0][$key];
-                        } else {
-                            foreach ($answers as $answer) {
-                                $init_source_of_fund_multi_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['source_of_fund_answer_id'];
-                            }
-                        }
-                    }
-
-                    $this->source_of_fund_answers = $init_source_of_fund_answers;
-                    $this->source_of_fund_multi_answers = $init_source_of_fund_multi_answers;
-                }
-
-                // to fill the gap for not answered questions
-                if ($source_of_fund->count() != $user_answers->count()) {
-                    $user_not_answered = SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->whereNotIn('id', $user_answers->keys())->get();
-                    foreach ($user_not_answered as $question) {
-                        if ($question->type == 'checkbox') {
-                            // multiple answers
-                            $this->source_of_fund_multi_answers[$question->id][] = null;
-                        } else {
-                            $key = $question->type == 'number' ? 'answer_text' : 'source_of_fund_answer_id';
-                            $this->source_of_fund_answers[$key . '-' . $question->id] = null;
+                foreach ($user_answers as $question_id => $answers) {
+                    if (count($answers) == 1 && $answers[0]->sourceOfFundQuestion?->type != 'checkbox') {
+                        $key = ($answers[0]['answer_text'] ? 'answer_text' : 'source_of_fund_answer_id');
+                        $init_source_of_fund_answers[$key . '-' . $question_id] = $answers[0][$key];
+                    } else {
+                        foreach ($answers as $answer) {
+                            $init_source_of_fund_multi_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['source_of_fund_answer_id'];
                         }
                     }
                 }
+
+                $this->source_of_fund_answers = $init_source_of_fund_answers;
+                $this->source_of_fund_multi_answers = $init_source_of_fund_multi_answers;
             }
 
-            if ($this->form == 'proof_of_identity') {
-                $this->is_jordanian = $this->user?->citizenship_id == $this->joCountryId && $this->user?->country_id == $this->joCountryId;
-                $this->user_identity_documents = $this->user->userDocument->pluck('path', 'type')->toArray();
-
-                // emit if mobile
+            // to fill the gap for not answered questions
+            if ($source_of_fund->count() != $user_answers->count()) {
+                $user_not_answered = SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->whereNotIn('id', $user_answers->keys())->get();
+                foreach ($user_not_answered as $question) {
+                    if ($question->type == 'checkbox') {
+                        // multiple answers
+                        $this->source_of_fund_multi_answers[$question->id][] = null;
+                    } else {
+                        $key = $question->type == 'number' ? 'answer_text' : 'source_of_fund_answer_id';
+                        $this->source_of_fund_answers[$key . '-' . $question->id] = null;
+                    }
+                }
             }
+        }
 
-            $this->last_step_fetched++;
+        if ($this->form == 'proof_of_identity') {
+            $this->is_jordanian = $this->user?->citizenship_id == $this->joCountryId && $this->user?->country_id == $this->joCountryId;
+            $this->user_identity_documents = $this->user->userDocument->pluck('path', 'type')->toArray();
         }
     }
 
     public function render()
     {
-        $this->dispatch('DocumentReady');
+        $this->dispatchBrowserEvent('DocumentReady');
 
         return view('components.kyc-profile-jsc');
     }
@@ -505,6 +517,7 @@ class KycProfileJsc extends Component
 
         $this->joCountryId = Country::query()->where('country_code', 'JO')->value('id');
         $this->affiliate_website_id = $user->application->affiliate_website_id;
+        $this->app_strength = Application::getApplicationStrength($this->user);
 
         if (!in_array(auth()->user()?->role?->name, Role::$client_roles)
             && (auth()->user()?->cannot('edit-manage_application')
@@ -514,7 +527,7 @@ class KycProfileJsc extends Component
         }
 
         $this->forms = [
-            'personal_information',
+            'profile_information',
             'employment_information',
             'source_of_income',
             'proof_of_identity',
@@ -776,6 +789,7 @@ class KycProfileJsc extends Component
                 }
             }
             if ($user->userSourceOfFundAnswers()->exists()) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('source_of_income', $this->user);
             }
         }
@@ -797,17 +811,20 @@ class KycProfileJsc extends Component
         }
 
         if ($userExtra->professionalism_id) {
+            $this->markStepCompleted();
             Application::updateApplicationStrength('employment_information', $this->user);
         }
 
         if (!$this->multiSteps) {
             if ($this->checkRequiredFields($this->form)) {
+                $this->markStepCompleted();
                 // update strength after check required fields
                 Application::updateApplicationStrength('profile_information->' . $this->user->id, $this->user);
             } else {
                 Application::updateApplicationStrength('profile_information->' . $this->user->id, $this->user, '0.5');
             }
         } else {
+            $this->markStepCompleted();
             Application::updateApplicationStrength('profile_information->' . $this->user->id, $this->user);
         }
 
@@ -909,6 +926,7 @@ class KycProfileJsc extends Component
 
                 foreach ($required_documents as $item) {
                     if (!array_diff_key(array_flip($item), $this->user_identity_documents)) {
+                        $this->markStepCompleted();
                         Application::updateApplicationStrength('documents->' . $user->id, $user);
                     }
                 }
@@ -917,6 +935,7 @@ class KycProfileJsc extends Component
 
         if ($this->form == 'terms_and_conditions' || (!$this->multiSteps)) {
             if (isset($userExtra->trading_on_behalf, $userExtra->politically_person, $userExtra->citizenship_confirmed_at)) {
+                $this->markStepCompleted();
                 Application::updateApplicationStrength('terms_and_conditions', $this->user);
             }
         }
@@ -977,14 +996,13 @@ class KycProfileJsc extends Component
         $this->next();
     }
 
-    private function stepRules($tab = null)
+    private function stepRules($form = null)
     {
-        $userPhone = $this->post_code . '-' . $this->phone;
         $userPhone = convert_to_e164_with_hyphen($this->phone, $this->post_code);
 
         // rules based steps
         $rules = [
-            'personal_information' => [
+            'profile_information' => [
                 'user_title_id' => 'nullable|exists:user_titles,id,deleted_at,NULL',
                 'first_name' => 'required|string|max:191',
                 'last_name' => 'required|string|max:191',

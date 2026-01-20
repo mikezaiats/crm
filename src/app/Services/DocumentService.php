@@ -61,7 +61,6 @@ class DocumentService
             $this->updateUserExtraData($model, $journeyResult);
             $this->reviewDocuments($model, $journeyResult, $event);
             $this->storeIndividualDocuments($model, $journeyResult);
-
             StoreIDWiseMissingProfileInfoJob::dispatch($model->id, $journeyResult);
             IDWiseJourneyCompleted::dispatch($model, $journeyResult->toArray());
         } else {
@@ -349,11 +348,16 @@ class DocumentService
             default => $document->documentType,
         };
 
+        $detectBackPassportName =
+            in_array('back_of_the_proof_of_identification', $tempUploadedDocumentTypes) ? 'back_of_the_proof_of_identification' :
+            (in_array('back_of_the_proof_of_identification_holders', $tempUploadedDocumentTypes) ? 'back_of_the_proof_of_identification_holders' :
+                null);
+
         return match ($document->stepTitle) {
             'ID Document', 'Document' => match ($documentType) {
                 'Passport' => [
                     'passport' => $document->frontImagePath,
-                    'back_of_the_proof_of_identification_holders' => $document->backImagePath,
+                    $detectBackPassportName => $document->backImagePath,
                 ],
                 default => [
                     'id_card_1' => $document->frontImagePath,

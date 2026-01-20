@@ -35,7 +35,7 @@ return [
 
     'connections' => [
         'mysql' => [
-            'driver' => 'mysql',
+            'driver' => env('DB_DRIVER', 'mysql'),
             'url' => env('DATABASE_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
@@ -55,7 +55,7 @@ return [
         ],
 
         'auditing' => [
-            'driver' => 'mysql',
+            'driver' => env('DB_AUDITING_DRIVER', 'mysql'),
             'host' => env('DB_AUDITING_HOST', '127.0.0.1'),
             'port' => env('DB_AUDITING_PORT', '3306'),
             'database' => env('DB_AUDITING_DATABASE', 'auditing'),
@@ -74,7 +74,7 @@ return [
         ],
 
         'meta_trader_real' => [
-            'driver' => 'mysql',
+            'driver' => env('DB_META_TRADER_REAL_DRIVER', 'mysql'),
             'host' => env('DB_META_TRADER_REAL_HOST', '127.0.0.1'),
             'port' => env('DB_META_TRADER_REAL_PORT', '3306'),
             'database' => env('DB_META_TRADER_REAL_DATABASE', 'meta_trader_real'),
@@ -93,7 +93,7 @@ return [
         ],
 
         'meta_trader_demo' => [
-            'driver' => 'mysql',
+            'driver' => env('DB_META_TRADER_DEMO_DRIVER', 'mysql'),
             'host' => env('DB_META_TRADER_DEMO_HOST', '127.0.0.1'),
             'port' => env('DB_META_TRADER_DEMO_PORT', '3306'),
             'database' => env('DB_META_TRADER_DEMO_DATABASE', 'meta_trader_demo'),
@@ -112,7 +112,7 @@ return [
         ],
 
         'cellxpert' => [
-            'driver' => 'mysql',
+            'driver' => env('DB_CELLXPERT_DRIVER', 'mysql'),
             'host' => env('DB_CELLXPERT_HOST', '127.0.0.1'),
             'port' => env('DB_CELLXPERT_PORT', '3306'),
             'database' => env('DB_CELLXPERT_DATABASE', 'cellxpert'),
@@ -131,7 +131,7 @@ return [
         ],
 
         'traction' => [
-            'driver' => 'mysql',
+            'driver' => env('DB_TRACTION_DRIVER', 'mysql'),
             'host' => env('DB_TRACTION_HOST', '127.0.0.1'),
             'port' => env('DB_TRACTION_PORT', '3306'),
             'database' => env('DB_TRACTION_DATABASE', 'traction'),
@@ -150,7 +150,7 @@ return [
         ],
 
         'ingot_ae' => [
-            'driver' => 'mysql',
+            'driver' => env('DB_INGOT_AE_DRIVER', 'mysql'),
             'host' => env('DB_INGOT_AE_HOST', '127.0.0.1'),
             'port' => env('DB_INGOT_AE_PORT', '3306'),
             'database' => env('DB_INGOT_AE_DATABASE', 'ingot_ae'),

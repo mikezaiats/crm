@@ -122,6 +122,7 @@ Route::group([
     Route::post('/get-schedule', 'MicrosoftCalendarApiGraphController@getSchedule');
 });
 
+// Charts API Routes
 Route::group([
     'namespace' => 'Admin',
     'middleware' => ['auth'],
@@ -190,7 +191,7 @@ Route::group([
         Route::get('transactions-percentage', 'transactionPercentage')->name('transaction-percentage');
         Route::get('net-deposit-per-month', 'netDepositPerMonth')->name('net-deposit-per-month');
         Route::get('transactions-per-client', 'transactionsPerClient')->name('transactions-per-client');
-        Route::get('transactions-per-account-manager', 'transactionsPerAccountManager')->name('transactions-per-client');
+        Route::get('transactions-per-account-manager', 'transactionsPerAccountManager')->name('transactions-per-account-manager');
     });
 
     Route::get('/get-provinces-by-country-code', 'ProvinceController@getProvincesByCountryCode')->name('get-provinces-by-country-code');
@@ -289,6 +290,10 @@ Route::group([
     Route::get('/get-groups-by-type/{type?}', 'GenericApiController@getGroupsByTypeIdPluckNameAndId')->name('get-groups-by-type');
     Route::get('/get-map-data', 'DashboardController@getMapData')->name('get-map-data');
     Route::get('/get-transaction-types/{user_id}', 'UserTransactionController@getTransactionTypes')->name('get-transaction-types');
+    Route::post('/change-stop-out-level', 'InternalEventsController@storeChangeStopOutLevel')->name('change-stop-out-level');
+    Route::get('/get-user-internal-events/{applicationId}', 'InternalEventsController@getInternalEvents')->name('get-user-internal-events');
+    Route::get('/get-user-aml-results/{applicationId}', 'AmlReportController@getAmlResults')->name('get-user-aml-results');
+    Route::get('/get-model-viewers-results/{model}/{id}', 'GenericApiController@getModelViewersResults')->name('get-model-viewers-results');
 });
 
 // group middleware auth

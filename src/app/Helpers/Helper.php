@@ -298,9 +298,9 @@ if (!function_exists('report_error')) {
     function report_error($data = null)
     {
         ErrorLog::query()->create([
-            'user_id' => auth()?->id() ?? null,
-            'application_id' => auth()?->user()?->application_id ?? null,
-            'ip_address' => request()->ip(),
+            'user_id' => ($data['user_id'] ?? auth()?->id()) ?? null,
+            'application_id' => ($data['application_id'] ?? auth()?->user()?->application_id) ?? null,
+            'ip_address' => ($data['ip_address'] ?? request()->ip()) ?? null,
             'request' => json_encode($data['request'] ?? request()->request->all()),
             'table_name' => $data['table_name'] ?? null,
             'error' => $data['error'] ?? null,
@@ -476,7 +476,7 @@ if (!function_exists('generate_qr')) {
 if (!function_exists('is_local_env')) {
     function is_local_env()
     {
-        return !in_array(config('app.env'), ['production', 'prod']);
+        return !in_array(config('app.env'), ['production', 'prod', 'pre-prod']);
     }
 }
 
@@ -817,7 +817,14 @@ if (!function_exists('has_mobile_eligibility')) {
 if (!function_exists('is_mobile_user')) {
     function is_mobile_user(): bool
     {
-        return session('hasMobileToken') == true || Browser::isMobile();
+        return session('hasMobileToken') == true || is_mobile_browser();
+    }
+}
+
+if (!function_exists('is_mobile_browser')) {
+    function is_mobile_browser(): bool
+    {
+        return  Browser::isMobile();
     }
 }
 
@@ -832,19 +839,6 @@ if (!function_exists('generate_convrs_url')) {
         ]));
 
         return 'https://app.conv.rs/ol/?' . $query;
-    }
-}
-
-if (!function_exists('ip_address')) {
-    function ip_address()
-    {
-        $ip_address = request()->ip();
-
-        if (str_contains($ip_address, ',')) {
-            $ip_address = explode(',', $ip_address)[0];
-        }
-
-        return trim((string) $ip_address) ?? null;
     }
 }
 
@@ -879,6 +873,36 @@ if (!function_exists('remote_ip_address')) {
     }
 }
 
+if (! function_exists('ip_address')) {
+    function ip_address(): ?string
+    {
+        $request = request();
+
+        $ip = $request->header('CF-Connecting-IP');
+
+        if (!$ip) {
+            $xff = $request->header('X-Forwarded-For');
+            if ($xff) {
+                foreach (explode(',', $xff) as $candidate) {
+                    $candidate = trim($candidate);
+
+                    if (filter_var($candidate, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                        $ip = $candidate;
+
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (!$ip) {
+            $ip = $request->ip();
+        }
+
+        return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : null;
+    }
+}
+
 if (!function_exists('geo_location')) {
     function geo_location($ip_address = null)
     {
@@ -903,6 +927,7 @@ if (!function_exists('geo_location')) {
         return  $location;
     }
 }
+
 if (!function_exists('normalize_string')) {
     function normalize_string($string): string
     {

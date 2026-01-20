@@ -31,6 +31,11 @@ class Country extends TranslationModel
         'South America',
     ];
 
+    public static array $otpChannels = [
+        'sms' => 'SMS',
+        'email' => 'Email',
+    ];
+
     protected $guarded = ['id'];
 
     protected $translatable = ['name', 'nationality'];
@@ -40,6 +45,7 @@ class Country extends TranslationModel
     protected $casts = [
         'websites' => 'array',
         'nationalities_websites' => 'array',
+        'otp_verification_channels' => 'array',
     ];
 
     public static function boot()

@@ -3958,6 +3958,13 @@ html body .content {
     overflow: auto;
 }
 
+.max-height-200-x-overflow {
+    max-height: 200px;
+    min-height: 100px;
+    overflow-x: hidden;
+    display: inline-block;
+}
+
 .max-height-300-x-overflow {
     max-height: 300px;
     min-height: 100px;
@@ -4709,8 +4716,12 @@ span.input-group-text i {
 }
 
 .btn.btn-input {
-    border-radius: 8px;
+    border-radius: 4px;
     margin-inline-start: 4px;
+    -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    -ms-border-radius: 4px;
+    -o-border-radius: 4px;
 }
 
 .input-group>.input-group-append>.btn:last-child {
@@ -4752,6 +4763,12 @@ span.input-group-text i {
 
 .input-group a {
     align-content: center;
+}
+
+.break-word {
+  overflow-wrap: break-word;  
+  word-wrap: break-word;      
+  word-break: break-word;     
 }
 
 @media screen and (max-width: 1476px) and (min-width: 1200px) {

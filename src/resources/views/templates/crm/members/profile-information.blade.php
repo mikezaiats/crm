@@ -268,14 +268,17 @@
                 <div class="row">
                     <div class="offset-md-3 col-md-3">
                         @if ($user->can('approved-account') && !$isEmployeeOrAdmin)
-                            <x-button type="submit" class="btn btn-md btn-outline-dark btn-loading">{{ __('content.request') }}</x-button>
+                            <x-button type="button" id="showDisclaimerBtn" class="btn btn-md btn-outline-dark">
+                                {{ __('content.request') }}
+                            </x-button>
                         @else
-                            <x-button type="submit" class="btn btn-md btn-outline-dark btn-loading">{{ __('content.update') }}</x-button>
+                            <x-button type="submit" class="btn btn-md btn-outline-dark btn-loading">
+                                {{ __('content.update') }}
+                            </x-button>
                         @endif
                     </div>
                 </div>
             </div>
         </form>
     </x-page-card>
-
 @endsection

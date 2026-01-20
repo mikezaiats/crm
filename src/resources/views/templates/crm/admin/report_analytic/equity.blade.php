@@ -158,7 +158,7 @@
                         <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
                             <div class="input-group">
                                 <div class="input-group-prepend">
-                                    <span class="input-group-text" id="equity_date">{{ __('content.date') }}</span>
+                                    <span class="input-group-text" id="equity_date">{{ __('content.equity_date') }}</span>
                                 </div>
                                 <input type="date" class="form-control" name="equity_date" aria-describedby="equity_date" value="{{ $request->equity_date ?? '' }}">
                             </div>

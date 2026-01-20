@@ -24,7 +24,7 @@
         </div>
 
         <div>
-            <h5>
+            <h6>
                 @can('view-manage_application')
                     <a target="_blank" class="border-dashed" href="{{ route('manage-applications.show', $user->application_id) }}">
                 @endcan
@@ -32,7 +32,7 @@
                 @can('view-manage_application')
                     </a>
                 @endcan
-            </h5>
+            </h6>
             <h6 class="text-center text-lg-left small">INGOT-{{ $user->application_id }}</h6>
 
             <div class="slide-container d-inline-block">

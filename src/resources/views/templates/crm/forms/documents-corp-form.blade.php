@@ -1,4 +1,4 @@
-<form @cannot('access-user-account') wire:submit=""  @endcannot class="form-horizontal" enctype="multipart/form-data" action="{{ route('store-corporate-documents') }}" method="POST">
+<form @cannot('access-user-account') wire:submit.prevent=""  @endcannot class="form-horizontal" enctype="multipart/form-data" action="{{ route('store-corporate-documents') }}" method="POST">
     <div class="form-body">
         {{ method_field('PUT') }}
         {{ csrf_field() }}

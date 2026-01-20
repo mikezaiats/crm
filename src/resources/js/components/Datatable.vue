@@ -36,15 +36,15 @@
 		<nav aria-label="Page navigation" v-if="calculatedItems && calculatedItems.length">
 			<ul class="pagination justify-content-center pagination-separate pagination-curved">
 				<li class="page-item " :class="{ disabled: page === 1 }"><a href="#" aria-label="Previous" class="page-link"
-						@click="$dispatch('update:page', page - 1 || 1)"><span aria-hidden="true">«</span> <span
+						@click="$emit('update:page', page - 1 || 1)"><span aria-hidden="true">«</span> <span
 							class="sr-only">Previous</span></a></li>
 
 				<li v-for="pageNum in pages" :key="'page-' + pageNum" class="page-item " :class="{ active: pageNum === page }">
-					<a @click="$dispatch('update:page', pageNum)" href="#" class="page-link">{{ pageNum }}</a>
+					<a @click="$emit('update:page', pageNum)" href="#" class="page-link">{{ pageNum }}</a>
 				</li>
 
 				<li class="page-item " :class="{ disabled: page === pages }"><a href="#"
-						@click="$dispatch('update:page', page + 1)" aria-label="Next" class="page-link"><span
+						@click="$emit('update:page', page + 1)" aria-label="Next" class="page-link"><span
 							aria-hidden="true">»</span> <span class="sr-only">Next</span></a></li>
 			</ul>
 		</nav>
@@ -125,15 +125,15 @@ export default {
 			if (this.sortBy === column.value) {
 				this.sortDirection = this.sortDirection === 'ASC' ?
 
-					this.$dispatch('update:sortDirection', 'DESC')
+					this.$emit('update:sortDirection', 'DESC')
 					:
-					this.$dispatch('update:sortDirection', 'ASC');
+					this.$emit('update:sortDirection', 'ASC');
 			} else {
 				this.sortDirection = 'ASC';
 			}
-			this.$dispatch('update:sortBy', column.value);
+			this.$emit('update:sortBy', column.value);
 
-			this.$dispatch('sorted');
+			this.$emit('sorted');
 		}
 	}
 }

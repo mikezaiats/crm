@@ -17,6 +17,9 @@ class DatabaseSeeder extends Seeder
             PermissionsTableSeeder::class,
             EditDotEnvSeeder::class,
             FixDataSeeder::class,
+            AdjustAccountFormName::class,
+            FixAeClientsCreationDateSeeder::class,
+            AddUpdateUserPasswordOrderTypeSeeder::class
         ]);
     }
 }

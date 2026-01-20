@@ -61,9 +61,6 @@ class TradingPlatform extends Model
             $user = auth()->user();
         }
 
-        // check if the user is testing, to apply the rule only for retail
-        $isTestingUser = $user->isTest();
-
         $user->loadMissing([
             'application.appRelation.parentApplication.appType',
             'application.appAvailableGroups',
@@ -80,7 +77,7 @@ class TradingPlatform extends Model
             }
         }
 
-        // display test groups only is user is testing user and not referred by a partner
+        // display test groups only is user is testing user and referred by employees
         $isTestingUser = $user->isTest() && !in_array($parent_referral_type, AppType::$partnerAppTypes);
         if ($account_type) {
             $isTestingUser = $isTestingUser && $account_type != 'demo';
@@ -94,12 +91,12 @@ class TradingPlatform extends Model
         if (($parent_referral_type && $parent_referral_type == 'agent') || $appAvailableGroupsCount > 0 || $appAvailableOffer) {
             // the priority for the AppAvailableGroup
             $groups = AppAvailableGroup::query()
-            ->whereHas('mtGroup', function ($q) {
-                $q->active();
-            })
-            ->where('application_id', $user->application_id)
-            ->join('mt_groups', 'mt_groups.id', '=', 'app_available_groups.mt_group_id')
-            ->get();
+                ->whereHas('mtGroup', function ($q) {
+                    $q->active();
+                })
+                ->where('application_id', $user->application_id)
+                ->join('mt_groups', 'mt_groups.id', '=', 'app_available_groups.mt_group_id')
+                ->get();
 
             // if the AppAvailableGroup is empty,
             if (count($groups) == 0 && $parent_relation) {
@@ -123,7 +120,10 @@ class TradingPlatform extends Model
             ]);
 
             if (count($groups) > 0) {
-                $trading_platforms = TradingPlatform::getData(new TradingPlatform(), ['where_in_arr' => ['id' => $groups->pluck('trading_platform_id')->toArray()]]);
+                $trading_platforms = TradingPlatform::getData(new TradingPlatform(), [
+                    'where_in_arr' => ['id' => $groups->pluck('trading_platform_id')->toArray()],
+                    'host' => $user->application->affiliateWebsite->name ?? null,
+                ]);
             }
 
             if ($appAvailableOffer) {
@@ -143,7 +143,8 @@ class TradingPlatform extends Model
             $groups = MtGroup::query()
                 ->active()
                 ->testingClassification($isTestingUser)
-                ->with('offerAccountType')->where('mt_account_id', null)
+                ->with('offerAccountType')
+                ->where('mt_account_id', null)
                 ->whereHas('offerAccountType', function ($s) use ($user, $affiliate_website_id) {
                     $s->where(function ($u) use ($user) {
                         $u->whereJsonContains('authorized_regions', (string) $user->country_id)->orWhereJsonContains('authorized_regions', ['all']);
@@ -172,6 +173,7 @@ class TradingPlatform extends Model
 
             $trading_platforms = TradingPlatform::getData(new TradingPlatform(), [
                 'where_in_arr' => ['id' => (array) $trading_platform_ids],
+                'host' => $user->application->affiliateWebsite->name ?? null,
             ]);
         }
 

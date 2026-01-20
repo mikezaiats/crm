@@ -79,7 +79,7 @@
                     <div class="card-body overflow-hidden">
                         <ul class="list-group list-group-flush">
                             <li class="list-group-item px-0">
-                                <h5 class="card-title mb-0 text-uppercase">{{__('content.app_id')}}</h5>
+                                <h6 class="card-title mb-0 text-uppercase">{{__('content.app_id')}}</h6>
                                 <span class="font-small-1 text-muted d-block">
                                     {{ $application->created_at }}
                                 </span>
@@ -90,7 +90,7 @@
 
                             @if (is_local_env() || auth()->user()->isAdmin())
                                 <li class="list-group-item px-0">
-                                    <h5 class="card-title mb-0 text-uppercase">{{__('content.causer_id')}}</h5>
+                                    <h6 class="card-title mb-0 text-uppercase">{{__('content.causer_id')}}</h6>
                                     <span class="font-small-1 text-muted d-block">
                                         {{ $application->mainUser->created_at }}
                                     </span>
@@ -102,7 +102,7 @@
 
                             @if ($application->cellxpertApplication)
                                 <li class="list-group-item px-0">
-                                    <h5 class="card-title mb-0 text-uppercase">
+                                    <h6 class="card-title mb-0 text-uppercase">
                                         {{__('content.cx_affiliate_id')}}
 
                                         @can('delete-cellxpert_application')
@@ -114,7 +114,7 @@
                                                 <i class="las la-times"></i>
                                             </a>
                                         @endcan
-                                    </h5>
+                                    </h6>
                                     <span class="font-small-1 text-muted d-block">
                                         {{ $application->cellxpertApplication->created_at }}
                                     </span>
@@ -126,7 +126,7 @@
 
                             @if($application->manafApplication)
                                 <li class="list-group-item px-0">
-                                    <h5 class="card-title mb-0 text-uppercase">{{__('content.manaf_user_id')}}</h5>
+                                    <h6 class="card-title mb-0 text-uppercase">{{__('content.manaf_user_id')}}</h6>
                                     <span class="font-small-1 text-muted d-block">
                                         {{ $application->manafApplication->created_at }}
                                     </span>
@@ -206,63 +206,30 @@
                 </div>
             @endif
 
-            @if (isset($viewers))
-                @include('templates.crm.partials.page-viewers', ['type' => class_basename($application)])
-            @endif
-
             @if (!in_array($application->appType->name, ['admin', 'employee']))
+                <x-model-views :model="class_basename($application)" :id="$application->id" />
+
                 @can('view-fraud_dashboard')
                     <x-user-fraud-score :applicationId="$application->id" :showFlags=true />
                 @endcan
 
-                @if(auth()->user()?->can('view-duplicate_application_report'))
+                @can('view-duplicate_application_report')
                     <x-similar-applications :applicationId="$application->id" />
+                @endcan
+
+                @can('view-aml_report')
+                    <x-user-aml-results :applicationId="$application->id" />
+                @endcan
+
+                <x-user-internal-events :applicationId="$application->id" />
+
+                @if (isset($flag_types) && auth()->user()?->can('view-flag_type'))
+                    @include('templates.crm.partials.flag-type')
+                @endcan
+
+                @if(isset($classification_options) && auth()->user()?->can('view-app_classification'))
+                    @include('templates.crm.partials.application-classification')
                 @endif
-            @endif
-
-            @if($application->mainUser?->amlResult)
-                <div class="card">
-                    <div class="card-header">
-                        <h4 class="card-title">
-                            {{ __('content.aml_result') }}
-                            <span class="badge badge-danger font-small text-lowercase ml-1">{{__('content.matches') .': '. count($application->mainUser->amlResult->result) }}</span>
-                        </h4>
-                    </div>
-                    <div class="card-content">
-                        <div class="card-body pt-0">
-                            <div class="card-overflow-height">
-                                <div class="table-responsive">
-                                    <table class="table mb-0">
-                                        <thead>
-                                            <tr>
-                                                <th>{{__('content.dataset')}}</th>
-                                                <th>{{__('content.score')}}</th>
-                                                <th>{{__('content.countries')}}</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach($application->mainUser->amlResult->result as $result)
-                                                <tr>
-                                                    <td>{{$result['dataset']}}</td>
-                                                    <td>{{$result['score']}}</td>
-                                                    <td>{{ (array) $result['countries'] ? implode(', ', (array) $result['countries']) : '-' }}</td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endif
-
-            @if (isset($flag_types) && auth()->user()?->can('view-flag_type'))
-                @include('templates.crm.partials.flag-type')
-            @endcan
-
-            @if(isset($classification_options) && auth()->user()?->can('view-app_classification'))
-                @include('templates.crm.partials.application-classification')
             @endif
         </div>
     </div>

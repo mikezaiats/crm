@@ -6,10 +6,9 @@ use App\Enums\OrderEnum;
 use App\Events\KYC\KYCVerified;
 use App\Events\User\UserApplicationApproved;
 use App\Events\User\UserProfileInformationUpdated;
-use App\Helpers\LeadsAssignHelper;
 use App\Http\Controllers\Controller;
-use App\Jobs\ProcessDataExportJob;
 use App\Jobs\HandleStopOutGroupAdjustmentsJob;
+use App\Jobs\ProcessDataExportJob;
 use App\Libraries\CellxpertApi\Cellxpert;
 use App\Libraries\Manaf\Customers;
 use App\Mail\AdminApproveAttach;
@@ -98,6 +97,7 @@ use App\Models\Order;
 use App\Models\OrderType;
 use App\Models\PageView;
 use App\Models\PaymentGateway;
+use App\Models\PoliticallyPersonQuestion;
 use App\Models\ProductCategory;
 use App\Models\Professionalism;
 use App\Models\Province;
@@ -114,11 +114,10 @@ use App\Models\UserDocument;
 use App\Models\UserEligibility;
 use App\Models\UserEligibilityTrial;
 use App\Models\UserExtra;
+use App\Models\UserPoliticallyPersonAnswer;
 use App\Models\UserSourceOfFundAnswer;
 use App\Models\UserTitle;
 use App\Payments\CliQGate2Pay;
-use App\Models\PoliticallyPersonQuestion;
-use App\Models\UserPoliticallyPersonAnswer;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 use App\Repositories\Interfaces\OrderTypeRepositoryInterface;
 use App\Repositories\Interfaces\RegulationEntityRepositoryInterface;
@@ -302,7 +301,6 @@ class OrderManagementController extends Controller
             'application.appType',
             'mtAccount.mtGroup.tradingPlatform',
             'orderType',
-            'viewers.user.role',
         ])->findOrFail($id);
 
         PageView::createView($order);
@@ -406,8 +404,6 @@ class OrderManagementController extends Controller
         if (in_array(auth()->user()?->role?->name, Comment::$following_roles)) {
             $comments = $comments->withTrashed();
         }
-
-        $viewers = $order->viewers->sortByDesc('created_at');
 
         $app_users = $application->user;
         foreach ($app_users as $u) {
@@ -557,7 +553,7 @@ class OrderManagementController extends Controller
                     }
 
                     foreach ($new_data[$name] as $k => &$item) {
-                        $item = ($k == 'country_id' || $k == 'business_country_id') ? ($countries[$item] ?? $item) : $item;
+                        $item = ($k == 'country_id' || $k == 'business_country_id' || $k == 'country') ? ($countries[$item] ?? $item) : $item;
                         $item = ($k == 'citizenship_id') ? ($nationalities[$item] ?? $item) : $item;
                         $item = ($k == 'gender_id') ? ($genders[$item] ?? $item) : $item;
                         $item = ($k == 'marital_status_id') ? ($maritalStatuses[$item] ?? $item) : $item;
@@ -572,10 +568,12 @@ class OrderManagementController extends Controller
                         $item = ($k == 'politically_exposed_confirm') ? ($item == 1 ? __('content.yes') : __('content.no')) : $item;
                         $item = ($k == 'trading_on_behalf') ? ($item == 0 ? __('content.no') : __('content.yes')) : $item;
                         $item = ($k == 'citizenship_confirmed_at') ? ($item == 1 ? now() : __('content.no')) : $item;
+                        $item = ($k == 'address_confirm') ? ($item == 0 ? __('content.no') : __('content.yes')) : $item;
+                        $item = ($k == 'proof_of_residence_type') ? ($item == 'proof_of_residence' ? __('content.proof_of_residence') : __('content.declaration_of_address')) : $item;
                     }
 
                     foreach ($old_data[$name] as $k => &$item) {
-                        $item = ($k == 'country_id' || $k == 'business_country_id') ? ($countries[$item] ?? $item) : $item;
+                        $item = ($k == 'country_id' || $k == 'business_country_id' || $k == 'country') ? ($countries[$item] ?? $item) : $item;
                         $item = ($k == 'citizenship_id') ? ($nationalities[$item] ?? $item) : $item;
                         $item = ($k == 'gender_id') ? ($genders[$item] ?? $item) : $item;
                         $item = ($k == 'marital_status_id') ? ($maritalStatuses[$item] ?? $item) : $item;
@@ -589,6 +587,8 @@ class OrderManagementController extends Controller
                         $item = ($k == 'show_political_position_confirm') ? ($item == 1 ? __('content.yes') : __('content.no')) : $item;
                         $item = ($k == 'politically_exposed_confirm') ? ($item == 1 ? __('content.yes') : __('content.no')) : $item;
                         $item = ($k == 'trading_on_behalf') ? ($item == 0 ? __('content.no') : __('content.yes')) : $item;
+                        $item = ($k == 'address_confirm') ? ($item == 0 ? __('content.no') : __('content.yes')) : $item;
+                        $item = ($k == 'proof_of_residence_type') ? ($item == 'proof_of_residence' ? __('content.proof_of_residence') : __('content.declaration_of_address')) : $item;
                     }
                 }
 
@@ -980,7 +980,6 @@ class OrderManagementController extends Controller
             'departments',
             'statuses',
             'comments',
-            'viewers',
             'types',
             'readonly',
             'old_data',
@@ -1469,15 +1468,6 @@ class OrderManagementController extends Controller
                                     'display_name' => $group_name,
                                 ]);
                             }
-
-                            # assign lead to retention
-                            LeadsAssignHelper::autoAssignRetention(
-                                $application_id,
-                                $user_order->country_id,
-                                $user_order->application->app_type_id,
-                                $user_order->citizenship_id,
-                                $user_order->pref_lang
-                            );
                         }
 
                         # In case of th agent assigned to shared group
@@ -1636,6 +1626,15 @@ class OrderManagementController extends Controller
                             unset($data_to_edit['show_political_position_confirm'], $data_to_edit['politically_exposed_confirm']);
                         }
 
+                        if (array_key_exists('declaration_country', $data_to_edit)) {
+                            $data_to_edit['country'] = $data_to_edit['declaration_country'];
+                            unset($data_to_edit['declaration_country']);
+                        }
+
+                        if (array_key_exists('proof_of_residence_type', $data_to_edit)) {
+                            unset($data_to_edit['proof_of_residence_type']);
+                        }
+
                         if (isset($data_to_edit['politically_person']) && $data_to_edit['politically_person'] == true) {
                             $data_to_edit['politically_person'] = '1';
                         } elseif (isset($data_to_edit['politically_person']) && $data_to_edit['politically_person'] == false) {
@@ -1664,6 +1663,7 @@ class OrderManagementController extends Controller
                             if ($key == 'address_confirm' && $value == false) {
                                 $value = '0';
                             }
+
                             if (array_key_exists($key, $userAttributes)) {
                                 $user->{$key} = $value;
                             } else {

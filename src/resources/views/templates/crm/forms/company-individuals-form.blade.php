@@ -11,13 +11,13 @@
                 </button>
             </div>
             <div class="modal-body mt-2">
-                <form wire:submit="" class="form-horizontal" enctype="multipart/form-data">
+                <form wire:submit.prevent="" class="form-horizontal" enctype="multipart/form-data">
                     <div class="form-body">
                         <div class="form-group row {{ $errors->has('new_individual_name') ? ' has-error' : '' }}">
                             <label for="name" class="col-md-3 label-control">{{ __('content.name') }}</label>
                             <div class="col-md-9">
                                 <input wire:ignore type="text" name="name" class="form-control"
-                                    placeholder="{{ __('content.name') }}" wire:model.blur="new_individual_name" />
+                                    placeholder="{{ __('content.name') }}" wire:model.lazy="new_individual_name" />
                                 @if ($errors->has('new_individual_name'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_individual_name') }}</strong>
@@ -31,7 +31,7 @@
                             <div class="col-md-9">
                                 <input wire:ignore type="text" name="occupation" class="form-control"
                                     placeholder="{{ __('content.occupation') }}"
-                                    wire:model.blur="new_individual_occupation" />
+                                    wire:model.lazy="new_individual_occupation" />
                                 @if ($errors->has('new_individual_occupation'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_individual_occupation') }}</strong>
@@ -45,7 +45,7 @@
                             <div class="col-3 {{ $errors->has('new_individual_post_code') ? ' has-error' : '' }}">
                                 <input type="text" class="form-control" name="post_code"
                                     placeholder="{{ __('content.post_code') }}"
-                                    wire:model.blur="new_individual_post_code">
+                                    wire:model.lazy="new_individual_post_code">
                                 @if ($errors->has('new_individual_post_code'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_individual_post_code') }}</strong>
@@ -56,7 +56,7 @@
                             <div class="col-9 col-md-6 {{ $errors->has('new_individual_post_code') || $errors->has('new_individual_phone') ? ' has-error' : '' }}">
                                 <input type="text" class="form-control" name="phone"
                                     placeholder="{{ __('content.phone_number') }}"
-                                    wire:model.blur="new_individual_phone">
+                                    wire:model.lazy="new_individual_phone">
                                 @if ($errors->has('new_individual_phone'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_individual_phone') }}</strong>
@@ -70,7 +70,7 @@
                             <div class="col-md-9">
                                 <input type="text" name="email" class="form-control"
                                     placeholder="{{ __('content.email_address') }}"
-                                    wire:model.blur="new_individual_email" />
+                                    wire:model.lazy="new_individual_email" />
                                 @if ($errors->has('new_individual_email'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('new_individual_email') }}</strong>
@@ -85,7 +85,7 @@
                             <div class="col-md-9">
                                 <select class="form-control selectpicker"
                                     wire:change="changeNationalityId('individual')"
-                                    wire:model.blur="new_individual_nationality_id" name="new_individual_nationality_id"
+                                    wire:model.lazy="new_individual_nationality_id" name="new_individual_nationality_id"
                                     data-live-search="true"
                                     data-live-search-placeholder="{{ __('content.citizenship') }}"
                                     title="{{ __('content.citizenship') }}">
@@ -112,7 +112,7 @@
                             </label>
                             <div class="col-md-9">
                                 <input type="text" name="new_individual_identification" class="form-control"
-                                    wire:model.blur="new_individual_identification"
+                                    wire:model.lazy="new_individual_identification"
                                     placeholder="@if ($jo_individual_docs) {{ __('content.national_number') }} @else {{ __('content.passport_number') }} @endif" />
                                 @if ($errors->has('new_individual_identification'))
                                     <span class="help-block">
@@ -127,7 +127,7 @@
                                 class="col-md-3 label-control">{{ __('content.issue_date') }}</label>
                             <div class="col-md-9">
                                 <input type="date" name="issue_date" class="form-control"
-                                    wire:model.blur="new_individual_issue_date"
+                                    wire:model.lazy="new_individual_issue_date"
                                     placeholder="{{ __('content.issue_date') }}" />
                                 @if ($errors->has('new_individual_issue_date'))
                                     <span class="help-block">
@@ -142,7 +142,7 @@
                                 class="col-md-3 label-control">{{ __('content.expiry_date') }}</label>
                             <div class="col-md-9">
                                 <input type="date" name="expiry_date" class="form-control"
-                                    wire:model.blur="new_individual_expiry_date"
+                                    wire:model.lazy="new_individual_expiry_date"
                                     placeholder="{{ __('content.issue_date') }}" />
                                 @if ($errors->has('new_individual_expiry_date'))
                                     <span class="help-block">
@@ -169,7 +169,7 @@
                                             x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                             x-on:livewire-upload-error="state=3">
                                             <input type="file" id="front_id" name="front_id"
-                                                wire:model.blur="new_individual_documents.id_card_1"
+                                                wire:model.lazy="new_individual_documents.id_card_1"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_individual_documents[id_card_1]">
@@ -191,21 +191,21 @@
                                         </div>
                                         @if ($new_individual_documents_container && array_key_exists('id_card_1', $new_individual_documents_container))
                                             @php
-                                                $path = $new_individual_documents_container['id_card_1'];
+                                                $path = $new_individual_documents_container['id_card_1']['path'];
+                                                $file_name = $new_individual_documents_container['id_card_1']['file_name'];
                                                 $path_extention = substr($path, -3);
-                                                $path_src = asset('/storage/individual-documents/' . $path);
                                             @endphp
                                             <div class="input-group-append">
                                                 @if (strtolower($path_extention) == 'pdf')
                                                     <x-button type="button" class='pdf-viewer-modal'
                                                         href='#pdf-viewer-modal' data-toggle='modal'
-                                                        data-asset-url="{{ $path_src }}">
+                                                        data-asset-url="{{ $path }}">
                                                         <i class="las la-cloud-download-alt"></i>
                                                     </x-button>
                                                 @else
                                                     <x-button type="button" class='img-viewer-modal'
                                                         href='#img-viewer-modal' data-toggle='modal'
-                                                        data-asset-url="{{ $path_src }}">
+                                                        data-asset-url="{{ $path }}">
                                                         <i class="las la-cloud-download-alt"></i>
                                                     </x-button>
                                                 @endif
@@ -213,7 +213,7 @@
                                                     <x-button type="button"
                                                         class='confirmation_dialog d-flex align-items-center' disabled
                                                         outlined color="dark" data-toggle='modal'
-                                                        data-url="{{ route('destroy-documents', $path) }}"
+                                                        data-url="{{ route('destroy-documents', $file_name) }}"
                                                         data-method="DELETE">
                                                         <i class="las la-times"></i>
                                                     </x-button>
@@ -236,7 +236,7 @@
                                             x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                             x-on:livewire-upload-error="state=3">
                                             <input type="file" id="back_id" name="back_id"
-                                                wire:model.blur="new_individual_documents.id_card_2"
+                                                wire:model.lazy="new_individual_documents.id_card_2"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_individual_documents[id_card_2]">
@@ -258,21 +258,21 @@
                                         </div>
                                         @if ($new_individual_documents_container && array_key_exists('id_card_2', $new_individual_documents_container))
                                             @php
-                                                $path = $new_individual_documents_container['id_card_2'];
+                                                $path = $new_individual_documents_container['id_card_2']['path'];
+                                                $file_name = $new_individual_documents_container['id_card_2']['file_name'];
                                                 $path_extention = substr($path, -3);
-                                                $path_src = asset('/storage/individual-documents/' . $path);
                                             @endphp
                                             <div class="input-group-append">
                                                 @if (strtolower($path_extention) == 'pdf')
                                                     <x-button type="button" class='pdf-viewer-modal'
                                                         href='#pdf-viewer-modal' data-toggle='modal'
-                                                        data-asset-url="{{ $path_src }}">
+                                                        data-asset-url="{{ $path }}">
                                                         <i class="las la-cloud-download-alt"></i>
                                                     </x-button>
                                                 @else
                                                     <x-button type="button" class='img-viewer-modal'
                                                         href='#img-viewer-modal' data-toggle='modal'
-                                                        data-asset-url="{{ $path_src }}">
+                                                        data-asset-url="{{ $path }}">
                                                         <i class="las la-cloud-download-alt"></i>
                                                     </x-button>
                                                 @endif
@@ -280,7 +280,7 @@
                                                     <x-button type="button"
                                                         class='confirmation_dialog d-flex align-items-center' disabled
                                                         outlined color="dark" data-toggle='modal'
-                                                        data-url="{{ route('destroy-documents', $path) }}"
+                                                        data-url="{{ route('destroy-documents', $file_name) }}"
                                                         data-method="DELETE">
                                                         <i class="las la-times"></i>
                                                     </x-button>
@@ -303,7 +303,7 @@
                                             x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                             x-on:livewire-upload-error="state=3">
                                             <input type="file" id="passport" name="passport"
-                                                wire:model.blur="new_individual_documents.passport"
+                                                wire:model.lazy="new_individual_documents.passport"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_individual_documents[passport]">
                                                 <div style="display: none" x-show="state==2">
@@ -324,21 +324,21 @@
                                         </div>
                                         @if ($new_individual_documents_container && array_key_exists('passport', $new_individual_documents_container))
                                             @php
-                                                $path = $new_individual_documents_container['passport'];
+                                                $path = $new_individual_documents_container['passport']['path'];
+                                                $file_name = $new_individual_documents_container['passport']['file_name'];
                                                 $path_extention = substr($path, -3);
-                                                $path_src = asset('/storage/individual-documents/' . $path);
                                             @endphp
                                             <div class="input-group-append">
                                                 @if (strtolower($path_extention) == 'pdf')
                                                     <x-button type="button" class='pdf-viewer-modal'
                                                         href='#pdf-viewer-modal' data-toggle='modal'
-                                                        data-asset-url="{{ $path_src }}">
+                                                        data-asset-url="{{ $path }}">
                                                         <i class="las la-cloud-download-alt"></i>
                                                     </x-button>
                                                 @else
                                                     <x-button type="button" class='img-viewer-modal'
                                                         href='#img-viewer-modal' data-toggle='modal'
-                                                        data-asset-url="{{ $path_src }}">
+                                                        data-asset-url="{{ $path }}">
                                                         <i class="las la-cloud-download-alt"></i>
                                                     </x-button>
                                                 @endif
@@ -346,7 +346,7 @@
                                                     <x-button type="button"
                                                         class='confirmation_dialog d-flex align-items-center' disabled
                                                         outlined color="dark" data-toggle='modal'
-                                                        data-url="{{ route('destroy-documents', $path) }}"
+                                                        data-url="{{ route('destroy-documents', $file_name) }}"
                                                         data-method="DELETE">
                                                         <i class="las la-times"></i>
                                                     </x-button>
@@ -371,7 +371,7 @@
                                             x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
                                             x-on:livewire-upload-error="state=3">
                                             <input type="file" id="utility_bill" name="utility_bill"
-                                                wire:model.blur="new_individual_documents.utility_bill"
+                                                wire:model.lazy="new_individual_documents.utility_bill"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_individual_documents[utility_bill]">
@@ -394,21 +394,21 @@
                                     </div>
                                     @if ($new_individual_documents_container && array_key_exists('utility_bill', $new_individual_documents_container))
                                         @php
-                                            $path = $new_individual_documents_container['utility_bill'];
+                                            $path = $new_individual_documents_container['utility_bill']['path'];
+                                            $file_name = $new_individual_documents_container['utility_bill']['file_name'];
                                             $path_extention = substr($path, -3);
-                                            $path_src = asset('/storage/individual-documents/' . $path);
                                         @endphp
                                         <div class="input-group-append">
                                             @if (strtolower($path_extention) == 'pdf')
                                                 <x-button type="button" class='pdf-viewer-modal'
                                                     href='#pdf-viewer-modal' data-toggle='modal'
-                                                    data-asset-url="{{ $path_src }}">
+                                                    data-asset-url="{{ $path }}">
                                                     <i class="las la-cloud-download-alt"></i>
                                                 </x-button>
                                             @else
                                                 <x-button type="button" class='img-viewer-modal'
                                                     href='#img-viewer-modal' data-toggle='modal'
-                                                    data-asset-url="{{ $path_src }}">
+                                                    data-asset-url="{{ $path }}">
                                                     <i class="las la-cloud-download-alt"></i>
                                                 </x-button>
                                             @endif
@@ -416,7 +416,7 @@
                                                 <x-button type="button"
                                                     class='confirmation_dialog d-flex align-items-center' disabled
                                                     color="danger" data-toggle='modal'
-                                                    data-url="{{ route('destroy-documents', ['path' => $path]) }}"
+                                                    data-url="{{ route('destroy-documents', ['path' => $file_name]) }}"
                                                     data-method="DELETE">
                                                     <i class="las la-times"></i>
                                                 </x-button>
@@ -441,7 +441,7 @@
                                             x-on:livewire-upload-error="state=3">
                                             <input type="file" id="individual_authorization"
                                                 name="individual_authorization"
-                                                wire:model.blur="new_individual_documents.individual_authorization"
+                                                wire:model.lazy="new_individual_documents.individual_authorization"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_individual_documents[individual_authorization]">
@@ -463,13 +463,12 @@
                                         </div>
                                     </div>
 
-                                   
+
                                         @if (
-                                            $new_individual_documents_container &&
-                                            array_key_exists('individual_authorization', $new_individual_documents_container)
-                                        ) 
+                                            $new_individual_documents_container && array_key_exists('individual_authorization', $new_individual_documents_container) )
                                             @php
-                                                $path = $new_individual_documents_container['individual_authorization'];
+                                                $path = $new_individual_documents_container['individual_authorization']['path'];
+                                                $file_name = $new_individual_documents_container['individual_authorization']['file_name'];
                                                 $path_extention = substr($path, -3);
                                                 $path_src = asset('/storage/individual-documents/' . $path);
                                             @endphp
@@ -477,21 +476,21 @@
                                             @if (strtolower($path_extention) == 'pdf')
                                                 <x-button type="button" class='pdf-viewer-modal'
                                                     href='#pdf-viewer-modal' data-toggle='modal'
-                                                    data-asset-url="{{ $path_src }}">
+                                                    data-asset-url="{{ $path }}">
                                                     <i class="las la-cloud-download-alt"></i>
                                                 </x-button>
                                             @else
                                                 <x-button type="button" class='img-viewer-modal'
                                                     href='#img-viewer-modal' data-toggle='modal'
-                                                    data-asset-url="{{ $path_src }}">
+                                                    data-asset-url="{{ $path }}">
                                                     <i class="las la-cloud-download-alt"></i>
-                                                </x-button> 
+                                                </x-button>
                                             @endif
                                             @can('delete-user_document')
                                                 <x-button type="button"
                                                     class='confirmation_dialog d-flex align-items-center' disabled
                                                     color="danger" data-toggle='modal'
-                                                    data-url="{{ route('destroy-documents', ['path' => $path]) }}"
+                                                    data-url="{{ route('destroy-documents', ['path' => $file_name]) }}"
                                                     data-method="DELETE">
                                                     <i class="las la-times"></i>
                                                 </x-button>
@@ -552,7 +551,7 @@
     </div>
 </div>
 
-<form wire:submit="" class="form-horizontal mb-5">
+<form wire:submit.prevent="" class="form-horizontal mb-5">
     <div class="form-body">
         <div class="form-group row">
             @if ($multiSteps && !is_mobile_user())

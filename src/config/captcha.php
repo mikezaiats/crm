@@ -3,7 +3,7 @@
 return [
     'disable' => env('CAPTCHA_DISABLE', false),
     'characters' => [
-        '1', '2', '3', '4', '6', '7', '8', '9',
+        '0', '1', '2', '3', '4', '6', '7', '8', '9',
     ],
     'default' => [
         'length' => 9,
@@ -23,13 +23,23 @@ return [
     ],
     'flat' => [
         'length' => 6,
-        'width' => 160,
-        'height' => 46,
-        'quality' => 90,
-        'lines' => 4,
+        'width' => 140,
+        'height' => 40,
+        'quality' => 75,
+        'lines' => 8,
         'bgImage' => false,
         'bgColor' => '#FFFFFF',
-        'fontColors' => ['#BD1C80', '#b30478', '#512382', '#b30479', '#d894bf', '#8e44ad', '#62398f', '#328ccd', '#2e7eb8'],
+        'fontColors' => [
+            '#BD1C80',
+            '#b30478',
+            '#512382',
+            '#b30479',
+            '#d894bf',
+            '#8e44ad',
+            '#62398f',
+            '#328ccd',
+            '#2e7eb8'
+        ],
         'contrast' => 0,
     ],
     'mini' => [

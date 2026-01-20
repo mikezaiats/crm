@@ -3,9 +3,8 @@
 namespace App\Models;
 
 use App\Models\Scopes\CompanyHoldersOwnersScopes;
-
-use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
+use App\Traits\TimezoneAware;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -59,5 +58,15 @@ class CompanyHoldersOwners extends Model
     public function temporaryDocuments(): MorphMany
     {
         return $this->morphMany(TemporaryUserDocument::class, 'documentable');
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::deleting(static function ($companyHoldersOwner) {
+            $companyHoldersOwner->companyHoldersOwnersExtra()?->delete();
+            $companyHoldersOwner->userDocument()->delete();
+        });
     }
 }

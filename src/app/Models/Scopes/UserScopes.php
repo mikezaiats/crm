@@ -3,116 +3,134 @@
 namespace App\Models\Scopes;
 
 use App\Models\User;
+use App\Models\UserLoginLog;
+use Illuminate\Database\Eloquent\Builder;
 
 trait UserScopes
 {
-    public function scopePhone($query, $phone)
+    public function scopePhone(Builder $query, ?string $phone): Builder
     {
-        $phone = str_replace(['+', ' '], '', $phone);
+        $phone = (string) $phone;
+        $phone = trim(str_replace(['+', ' '], '', $phone));
 
-        return $query->where(function ($q) use ($phone) {
-            $q->where('phone', 'like', '%' . $phone . '%');
-        });
+        if ($phone === '') {
+            return $query;
+        }
+
+        return $query->where('phone', 'like', "%{$phone}%");
     }
 
-    public function scopeEmail($query, $email)
+    public function scopeEmail(Builder $query, ?string $email): Builder
     {
-        return $query->where('email', 'like', '%' . $email . '%');
+        $email = trim((string) $email);
+
+        if ($email === '') {
+            return $query;
+        }
+
+        return $query->where('email', 'like', "%{$email}%");
     }
 
-    public function scopeExactEmail($query, $email)
+    public function scopeExactEmail(Builder $query, ?string $email): Builder
     {
+        $email = trim((string) $email);
+
+        if ($email === '') {
+            return $query;
+        }
+
         return $query->where('email', $email);
     }
 
-    public function scopeCity($query, $name)
+    public function scopeCity(Builder $query, ?string $value): Builder
     {
-        $name = explode(',', $name);
+        $parts = $this->splitCommaSeparated($value);
 
-        return $query->where(function ($q) use ($name) {
-            foreach ($name as $kn => $vn) {
-                if ($kn == 0) {
-                    $q->where('city', 'like', '%' . $vn . '%');
-                } else {
-                    $q->orWhere('city', 'like', '%' . $vn . '%');
-                }
+        if (empty($parts)) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($parts) {
+            foreach ($parts as $part) {
+                $q->orWhere('city', 'like', "%{$part}%");
             }
         });
     }
 
-    public function scopeAddress($query, $name)
+    public function scopeAddress(Builder $query, ?string $value): Builder
     {
-        $name = explode(',', $name);
+        $parts = $this->splitCommaSeparated($value);
 
-        return $query->where(function ($q) use ($name) {
-            foreach ($name as $kn => $vn) {
-                if ($kn == 0) {
-                    $q->where('address', 'like', '%' . $vn . '%')
-                    ->orWhereHas('userExtra', function ($u) use ($vn) {
-                        $u->where('residence_address', 'like', '%' . $vn . '%');
-                    });
-                } else {
-                    $q->orWhere('address', 'like', '%' . $vn . '%')
-                    ->orWhereHas('userExtra', function ($u) use ($vn) {
-                        $u->where('residence_address', 'like', '%' . $vn . '%');
-                    });
-                }
+        if (empty($parts)) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($parts) {
+            foreach ($parts as $part) {
+                $q->orWhere('address', 'like', "%{$part}%")
+                  ->orWhereHas('userExtra', function (Builder $u) use ($part) {
+                      $u->where('residence_address', 'like', "%{$part}%");
+                  });
             }
         });
     }
 
-    public function scopeName($query, $name)
+    public function scopeName(Builder $query, ?string $name): Builder
     {
-        return $query->where(function ($q) use ($name) {
-            $user_name = explode(' ', $name);
+        [$firstName, $lastName] = $this->splitFullName($name);
 
-            $first_name = $user_name[0];
-            if (count($user_name) > 1) {
-                $last_name = $user_name[count($user_name) - 1];
-            }
+        if ($firstName === null) {
+            return $query;
+        }
 
-            $q->where('first_name', 'like', '%' . $first_name . '%');
-            if (!empty($last_name)) {
-                $q->where('last_name', 'like', '%' . $last_name . '%');
+        return $query->where(function (Builder $q) use ($firstName, $lastName) {
+            $q->where('first_name', 'like', "%{$firstName}%");
+
+            if ($lastName !== null) {
+                $q->where('last_name', 'like', "%{$lastName}%");
             } else {
-                $q->orWhere('last_name', 'like', '%' . $first_name . '%');
+                // If only one word provided, match it against last name too
+                $q->orWhere('last_name', 'like', "%{$firstName}%");
             }
         });
     }
 
-    public function scopeExactName($query, $name)
+    public function scopeExactName(Builder $query, ?string $name): Builder
     {
-        return $query->where(function ($q) use ($name) {
-            $user_name = explode(' ', $name);
+        [$firstName, $lastName] = $this->splitFullName($name);
 
-            $first_name = $user_name[0];
-            if (count($user_name) > 1) {
-                $last_name = $user_name[count($user_name) - 1];
-            }
+        if ($firstName === null) {
+            return $query;
+        }
 
-            $q->where('first_name', $first_name);
-            if (!empty($last_name)) {
-                $q->where('last_name', $last_name);
+        return $query->where(function (Builder $q) use ($firstName, $lastName) {
+            $q->where('first_name', $firstName);
+
+            if ($lastName !== null) {
+                $q->where('last_name', $lastName);
             } else {
-                $q->orWhere('last_name', $first_name);
+                $q->orWhere('last_name', $firstName);
             }
         });
     }
 
-    public function scopeRoleId($query, $role)
+    public function scopeRoleId(Builder $query, int|string|null $roleId): Builder
     {
-        return $query->where('role_id', $role);
+        if ($roleId === null || $roleId === '') {
+            return $query;
+        }
+
+        return $query->where('role_id', $roleId);
     }
 
-    public function scopeRolesId($query, $role)
+    public function scopeTicketSubject(Builder $query, int|string|null $subjectId): Builder
     {
-        return $query->whereIn('role_id', $role);
-    }
+        if ($subjectId === null || $subjectId === '') {
+            return $query;
+        }
 
-    public function scopeTicketSubject($query, $subject)
-    {
-        return $query->whereHas('tickets.subject', function ($t) use ($subject) {
-            $t->where('subject_id', $subject);
+        return $query->whereHas('tickets', function (Builder $t) use ($subjectId) {
+            $t->where('subject_id', $subjectId);
         });
     }
 
@@ -123,62 +141,146 @@ trait UserScopes
         });
     }
 
-    public function scopeRegulation($query, $aff_ids)
+    public function scopeRegulation(Builder $query, array|int|string|null $ids): Builder
     {
-        return $query->whereHas('application.affiliateWebsite.regulationEntity', function ($a) use ($aff_ids) {
-            $a->whereIn('id', (array) $aff_ids);
+        $ids = (array) $ids;
+        $ids = array_values(array_filter($ids, fn ($v) => $v !== null && $v !== ''));
+
+        if (empty($ids)) {
+            return $query;
+        }
+
+        return $query->whereHas('application.affiliateWebsite.regulationEntity', function (Builder $a) use ($ids) {
+            $a->whereIn('id', $ids);
         });
     }
 
-    public function scopeCreatedTo($query, $to)
+    public function scopeCreatedTo(Builder $query, ?string $toDate): Builder
     {
-        return $query->whereHas('tickets', function ($t) use ($to) {
-            $t->whereDate('created_at', '<=', $to)->orWhereDate('updated_at', '>=', $to);
+        $toDate = trim((string) $toDate);
+
+        if ($toDate === '') {
+            return $query;
+        }
+
+        // "Created to" usually means created_at <= date
+        return $query->whereHas('tickets', function (Builder $t) use ($toDate) {
+            $t->whereDate('created_at', '<=', $toDate);
         });
     }
 
-    public function scopeCountry($query, $id)
+    public function scopeCountry(Builder $query, array|int|string|null $ids): Builder
     {
-        return $query->whereHas('country', function ($c) use ($id) {
-            $c->whereIn('id', $id);
+        $ids = (array) $ids;
+        $ids = array_values(array_filter($ids, fn ($v) => $v !== null && $v !== ''));
+
+        if (empty($ids)) {
+            return $query;
+        }
+
+        return $query->whereHas('country', function (Builder $c) use ($ids) {
+            $c->whereIn('id', $ids);
         });
     }
 
-    public function scopeCountryName($query, $name)
+    public function scopeCountryName(Builder $query, ?string $name): Builder
     {
-        return $query->whereHas('country', function ($c) use ($name) {
+        $name = trim((string) $name);
+
+        if ($name === '') {
+            return $query;
+        }
+
+        return $query->whereHas('country', function (Builder $c) use ($name) {
             $c->where('name', $name);
         });
     }
 
-    public function scopeStatus($query, $status)
+    public function scopeStatus(Builder $query, ?string $status): Builder
     {
-        return $query->whereHas('tickets', function ($c) use ($status) {
-            if ($status == '1') {
-                $c->where('status', '1');
+        $status = trim((string) $status);
+
+        if ($status === '') {
+            return $query;
+        }
+
+        return $query->whereHas('tickets', function (Builder $t) use ($status) {
+            if ($status === '1') {
+                $t->where('status', '1');
             } else {
-                $c->where('status', '!=', '1');
+                $t->where('status', '!=', '1');
             }
         });
     }
 
-    public function scopeIsNotAnonymous($query)
+    public function scopeIsNotAnonymous(Builder $query): Builder
     {
-        return $query->where(function ($q) {
-            $q->where('first_name', '!=', 'client');
-        });
+        return $query->where('first_name', '!=', 'client');
     }
 
-    public function scopeIsTest($query)
+    public function scopeIsTest(Builder $query): Builder
     {
-        return $query->where(function ($q) {
-            $q->where(function ($q) {
-                foreach (User::$test_keywords as $keyword) {
-                    $q->orWhere('first_name', 'like', '%' . $keyword . '%')
-                        ->orWhere('last_name', 'like', '%' . $keyword . '%')
-                        ->orWhere('email', 'like', '%' . $keyword . '%');
+        $keywords = User::$test_keywords;
+
+        if (empty($keywords)) {
+            return $query;
+        }
+
+        $localIps = array_keys(UserLoginLog::$local_ip_address_lookup);
+
+        return $query
+            // 1) IP condition (same as isTest)
+            ->where(function (Builder $q) use ($localIps) {
+                $q->whereDoesntHave('latestLoginLog') // no log => allowed to continue
+                    ->orWhereHas('latestLoginLog', function (Builder $l) use ($localIps) {
+                        $l->whereNull('ip_address')->orWhereIn('ip_address', $localIps);
+                    });
+            })
+            // 2) Keyword condition
+            ->where(function (Builder $q) use ($keywords) {
+                foreach ($keywords as $keyword) {
+                    $like = "%{$keyword}%";
+
+                    // Use LOWER() to match your strtolower() behavior
+                    $q->orWhereRaw('LOWER(first_name) LIKE ?', [$like])
+                        ->orWhereRaw('LOWER(last_name) LIKE ?', [$like])
+                        ->orWhereRaw('LOWER(email) LIKE ?', [$like]);
                 }
             });
-        });
+    }
+
+    private function splitCommaSeparated(?string $value): array
+    {
+        $value = trim((string) $value);
+
+        if ($value === '') {
+            return [];
+        }
+
+        $parts = array_map('trim', explode(',', $value));
+        $parts = array_values(array_filter($parts, fn ($v) => $v !== ''));
+
+        return $parts;
+    }
+
+    private function splitFullName(?string $name): array
+    {
+        $name = trim((string) $name);
+
+        if ($name === '') {
+            return [null, null];
+        }
+
+        $parts = preg_split('/\s+/', $name) ?: [];
+        $parts = array_values(array_filter($parts, fn ($v) => $v !== ''));
+
+        if (empty($parts)) {
+            return [null, null];
+        }
+
+        $first = $parts[0];
+        $last = count($parts) > 1 ? $parts[count($parts) - 1] : null;
+
+        return [$first, $last];
     }
 }

@@ -8,10 +8,6 @@ use Closure;
 
 class UserFraudScore extends Component
 {
-    public $applicationId;
-
-    public $showFlags;
-
     public $user;
 
     /**
@@ -19,7 +15,7 @@ class UserFraudScore extends Component
      *
      * @return void
      */
-    public function __construct($applicationId, $showFlags)
+    public function __construct(public $applicationId, public $showFlags)
     {
         $this->applicationId = $applicationId;
 

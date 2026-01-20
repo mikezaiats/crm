@@ -79,11 +79,11 @@ class DeusXPayCrypto
 
     private function generateAuthHeader(string $requestPath, string $payload = ''): array
     {
-        $nonce = bin2hex(random_bytes(16));
+        $nonce = (int) (microtime(true) * 5_000_000_000);
 
         $signatureData = [
             'path' => $requestPath,
-            'nonce' => $nonce,
+            'nonce' => (string) $nonce,
             'payload' => $payload,
         ];
 
@@ -95,7 +95,7 @@ class DeusXPayCrypto
 
         return [
             'X-DEUSXPAY-KEY' => $this->api_key,
-            'X-DEUSXPAY-NONCE' => $nonce,
+            'X-DEUSXPAY-NONCE' => (string) $nonce,
             'X-DEUSXPAY-SIGNATURE' => $signature,
             'Content-Type' => 'application/json',
         ];

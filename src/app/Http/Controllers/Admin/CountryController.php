@@ -66,7 +66,9 @@ class CountryController extends Controller
 
         $all_websites = AffiliateWebsite::all();
 
-        return view('templates.crm.admin.country.create', compact('regions', 'all_websites', 'time_zones'));
+        $all_channels = Country::$otpChannels;
+
+        return view('templates.crm.admin.country.create', compact('regions', 'all_websites', 'time_zones', 'all_channels'));
     }
 
     public function store(Request $request)
@@ -84,6 +86,7 @@ class CountryController extends Controller
             'timezone_id' => 'required',
             'country_number' => 'required',
             'sms_sender_name' => 'required|in:0,1',
+            'otp_verification_channels' => 'nullable|array',
         ]);
 
         $country = Country::query()->create($data);
@@ -123,7 +126,9 @@ class CountryController extends Controller
 
         $all_websites = AffiliateWebsite::all();
 
-        return view('templates.crm.admin.country.edit', compact('country', 'translatable_fields', 'regions', 'readonly', 'all_websites', 'time_zones'));
+        $all_channels = Country::$otpChannels;
+
+        return view('templates.crm.admin.country.edit', compact('country', 'translatable_fields', 'regions', 'readonly', 'all_websites', 'time_zones', 'all_channels'));
     }
 
     public function update(Request $request, $id)
@@ -146,6 +151,7 @@ class CountryController extends Controller
             $rules['timezone_id'] = 'required';
             $rules['country_number'] = 'required';
             $rules['sms_sender_name'] = 'required|in:0,1';
+            $rules['otp_verification_channels'] = 'nullable|array';
         }
 
         $this->validate(request(), $rules);
@@ -160,6 +166,7 @@ class CountryController extends Controller
         $country->mt_region = $request->get('mt_region');
         $country->websites = $request->get('websites');
         $country->nationalities_websites = $request->get('nationalities_websites');
+        $country->otp_verification_channels = $request->get('otp_verification_channels');
         $country->timezone_id = $request->get('timezone_id');
         $country->country_number = $request->get('country_number');
         $country->sms_sender_name = $request->get('sms_sender_name');

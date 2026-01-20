@@ -1,6 +1,6 @@
 
 @if (isset($source_of_fund_questions) && count($source_of_fund_questions))
-    <form wire:submit="" class="form-horizontal mb-5">
+    <form wire:submit.prevent="" class="form-horizontal mb-5">
         <div class="form-body">
             <div class="form-group row">
                 @if($multiSteps)
@@ -25,7 +25,7 @@
                     @if (in_array($question['type'], ['text', 'number']))
                         <div class="col-md-9 offset-md-3 col-12">
                             <input  type="text" class="form-control @error("source_of_fund_answers.answer_text-$question[id]") is-invalid @enderror"
-                                    wire:model.blur="source_of_fund_answers.answer_text-{{ $question['id'] }}" placeholder="{{ $question['name'] }}">
+                                    wire:model.lazy="source_of_fund_answers.answer_text-{{ $question['id'] }}" placeholder="{{ $question['name'] }}">
                             @error("source_of_fund_answers.answer_text-$question[id]")
                             <div class="help-block">{{ $message }}</div>
                             @enderror
@@ -38,7 +38,7 @@
                                     <input  id="source_of_fund_{{ $answer['id'] }}"
                                             class="custom-control-input "
                                             type="radio"
-                                            wire:model.blur="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}"
+                                            wire:model.lazy="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}"
                                             value="{{ $answer['id'] }}">
                                     <label class="custom-control-label @error("source_of_fund_answers.source_of_fund_answer_id-$question[id]") has-error @enderror"
                                         for="source_of_fund_{{ $answer['id'] }}">
@@ -59,7 +59,7 @@
                                             class="custom-control-input
                                             @error("source_of_fund_answers.source_of_fund_answer_id-$question[id]") is-invalid @enderror"
                                             type="checkbox"
-                                            wire:model.blur="source_of_fund_multi_answers.{{ $question['id'] }}.{{ $answer['id'] }}"
+                                            wire:model.lazy="source_of_fund_multi_answers.{{ $question['id'] }}.{{ $answer['id'] }}"
                                             value="{{ $answer['id'] }}">
                                     <label class="custom-control-label @error("source_of_fund_multi_answers.$question[id]") has-error @enderror"
                                         for="source_of_fund_{{ $answer['id'] }}">
@@ -75,7 +75,7 @@
                     @elseif($question['type'] == 'dropdown')
                         <div class="col-md-9 offset-md-3 col-12 @error("source_of_fund_answers.source_of_fund_answer_id-$question[id]") is-invalid @enderror">
                             <select  class="form-control selectpicker"
-                                    wire:model.blur="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}"
+                                    wire:model.lazy="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}"
 
                                     data-live-search="true" data-live-search-placeholder="{{  __('content.search') }}"
                                     title="{{  __('content.select') }}">

@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Services\TradingGroupEligibilityService;
 use App\Traits\WithCustomFileUploads;
 use App\Models\Scopes\ApplicationScopes;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 use Carbon\Carbon;
@@ -228,6 +230,8 @@ class Application extends Model implements RecipientInterface, CommentInterface
             $application->suspendedApplication()->delete();
             $application->archivedApplication()->delete();
             $application->mtGroupShareds()->delete();
+
+            IngotAeRegistration::query()->where('application_id', $application->id)->delete();
         });
     }
 
@@ -671,9 +675,9 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
         if ($referralData
             && (array_key_exists('app_offer_scenario_group_id', $referralData)
-                || array_key_exists('app_offer_id', $referralData)
-                || array_key_exists('mt_group_shared_id', $referralData)
-                || array_key_exists('group_ids', $referralData))
+            || array_key_exists('app_offer_id', $referralData)
+            || array_key_exists('mt_group_shared_id', $referralData)
+            || array_key_exists('group_ids', $referralData))
         ) {
             if (array_key_exists('app_offer_scenario_group_id', $referralData) && $referralData['app_offer_scenario_group_id']) {
                 $application->appAvailableOffer()->create([
@@ -685,6 +689,22 @@ class Application extends Model implements RecipientInterface, CommentInterface
                 $application->appAvailableOffer()->create([
                     'app_offer_id' => $referralData['app_offer_id'],
                 ]);
+            }
+
+            // add app available groups if agent referral has shared or Cellxpert
+            if (array_key_exists('mt_group_shared_id', $referralData) && $referralData['mt_group_shared_id'] != null) {
+                $shared_groups = MtGroupShared::query()->whereIn('id', (array) $referralData['mt_group_shared_id'])->get();
+                if ($shared_groups) {
+                    $sharedGroupRows = [];
+                    foreach ($shared_groups as $sh) {
+                        $sharedGroupRows[] = [
+                            'mt_group_id' => $sh->mt_group_id,
+                            'application_id' => $application->id,
+                        ];
+                    }
+
+                    $application->appAvailableGroups()->createMany($sharedGroupRows);
+                }
             }
 
             // add app available groups if agent referral
@@ -701,25 +721,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
                 }
                 $application->appAvailableGroups()->createMany($groupRows);
             }
-
-            // add app available groups if agent referral has shared or Cellxpert
-            if (array_key_exists('mt_group_shared_id', $referralData) && $referralData['mt_group_shared_id'] != null) {
-                $shared_groups = MtGroupShared::query()->whereIn('id', (array) $referralData['mt_group_shared_id'])->get();
-                if ($shared_groups) {
-                    $groupRows = [];
-                    foreach ($shared_groups as $sh) {
-                        $groupRows[] = [
-                            'mt_group_id' => $sh->mt_group_id,
-                            'application_id' => $application->id,
-                        ];
-                    }
-
-                    $application->appAvailableGroups()->createMany($groupRows);
-                }
-            }
-        }
-
-        if ($appData && array_key_exists('group_ids', $appData) && !blank($appData['group_ids'])) {
+        } elseif ($appData && array_key_exists('group_ids', $appData) && !blank($appData['group_ids'])) {
             if (is_array($appData['group_ids'])) {
                 $custom_group_ids = $appData['group_ids'];
             } else {
@@ -1195,8 +1197,8 @@ class Application extends Model implements RecipientInterface, CommentInterface
             }
         }
 
-        // assign the acquisition if referral value exists
-        LeadsAssignHelper::assignAcquisition(
+        // assign the acquisition and retention if referral value exists
+        LeadsAssignHelper::assignAcquisitionAndRetention(
             $referralValue,
             $appData,
             $userObj
@@ -1377,11 +1379,13 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
     public static function getAllAccountManagerApplications($roles = null)
     {
-        if (!$roles) {
-            $roles = Role::$account_manager_roles;
-        }
+        $roles ??= array_merge(
+            Role::$account_manager_roles,
+            Role::$customer_services
+        );
 
-        return self::getAllApplications()->whereIn('roles.name', $roles);
+        return self::getAllApplications()
+            ->whereIn('roles.name', $roles);
     }
 
     public static function getAllApplications()
@@ -3288,6 +3292,22 @@ class Application extends Model implements RecipientInterface, CommentInterface
             })
             ->where('id', $this->id)
             ->exists();
+    }
+
+    public function isEligibleForSecureStart(): bool
+    {
+        $platforms = TradingPlatform::getUserAvailablePlatforms($this->mainUser, 'real');
+
+        if (empty($platforms)) {
+            return false;
+        }
+
+        $params = new Request([
+            'account_type' => 'real',
+            'trading_platform' => array_keys($platforms),
+        ]);
+
+        return TradingGroupEligibilityService::hasFirstFreeTraderGroup($params, $this->mainUser);
     }
 
     public function isEligibleForIngotAe(): bool

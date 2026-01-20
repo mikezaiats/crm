@@ -26,6 +26,7 @@ class UserLoginLog extends Model
         // local IPs
         '::1' => 'Localhost IPv6',
         '127.0.0.1' => 'Localhost IPv4',
+        '10.101.10.130' => 'Staging IP',
         // Offices IPs
         '109.237.195.145' => 'Amman Office (VTEL)',
         '82.212.109.26' => 'Amman Office (DamaMax)',

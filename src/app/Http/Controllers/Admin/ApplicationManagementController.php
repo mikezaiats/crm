@@ -135,6 +135,10 @@ class ApplicationManagementController extends Controller
             $applications->affiliateWebsite($request->get('regulation_entity'));
         }
 
+        if ($request->has('referral_id')) {
+            $applications->referralId($request->get('referral_id'));
+        }
+
         if ($request->has('utm_source')) {
             $applications->whereHas('applicationUtmData', function ($q) use ($request) {
                 $q->source($request->get('utm_source'));
@@ -1283,7 +1287,6 @@ class ApplicationManagementController extends Controller
 
         $application = Application::query()->with([
             'flagType',
-            'mainUser.amlResult',
             'mainUser.userVerification',
             'appOpportunityOption',
             'mainAppWallet.currency:id,code',
@@ -1292,7 +1295,6 @@ class ApplicationManagementController extends Controller
             'suspendedApplication',
             'cellxpertApplication',
             'appType',
-            'viewers.user.role',
         ])->withDoNotContactFlag()
             ->findOrFail($id);
 
@@ -1316,7 +1318,10 @@ class ApplicationManagementController extends Controller
         abort_if(!Application::isMyApplication($application->id), 403);
 
         $application_id = $application->id;
+
         $header_request = request();
+
+        $application_strength = Application::getAppProfileStrength($application);
 
         # application data
         $view_data['readonly'] = $readonly;
@@ -1335,11 +1340,7 @@ class ApplicationManagementController extends Controller
 
         $view_data['disable_tags'] = ApplicationStatusTag::whereIn('type', ['disabled', 'other'])->pluck('comment', 'id')->toArray();
 
-        $application_strength = Application::getAppProfileStrength($application);
-
         $view_data['application_strength'] = $application_strength;
-
-        $view_data['viewers'] = $application->viewers->sortByDesc('id');
 
         if ($user->can('save-contact-reminder-manage_application')) {
             $view_data['contact_app_ids'] = ContactReminder::query()

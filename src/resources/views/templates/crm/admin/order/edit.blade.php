@@ -3,9 +3,7 @@
 
     <div class="row">
         <div class="col-xl-3 col-lg-3 col-12 order-2 order-lg-1">
-            @if (isset($viewers))
-                @include('templates.crm.partials.page-viewers', ['type' => class_basename($order)])
-            @endif
+            <x-model-views :model="class_basename($order)" :id="$order->id" />
 
             <x-client-summary :applicationId="$order->application_id" />
 

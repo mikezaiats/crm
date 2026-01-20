@@ -103,6 +103,10 @@ class CampaignLeadController extends Controller
             $contact_leads->where('status', $request->status);
         }
 
+        if ($request->has('year') || empty($request->year)) {
+            $contact_leads->year($request->year);
+        }
+
         $contact_leads->withAggregate('country', 'name')->withAggregate('referral', 'name')->latest('id');
 
         if ($export) {

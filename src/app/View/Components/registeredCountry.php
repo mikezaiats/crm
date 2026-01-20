@@ -5,16 +5,14 @@ namespace App\View\Components;
 use Illuminate\View\Component;
 use Closure;
 
-class registeredCountry extends Component
+class RegisteredCountry extends Component
 {
-    public $applicationId;
-
     /**
      * Create a new component instance.
      *
      * @return void
      */
-    public function __construct($applicationId)
+    public function __construct(public $applicationId)
     {
         $this->applicationId = $applicationId;
     }

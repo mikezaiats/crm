@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\Auth\ChangePasswordController;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
-use Livewire\Livewire;
 
 $current_locale = LaravelLocalization::setLocale();
 
@@ -39,11 +38,6 @@ Route::group([
     Route::get('/ingot-storage/{token}', 'DynamicEmailTrackerController@trackOpen');
     Route::middleware(['auth'])->group(function () {
         Route::get('/password/change', [ChangePasswordController::class, 'changePasswordForm'])->name('password.change');
-    });
-
-    // Customize Livewire update route
-    Livewire::setUpdateRoute(function ($handle) {
-        return Route::post('livewire/update', $handle);
     });
 });
 

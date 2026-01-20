@@ -8,7 +8,6 @@ use App\Models\AppRelationCountryAssign;
 use App\Models\AppType;
 use App\Models\Country;
 use App\Models\Language;
-use App\Models\MtGroup;
 use App\Models\Referral;
 use App\Models\RegulationEntity;
 use App\Models\Role;
@@ -29,10 +28,6 @@ class AppRelationCountryAssignController extends Controller
 
         if ($request->has('entity_id')) {
             $appRelations->entityId($request->get('entity_id'));
-        }
-
-        if ($request->has('assign_role')) {
-            $appRelations->role($request->get('assign_role'));
         }
 
         if ($request->has('country_id')) {
@@ -93,8 +88,6 @@ class AppRelationCountryAssignController extends Controller
 
         $entities = RegulationEntity::query()->pluck('name', 'id')->toArray();
 
-        $mt_groups = MtGroup::query()->where('account_type', 'real')->with(['mtAccount', 'currency', 'tradingPlatform'])->get();
-
         $applications = Application::getAllActiveApplications();
 
         $parent_app_ids = $applications->whereHas('user', function ($u) {
@@ -109,8 +102,6 @@ class AppRelationCountryAssignController extends Controller
             });
         })->get();
 
-        $assign_roles = AppRelationCountryAssign::$assign_roles;
-
         $relation_types = AppRelationCountryAssign::$relation_types;
 
         $lead_sources = Referral::query()->pluck('name', 'id')->toArray();
@@ -119,9 +110,7 @@ class AppRelationCountryAssignController extends Controller
             'languages',
             'countries',
             'parent_app_ids',
-            'assign_roles',
             'account_manager_ids',
-            'mt_groups',
             'citizenships',
             'entities',
             'app_types',
@@ -137,17 +126,16 @@ class AppRelationCountryAssignController extends Controller
             'country_ids.*' => 'required|numeric|exists:countries,id,deleted_at,NULL',
             'referral_ids' => 'required|array',
             'referral_ids.*' => 'required|numeric|exists:referrals,id,deleted_at,NULL',
-            'assign_role' => 'required',
             'citizenship_ids' => 'required|array',
             'citizenship_ids.*' => 'required|numeric|exists:countries,id,deleted_at,NULL',
             'language_ids' => 'required|array',
             'language_ids.*' => 'required|numeric|exists:languages,id,deleted_at,NULL',
-            'mt_group_ids' => 'nullable|array',
-            'mt_group_ids.*' => 'nullable|numeric|exists:mt_groups,id,deleted_at,NULL',
             'app_type_ids' => 'required|array',
             'app_type_ids.*' => 'required|numeric|exists:app_types,id,deleted_at,NULL',
-            'application_ids' => 'nullable|array',
-            'application_ids.*' => 'nullable|numeric|exists:applications,id,deleted_at,NULL',
+            'acquisition_app_ids' => 'required|array',
+            'acquisition_app_ids.*' => 'required|numeric|exists:applications,id,deleted_at,NULL',
+            'retention_app_ids' => 'nullable|array',
+            'retention_app_ids.*' => 'nullable|numeric|exists:applications,id,deleted_at,NULL',
             'parent_app_id' => 'nullable|numeric|exists:applications,id,deleted_at,NULL',
             'entities' => 'required|array',
             'entities.*' => 'required|numeric|exists:regulation_entities,id,deleted_at,NULL',
@@ -183,8 +171,6 @@ class AppRelationCountryAssignController extends Controller
 
         $app_types = AppType::query()->whereIn('name', AppType::$registrable)->pluck('display_name', 'id')->toArray();
 
-        $mt_groups = MtGroup::query()->where('account_type', 'real')->with(['mtAccount', 'currency', 'tradingPlatform'])->get();
-
         $applications = Application::getAllActiveApplications();
 
         $entities = RegulationEntity::query()->pluck('name', 'id')->toArray();
@@ -201,8 +187,6 @@ class AppRelationCountryAssignController extends Controller
             });
         })->get();
 
-        $assign_roles = AppRelationCountryAssign::$assign_roles;
-
         $relation_types = AppRelationCountryAssign::$relation_types;
 
         $lead_sources = Referral::query()->pluck('name', 'id')->toArray();
@@ -210,9 +194,7 @@ class AppRelationCountryAssignController extends Controller
         return view('templates.crm.admin.app_relation_country_assign.edit', compact(
             'languages',
             'countries',
-            'mt_groups',
             'appRelation',
-            'assign_roles',
             'parent_app_ids',
             'account_manager_ids',
             'readonly',
@@ -234,14 +216,13 @@ class AppRelationCountryAssignController extends Controller
             'referral_ids' => 'required|array',
             'referral_ids.*' => 'required|numeric|exists:referrals,id,deleted_at,NULL',
             'citizenship_ids' => 'required|array',
-            'assign_role' => 'required',
             'citizenship_ids.*' => 'required|numeric|exists:countries,id,deleted_at,NULL',
-            'mt_group_ids' => 'nullable|array',
-            'mt_group_ids.*' => 'nullable|numeric|exists:mt_groups,id,deleted_at,NULL',
             'app_type_ids' => 'required|array',
             'app_type_ids.*' => 'required|numeric|exists:app_types,id,deleted_at,NULL',
-            'application_ids' => 'nullable|array',
-            'application_ids.*' => 'nullable|numeric|exists:applications,id,deleted_at,NULL',
+            'acquisition_app_ids' => 'required|array',
+            'acquisition_app_ids.*' => 'required|numeric|exists:applications,id,deleted_at,NULL',
+            'retention_app_ids' => 'nullable|array',
+            'retention_app_ids.*' => 'nullable|numeric|exists:applications,id,deleted_at,NULL',
             'parent_app_id' => 'nullable|numeric|exists:applications,id,deleted_at,NULL',
             'entities' => 'required|array',
             'entities.*' => 'required|numeric|exists:regulation_entities,id,deleted_at,NULL',
@@ -250,15 +231,14 @@ class AppRelationCountryAssignController extends Controller
             'relation_type' => 'required|string|in:' . implode(',', array_keys(AppRelationCountryAssign::$relation_types)),
         ]);
 
-        $appRelation->application_ids = $validation['application_ids'] ?? null;
-        $appRelation->mt_group_ids = $validation['mt_group_ids'] ?? null;
+        $appRelation->acquisition_app_ids = $validation['acquisition_app_ids'] ?? null;
+        $appRelation->retention_app_ids = $validation['retention_app_ids'] ?? null;
         $appRelation->app_type_ids = $validation['app_type_ids'] ?? null;
         $appRelation->entities = $validation['entities'] ?? null;
         $appRelation->country_ids = $validation['country_ids'];
         $appRelation->referral_ids = $validation['referral_ids'];
         $appRelation->citizenship_ids = $validation['citizenship_ids'];
         $appRelation->language_ids = $validation['language_ids'];
-        $appRelation->assign_role = $validation['assign_role'];
         $appRelation->parent_app_id = $validation['parent_app_id'];
         $appRelation->relation_type = $validation['relation_type'];
         $appRelation->save();

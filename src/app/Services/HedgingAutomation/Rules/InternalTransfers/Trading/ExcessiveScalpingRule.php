@@ -20,7 +20,7 @@ class ExcessiveScalpingRule extends BaseHedgingRule
 
     public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
     {
-        $applicationId = $user->application_id;
+        $applicationId = $transaction->senderMtAccount->application_id;
 
         $mtAccounts = MtAccount::query()
             ->realAccounts()

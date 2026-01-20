@@ -29,17 +29,20 @@ trait WithCaptchaSupport
         $this->refreshCaptcha();
 
         return [
-            'nullable',
-            Rule::requiredIf(function () {
-                return in_array(site_config('captcha_enabled'), ['numeric', 'cloudflare']);
-            }),
-            Rule::when(site_config('captcha_enabled') == 'numeric', [
+            Rule::requiredIf(fn () => in_array(site_config('captcha_enabled'), ['numeric', 'cloudflare'], true)),
+            Rule::when(site_config('captcha_enabled') === 'numeric', [
                 "captcha_api:$captchaKey,{$this->captchaConfig}",
                 'numeric',
                 'max_digits:6',
             ]),
             function ($attribute, $value, $fail) {
-                if (site_config('captcha_enabled') != 'cloudflare') {
+                if (site_config('captcha_enabled') !== 'cloudflare') {
+                    return;
+                }
+
+                if (blank($value)) {
+                    $fail(__('validation.invalid_captcha'));
+
                     return;
                 }
 
@@ -48,22 +51,21 @@ trait WithCaptchaSupport
                     ->acceptJson()
                     ->post(config('cloudflare.challenges_url'), [
                         'secret' => config('cloudflare.secret_key'),
-                        'response' => $this->captcha,
+                        'response' => $value,
+                        'remoteip' => ip_address(),
                     ]);
 
-                if (!$response->json('success', false)) {
-                    $fail(__('validation.invalid_captcha'))->translate();
-
-                    return;
+                if (!$response->ok() || !$response->json('success')) {
+                    $fail(__('validation.invalid_captcha'));
                 }
-            }
+            },
         ];
     }
 
     public function refreshCaptcha(): void
     {
         if (site_config('captcha_enabled') == 'cloudflare') {
-            $this->dispatch('reset-captcha');
+            $this->dispatchBrowserEvent('reset-captcha');
         } elseif (site_config('captcha_enabled') == 'numeric') {
             $this->captchaData = resolve(Captcha::class)->create($this->captchaConfig, true);
         }

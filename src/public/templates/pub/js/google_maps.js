@@ -8,7 +8,6 @@ function initMap() {
         latVal = 31.968385519564386;
         lngVal = 35.899050030990004;
     }
-    //console.log(latVal,lngVal);
 
     let defaultPosition = { lat: latVal, lng: lngVal };
     let mapDoc = document.getElementById("map");

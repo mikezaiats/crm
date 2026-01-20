@@ -179,7 +179,7 @@
                             {{ __('content.wallet_address') }}
                         </span>
 
-                        <span class="fa-label req-if-other ">
+                        <span class="fa-label req-if-other">
                             {{ __('content.account_number') }}
                         </span>
 

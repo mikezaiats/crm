@@ -96,9 +96,13 @@ trait MtGroupScopes
         return $query->where('currency_id', $id);
     }
 
-    public function scopeFirstFreeTrader($query)
+    public function scopeFirstFreeTrader($query, $value = null)
     {
-        return $query->where('first_free_trader', true);
+        if ($value === null) {
+            return $query; // don't filter
+        }
+
+        return $query->where('first_free_trader', $value);
     }
 
     public function scopeGroupAllocation($query)

@@ -24,14 +24,14 @@ class InternalTransferCashAccountJob implements ShouldQueue
 
     protected $transaction;
 
+    public $tries = 1;
+
     public function __construct(Transaction $transaction)
     {
         $this->transaction = $transaction;
 
         $this->onQueue(config('queue.queues_names.web.transaction'));
     }
-
-    public $tries = 1;
 
     public function handle(): void
     {

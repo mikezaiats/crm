@@ -15,47 +15,72 @@
             {!! __('content.reg_confirm_global_1', ['company_name' => trans_config('company_name')]) !!}
 
             @isset($ingot_forms['client-service-agreement'])
-                <a target="_blank" href="{{ $ingot_forms['client-service-agreement']['path'] }}">{{ $ingot_forms['client-service-agreement']['name'] }}</a>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['client-service-agreement']['path'] }}">
+                    {{ $ingot_forms['client-service-agreement']['name'] }}
+                </a>
             @endisset
 
             @isset($ingot_forms['terms-and-conditions'])
                 ,<span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" href="{{ $ingot_forms['terms-and-conditions']['path'] }}">{{ $ingot_forms['terms-and-conditions']['name'] }}</a>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['terms-and-conditions']['path'] }}">
+                    {{ $ingot_forms['terms-and-conditions']['name'] }}
+                </a>
             @endisset
 
             @isset($ingot_forms['privacy-policy'])
                 ,<span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" href="{{ $ingot_forms['privacy-policy']['path'] }}">{{ $ingot_forms['privacy-policy']['name'] }}</a>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['privacy-policy']['path'] }}">
+                    {{ $ingot_forms['privacy-policy']['name'] }}
+                </a>
             @endisset
 
             @isset($ingot_forms['complaint-handling-policy'])
                 ,<span>{{ __('content.and_comma') }}</span>
-                <a class="custom-border " target="_blank" href="{{ $ingot_forms['complaint-handling-policy']['path'] }}">{{ $ingot_forms['complaint-handling-policy']['name'] }}</a>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['complaint-handling-policy']['path'] }}">
+                    {{ $ingot_forms['complaint-handling-policy']['name'] }}
+                </a>
             @endisset
 
             @isset($ingot_forms['best-execution-policy'])
                 ,<span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" href="{{ $ingot_forms['best-execution-policy']['path'] }}">{{ $ingot_forms['best-execution-policy']['name'] }}</a>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['best-execution-policy']['path'] }}">
+                    {{ $ingot_forms['best-execution-policy']['name'] }}
+                </a>
+            @endisset
+
+            @isset($ingot_forms['secure-start-by-ingot'])
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['secure-start-by-ingot']['path'] }}">
+                    {{ $ingot_forms['secure-start-by-ingot']['name'] }}  
+                </a>
             @endisset
 
             @can('confirm-partnership-registration')
                 ,<span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" href="{{ $ingot_forms['ib-agreement']['path'] }}">{{ $ingot_forms['ib-agreement']['name'] }}</a>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['ib-agreement']['path'] }}">
+                    {{ $ingot_forms['ib-agreement']['name'] }}
+                </a>
             @endif
 
             @can('confirm-cpa-regulation')
                 ,<span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" href="{{ $ingot_forms['cost-per-acquisition-agreement']['path'] }}">{{ $ingot_forms['cost-per-acquisition-agreement']['name'] }}</a>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['cost-per-acquisition-agreement']['path'] }}">
+                    {{ $ingot_forms['cost-per-acquisition-agreement']['name'] }}
+                </a>
             @endif
 
+            @if(isset($ingot_forms['client-referral-agreement-ae']))
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a cclass="dashed-border" target="_blank" href="{{ $ingot_forms['client-referral-agreement-ae']['path'] }}">
+                    {{ $ingot_forms['client-referral-agreement-ae']['name'] }}
+                </a>
+            @endif
+            
             @can('confirm-referral-regulation')
                 ,<span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" href="{{ $ingot_forms['referral-agreement']['path'] }}">{{ $ingot_forms['referral-agreement']['name'] }}</a>
-            @endif
-
-            @if(isset($ingot_forms['client-referral-agreement-ae']) && auth()?->user()?->application?->isEligibleForIngotAe())
-                ,<span>{{ __('content.and_comma') }}</span>
-                <a target="_blank" href="{{ $ingot_forms['client-referral-agreement-ae']['path'] }}">{{ $ingot_forms['client-referral-agreement-ae']['name'] }}</a>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['referral-agreement']['path'] }}">
+                    {{ $ingot_forms['referral-agreement']['name'] }}
+                </a>
             @endif
 
             ,<span> {{ __('content.reg_confirm_global_3') }} </span>

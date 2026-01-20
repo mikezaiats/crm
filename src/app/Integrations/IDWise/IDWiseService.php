@@ -4,6 +4,7 @@ namespace App\Integrations\IDWise;
 
 use App\Integrations\IDWise\DTOs\DocumentAttachment;
 use App\Integrations\IDWise\DTOs\JourneyResult;
+use App\Models\ErrorLog;
 use Exception;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -130,6 +131,13 @@ class IDWiseService
                 journeySummary: $startResponse->json('journey_summary')
             );
         } catch (Exception $e) {
+            ErrorLog::query()->create([
+                'table_name' => 'Execute IDWise Upload Journey',
+                'error' => $e->getMessage(),
+                'ip_address' => ip_address(),
+                'request' => "Reference No: {$referenceNo}, Flow ID: {$flowId}",
+            ]);
+
             Log::channel('idwise_api')->error('Exception while processing upload journey: '.$e->getMessage());
 
             return null;

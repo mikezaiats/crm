@@ -2,8 +2,6 @@
 
 namespace App\Http\Components;
 
-use Exception;
-use App\Models\User;
 use App\Models\AppType;
 use App\Models\Country;
 use App\Rules\ValidEmail;
@@ -11,17 +9,13 @@ use App\Rules\UniquePhone;
 use App\Models\AccountForm;
 use App\Models\Application;
 use App\Helpers\IngotHelper;
-use App\Services\OtpService;
 use App\Rules\StrongPassword;
 use App\Models\ContactRequest;
 use App\Rules\UnsignedInteger;
-use App\Services\TwilioService;
-use Illuminate\Validation\Rule;
 use App\Rules\ValidCombinedPhone;
-use App\Mail\VerificationCodeMail;
 use App\Traits\WithCaptchaSupport;
 use App\Traits\WithCustomValidation;
-use Illuminate\Support\Facades\Mail;
+use App\Traits\WithOtpSending;
 use App\Models\ContactRequestSubject;
 use Illuminate\Support\Facades\Cookie;
 use App\Rules\AcceptedRegulationCountry;
@@ -31,6 +25,7 @@ class AuthRegisterIndividual extends CountrySelect2Component
 {
     use WithCaptchaSupport;
     use WithCustomValidation;
+    use WithOtpSending;
 
     public $provider_id;
 
@@ -82,6 +77,8 @@ class AuthRegisterIndividual extends CountrySelect2Component
 
     public $first_name;
 
+    public $last_name;
+
     public $phone_number;
 
     public $otp;
@@ -102,7 +99,7 @@ class AuthRegisterIndividual extends CountrySelect2Component
 
     public $buttonLabel = 'register';
 
-    public $is_referred = false;
+    public $otpChannels = [];
 
     public function rules()
     {
@@ -110,13 +107,16 @@ class AuthRegisterIndividual extends CountrySelect2Component
 
         $rules = [
             'first_name' => [
-                'nullable',
+                'required',
                 'string',
                 'alpha_spaces',
                 'max:50',
-                Rule::requiredIf(function () {
-                    return $this->is_referred;
-                }),
+            ],
+            'last_name' => [
+                'required',
+                'string',
+                'alpha_spaces',
+                'max:50',
             ],
             'email' => [
                 'required',
@@ -237,10 +237,6 @@ class AuthRegisterIndividual extends CountrySelect2Component
                     && $referralData['referral_type'] == 'agent') {
                     $this->parent_app_id = $referralData['parent_app_id'] ?? null;
                 }
-
-                if (array_key_exists('referral_type', $referralData) && in_array($referralData['referral_type'], ['agent', 'referral', 'agent-corporate'])) {
-                    $this->is_referred = true;
-                }
             }
 
             Cookie::queue('reg_referral', $this->token, 0);
@@ -304,6 +300,30 @@ class AuthRegisterIndividual extends CountrySelect2Component
         return view('components.auth-register-individual');
     }
 
+    private function stepOtp()
+    {
+        $result = $this->initializeOtpFlow(
+            userData: $this->validatedData,
+            otpChannels: $this->otpChannels
+        );
+
+        // No OTP channels configured - skip OTP
+        if (!empty($result['skip_otp'])) {
+            $this->register();
+
+            return redirect()->route('dashboard', ['type' => $this->app_type]);
+        }
+
+        // Error occurred - show on form, don't redirect
+        if (!$result['success'] && !empty($result['error_field'])) {
+            $this->addError($result['error_field'], $result['error_message']);
+
+            return;
+        }
+
+        return redirect()->route('otp-verify-register');
+    }
+
     public function submit()
     {
         $validatedData = $this->validate();
@@ -321,38 +341,7 @@ class AuthRegisterIndividual extends CountrySelect2Component
         } elseif ($this->hasOtp) {
             session()->put('user_register_step', $this->validatedData);
 
-            $twilioService = new TwilioService();
-
-            $phone_number = $validatedData['post_code'].$validatedData['phone'];
-
-            $isValidAndOtpSent = $twilioService->sendVerificationCode($phone_number);
-
-            $smsFailed = false;
-
-            if (!$isValidAndOtpSent['status'] && blank($isValidAndOtpSent['data'])) {
-                $this->addError('phone', trans('validation.invalid', ['attribute' => 'phone']));
-            } elseif (!$isValidAndOtpSent['status'] && !blank($isValidAndOtpSent['data'])) {
-                // try to send by email
-                $smsFailed = true;
-
-                try {
-                    $code = resolve(OtpService::class)->generateOtp($this->email);
-
-                    Mail::to($this->email)
-                        ->locale(locale())->send(new VerificationCodeMail(
-                            code: $code,
-                            userName: $this->first_name,
-                            lang: locale()
-                        ));
-                } catch (Exception $e) {
-                    $this->addError('phone', trans('validation.invalid', ['attribute' => 'phone']));
-                }
-            }
-
-            // add sms failed status to user_register_step session
-            session()->put('user_register_step.sms_failed', $smsFailed);
-
-            return redirect()->route('otp-verify-register');
+            return $this->stepOtp();
         } else {
             $this->register();
         }
@@ -394,6 +383,8 @@ class AuthRegisterIndividual extends CountrySelect2Component
     public function updatedCountry($countryId)
     {
         $this->post_code = Country::query()->where('id', $countryId)->value('phone_code');
+
+        $this->otpChannels = Country::query()->where('id', $countryId)->value('otp_verification_channels');
 
         if (method_exists($this, 'updateRegisterLabel')) {
             $this->updateRegisterLabel($countryId);

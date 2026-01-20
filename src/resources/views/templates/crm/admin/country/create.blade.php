@@ -71,7 +71,7 @@
                         </div>
 
                         <div class="form-group row {{ $errors->has('country_number') ? ' has-error' : '' }}">
-                            <label class="col-md-3 label-control" for="country_number">{{__('content.phone_code')}}</label>
+                            <label class="col-md-3 label-control" for="country_number">{{__('content.country_number')}}</label>
                             <div class="col-md-9">
                                 <input type="text" id="country_number" name="country_number" value="{{ old('country_number')}}" class="form-control">
                                 @if ($errors->has('country_number'))
@@ -180,6 +180,43 @@
                             </div>
                         </div>
 
+                        <div class="form-group row {{ $errors->has('otp_verification_channels') ? ' has-error' : '' }}">
+                            <label class="col-md-3 label-control">
+                                {{ __('content.otp_verification_channels') }}
+                            </label>
+                        
+                            <div class="col-md-9">
+                                @foreach($all_channels as $key => $channel)
+                                    <div class="custom-control custom-checkbox">
+                                        <input
+                                            name="otp_verification_channels[]"
+                                            value="{{ $key }}"
+                                            type="checkbox"
+                                            class="custom-control-input"
+                                            id="otp_verification_channels_{{ $key }}"
+                        
+                                            @if(old('otp_verification_channels'))
+                                                {{ in_array($key, old('otp_verification_channels')) ? 'checked' : '' }}
+                                            @else
+                                                checked
+                                            @endif
+                                        >
+                        
+                                        <label class="custom-control-label" for="otp_verification_channels_{{ $key }}">
+                                            {{ $channel }}
+                                        </label>
+                                    </div>
+                                @endforeach
+                        
+                                @if ($errors->has('otp_verification_channels'))
+                                    <span class="help-block">
+                                        <strong>{{ $errors->first('otp_verification_channels') }}</strong>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                        
+                        
                         <div class="form-group row {{ $errors->has('sms_sender_name') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control">{{ __('content.sms_sender_name') }}</label>
                             <div class="col-md-9">

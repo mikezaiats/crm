@@ -2,31 +2,32 @@
 
 namespace App\Http\Controllers\Admin;
 
-use Carbon\Carbon;
-use App\Models\Role;
-use App\Models\User;
-use App\Models\Order;
-use App\Models\Ticket;
-use App\Models\AppType;
-use App\Models\MtAccount;
-use App\Models\UserPhone;
-use App\Models\Application;
-use App\Models\AppRelation;
-use App\Models\Transaction;
-use App\Models\WhitelabelUser;
-use App\Models\PromotionSlider;
-use App\Models\TradingPlatform;
-use App\Models\TransactionType;
-use App\Models\AppParentRelation;
-use Illuminate\Support\Facades\DB;
-use App\Models\MTSync\Real\MT5Deal;
-use Illuminate\Support\Facades\App;
+use App\Helpers\GitInfo;
 use App\Http\Controllers\Controller;
+use App\Models\Application;
+use App\Models\AppParentRelation;
+use App\Models\AppRelation;
+use App\Models\AppType;
 use App\Models\Complaint;
+use App\Models\MtAccount;
 use App\Models\MTSync\Real\MT4Trade;
-use App\Models\TemporaryAssignedLead;
-use App\Models\WhitelabelTransaction;
+use App\Models\MTSync\Real\MT5Deal;
 use App\Models\MTSync\Real\MTRealAccount;
+use App\Models\Order;
+use App\Models\PromotionSlider;
+use App\Models\Role;
+use App\Models\TemporaryAssignedLead;
+use App\Models\Ticket;
+use App\Models\TradingPlatform;
+use App\Models\Transaction;
+use App\Models\TransactionType;
+use App\Models\User;
+use App\Models\UserPhone;
+use App\Models\WhitelabelTransaction;
+use App\Models\WhitelabelUser;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -746,5 +747,14 @@ class DashboardController extends Controller
         }
 
         return false;
+    }
+
+    public function appVersion()
+    {
+        $app_name = config('app.name');
+
+        $git = GitInfo::info();
+
+        return view('templates.crm.admin.dashboard.app-version', compact('app_name', 'git'));
     }
 }

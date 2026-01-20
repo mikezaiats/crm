@@ -7,7 +7,7 @@
                 <div class="card-body">
                     <div class="media-list media-bordered">
                         <div class="media p-0">
-                            <div class="media-body">
+                            <div class="media-body break-word">
                                 <p>{{ $log->title }}</p>
                                 <p>{{ $log->comment }}</p>
                                 <p>{{ $flag_type[$log->color] ?? "" }}</p>

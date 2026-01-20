@@ -1,20 +1,25 @@
 <div>
+    @if($multiSteps)
+        @include('components.kyc-profile-wizard-header', [
+            'currentStep' => $currentStep
+        ])
+    @endif
     <div id='user-profile-information' class="form-horizontal">
         @if($multiSteps)
             @include("templates.crm.forms.$form-form")
         @else
-            @foreach ($tabs as $tab )
+            @foreach ($forms as $form) 
                 @php
-                    $tab = str_replace('_', '-', $tab);
-                    $tab = $tab == 'profile-information' ? 'personal-information' : $tab;
+                    $form = str_replace('_', '-', $form);
+                    $form = $form == 'profile-information' ? 'personal-information' : $form;
                 @endphp
-                @if (View::exists("templates.crm.forms.{$tab}-form"))
-                    @include("templates.crm.forms.{$tab}-form")
+                @if (View::exists("templates.crm.forms.{$form}-form"))
+                    @include("templates.crm.forms.{$form}-form")
                 @endif
             @endforeach
         @endif
 
-        <form wire:submit="" class="form-horizontal">
+        <form wire:submit.prevent="" class="form-horizontal">
             <div class="form-actions">
                 <div class="form-group row mt-3 mb-0">
                     @if($currentStep != 0 && $multiSteps==true)

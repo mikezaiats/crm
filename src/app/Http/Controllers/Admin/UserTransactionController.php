@@ -4174,11 +4174,16 @@ class UserTransactionController extends Controller
         $wallet_transactions = $application
             ->transaction()
             ->whereHas('transactionType', function ($type) {
-                $type->whereNotIn('key', ['internal_transfer']);
                 if (auth()->user()->cannot('show-held-amount')) {
                     $type->whereNotIn('key', ['held', 'unheld']);
                 }
             });
+
+        if ($request->has('ignore_internals')) {
+            $wallet_transactions->whereHas('transactionType', function ($type) {
+                $type->whereNotIn('key', ['internal_transfer']);
+            });
+        }
 
         if ($request->has('transaction_type')) {
             $wallet_transactions->whereIn('transaction_type_id', $request->get('transaction_type'));

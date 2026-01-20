@@ -51,6 +51,7 @@ class EventServiceProvider extends ServiceProvider
         ],
         UserApplicationApproved::class => [
             'App\Listeners\SendMobileWebhookEventListener',
+            'App\Listeners\DeleteTempUserDocumentsListener',
         ],
     ];
 

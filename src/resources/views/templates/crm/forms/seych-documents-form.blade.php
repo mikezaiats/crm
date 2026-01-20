@@ -7,7 +7,7 @@
                 </div>
             </div>
         </div>
-        
+
         @php
             if (isset($this->upload_type)) {
                 $config = match ($this->upload_type) {
@@ -33,6 +33,9 @@
                             eventHandlers: {
                                 onFinished: function(details) {
                                     @this.set('docs_uploaded', true);
+                                },
+                                onJourneyCancelled: function() {
+                                    window.location.reload();
                                 }
                             }
                         })
@@ -42,7 +45,10 @@
 
         <!-- if user upload his docs or docs already saved show additional docs -->
         @if ($docs_uploaded || $docs_saved)
-            @include('templates.crm.forms.proof-of-residence-types')
+            @include('templates.crm.forms.proof-of-residence-types', [
+                'isAgent' => false,
+                'countryModel' => 'country'
+            ])
         @endif
     </div>
 @else
@@ -169,7 +175,7 @@
                         <div class="input-group {{ $errors->has('front_id') ? 'is-invalid' : '' }}">
                             <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                                 x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                <input wire:model.blur="front_id" type="file" id="front_id" name="front_id"
+                                <input wire:model.lazy="front_id" type="file" id="front_id" name="front_id"
                                     class="custom-file-input animated">
                                 <label class="custom-file-label" for="front_id">
                                     <div style="display: none" x-show="state==2">
@@ -230,7 +236,7 @@
                         <div class="input-group {{ $errors->has('back_id') ? 'is-invalid' : '' }}">
                             <div class="custom-file " x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
                                 x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                <input wire:model.blur="back_id" type="file" id="back_id" name="back_id"
+                                <input wire:model.lazy="back_id" type="file" id="back_id" name="back_id"
                                     class="custom-file-input ">
                                 <label class="custom-file-label" for="back_id">
                                     <div style="display: none" x-show="state==2">
@@ -311,7 +317,10 @@
                 </div>
             </div>
 
-            @include('templates.crm.forms.proof-of-residence-types')
+            @include('templates.crm.forms.proof-of-residence-types', [
+                'isAgent' => false,
+                'countryModel' => 'country'
+            ])
         </div>
     </form>
 @endif

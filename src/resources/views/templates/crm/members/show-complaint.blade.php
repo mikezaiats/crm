@@ -57,7 +57,7 @@
                                     @endisset
                                 </span>
                             </div>
-                            <div class="media-body">
+                            <div class="media-body break-word">
                                 <p class="text-dark text-bold-600">
                                     {{ $complaint->user->first_name ?? 'User' }}
                                 </p>
@@ -109,7 +109,7 @@
                                             @endif
                                         </span>
                                     </div>
-                                    <div class="media-body">
+                                    <div class="media-body break-word">
                                         <p class="text-dark text-bold-600">
                                             @if (auth()->user()?->id == $conv->user_id)
                                                 {{ $conv->user->first_name ?? 'User' }}

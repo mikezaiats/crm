@@ -64,7 +64,7 @@ class FraudManagementController extends Controller
         # fraud Indicators
          * 1- Account is not verified
          * 2- Payin & Payout wallet mismatch
-         * 3- Deposit method does not match withdrawal method volumes
+         * 3- Total Deposit does not match total withdrawal volumes
          * 4- Multiple consecutive rejections
          * 5- Card name mismatch
          * 6- Same day deposits and withdrawals
@@ -90,7 +90,7 @@ class FraudManagementController extends Controller
                 'fraud_score' => 3,
             ],
             [
-                'name' => 'Deposit method does not match withdrawal method volumes',
+                'name' => 'Total Deposit does not match total withdrawal volumes',
                 'effect' => 0,
                 'fraud_score' => 2,
             ],
@@ -181,7 +181,7 @@ class FraudManagementController extends Controller
             }
         }
 
-        // Deposit method does not match withdrawal method volumes
+        // Total Deposit does not match total withdrawal volumes
         $depositAmount = Transaction::query()->where('application_id', $applicationId)
             ->where('transaction_type_id', $depositTypeId)
             ->sum('usd_amount');
@@ -229,7 +229,6 @@ class FraudManagementController extends Controller
 
         // Multiple locations for login
         $loginLogs = UserLoginLog::query()->where('application_id', $applicationId)->get();
-
         foreach ($loginLogs as $loginLog) {
             if ($loginLog->ip_address != $loginLogs[0]->ip_address) {
                 $fraudIndicators[6]['effect'] = 1;
@@ -320,7 +319,8 @@ class FraudManagementController extends Controller
 
         // Credit card / Wallet unverified
         $cryptoPaymentGatewayIds[] = $mepsPaymentGatewayId;
-        $appPaymentGateway = AppPaymentGateway::query()->where('application_id', $applicationId)
+        $appPaymentGateway = AppPaymentGateway::query()
+            ->where('application_id', $applicationId)
             ->whereIn('payment_gateway_id', $cryptoPaymentGatewayIds)
             ->first();
         if (!$appPaymentGateway) {
@@ -361,8 +361,7 @@ class FraudManagementController extends Controller
             $fraudIndicators[13]['effect'] = 1;
         }
 
-        $highestFraudScore = 0;
-        $counter = 0;
+        $highestFraudScore = $counter = 0;
         foreach ($fraudIndicators as $fraudIndicator) {
             if ($fraudIndicator['effect'] == 1) {
                 if ($fraudIndicator['fraud_score'] > $highestFraudScore) {
@@ -379,7 +378,10 @@ class FraudManagementController extends Controller
             $fraudScore = $highestFraudScore;
         }
 
-        return response()->json(['fraudScore' => $fraudScore, 'fraudIndicators' => $fraudIndicators]);
+        return response()->json([
+            'fraudScore' => $fraudScore,
+            'fraudIndicators' => $fraudIndicators
+        ]);
     }
 
     public function creditCardUsed($app_id)

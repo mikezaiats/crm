@@ -69,7 +69,6 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
     {
         $company = $this->user->application->company;
         $modelsToProcess = $this->getCorporateModelsToProcess($company);
-
         foreach ($modelsToProcess as $modelData) {
             foreach ($modelData['ids'] as $modelId) {
                 $this->processModelDocuments($modelData['model'], $modelId);
@@ -119,7 +118,7 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
             return;
         }
 
-        $this->cleanupUploadedDocuments($preparedData['toDelete']);
+        //        $this->cleanupUploadedDocuments($preparedData['toDelete']);
     }
 
     private function prepareDocumentsForUpload(Collection $documentsByStep): array
@@ -131,7 +130,6 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
         foreach ($documentsByStep as $stepId => $docs) {
             foreach ($docs as $doc) {
                 $processedDocument = $this->processDocument($doc);
-
                 if (!$processedDocument) {
                     continue;
                 }

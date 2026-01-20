@@ -115,6 +115,18 @@
                                 placeholder="{{ __('content.utm_content') }}" class="form-control" />
                         </div>
 
+                        <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
+                            <select name="year" class="form-control selectpicker">
+                                <option value=""> {{ __('content.year') }}</option>
+                                @for($y = 2000; $y <= date('Y'); $y++)
+                                    <option value="{{ $y }}"
+                                        @if ($request->get('year') == $y || (is_null($request->get('year')) && $y == date('Y'))) selected @endif>
+                                        {{ $y }}
+                                    </option>
+                                @endfor
+                            </select>
+                        </div>
+
                     </div>
                     <div class="form-group row mb-0">
                         <div class="col-xl-12 col-lg-12 col-md-12">

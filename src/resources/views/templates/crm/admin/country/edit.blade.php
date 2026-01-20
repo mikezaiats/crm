@@ -246,6 +246,48 @@
                             </div>
                         @endif
 
+                        @if (in_array('otp_verification_channels', $translatable_fields) || $country->locale == 'en')
+                            <div class="form-group row {{ $errors->has('otp_verification_channels') ? ' has-error' : '' }}">
+                                <label class="col-md-3 label-control">
+                                    {{ __('content.otp_verification_channels') }}
+                                </label>
+
+                                <div class="col-md-9">
+                                    @php
+                                        $selectedChannels = old(
+                                            'otp_verification_channels',
+                                            $country->otp_verification_channels ?? []
+                                        );
+                                    @endphp
+
+                                    @foreach ($all_channels as $key => $channel)
+                                        <div class="custom-control custom-checkbox">
+                                            <input
+                                                {{ $readonly ?? '' }}
+                                                name="otp_verification_channels[]"
+                                                value="{{ $key }}"
+                                                type="checkbox"
+                                                class="custom-control-input"
+                                                id="otp_verification_channels_{{ $key }}"
+                                                {{ in_array($key, $selectedChannels) ? 'checked' : '' }}
+                                            >
+
+                                            <label class="custom-control-label"
+                                                for="otp_verification_channels_{{ $key }}">
+                                                {{ $channel }}
+                                            </label>
+                                        </div>
+                                    @endforeach
+
+                                    @if ($errors->has('otp_verification_channels'))
+                                        <span class="help-block">
+                                            <strong>{{ $errors->first('otp_verification_channels') }}</strong>
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
+
                         @if (in_array('sms_sender_name', $translatable_fields) || $country->locale == 'en')
                             <div class="form-group row {{ $errors->has('sms_sender_name') ? ' has-error' : '' }}">
                                 <label class="col-md-3 label-control">{{ __('content.sms_sender_name') }}</label>

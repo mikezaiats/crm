@@ -74,7 +74,7 @@ class HedgingAutomationService
      */
     private function handleViolation(Transaction $transaction, RuleViolation $violation, User $user): void
     {
-        $comment = "Hedging Automation: {$violation->reason}. Assigned to {$violation->role}";
+        $comment = "Hedging Automation: {$violation->reason}.";
 
         $roleId = Role::query()
             ->where('name', $violation->role)
@@ -116,6 +116,7 @@ class HedgingAutomationService
         ]);
 
         $comment = 'Hedging Automation: Transaction moved automatically to ' . $assigneeRole;
+        
         Comment::query()->create([
             'comment' => $comment,
             'model_id' => $transaction->id,

@@ -15,7 +15,12 @@ class MaxProfitRule extends BaseHedgingRule
 
     public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
     {
-        $applicationId = $user->application_id;
+        if ($transactionType === 'internal_transfer') {
+            $applicationId = $transaction->senderMtAccount->application_id;
+        } else {
+            $applicationId = $transaction->application_id;
+        }
+
         $totalProfit = MTRealAccount::accountsTotalProfit($applicationId);
 
         if ($totalProfit > self::MAX_PROFIT_USD) {

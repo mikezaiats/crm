@@ -38,6 +38,7 @@
             <script src="{{ asset_local('templates/pub/js/popper.js') }}"></script>
             <script src="{{ asset_local('templates/pub/js/moment.js') }}"></script>
             <script src="{{ asset_local('templates/pub/js/bootstrap.js') }}"></script>
+            <script src="{{ asset_local('templates/pub/js/human-input-guard.js')}}"></script>
         @else
             <script defer src="{{ mix('templates/site/default/js/auth-script.min.js') }}"></script>
         @endif

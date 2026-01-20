@@ -2,7 +2,6 @@
 
 namespace App\Helpers;
 
-use App\Mail\NewAssignedUser;
 use App\Models\Application;
 use App\Models\ApplicationUtmData;
 use App\Models\AppRelation;
@@ -11,21 +10,16 @@ use App\Models\CampaignLead;
 use App\Models\Referral;
 use App\Models\Role;
 use App\Models\User;
-use Throwable;
-use Illuminate\Support\Facades\Mail;
 
 class LeadsAssignHelper
 {
-    public static function assignAcquisition(
-        $referral_value,
-        $app_data,
-        $user
-    ): void {
+    public static function assignAcquisitionAndRetention($referral_value, $app_data, $user): void
+    {
         if (!$user) {
             return;
         }
 
-        $closer_app_id = $parent_app_id = $lead = null;
+        $closer_app_id = $parent_app_id = $follower_app_id = null;
 
         $app = $user->application;
         $client_county = $user->country_id ?? null;
@@ -77,7 +71,6 @@ class LeadsAssignHelper
                         'application.appRelation.closerApplication.mainUser.role:id,name',
                         'role:id,name',
                     ])
-                    ->withAggregate('role', 'name')
                     ->first();
 
                 // check if the referral role is sales then assign the lead to the parent of the agent.
@@ -87,7 +80,6 @@ class LeadsAssignHelper
                     // check if the client has a rule for round-robin
                     $referral_data = AppRelationCountryAssign::autoAssignUserByCountry(
                         $client_county,
-                        AppRelationCountryAssign::ASSIGN_ROLE_ACQUISITION,
                         $entity,
                         $app_type_id,
                         $client_citizenship,
@@ -96,14 +88,31 @@ class LeadsAssignHelper
                         $lead_source
                     );
 
-                    if ($referral_data && array_key_exists('parent_app_id', $referral_data)) {
-                        $closer_app_id = $referral_data['parent_app_id'] ?? null;
+                    if ($referral_data && array_key_exists('referral_app_id', $referral_data) && !is_null($referral_data['referral_app_id'])) {
                         $parent_app_id = $referral_data['referral_app_id'] ?? null;
+                    }
+
+                    if (!empty($referral_data['acquisition']['parent_app_id'])) {
+                        $closer_app_id = $referral_data['acquisition']['parent_app_id'];
                     } else {
+                        // Get the role of the closer from the parent referral
                         $referral_closer_role = $referral?->application?->appRelation?->closerApplication?->mainUser?->role?->name;
-                        // if the closer of the parent  one of these (sales manager, sales, telesales, acquisition) , assign the lead to him
-                        if (in_array($referral_closer_role, Role::$account_manager_roles)) {
-                            $closer_app_id = $referral->application->appRelation->closer_app_id;
+
+                        // If the closer role is one of these (sales manager, sales, telesales, acquisition), assign the lead to him
+                        if (in_array($referral_closer_role, Role::$account_manager_roles, true)) {
+                            $closer_app_id = $referral->application?->appRelation?->closer_app_id;
+                        }
+                    }
+
+                    if (!empty($referral_data['retention']['parent_app_id'])) {
+                        $follower_app_id = $referral_data['retention']['parent_app_id'];
+                    } else {
+                        // Get the role of the follower from the parent referral
+                        $referral_follower_role = $referral?->application?->appRelation?->followerApplication?->mainUser?->role?->name;
+
+                        // If the follower role is one of these (sales manager, sales, telesales, acquisition), assign the lead to him
+                        if (in_array($referral_follower_role, Role::$account_manager_roles, true)) {
+                            $follower_app_id = $referral->application?->appRelation?->follower_app_id;
                         }
                     }
                 }
@@ -120,17 +129,16 @@ class LeadsAssignHelper
 
         if ($sales_app_id) {
             $sales_app = Application::query()->active()
-            ->where('id', $sales_app_id)
-            ->whereHas('mainUser.role', function ($r) {
-                $r->whereIn('name', Role::$account_manager_roles);
-            })
-            ->exists();
+                ->where('id', $sales_app_id)
+                ->whereHas('mainUser.role', function ($r) {
+                    $r->whereIn('name', Role::$account_manager_roles);
+                })
+                ->exists();
 
             if ($sales_app) {
                 $closer_app_id = $sales_app_id;
             }
         }
-
         // if referral not agent OR referral is agent but his parent not from these roles : (sales manager, sales, telesales, acquisition) THEN call auto assign by country
         if (!$closer_app_id) {
             // if referral is campaign lead assign to same account manager
@@ -143,7 +151,6 @@ class LeadsAssignHelper
             if (!$closer_app_id) {
                 $referral_data = AppRelationCountryAssign::autoAssignUserByCountry(
                     $client_county,
-                    AppRelationCountryAssign::ASSIGN_ROLE_ACQUISITION,
                     $entity,
                     $app_type_id,
                     $client_citizenship,
@@ -153,9 +160,10 @@ class LeadsAssignHelper
                 );
             }
 
-            if ($referral_data && array_key_exists('parent_app_id', $referral_data)) {
-                $closer_app_id = $referral_data['parent_app_id'];
-                $parent_app_id ??= $referral_data['referral_app_id'];
+            if ($referral_data) {
+                $parent_app_id ??= $referral_data['referral_app_id'] ?? null;
+                $closer_app_id ??= $referral_data['acquisition']['parent_app_id'] ?? null;
+                $follower_app_id ??= $referral_data['retention']['parent_app_id'] ?? null;
             }
         }
 
@@ -163,91 +171,15 @@ class LeadsAssignHelper
             $parent_app_id = $app_data['referral_app_id'];
         }
 
-        if ($closer_app_id || $parent_app_id) {
+        if ($closer_app_id || $parent_app_id || $follower_app_id) {
             AppRelation::query()->updateOrCreate([
                 'child_app_id' => $user->application_id,
             ], [
                 'closer_app_id' => $closer_app_id ?? null,
+                'follower_app_id' => $follower_app_id ?? null,
                 'parent_app_id' => $parent_app_id ?? null,
-                'comment' => 'First time assigned to acquisition'
+                'comment' => 'First time assigned to acquisition',
             ]);
-        }
-    }
-
-    /**
-     * @param $client_app_id
-     * @return void
-     */
-    public static function autoAssignRetention(
-        $client_app_id,
-        $client_county,
-        $app_type_id,
-        $client_citizenship,
-        $lang = null
-    ): void {
-        $client_app_relation = AppRelation::query()
-            ->where('app_relations.child_app_id', '=', $client_app_id)
-            ->whereNull('app_relations.deleted_at')
-            ->whereNull('app_relations.follower_app_id')
-            ->with([
-                'closerApplication.mainUser.role:id,name',
-            ])
-            ->first();
-
-        // to except the client ho has parent from assigning to retention
-        if ($client_app_relation?->parent_app_id) {
-            return;
-        }
-
-        // in case user already assigned to retention in (closer_app_id) then we keep the user assigned to him
-        if (!in_array($client_app_relation?->closerApplication?->mainUser?->role?->name, Role::$acquisition_roles)) {
-            return;
-        }
-
-        $app_has_deposited = Application::query()
-            ->where('id', $client_app_id)
-            ->whereHas('firstDeposit')
-            ->exists();
-
-        $application = Application::query()
-            ->where('id', $client_app_id)
-            ->with([
-                'affiliateWebsite:id,regulation_entity_id'
-            ])
-            ->first();
-
-        $entity_id = $application?->affiliateWebsite?->regulation_entity_id;
-
-        $auto_assign = AppRelationCountryAssign::autoAssignUserByCountry(
-            $client_county,
-            AppRelationCountryAssign::ASSIGN_ROLE_RETENTION,
-            $entity_id,
-            $app_type_id,
-            $client_citizenship,
-            $client_app_relation?->parent_app_id,
-            $lang,
-            $application?->referral_id
-        );
-
-        if ($app_has_deposited && $client_app_relation && $auto_assign && isset($auto_assign['parent_app_id'])) {
-            AppRelation::query()->updateOrCreate([
-                'id' => $client_app_relation->id,
-            ], [
-                'follower_app_id' => $auto_assign['parent_app_id'],
-                'comment' => 'Auto assigned to retention'
-            ]);
-
-            try {
-                $user_emails = User::query()->where('application_id', $auto_assign['parent_app_id'])->pluck('email')->toArray();
-                if (!empty($user_emails)) {
-                    $assigned_users = User::query()->where('application_id', $client_app_id)->get();
-
-                    Mail::to($user_emails)->locale('en')->send(
-                        new NewAssignedUser($assigned_users)
-                    );
-                }
-            } catch (Throwable $e) {
-            }
         }
     }
 }

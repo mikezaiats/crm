@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Http;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Exceptions\ConfigurationException;
 use hisorange\BrowserDetect\Exceptions\Exception;
+use Throwable;
 
 class TwilioService
 {
@@ -125,6 +126,31 @@ class TwilioService
                 'status' => false,
                 'code' => $status_code,
                 'data' => $this->getMessageCode($status_code),
+            ];
+        } catch (Throwable $e) {
+            report_error([
+                'request' => [
+                    'to' => $to,
+                    'locale' => locale(),
+                    'channel' => $channel,
+                    'request' => request()->request->all() ?? [],
+                ],
+                'table_name' => 'TwilioService > sendVerificationCode',
+                'error' => $e->getMessage(),
+                'application_id' => auth()?->user()?->application_id ?? null,
+                'user_id' => auth()?->id() ?? null,
+                'ip_address' => ip_address(),
+                'debug' => $e,
+                'url' => request()->referrer ?? null,
+            ]);
+
+            return [
+                'status' => false,
+                'code' => 0,
+                'data' => [
+                    'key' => 'service_error',
+                    'message' => 'SMS service unavailable',
+                ],
             ];
         }
     }
