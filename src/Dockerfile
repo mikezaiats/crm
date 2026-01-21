@@ -30,8 +30,8 @@ RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --no-
 # ---------- app final image ----------
 FROM php-base AS app
 WORKDIR /var/www/html/
-RUN sed -i 's|^listen = .*|listen = /var/run/php/php-fpm.sock|' /usr/local/etc/php-fpm.d/zz-docker.conf
-RUN echo 'listen.mode = 0666' >> /usr/local/etc/php-fpm.d/zz-docker.conf
+RUN sed -i 's|^listen = .*|listen = /var/run/php/php-fpm.sock|' /usr/local/etc/php-fpm.d/*.conf
+RUN echo 'listen.mode = 0666' >> /usr/local/etc/php-fpm.d/*.conf
 # copy vendor from builder 1
 COPY --from=vendor-builder --chown=82:82 /var/www/html/vendor ./vendor
 # copy composer binary so we can dump autoload in final image
