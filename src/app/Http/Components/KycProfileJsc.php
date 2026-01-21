@@ -1167,7 +1167,7 @@ class KycProfileJsc extends Component
                     if ($this->source_of_fund_multi_answers) {
                         foreach ($this->source_of_fund_multi_answers as $question_id => $answers) {
                             foreach ($answers as $answer_id => $answer) {
-                                if ($answer === false) {
+                                if ($answer === false ||  $answer_id === '' || $answer_id === null || $answer == 0) {
                                     unset($this->source_of_fund_multi_answers[$question_id][$answer_id]);
                                 }
                             }
