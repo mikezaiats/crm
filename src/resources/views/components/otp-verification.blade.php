@@ -72,6 +72,7 @@
             sms: {{ $resendAttempts['sms'] }},
             email: {{ $resendAttempts['email'] }}
         };
+        
         let maxResendAttempts = {{ $maxResendAttempts }};
         let currentChannel = '{{ $currentVerification }}';
         let countdownInterval = null;
