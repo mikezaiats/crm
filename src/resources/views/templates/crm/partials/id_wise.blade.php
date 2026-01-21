@@ -313,6 +313,36 @@
                         </div>
                     </div>
                 @endif
+
+                @if (
+                    (isset($user_documents) && array_key_exists('others', $user_documents)) ||
+                        (isset($user_identity_documents) && array_key_exists('others', $user_identity_documents)))
+                    <div class="offset-xl-3 col col-xl-4 col-lg-6 col-md-6 col-sm-6 col-xs-12 mb-1">
+                        @php
+                            $path_2 = $user_documents['others'] ?? $user_identity_documents['others'];
+                            $path_src = asset('/storage/user-documents/' . $path_2);
+                        @endphp
+
+                        @if (strtolower(pathinfo($path_2, PATHINFO_EXTENSION)) == 'pdf')
+                            <a class="pdf-viewer-modal thumbnail" href='#pdf-viewer-modal'
+                                data-user="{{ $path_src }}" data-toggle='modal'
+                                data-asset-url="{{ $path_src }}">
+                                <span class="bg-image"
+                                    style="background-image:url({{ asset_local('templates/crm/default/imgs/pdf-icon.png') }})"></span>
+                            </a>
+                        @else
+                            <a class="img-viewer-modal thumbnail" href='#img-viewer-modal'
+                                data-user="{{ $path_src }}" data-toggle='modal'
+                                data-asset-url="{{ $path_src }}">
+                                <span class="bg-image" style="background-image:url('{{ $path_src }}')"></span>
+                            </a>
+                        @endif
+
+                        <div class="text-capitalize caption mt-1">
+                            <label>{{ __('content.other') }}</label>
+                        </div>
+                    </div>
+                @endif
             </div>
 
             @if (isset($app_verification) && $app_verification && auth()->user()->can('id-wise-user_document'))
