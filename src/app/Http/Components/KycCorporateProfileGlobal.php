@@ -721,6 +721,7 @@ class KycCorporateProfileGlobal extends Component
         }
 
         if ($this->form == 'company_documents' || ($this->multiSteps == false && in_array('company_documents', $this->forms))) {
+            $this->company = $this->user->application->company()->first();
             $this->all_company_documents = $this->company->companyDocuments->pluck('path', 'type')->toArray();
         }
     }
