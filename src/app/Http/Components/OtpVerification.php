@@ -46,11 +46,14 @@ class OtpVerification extends Component
         $this->currentVerification = $this->registerData['current_verification'] ?? ($this->smsFailed ? 'email' : 'sms');
         $this->email = $this->registerData['email'] ?? null;
 
-        // Load resend attempts from session
-        $this->resendAttempts = session()->get('otp_resend_attempts', [
-            'sms' => 0,
-            'email' => 0,
-        ]);
+        $defaultAttempts = ['sms' => 0, 'email' => 0];
+        $sessionAttempts = session()->get('otp_resend_attempts');
+
+        if (is_array($sessionAttempts) && isset($sessionAttempts['sms'], $sessionAttempts['email'])) {
+            $this->resendAttempts = $sessionAttempts;
+        } else {
+            $this->resendAttempts = $defaultAttempts;
+        }
 
         if ($this->registerData) {
             $this->phone_number = convert_to_e164($this->registerData['post_code'] . $this->registerData['phone']);
@@ -152,7 +155,14 @@ class OtpVerification extends Component
     {
         $channel = $this->currentVerification;
 
-        if ($this->resendAttempts[$channel] >= $this->maxResendAttempts) {
+        // Ensure resendAttempts is a valid array
+        if (!is_array($this->resendAttempts)) {
+            $this->resendAttempts = ['sms' => 0, 'email' => 0];
+        }
+
+        $attempts = $this->resendAttempts[$channel] ?? 0;
+
+        if ($attempts >= $this->maxResendAttempts) {
             $this->addError('otp', trans('content.otp_max_attempts'));
 
             return;
