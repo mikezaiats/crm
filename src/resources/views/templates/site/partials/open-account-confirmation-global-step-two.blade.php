@@ -76,12 +76,12 @@
                 </a>
             @endif
 
-            @if(isset($ingot_forms['client-referral-agreement-ae']))
+            @isset($ingot_forms['client-referral-agreement-ae'])
                 ,<span>{{ __('content.and_comma') }}</span>
                 <a class="dashed-border" target="_blank" href="{{ $ingot_forms['client-referral-agreement-ae']['path'] }}">
                     {{ $ingot_forms['client-referral-agreement-ae']['name'] }}
                 </a>
-            @endif
+            @endisset
 
             ,<span> {{ __('content.reg_confirm_global_3') }} </span>
         </label>
