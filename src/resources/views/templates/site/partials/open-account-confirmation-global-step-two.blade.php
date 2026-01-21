@@ -55,31 +55,31 @@
                 </a>
             @endisset
 
-            @can('confirm-partnership-registration')
+            @if(auth()->user()->can('confirm-partnership-registration') && isset($ingot_forms['ib-agreement']))
                 ,<span>{{ __('content.and_comma') }}</span>
                 <a class="dashed-border" target="_blank" href="{{ $ingot_forms['ib-agreement']['path'] }}">
                     {{ $ingot_forms['ib-agreement']['name'] }}
                 </a>
             @endif
 
-            @can('confirm-cpa-regulation')
+            @if(auth()->user()->can('confirm-cpa-regulation') && isset($ingot_forms['cost-per-acquisition-agreement']))
                 ,<span>{{ __('content.and_comma') }}</span>
                 <a class="dashed-border" target="_blank" href="{{ $ingot_forms['cost-per-acquisition-agreement']['path'] }}">
                     {{ $ingot_forms['cost-per-acquisition-agreement']['name'] }}
                 </a>
             @endif
-
-            @if(isset($ingot_forms['client-referral-agreement-ae']))
-                ,<span>{{ __('content.and_comma') }}</span>
-                <a cclass="dashed-border" target="_blank" href="{{ $ingot_forms['client-referral-agreement-ae']['path'] }}">
-                    {{ $ingot_forms['client-referral-agreement-ae']['name'] }}
-                </a>
-            @endif
-            
-            @can('confirm-referral-regulation')
+                        
+            @if(auth()->user()->can('confirm-referral-regulation') && isset($ingot_forms['referral-agreement']))
                 ,<span>{{ __('content.and_comma') }}</span>
                 <a class="dashed-border" target="_blank" href="{{ $ingot_forms['referral-agreement']['path'] }}">
                     {{ $ingot_forms['referral-agreement']['name'] }}
+                </a>
+            @endif
+
+            @if(isset($ingot_forms['client-referral-agreement-ae']))
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['client-referral-agreement-ae']['path'] }}">
+                    {{ $ingot_forms['client-referral-agreement-ae']['name'] }}
                 </a>
             @endif
 
