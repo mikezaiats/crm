@@ -147,12 +147,12 @@
             else if(menuType === 'horizontal-menu' && currentBreakpoint.name == 'lg'){
               this.collapse();
             }
-            else {     
+            else {
               if (defMenu) {
                 this.collapse(defMenu);
               } else {
                 this.expand();
-              }             
+              }
             }
             break;
           case 'md':
@@ -963,6 +963,24 @@
           callback();
         }
 
+        // Update perfectScrollbar and ensure open menu is visible
+        var $menuContent = $('.main-menu-content');
+        var $openItem = $menuContent.find('li.nav-item.open').first();
+        
+        if ($openItem.length > 0) {
+          // Scroll to show the currently open menu item
+          var openItemTop = $openItem.position().top + $menuContent.scrollTop();
+          var targetScroll = Math.max(0, openItemTop - 10);
+          $menuContent.scrollTop(targetScroll);
+        } else {
+          // No open item, just fix scroll if needed
+          var maxScroll = $menuContent[0].scrollHeight - $menuContent[0].clientHeight;
+          if ($menuContent.scrollTop() > maxScroll) {
+            $menuContent.scrollTop(maxScroll);
+          }
+        }
+        $menuContent.perfectScrollbar('update');
+
         $.app.nav.container.trigger('collapsed.app.menu');
       });
     },
@@ -1088,7 +1106,7 @@
       if ($cardContent && $icon && (($cardContent.hasClass('show') && $icon.hasClass('la-plus') )|| (!$cardContent.hasClass('show') && $icon.hasClass('la-minus')))) {
         $icon.toggleClass('la-minus la-plus')
       }
-      
+
 
       // Toggle fullscreen
       $('a[data-action="expand"]').on('click',function(e){
@@ -1097,7 +1115,7 @@
           $(this).closest('.card').toggleClass('card-fullscreen');
       });
 
-    
+
 
       //  Notifications & messages scrollable
       if($('.scrollable-container').length > 0){
