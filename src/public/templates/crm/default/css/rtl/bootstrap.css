@@ -4252,6 +4252,7 @@ input[type='button'].btn-block {
     display: -webkit-flex;
     display: -ms-flexbox;
     display: flex;
+    height: calc(1.536em + 1.5rem + 5px);
 }
 
 .input-group-prepend .btn,
