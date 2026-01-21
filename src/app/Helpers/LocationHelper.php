@@ -14,7 +14,7 @@ class LocationHelper
      * @param  string|null  $ip
      * @return object|null
      */
-    public static function get($ip = null)
+    public static function getLocation($ip = null)
     {
         try {
             $ip = trim($ip) ?: ip_address();
@@ -47,6 +47,23 @@ class LocationHelper
 
                 return json_decode(json_encode($data));
             });
+        } catch (Throwable $e) {
+            return;
+        }
+    }
+
+    public static function getAnalysis($ip = null)
+    {
+        try {
+            $ip = trim($ip) ?: ip_address();
+            if (!filter_var($ip, FILTER_VALIDATE_IP)) {
+                return;
+            }
+
+            $config = config('services.scamalytics');
+            if (!$config || empty($config['api_key']) || empty($config['base_url'])) {
+                return;
+            }
         } catch (Throwable $e) {
             return;
         }

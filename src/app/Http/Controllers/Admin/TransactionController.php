@@ -144,14 +144,15 @@ class TransactionController extends Controller
             $transactions->recCurrencyCode($request->get('rec_currency'));
         }
 
-        if ($request->has('mt_account')) {
-            $mt_account_selected = $request->get('mt_account');
-            $transactions->where(function ($l) use ($mt_account_selected) {
-                $l->whereHas('senderMtAccount', function ($q) use ($mt_account_selected) {
-                    $q->where('login', $mt_account_selected);
-                })->orWhereHas('recMtAccount', function ($q) use ($mt_account_selected) {
-                    $q->where('login', $mt_account_selected);
-                });
+        if ($request->has('mt_sender')) {
+            $transactions->whereHas('senderMtAccount', function ($q) use ($request) {
+                $q->where('login', $request->get('mt_sender'));
+            });
+        }
+
+        if ($request->has('mt_receiver')) {
+            $transactions->whereHas('recMtAccount', function ($q) use ($request) {
+                $q->where('login', $request->get('mt_receiver'));
             });
         }
 
@@ -238,6 +239,8 @@ class TransactionController extends Controller
             'recCurrency:id,code',
             'reqCurrency:id,code',
             'hidden',
+            'senderMtAccount:id,login',
+            'recMtAccount:id,login',
         ]);
 
         if ($export) {
@@ -245,8 +248,6 @@ class TransactionController extends Controller
                 'application.appRelation.closerApplication.mainUser',
                 'application.appRelation.followerApplication.mainUser',
                 'siteBank:id,beneficiary_bank',
-                'senderMtAccount:id,login',
-                'recMtAccount:id,login',
                 'appPayment:id,account_number',
             ]);
 

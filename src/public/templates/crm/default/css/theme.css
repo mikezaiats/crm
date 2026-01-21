@@ -1683,7 +1683,7 @@ span.a-day {
 }
 
 .badge {
-    padding: 0.6em 0.8em;
+    padding: 0.6em 1em;
     text-align: center;
     vertical-align: baseline;
     font-size: 75%;
@@ -3658,6 +3658,7 @@ thead th {
 .card.card-fullscreen .card-body {
     padding: 0rem 1rem;
 }
+
 @keyframes pulse-red {
     0% {
         transform: scale(0.95);
@@ -3881,7 +3882,7 @@ html body .content {
 }
 
 .modal-backdrop.show {
-    opacity: 1; 
+    opacity: 1;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
 }
@@ -4480,7 +4481,7 @@ html body .content {
 }
 
 .custom-avatar {
-border: 1px solid;
+    border: 1px solid;
     border-radius: 50%;
     width: 68px;
     height: 68px;
@@ -4588,14 +4589,17 @@ span.input-group-text i {
     border-color: var(--primary);
     color: var(--primary);
 }
+
 .btn.btn-outline-primary:hover {
     background-color: var(--primary-hover);
     border-color: var(--primary-hover);
     color: #fff;
 }
+
 .dark-layout .btn.btn-outline-primary:hover {
     background-color: var(--primary-hover);
-    border-color: #2b2b2c;;
+    border-color: #2b2b2c;
+    ;
     color: #fff;
 }
 
@@ -4766,9 +4770,9 @@ span.input-group-text i {
 }
 
 .break-word {
-  overflow-wrap: break-word;  
-  word-wrap: break-word;      
-  word-break: break-word;     
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    word-break: break-word;
 }
 
 @media screen and (max-width: 1476px) and (min-width: 1200px) {
@@ -6681,7 +6685,7 @@ span.input-group-text i {
     color: #fff;
     font-size: 16px;
     border: 2px solid #fff;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
     cursor: pointer;
     z-index: 10;
 }

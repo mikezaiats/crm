@@ -47,8 +47,13 @@
                         </div>
 
                         <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
-                            <input type="text" value="{{ $request->get('mt_account') ?? '' }}" name="mt_account"
-                                placeholder="{{ __('content.login') }}" class="form-control" />
+                            <input type="text" value="{{ $request->get('mt_sender') ?? '' }}" name="mt_sender"
+                                placeholder="{{ __('content.mt_sender') }}" class="form-control" />
+                        </div>
+                        
+                        <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
+                            <input type="text" value="{{ $request->get('mt_receiver') ?? '' }}" name="mt_receiver"
+                                placeholder="{{ __('content.mt_receiver') }}" class="form-control" />
                         </div>
 
                         <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
@@ -282,9 +287,7 @@
                                     {{ __('content.updated_at') }}</option>
                             </select>
                         </div>
-                    </div>
 
-                    <div class="form-group row mb-0">
                         <div class="col-xl-3 col-lg-3 col-md-12 mb-1">
                             <select name="color" class="form-control selectpicker" data-live-search="true"
                                 data-live-search-placeholder="{{ __('content.flag_type') }} ({{ __('content.color') }})"
@@ -304,7 +307,7 @@
                                 class="form-control" />
                         </div>
                     </div>
-
+               
                     @can('export-transaction')
                         <div class="form-group row mb-0">
                             <div class="col-xl-6 col-lg-6 col-md-12 mb-1">
@@ -370,6 +373,8 @@
                                 <th>{{ __('content.entity') }}</th>
                                 <th>{{ __('content.transaction') }}</th>
                                 <th>{{ __('content.amount') }}</th>
+                                <th>{{ __('content.mt_sender') }}</th>
+                                <th>{{ __('content.mt_receiver') }}</th>
                                 <th>{{ __('content.payment_type') }}</th>
                                 <th>{{ __('content.account_manager') }}</th>
                                 <th>{{ __('content.transfer_to') }}</th>
@@ -441,6 +446,8 @@
                                                 {{ $transaction->reqCurrency?->code ?? '' }}
                                             @endif
                                         </td>
+                                        <td>{{ $transaction->senderMtAccount->login ?? '-' }}</td>
+                                        <td>{{ $transaction->recMtAccount->login ?? '-' }}</td>
                                         <td>{{ $transaction->source ? $transaction->paymentGateway->name : '-' }}</td>
                                         <td>{{ $transaction->accountManager->mainUser->full_name ?? __('content.not_assigned') }}</td></td>
                                         <td>{{ $transaction->role->display_name ?? '-' }}</td>
@@ -563,7 +570,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="@can('is-payment') 21 @else 20 @endif">{{ __('content.no_data_available') }}</td>
+                                    <td colspan="@can('is-payment') 23 @else 22 @endif">{{ __('content.no_data_available') }}</td>
                                 </tr>
                             @endif
                             </tbody>

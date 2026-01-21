@@ -140,73 +140,77 @@
                 </div>
             </div>
 
-            @if (isset($opportunity_options) && auth()->user()?->can('view-app_opportunity_option'))
-                @php $edit_app_oppt = auth()->user()?->can('edit-app_opportunity_option'); @endphp
-                <div class="card">
-                    <div class="card-header">
-                        <h4 class="card-title">{{ __('content.app_opportunity') }}</h4>
-                    </div>
-                    <div class="card-body pt-0">
-                        <form id="app-opportunity-options" class="form-horizontal"
-                              action="{{ route('app-opportunity-options.store') }}"
-                              method="POST">
-                            <div class="form-body">
-                                @csrf
-                                <input type="hidden" name="application_id" value="{{ $application->id }}"/>
-                                <div class="form-group row {{ $errors->has('opportunity_option_id') ? ' has-error' : '' }}">
-                                    <div class="col-12">
-                                        <select {{ $edit_app_oppt == true ? '' : 'disabled' }} name="opportunity_option_id"
-                                                id="opportunity_option_id"
-                                                class="form-control selectpicker"
-                                                data-live-search="true" data-live-search-placeholder="{{ __('content.opportunity_status') }}"
-                                                title="{{ __('content.opportunity_status') }}">
-                                            <option value="">{{ __('content.opportunity_status') }}</option>
-                                            @foreach ($opportunity_options as $o_id => $option)
-                                                <option value="{{ $o_id }}"
-                                                    data-comment-required="{{ $option['comment_required'] ? '1' : '0' }}"
-                                                    @if ($application->appOpportunityOption?->opportunity_option_id == $o_id) selected @endif>{{ $option['display_name'] }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        @if ($errors->has('opportunity_option_id'))
-                                            <span class="help-block">
-                                            {{ $errors->first('opportunity_option_id') }}
-                                        </span>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <div class="form-group row {{ $errors->has('comment') ? ' has-error' : '' }}" id="opportunity-comment-container" style="display: none;">
-                                    <div class="col-12">
-                                        <label for="opportunity_comment">{{ __('content.comment') }} / {{ __('content.reason') }}</label>
-                                        <textarea {{ $edit_app_oppt == true ? '' : 'disabled' }}
-                                                  name="comment"
-                                                  id="opportunity_comment"
-                                                  class="form-control"
-                                                  rows="3"
-                                                  placeholder="{{ __('content.type_your_comment') }}">{{ old('comment', $application->appOpportunityOption?->comment) }}</textarea>
-                                        @if ($errors->has('comment'))
-                                            <span class="help-block">
-                                                {{ $errors->first('comment') }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                @if ($edit_app_oppt)
-                                    <div class="form-group row mb-0">
+            @if (!in_array($application->appType->name, ['admin', 'employee']))
+                @if (isset($opportunity_options) && auth()->user()?->can('view-app_opportunity_option'))
+                    @php $edit_app_oppt = auth()->user()?->can('edit-app_opportunity_option'); @endphp
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="card-title">{{ __('content.app_opportunity') }}</h4>
+                        </div>
+                        <div class="card-body pt-0">
+                            <form id="app-opportunity-options" class="form-horizontal"
+                                action="{{ route('app-opportunity-options.store') }}"
+                                method="POST">
+                                <div class="form-body">
+                                    @csrf
+                                    <input type="hidden" name="application_id" value="{{ $application->id }}"/>
+                                    <div class="form-group row {{ $errors->has('opportunity_option_id') ? ' has-error' : '' }}">
                                         <div class="col-12">
-                                            <button type="submit" class="btn btn-sm btn-dark btn-loading">{{ __('content.update') }}</button>
+                                            <select {{ $edit_app_oppt == true ? '' : 'disabled' }} name="opportunity_option_id"
+                                                    id="opportunity_option_id"
+                                                    class="form-control selectpicker"
+                                                    data-live-search="true" data-live-search-placeholder="{{ __('content.opportunity_status') }}"
+                                                    title="{{ __('content.opportunity_status') }}">
+                                                <option value="">{{ __('content.opportunity_status') }}</option>
+                                                @foreach ($opportunity_options as $o_id => $option)
+                                                    <option value="{{ $o_id }}"
+                                                        data-comment-required="{{ $option['comment_required'] ? '1' : '0' }}"
+                                                        @if ($application->appOpportunityOption?->opportunity_option_id == $o_id) selected @endif>{{ $option['display_name'] }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                            @if ($errors->has('opportunity_option_id'))
+                                                <span class="help-block">
+                                                {{ $errors->first('opportunity_option_id') }}
+                                            </span>
+                                            @endif
                                         </div>
                                     </div>
-                                @endif
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            @endif
 
-            @if (!in_array($application->appType->name, ['admin', 'employee']))
+                                    <div class="form-group row {{ $errors->has('comment') ? ' has-error' : '' }}" id="opportunity-comment-container" style="display: none;">
+                                        <div class="col-12">
+                                            <label for="opportunity_comment">{{ __('content.comment') }} / {{ __('content.reason') }}</label>
+                                            <textarea {{ $edit_app_oppt == true ? '' : 'disabled' }}
+                                                    name="comment"
+                                                    id="opportunity_comment"
+                                                    class="form-control"
+                                                    rows="3"
+                                                    placeholder="{{ __('content.type_your_comment') }}">{{ old('comment', $application->appOpportunityOption?->comment) }}</textarea>
+                                            @if ($errors->has('comment'))
+                                                <span class="help-block">
+                                                    {{ $errors->first('comment') }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    @if ($edit_app_oppt)
+                                        <div class="form-group row mb-0">
+                                            <div class="col-12">
+                                                <button type="submit" class="btn btn-sm btn-dark btn-loading">{{ __('content.update') }}</button>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                @endif
+
+                @if(isset($classification_options) && auth()->user()?->can('view-app_classification'))
+                    @include('templates.crm.partials.application-classification')
+                @endif
+
                 <x-model-views :model="class_basename($application)" :id="$application->id" />
 
                 @can('view-fraud_dashboard')
@@ -221,15 +225,9 @@
                     <x-user-aml-results :applicationId="$application->id" />
                 @endcan
 
-                <x-user-internal-events :applicationId="$application->id" />
-
                 @if (isset($flag_types) && auth()->user()?->can('view-flag_type'))
                     @include('templates.crm.partials.flag-type')
                 @endcan
-
-                @if(isset($classification_options) && auth()->user()?->can('view-app_classification'))
-                    @include('templates.crm.partials.application-classification')
-                @endif
             @endif
         </div>
     </div>

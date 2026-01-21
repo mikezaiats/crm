@@ -495,4 +495,6 @@
             @endif
         </div>
     </div>
+
+    <x-user-internal-events :applicationId="$application->id" />
 @endif

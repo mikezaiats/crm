@@ -116,7 +116,7 @@ class HedgingAutomationService
         ]);
 
         $comment = 'Hedging Automation: Transaction moved automatically to ' . $assigneeRole;
-        
+
         Comment::query()->create([
             'comment' => $comment,
             'model_id' => $transaction->id,

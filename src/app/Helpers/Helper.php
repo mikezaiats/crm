@@ -910,7 +910,7 @@ if (!function_exists('geo_location')) {
             $ip_address = ip_address();
         }
 
-        $location = LocationHelper::get($ip_address);
+        $location = LocationHelper::getLocation($ip_address);
 
         if ($location && isset($location->country_code2)) {
             $cacheKey = 'geo_country_' . strtolower($location->country_code2);

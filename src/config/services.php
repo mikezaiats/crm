@@ -56,11 +56,6 @@ return [
         'api_key' => env('SWIFT_API_KEY')
     ],
 
-    'ip_geolocation' => [
-        'api_key' => env('IP_GEOLOCATION_API_KEY'),
-        'base_url' => env('IP_GEOLOCATION_BASE_URL')
-    ],
-
     'chainalysis' => [
         'api_key' => env('CHAINALYSIS_API_KEY'),
         'base_url' => env('CHAINALYSIS_BASE_URL')
@@ -148,5 +143,15 @@ return [
 
     'idwise_corporate' => [
         'enabled' => env('IDWISE_CORPORATE_ENABLED', false),
+    ],
+
+    'ip_geolocation' => [
+        'api_key' => env('IP_GEOLOCATION_API_KEY'),
+        'base_url' => env('IP_GEOLOCATION_BASE_URL')
+    ],
+
+    'scamalytics' => [
+        'api_key' => env('SCAMALYTICS_API_KEY'),
+        'base_url' => env('SCAMALYTICS_BASE_URL')
     ],
 ];
