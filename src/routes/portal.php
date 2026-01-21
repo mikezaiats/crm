@@ -135,7 +135,15 @@ Route::group([
     Route::get('/account-transactions/{app_id}', 'UserTransactionController@accountTransactions')->name('wallet-summary');
     Route::get('/account-transactions-export/{app_id?}', 'UserTransactionController@export')->name('wallet-summary-export');
     Route::get('/fraud-dashboard/{app_id}', 'FraudManagementController@show')->name('fraud-dashboard');
-    Route::get('/app-version', 'DashboardController@appVersion')->name('app-version');
+});
+
+Route::group([
+    'namespace' => 'Admin',
+    'prefix' => $current_locale . '',
+    'middleware' => ['can:admin-access'],
+], function () {
+    Route::get('/app-version', 'InternalController@appVersion')->name('app-version');
+    Route::get('/clear-cache', 'InternalController@clearCache')->name('clear-cache');
 });
 
 # routes shared with admin and user

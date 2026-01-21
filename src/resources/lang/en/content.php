@@ -4309,4 +4309,6 @@ return [
     'documents_residence_indv' => 'Proof of Residence Documents',
     'ignore_internals_txs' => 'Ignore internal Transactions',
     'required_otp_verification' => 'Required OTP verification',
+    'clear_cache' => 'Clear Cache',
+    'cache_cleared_successfully' => 'Cache cleared successfully',
 ];

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Helpers\GitInfo;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\AppParentRelation;
@@ -747,14 +746,5 @@ class DashboardController extends Controller
         }
 
         return false;
-    }
-
-    public function appVersion()
-    {
-        $app_name = config('app.name');
-
-        $git = GitInfo::info();
-
-        return view('templates.crm.admin.dashboard.app-version', compact('app_name', 'git'));
     }
 }
