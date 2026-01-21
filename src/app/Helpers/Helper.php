@@ -476,7 +476,7 @@ if (!function_exists('generate_qr')) {
 if (!function_exists('is_local_env')) {
     function is_local_env()
     {
-        return !in_array(config('app.env'), ['production', 'prod', 'pre-prod']);
+        return !in_array(config('app.env'), ['production', 'prod', 'pre-prod', 'stg-prod']);
     }
 }
 

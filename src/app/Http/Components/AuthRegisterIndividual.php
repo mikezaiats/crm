@@ -248,12 +248,16 @@ class AuthRegisterIndividual extends CountrySelect2Component
 
         $countryId = null;
         $location = geo_location();
+
         if ($location && isset($location->id)) {
             $countryId = $location->id;
 
             if (isset($this->countries[$countryId])) {
                 $this->country = $countryId;
                 $this->post_code = $location->calling_code ?? null;
+
+                $this->updated('country');
+                $this->updatedCountry($countryId);
             }
         }
 

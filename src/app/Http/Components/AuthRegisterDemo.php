@@ -264,6 +264,9 @@ class AuthRegisterDemo extends CountrySelect2Component
                 $this->country = $countryId;
                 $this->post_code = $location->calling_code ?? null;
                 $this->iso_country_code = $location->country_code ?? null;
+
+                $this->updated('country');
+                $this->updatedCountry($countryId);
             }
         }
 

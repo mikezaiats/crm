@@ -28,7 +28,7 @@ class Account implements RequestParametersInterface
             ->when(is_local_env(), function ($v) {
                 return $v->withoutVerifying();
             })
-                ->get($this->metaMask->getEndpoint(), $this->setEndPointRequestParameters('balance'));
+            ->get($this->metaMask->getEndpoint(), $this->setEndPointRequestParameters('balance'));
 
             return $this->metaMask->handleResponseResult($response);
         } catch (Exception $e) {

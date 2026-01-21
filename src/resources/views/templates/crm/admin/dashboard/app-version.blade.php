@@ -17,7 +17,7 @@
                     </li>
                 </ul>
 
-                <p class="mt-3 font-weight-bold text-uppercase">{{ __('content.quick_actions') }}</p>
+                <p class="mt-2 font-weight-bold text-uppercase">{{ __('content.quick_actions') }}</p>
                 <a href="{{ route('clear-cache') }}" class="btn btn-sm btn-dark">
                     {{ __('content.clear_cache') }}
                 </a>

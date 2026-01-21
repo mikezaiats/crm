@@ -52,62 +52,64 @@ class AuthLogin extends Component
     {
         $this->validate();
 
-        // Handle too many login attempts
         if (method_exists($this, 'hasTooManyLoginAttempts') && $this->hasTooManyLoginAttempts($request)) {
             $this->fireLockoutEvent($request);
-
             $this->logFailedLoginAttempt($request, 'Too many login attempts on this account');
 
             return $this->sendLockoutResponse($request);
         }
 
-        // Validate credentials
-        if (auth()->validate($this->credentials())) {
-            $user = app('auth')->getProvider()->retrieveByCredentials($this->credentials());
-            if ($user) {
-                // Ensure the user is allowed to log in to this affiliate website
-                if (!$user->application?->canLoginByAffiliateWebsite()) {
-                    $redirectUrl = http_host_name($user->application?->affiliateWebsite?->name);
+        $credentials = $this->credentials();
 
-                    $this->logFailedLoginAttempt($request, 'User not allowed to login to this affiliate website');
-
-                    return back()->with('status', trans('content.login_license_redirect_entity_note', ['url' => $redirectUrl]));
-                }
-
-                // Check if the account is disabled
-                if ($user->application?->disabledApplication) {
-                    $this->logFailedLoginAttempt($request, 'Account is disabled');
-
-                    return back()->with('status', trans('auth.account_disabled'));
-                }
-
-                // Validate IP restrictions and permissions
-                $restriction = $user->restriction;
-                if (!$user->isIpAllowed($restriction) || ($restriction && !$user->isActionAllowed($restriction, 'login'))) {
-                    $this->logFailedLoginAttempt($request, 'IP Address is restrictions');
-
-                    return back()->with('status', trans('auth.action_not_allowed'));
-                }
-
-                // Handle two-factor authentication
-                if ($user->twoFactorDevices()->confirmed(true)->exists()) {
-                    return $this->sendOtpAndRedirect($user);
-                }
-            }
-        } else {
+        // 1) If credentials are invalid -> log ONCE and return
+        if (!auth()->validate($credentials)) {
+            $this->incrementLoginAttempts($request);
             $this->logFailedLoginAttempt($request, 'Invalid credentials');
+
+            return $this->sendFailedLoginResponse($request);
         }
 
-        // Attempt login
+        // Now we know password is correct; safely retrieve user and do extra checks
+        $user = app('auth')->getProvider()->retrieveByCredentials($credentials);
+
+        if ($user) {
+            if (!$user->application?->canLoginByAffiliateWebsite()) {
+                $redirectUrl = http_host_name($user->application?->affiliateWebsite?->name);
+                $this->logFailedLoginAttempt($request, 'User not allowed to login to this affiliate website');
+
+                return back()->with('status', trans('content.login_license_redirect_entity_note', ['url' => $redirectUrl]));
+            }
+
+            if ($user->application?->disabledApplication) {
+                $this->logFailedLoginAttempt($request, 'Account is disabled');
+
+                return back()->with('status', trans('auth.account_disabled'));
+            }
+
+            $restriction = $user->restriction;
+            if (!$user->isIpAllowed($restriction) || ($restriction && !$user->isActionAllowed($restriction, 'login'))) {
+                $this->logFailedLoginAttempt($request, 'IP Address is restrictions');
+
+                return back()->with('status', trans('auth.action_not_allowed'));
+            }
+
+            if ($user->twoFactorDevices()->confirmed(true)->exists()) {
+                return $this->sendOtpAndRedirect($user);
+            }
+        }
+
+        // 2) Attempt login (should normally succeed since validate() passed, but keep it for guard/session edge cases)
         if ($this->attemptLogin($request)) {
-            $this->handlePostLoginActions($user);
+            $this->clearLoginAttempts($request);
+
+            $this->handlePostLoginActions(auth()->user());
 
             return $this->sendLoginResponse($request);
         }
 
-        // Increment login attempts and respond with failure
+        // Edge-case failure: log ONCE
         $this->incrementLoginAttempts($request);
-
+        
         $this->logFailedLoginAttempt($request, 'Login attempt failed');
 
         return $this->sendFailedLoginResponse($request);

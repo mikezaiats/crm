@@ -33,7 +33,7 @@ class LocationHelper
                 $response = Http::acceptJson()
                     ->timeout(5)
                     ->retry(2, 200)
-                    ->when(app()->isLocal(), fn ($client) => $client->withoutVerifying())
+                    ->when(is_local_env(), fn ($client) => $client->withoutVerifying())
                     ->get($config['base_url'], [
                         'token' => $config['api_key'],
                         'ip' => $ip,

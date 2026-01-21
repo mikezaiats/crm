@@ -9,229 +9,89 @@ class GitInfo
     public static function info(): array
     {
         return Cache::remember('git_info', 300, function () {
-            $repo  = base_path();
-            $gitDir = $repo . DIRECTORY_SEPARATOR . '.git';
+            $repo = base_path();
 
-            if (!is_dir($gitDir)) {
-                return ['branch' => null, 'tag' => null];
+            if (!is_dir($repo . DIRECTORY_SEPARATOR . '.git')) {
+                return [
+                    'branch' => 'ERROR: .git directory not found',
+                    'tag' => 'ERROR: .git directory not found',
+                ];
             }
 
-            [$branch, $headHash] = self::readHeadInfo($gitDir);
-
-            // If HEAD is detached, try to map HEAD hash back to a branch
-            if ($branch === null && $headHash) {
-                $branch = self::findBranchForHash($gitDir, $headHash);
+            $git = self::resolveGitBinary();
+            if ($git === null) {
+                return [
+                    'branch' => 'ERROR: git binary not found or not executable',
+                    'tag' => 'ERROR: git binary not found or not executable',
+                ];
             }
-
-            $tag = $headHash ? self::findTagForHash($gitDir, $headHash) : null;
 
             return [
-                'branch' => $branch,
-                'tag'    => $tag,
+                'branch' => self::run($git, $repo, 'rev-parse --abbrev-ref HEAD'),
+                'tag' => self::run($git, $repo, 'describe --tags --abbrev=0'),
             ];
         });
     }
 
-    private static function readHeadInfo(string $gitDir): array
+    private static function resolveGitBinary(): ?string
     {
-        $headFile = $gitDir . DIRECTORY_SEPARATOR . 'HEAD';
-        if (!is_file($headFile) || !is_readable($headFile)) {
-            return [null, null];
+        $v = trim((string) shell_exec('git --version 2>&1'));
+        if ($v !== '' && self::notMissingBinary($v)) {
+            return 'git';
         }
 
-        $head = trim((string) file_get_contents($headFile));
-        if ($head === '') {
-            return [null, null];
-        }
-
-        // Normal case: "ref: refs/heads/main"
-        if (str_starts_with($head, 'ref:')) {
-            $ref = trim(substr($head, 4)); // after "ref:"
-            $branch = self::branchFromRef($ref);
-
-            $refPath = $gitDir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $ref);
-
-            $hash = null;
-            if (is_file($refPath) && is_readable($refPath)) {
-                $hash = trim((string) file_get_contents($refPath));
-            } else {
-                $hash = self::hashFromPackedRefs($gitDir, $ref);
-            }
-
-            return [$branch, self::normalizeHash($hash)];
-        }
-
-        // Detached HEAD: HEAD contains commit hash
-        return [null, self::normalizeHash($head)];
-    }
-
-    private static function branchFromRef(string $ref): ?string
-    {
-        $ref = trim($ref);
-        if ($ref === '') return null;
-
-        $prefix = 'refs/heads/';
-        if (str_starts_with($ref, $prefix)) {
-            return substr($ref, strlen($prefix));
-        }
-
-        $parts = explode('/', $ref);
-        return end($parts) ?: null;
-    }
-
-    private static function normalizeHash(?string $hash): ?string
-    {
-        if (!$hash) return null;
-        $hash = trim($hash);
-        return preg_match('/^[0-9a-f]{40}$/i', $hash) ? strtolower($hash) : null;
-    }
-
-    /**
-     * Resolve detached HEAD hash to a branch by scanning:
-     * - .git/refs/heads/*
-     * - .git/packed-refs (refs/heads/*)
-     */
-    private static function findBranchForHash(string $gitDir, string $hash): ?string
-    {
-        // 1) Loose refs: .git/refs/heads/*
-        $headsDir = $gitDir . DIRECTORY_SEPARATOR . 'refs' . DIRECTORY_SEPARATOR . 'heads';
-        if (is_dir($headsDir)) {
-            $it = new \RecursiveIteratorIterator(
-                new \RecursiveDirectoryIterator($headsDir, \FilesystemIterator::SKIP_DOTS)
-            );
-
-            foreach ($it as $file) {
-                /** @var \SplFileInfo $file */
-                if (!$file->isFile() || !$file->isReadable()) continue;
-
-                $content = trim((string) file_get_contents($file->getPathname()));
-                $h = self::normalizeHash($content);
-
-                if ($h && $h === $hash) {
-                    $relative = str_replace($headsDir . DIRECTORY_SEPARATOR, '', $file->getPathname());
-                    return str_replace(DIRECTORY_SEPARATOR, '/', $relative);
+        if (PHP_OS_FAMILY === 'Windows') {
+            $where = trim((string) shell_exec('where git 2>&1'));
+            if ($where !== '' && self::notMissingBinary($where)) {
+                $first = preg_split("/\r\n|\n|\r/", $where)[0] ?? '';
+                $first = trim($first);
+                if ($first !== '' && file_exists($first)) {
+                    return '"' . $first . '"';
                 }
             }
-        }
 
-        // 2) Packed refs: .git/packed-refs
-        $packed = $gitDir . DIRECTORY_SEPARATOR . 'packed-refs';
-        if (!is_file($packed) || !is_readable($packed)) {
             return null;
         }
 
-        $lines = file($packed, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-        if (!$lines) return null;
-
-        foreach ($lines as $line) {
-            $line = trim($line);
-
-            if ($line === '' || $line[0] === '#' || $line[0] === '^') continue;
-
-            $parts = preg_split('/\s+/', $line, 2);
-            if (count($parts) !== 2) continue;
-
-            $lineHash = self::normalizeHash($parts[0]);
-            $ref = trim($parts[1]);
-
-            if ($lineHash === $hash && str_starts_with($ref, 'refs/heads/')) {
-                return substr($ref, strlen('refs/heads/'));
-            }
+        $path = trim((string) shell_exec('command -v git 2>&1'));
+        if ($path !== '' && file_exists($path)) {
+            return escapeshellarg($path);
         }
 
         return null;
     }
 
-    private static function findTagForHash(string $gitDir, string $hash): ?string
+    private static function run(string $git, string $repo, string $command): string
     {
-        $tag = self::findLooseTagForHash($gitDir, $hash);
-        if ($tag) return $tag;
+        $cmd = $git . ' -C ' . escapeshellarg($repo) . ' ' . $command . ' 2>&1';
+        $out = trim((string) shell_exec($cmd));
 
-        return self::findPackedTagForHash($gitDir, $hash);
+        if ($out === '') {
+            return 'ERROR: empty output (command executed but returned nothing)';
+        }
+
+        $low = strtolower($out);
+        if (str_starts_with($low, 'fatal:') || str_starts_with($low, 'error:')) {
+            return 'ERROR: ' . $out;
+        }
+
+        return $out;
     }
 
-    private static function findLooseTagForHash(string $gitDir, string $hash): ?string
+    private static function notMissingBinary(string $output): bool
     {
-        $tagsDir = $gitDir . DIRECTORY_SEPARATOR . 'refs' . DIRECTORY_SEPARATOR . 'tags';
-        if (!is_dir($tagsDir)) {
-            return null;
+        $low = strtolower($output);
+
+        if (strpos($low, 'not recognized') !== false) {
+            return false;
+        }
+        if (strpos($low, 'not found') !== false) {
+            return false;
+        }
+        if (strpos($low, 'command not found') !== false) {
+            return false;
         }
 
-        $iterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($tagsDir, \FilesystemIterator::SKIP_DOTS)
-        );
-
-        foreach ($iterator as $file) {
-            /** @var \SplFileInfo $file */
-            if (!$file->isFile() || !$file->isReadable()) continue;
-
-            $content = trim((string) file_get_contents($file->getPathname()));
-            $tagHash = self::normalizeHash($content);
-
-            if ($tagHash && $tagHash === $hash) {
-                $relative = str_replace($tagsDir . DIRECTORY_SEPARATOR, '', $file->getPathname());
-                return str_replace(DIRECTORY_SEPARATOR, '/', $relative);
-            }
-        }
-
-        return null;
-    }
-
-    private static function findPackedTagForHash(string $gitDir, string $hash): ?string
-    {
-        $packed = $gitDir . DIRECTORY_SEPARATOR . 'packed-refs';
-        if (!is_file($packed) || !is_readable($packed)) {
-            return null;
-        }
-
-        $lines = file($packed, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-        if (!$lines) return null;
-
-        foreach ($lines as $line) {
-            $line = trim($line);
-
-            if ($line === '' || $line[0] === '#' || $line[0] === '^') continue;
-
-            $parts = preg_split('/\s+/', $line, 2);
-            if (count($parts) !== 2) continue;
-
-            $lineHash = self::normalizeHash($parts[0]);
-            $ref = trim($parts[1]);
-
-            if ($lineHash === $hash && str_starts_with($ref, 'refs/tags/')) {
-                return substr($ref, strlen('refs/tags/'));
-            }
-        }
-
-        return null;
-    }
-
-    private static function hashFromPackedRefs(string $gitDir, string $ref): ?string
-    {
-        $packed = $gitDir . DIRECTORY_SEPARATOR . 'packed-refs';
-        if (!is_file($packed) || !is_readable($packed)) {
-            return null;
-        }
-
-        $lines = file($packed, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-        if (!$lines) return null;
-
-        foreach ($lines as $line) {
-            $line = trim($line);
-
-            if ($line === '' || $line[0] === '#' || $line[0] === '^') continue;
-
-            $parts = preg_split('/\s+/', $line, 2);
-            if (count($parts) !== 2) continue;
-
-            $lineHash = self::normalizeHash($parts[0]);
-            $lineRef  = trim($parts[1]);
-
-            if ($lineRef === $ref) {
-                return $lineHash;
-            }
-        }
-
-        return null;
+        return true;
     }
 }
