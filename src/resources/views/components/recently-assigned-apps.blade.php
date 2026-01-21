@@ -352,7 +352,7 @@
                         <input type="hidden" wire:model.blur="reminder_model_id">
                         <div class="form-group">
                             <label for="contact_date">{{__('content.contact_date')}}</label>
-                            <input type="datetime-local" wire:model.blur="contact_time" class="form-control  @error('contact_time') is-invalid @enderror" placeholder="{{ __('content.contact_time') }}">
+                            <input type="datetime-local" wire:model.blur="contact_time" class="form-control @error('contact_time') is-invalid @enderror" placeholder="{{ __('content.contact_time') }}">
                             @error('contact_time') <span class="text-danger">{{ $message }}</span>@enderror
                         </div>
                         <div class="form-group">
@@ -416,7 +416,7 @@
                         @if ($templates_types == 'other')
                             <div class="form-group mb-1">
                                 <label for="email_title">{{__('content.email_title')}}</label>
-                                <input type="text" class="form-control  @error('email_title') is-invalid @enderror"
+                                <input type="text" class="form-control @error('email_title') is-invalid @enderror"
                                        placeholder="{{ __('content.email_title') }}"
                                        id="email_title" wire:model.blur="email_title" value="{{inputValue("email_title")}}">
                                 @error('email_title')
@@ -426,7 +426,7 @@
 
                             <div class="form-group" wire:ignore>
                                 <label for="email_text">{{__('content.email_text')}}</label>
-                                <textarea class="wysiwyg form-control  @error('email_text') is-invalid @enderror"
+                                <textarea class="wysiwyg form-control @error('email_text') is-invalid @enderror"
                                           placeholder="{{ __('content.email_text') }}"
                                           id="email_text" cols="30" rows="10" >{{inputValue("email_text")}}</textarea>
                                 @error('email_text')

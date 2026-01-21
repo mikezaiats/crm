@@ -4192,4 +4192,5 @@ return [
     'documents_corporate_jsc' => 'وثائق الشركة',
     'documents_residence_indv' => 'إثبات السكن',
     'ignore_internals_txs' => 'تجاهل المعاملات الداخلية',
+    'required_otp_verification' => 'مطلوب التحقق عبر OTP',
 ];

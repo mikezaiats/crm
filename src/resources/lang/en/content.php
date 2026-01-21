@@ -4308,4 +4308,5 @@ return [
     'documents_corporate_jsc' => 'Company Documents',
     'documents_residence_indv' => 'Proof of Residence Documents',
     'ignore_internals_txs' => 'Ignore internal Transactions',
+    'required_otp_verification' => 'Required OTP verification',
 ];

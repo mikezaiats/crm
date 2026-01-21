@@ -618,6 +618,12 @@ html[dir="ltr"] #language-swh .dropdown-menu {
     font-weight: 500;
 }
 
+.has-hint {
+    font-size: 11px;
+    margin-top: .25rem;
+    font-weight: 500;
+}
+
 .divider:after,
 .divider:before {
     content: "";

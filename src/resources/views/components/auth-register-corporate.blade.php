@@ -5,7 +5,7 @@
         <div class="mb-2">
             <div class="w-full">
                 <div class="form-floating">
-                    <input type="text" class="form-control  @error('company_name') is-invalid @enderror"
+                    <input type="text" class="form-control @error('company_name') is-invalid @enderror"
                         wire:model.blur="company_name" wire:key="item-company_name" onpaste="return false"
                         placeholder="{{ __('content.company_name') }}">
                     <label for="company_name">{{ __('content.company_name') }}</label>
@@ -38,7 +38,7 @@
         @if ($other_company_type)
             <div class="mb-2">
                 <div class="form-floating">
-                    <input type="text" class="form-control  @error('company_type') is-invalid @enderror"
+                    <input type="text" class="form-control @error('company_type') is-invalid @enderror"
                         wire:model.blur="company_type" wire:key="item-company_type"
                         placeholder="{{ __('content.company_type') }}">
                     <label for="company_type">{{ __('content.company_type') }}</label>
@@ -76,7 +76,7 @@
         <div class="row mb-2">
             <div class="col-lg-6 col-md-6 col-sm-12 col-12 mb-2 mb-md-0">
                 <div class="form-floating">
-                    <input type="text" class="form-control  @error('first_name') is-invalid @enderror"
+                    <input type="text" class="form-control @error('first_name') is-invalid @enderror"
                         wire:model.blur="first_name" wire:key="item-first_name" onpaste="return false"
                         placeholder="{{ __('content.first_name') }}">
                     <label for="first_name">{{ __('content.first_name') }} </label>
@@ -87,7 +87,7 @@
             </div>
             <div class="col-lg-6 col-md-6 col-sm-12 col-12">
                 <div class="form-floating">
-                    <input type="text" class="form-control  @error('last_name') is-invalid @enderror"
+                    <input type="text" class="form-control @error('last_name') is-invalid @enderror"
                         wire:model.blur="last_name" wire:key="item-last_name" onpaste="return false"
                         placeholder="{{ __('content.last_name') }}">
                     <label for="last_name">{{ __('content.last_name') }} </label>
@@ -100,7 +100,7 @@
 
         <div class="mb-2">
             <div class="form-floating">
-                <input type="email" class="form-control  @error('email') is-invalid @enderror" wire:model.blur="email"
+                <input type="email" class="form-control @error('email') is-invalid @enderror" wire:model.blur="email"
                     wire:key="item-email" onpaste="return false" placeholder="{{ __('content.email_address') }}">
                 <label for="email">{{ __('content.email_address') }}</label>
                 @error('email')
@@ -111,7 +111,7 @@
 
         <div class="mb-2">
             <div class="form-floating">
-                <input type="date" class="form-control  @error('birthdate') is-invalid @enderror"
+                <input type="date" class="form-control @error('birthdate') is-invalid @enderror"
                     wire:model.blur="birthdate" wire:key="item-birthdate" placeholder="{{ __('content.birthdate') }}">
                 <label for="birthdate">{{ __('content.birthdate') }} </label>
                 @error('birthdate')
@@ -164,7 +164,7 @@
         <div class="row mb-2">
             <div class="col-lg-4 col-md-6 col-sm-6 col-6">
                 <div class="form-floating">
-                    <input type="text" class="form-control  @error('post_code') is-invalid @enderror"
+                    <input type="text" class="form-control @error('post_code') is-invalid @enderror"
                         wire:model.blur="post_code" wire:key="item-post_code" onpaste="return false"
                         placeholder="{{ __('content.post_code') }}">
                     <label for="post_code">{{ __('content.post_code') }} </label>
@@ -175,7 +175,7 @@
             </div>
             <div class="col-lg-8 col-md-6 col-sm-6 col-6">
                 <div class="form-floating">
-                    <input type="tel" class="form-control  @error('phone') is-invalid @enderror"
+                    <input type="tel" class="form-control @error('phone') is-invalid @enderror"
                         wire:model.blur="phone" wire:key="item-phone" onpaste="return false"
                         placeholder="{{ __('content.phone_number') }}">
                     <label for="phone">{{ __('content.phone_number') }} </label>
@@ -188,7 +188,7 @@
 
         <div class="mb-2">
             <div class="form-floating">
-                <input type="password" class="form-control  @error('password') is-invalid @enderror"
+                <input type="password" class="form-control @error('password') is-invalid @enderror"
                     wire:model.blur="password" wire:key="item-password" onpaste="return false"
                     placeholder="{{ __('content.mt_password_pattern') }}">
                 <label for="password">{{ __('content.password') }}

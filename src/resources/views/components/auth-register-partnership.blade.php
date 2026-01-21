@@ -29,7 +29,7 @@
         <div class="row mb-2">
             <div class="col-lg-6 col-md-6 col-sm-12 col-12 mb-2 mb-md-0">
                 <div class="form-floating">
-                    <input type="text" class="form-control  @error('first_name') is-invalid @enderror"
+                    <input type="text" class="form-control @error('first_name') is-invalid @enderror"
                         wire:model.blur="first_name" wire:key="item-first_name" onpaste="return false"
                         placeholder="{{ __('content.first_name') }}">
                     <label for="first_name">{{ __('content.first_name') }} </label>
@@ -40,7 +40,7 @@
             </div>
             <div class="col-lg-6 col-md-6 col-sm-12 col-12">
                 <div class="form-floating">
-                    <input type="text" class="form-control  @error('last_name') is-invalid @enderror"
+                    <input type="text" class="form-control @error('last_name') is-invalid @enderror"
                         wire:model.blur="last_name" wire:key="item-last_name" onpaste="return false"
                         placeholder="{{ __('content.last_name') }}">
                     <label for="last_name">{{ __('content.last_name') }} </label>
@@ -117,7 +117,7 @@
         <div class="row mb-2">
             <div class="col-lg-4 col-md-6 col-sm-6 col-6">
                 <div class="form-floating">
-                    <input type="text" class="form-control  @error('post_code') is-invalid @enderror"
+                    <input type="text" class="form-control @error('post_code') is-invalid @enderror"
                         wire:model.blur="post_code" wire:key="item-post_code" onpaste="return false"
                         placeholder="{{ __('content.post_code') }}">
                     <label class="text-igray-500 text-base" for="post_code">{{ __('content.post_code') }} </label>
@@ -128,7 +128,7 @@
             </div>
             <div class="col-lg-8 col-md-6 col-sm-6 col-6">
                 <div class="form-floating">
-                    <input type="tel" class="form-control  @error('phone') is-invalid @enderror"
+                    <input type="tel" class="form-control @error('phone') is-invalid @enderror"
                         wire:model.blur="phone" wire:key="item-phone" onpaste="return false" placeholder="{{ __('content.phone_number') }}">
                     <label class="text-igray-500 text-base" for="phone">{{ __('content.phone_number') }} </label>
                     @error('phone')
