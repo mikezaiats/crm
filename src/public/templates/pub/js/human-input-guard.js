@@ -2,7 +2,7 @@
 document.addEventListener('DOMContentLoaded', init);
 
 function init() {
-    if (!isProd()) return;
+    if (!isProd() || !isEnabledPage()) return;
 
     const selectState = new WeakMap();
     const checkboxState = new WeakMap();
@@ -19,6 +19,13 @@ function isProd() {
         ?.getAttribute('content');
 
     return env === 'production' || env === 'prod' || env === 'stg-prod';
+}
+
+function isEnabledPage() {
+    const pageUrl = document.
+        querySelector('meta[name="current-url"]')
+        ?.getAttribute('content');
+    return pageUrl?.includes('open-account');
 }
 
 function isUntrusted(e) {
