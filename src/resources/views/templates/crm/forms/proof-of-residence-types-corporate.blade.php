@@ -316,10 +316,10 @@
     <div class="form-group row @error($scope.'.address_confirm') has-error @enderror">
         <div class="col-md-9 offset-md-3">
             <div class="custom-control custom-checkbox custom-control-inline">
-                <input id='address_confirm' value="1"
+                <input id="{{ $scope }}.address_confirm" value="1"
                        class="custom-control-input @error($scope.'.address_confirm') is-invalid @enderror"
                        type="checkbox" wire:model.blur="{{ $scope }}.address_confirm" />
-                <label class="custom-control-label" for="address_confirm">
+                <label class="custom-control-label" for="{{ $scope }}.address_confirm">
                     <p>
                         {!! __('content.global_address_confirm_1') !!}
                     </p>
