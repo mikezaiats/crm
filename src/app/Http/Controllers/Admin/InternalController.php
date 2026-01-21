@@ -14,13 +14,6 @@ class InternalController extends Controller
 
         $git = GitInfo::info();
 
-        dd([
-  'repo' => base_path(),
-  '.git_exists' => is_dir(base_path('.git')),
-  'HEAD_exists' => is_file(base_path('.git/HEAD')),
-  'HEAD_readable' => is_readable(base_path('.git/HEAD')),
-]);
-
         return view('templates.crm.admin.dashboard.app-version', compact('app_name', 'git'));
     }
 
