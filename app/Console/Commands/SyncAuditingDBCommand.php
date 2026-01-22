@@ -16,20 +16,20 @@ class SyncAuditingDBCommand extends Command
         // Move these to .env in real usage (shown here as-is because you provided them)
         $source_db_config = [
             'driver' => 'mysql',
-            'host' => '172.31.10.152',
+            'host' => 'X.X.X.X',
             'port' => '3306',
             'database' => 'auditing',
-            'username' => 'ehab',
-            'password' => '20yiiYwYtWM@237',
+            'username' => 'user',
+            'password' => 'Password',
         ];
 
         $target_db_config = [
             'driver' => 'mysql',
-            'host' => 'localhost',
+            'host' => 'X.X.X.X',
             'port' => '3306',
             'database' => 'auditing',
-            'username' => 'root',
-            'password' => '',
+            'username' => 'user',
+            'password' => 'Password',
         ];
 
         $table = 'activity_log';
