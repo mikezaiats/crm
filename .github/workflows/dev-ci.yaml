@@ -1,0 +1,71 @@
+name: Docker Image CI
+
+on:
+  push:
+    branches: [ "develop" ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      new_tag: ${{ steps.tag.outputs.new_tag }}
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bump version and push tag
+        uses: anothrNick/github-tag-action@1.75.0
+        id: tag
+        env:
+          GITHUB_TOKEN: ${{ secrets.WH_GITBOT_TOKEN }}
+          DEFAULT_BUMP: patch
+
+      - name: portal image
+        run: docker build . --file Dockerfile --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal:${{ steps.tag.outputs.new_tag }}
+
+      - name: nginx-portal image
+        run: docker build . --file Dockerfile.nginx --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal-nginx:${{ steps.tag.outputs.new_tag }}
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.WHOLESALE_DEV_AWS_ACCESS_KEY }}
+          aws-secret-access-key: ${{ secrets.WHOLESALE_DEV_AWS_SECRET_ACCESS_KEY }}
+          aws-region: eu-central-1
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: push portal to ECR
+        run: docker push 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal:${{ steps.tag.outputs.new_tag }}
+
+      - name: push portal-nginx to ECR
+        run: docker push 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal-nginx:${{ steps.tag.outputs.new_tag }}
+
+  deploy:
+    needs: build
+    runs-on: wh-dev-runner
+    steps:
+      - name: change php-version
+        uses: ti/github-actions-update-helm-values@v1.0.0
+        with:
+          repository: IngotWholesale/wh-helm
+          github_token: ${{ secrets.WH_GITBOT_TOKEN }}
+          version: ${{ needs.build.outputs.new_tag }}
+          branch: main
+          values_file: portal/dev/values.yaml
+          version_key: image.tags
+          commit_message: "Automation. Set version to ${{ needs.build.outputs.new_tag }} for portal dev"
+
+  sync:
+    needs: update-version
+    runs-on: wh-dev-runner
+    steps:
+      - name: Sync ArgoCD app
+        run: |
+          curl -k -X POST \
+            -H "Authorization: Bearer $ARGOCD_TOKEN" -H 'Content-Type: application/json' \
+            "http://argocd-server.argocd.svc.cluster.local/api/v1/applications/portal-dev/sync";
+        env:
+          ARGOCD_TOKEN: ${{ secrets.WH_ARGOCD_DEV_TOKEN }}
