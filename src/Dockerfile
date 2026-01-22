@@ -4,11 +4,11 @@ FROM php:8.4-fpm-alpine AS php-base
 # install system dependencies and PHP extensions for Laravel
 RUN apk add --no-cache \
         unzip icu-dev oniguruma-dev libzip-dev libpng-dev freetype-dev libjpeg-turbo-dev \
-        autoconf g++ make hiredis-dev  linux-headers libbpf-dev
+        autoconf g++ make hiredis-dev  linux-headers libbpf-dev postgresql-dev
 RUN pecl install redis 
 RUN docker-php-ext-enable redis 
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg 
-RUN docker-php-ext-install  pdo_mysql intl mbstring zip gd opcache bcmath sockets pdo pdo_pgsql 
+RUN docker-php-ext-install  pdo_mysql intl mbstring zip gd opcache bcmath sockets pdo_pgsql
 
 # working dir + ensure www-data exists with UID/GID 1000
 WORKDIR /var/www/html/
