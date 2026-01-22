@@ -23,10 +23,10 @@ jobs:
           DEFAULT_BUMP: patch
 
       - name: portal image
-        run: cd src ; docker build . --file Dockerfile --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal:${{ steps.tag.outputs.new_tag }}
+        run: docker build . --file Dockerfile --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal:${{ steps.tag.outputs.new_tag }}
 
       - name: portal image
-        run: cd src ; docker build . --file Dockerfile.nginx --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal-nginx:${{ steps.tag.outputs.new_tag }}
+        run: docker build . --file Dockerfile.nginx --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal-nginx:${{ steps.tag.outputs.new_tag }}
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
