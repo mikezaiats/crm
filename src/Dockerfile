@@ -8,7 +8,7 @@ RUN apk add --no-cache \
 RUN pecl install redis 
 RUN docker-php-ext-enable redis 
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg 
-RUN docker-php-ext-install  pdo_mysql intl mbstring zip gd opcache bcmath sockets
+RUN docker-php-ext-install  pdo_mysql intl mbstring zip gd opcache bcmath sockets pdo pdo_pgsql 
 
 # working dir + ensure www-data exists with UID/GID 1000
 WORKDIR /var/www/html/
