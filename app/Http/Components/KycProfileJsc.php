@@ -472,7 +472,7 @@ class KycProfileJsc extends Component
                         $init_source_of_fund_answers[$key . '-' . $question_id] = $answers[0][$key];
                     } else {
                         foreach ($answers as $answer) {
-                            $init_source_of_fund_multi_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['source_of_fund_answer_id'];
+                            $init_source_of_fund_multi_answers[$question_id][] = (string) $answer['source_of_fund_answer_id'];
                         }
                     }
                 }
@@ -487,7 +487,7 @@ class KycProfileJsc extends Component
                 foreach ($user_not_answered as $question) {
                     if ($question->type == 'checkbox') {
                         // multiple answers
-                        $this->source_of_fund_multi_answers[$question->id][] = null;
+                        $this->source_of_fund_multi_answers[$question->id] = [];
                     } else {
                         $key = $question->type == 'number' ? 'answer_text' : 'source_of_fund_answer_id';
                         $this->source_of_fund_answers[$key . '-' . $question->id] = null;
@@ -1166,11 +1166,9 @@ class KycProfileJsc extends Component
                     # remove false values from request
                     if ($this->source_of_fund_multi_answers) {
                         foreach ($this->source_of_fund_multi_answers as $question_id => $answers) {
-                            foreach ($answers as $answer_id => $answer) {
-                                if ($answer === false || $answer_id === '' || $answer_id === null || $answer == 0) {
-                                    unset($this->source_of_fund_multi_answers[$question_id][$answer_id]);
-                                }
-                            }
+                            $this->source_of_fund_multi_answers[$question_id] = array_values(array_filter($answers, function ($answer) {
+                                return $answer !== false && $answer !== '' && $answer !== null;
+                            }));
                         }
                     }
 

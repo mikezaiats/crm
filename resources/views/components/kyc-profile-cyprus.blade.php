@@ -413,7 +413,7 @@
                                                 type="{{ $question['type'] }}"
                                                 @if ($question['type'] == 'radio') wire:model.blur="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}"
                                                 @else
-                                                    wire:model.blur="source_of_fund_multi_answers.{{ $question['id'] }}.{{ $answer['id'] }}" @endif
+                                                    wire:model.blur="source_of_fund_multi_answers.{{ $question['id'] }}" @endif
                                                 value="{{ $answer['id'] }}" />
                                             <label class="custom-control-label"
                                                 for="source_of_fund_{{ $answer['id'] }}">
@@ -424,7 +424,7 @@
                                         @if (array_key_exists('is_text', $answer) && $answer['is_text'])
                                             @if (($question['type'] == 'radio' &&
                                                     ($source_of_fund_answers['source_of_fund_answer_id-' . $question['id']] ?? null) == $answer['id']) ||
-                                                    ($question['type'] == 'checkbox' && isset($source_of_fund_multi_answers[$question['id']][$answer['id']])))
+                                                    ($question['type'] == 'checkbox' && in_array((string) $answer['id'], $source_of_fund_multi_answers[$question['id']] ?? [])))
                                                 <input type="text"
                                                     class="form-control mt-05 mb-1 @error('source_of_fund_text_answers.' . $question['id'] . '.' . $answer['id']) is-invalid @enderror"
                                                     wire:model.blur="source_of_fund_text_answers.{{ $question['id'] }}.{{ $answer['id'] }}"

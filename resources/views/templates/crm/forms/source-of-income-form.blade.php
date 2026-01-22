@@ -59,7 +59,7 @@
                                             class="custom-control-input
                                             @error("source_of_fund_answers.source_of_fund_answer_id-$question[id]") is-invalid @enderror"
                                             type="checkbox"
-                                            wire:model.blur="source_of_fund_multi_answers.{{ $question['id'] }}.{{ $answer['id'] }}"
+                                            wire:model.blur="source_of_fund_multi_answers.{{ $question['id'] }}"
                                             value="{{ $answer['id'] }}">
                                     <label class="custom-control-label @error("source_of_fund_multi_answers.$question[id]") has-error @enderror"
                                         for="source_of_fund_{{ $answer['id'] }}">

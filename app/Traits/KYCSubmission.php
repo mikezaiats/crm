@@ -626,6 +626,10 @@ trait KYCSubmission
             }
         }
 
+        // Filter out keys where both old and new values are null/empty
+        $oldValues = array_filter($oldValues, fn ($value) => !is_null($value) && $value !== '');
+        $newValues = array_filter($newValues, fn ($value) => !is_null($value) && $value !== '');
+
         if (!blank($oldValues) || !blank($newValues)) {
             $this->saveTemporaryData('profile_information', $oldValues, $newValues, $order);
         }
