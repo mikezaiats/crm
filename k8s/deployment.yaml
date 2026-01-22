@@ -31,7 +31,7 @@ spec:
               mountPath: /etc/portal/secrets
               readOnly: true
             - name: php-socket
-              mountPath: /var/run/php              
+              mountPath: /var/run/php
           resources:
             requests:
               memory: "1Gi"
@@ -55,14 +55,14 @@ spec:
             - name: ingotbrokers-cert
               mountPath: /etc/ssl/ingotbrokers_com/
             - name: php-socket
-              mountPath: /var/run/php              
+              mountPath: /var/run/php
           resources:
             requests:
               memory: "1Gi"
               cpu: "100m"
             limits:
               memory: "4Gi"
-              cpu: "3000m"              
+              cpu: "3000m"
       volumes:
         - name: ingotbrokers-cert
           secret:
