@@ -1,0 +1,413 @@
+@if ($multiSteps && current_affiliate_config_key('id_wise', 'global'))
+    <div class="form-body">
+        <div id='proof_of_identity' class="setup-content">
+            <div class="form-group row offset-md-3">
+                <div class="col-xl-12 col-lg-12 col-md-12">
+                    <div id="idwise-mount"></div>
+                </div>
+            </div>
+        </div>
+
+        @php
+            if (isset($this->upload_type)) {
+                $config = match ($this->upload_type) {
+                    'upload' => 'employee_document_upload_journey_global',
+                    default => 'global_journey_id',
+                };
+            } else {
+                $config = 'global_journey_id';
+            }
+        @endphp
+
+        @if (isset($this->upload_type))
+            <script>
+                let idwise = IDWise.initialize({
+                        locale: '{{ locale() == 'fa' ? 'fa-AF' : locale() }}',
+                        clientKey: '{{ config('idwise.global_client_key') }}',
+                    })
+                    .then((idwise) => {
+                        idwise.startJourney({
+                            mount: '#idwise-mount',
+                            journeyDefinitionId: '{{ config("idwise.$config") }}',
+                            referenceNo: "{{ auth()->user()?->application_id }}",
+                            eventHandlers: {
+                                onFinished: function(details) {
+                                    @this.set('docs_uploaded', true);
+                                },
+                                onJourneyCancelled: function() {
+                                    window.location.reload();
+                                }
+                            }
+                        })
+                    });
+            </script>
+        @endif
+
+        <!-- if user upload his docs or docs already saved show additional docs -->
+        @if ($docs_uploaded || $docs_saved)
+            @include('templates.crm.forms.proof-of-residence-types', [
+                'isAgent' => false,
+                'countryModel' => 'country'
+            ])
+        @endif
+    </div>
+@else
+    <form id="identity_document" class="form-horizontal">
+        <div class="form-body">
+            <div class="form-group row">
+                @if ($multiSteps && !is_mobile_user())
+                    <div class="col-3 label-control">
+                        <img class="img-fluid white-filter icon3"
+                            src="{{ asset_local('templates/crm/default/imgs/personal_document.png') }}"
+                            alt="{{ __('content.proof_of_identity') }}">
+                    </div>
+                @endif
+                <div class=" col-md-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
+                    <label class="h5 font-weight-bold mb-0 text-uppercase">
+                        {{ __('content.profile_documents') }}
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="offset-md-3 col-md-9">
+                    <label class="font-weight-bold text-uppercase">{{ __('content.identity_document') }}</label>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="offset-md-3 col-md-4">
+                    <p><b>{{ __('content.proof_doc_accept_content_1') }}</b></p>
+                    <ul class="mb-0 mb-md-1">
+                        <li>{{ __('content.seych_id_doc_accepted_2') }}</li>
+                        <li>{{ __('content.seych_id_doc_accepted_1') }}</li>
+                        <li>{{ __('content.seych_id_doc_accepted_3') }}</li>
+                    </ul>
+                </div>
+
+                <div class="col-md-5">
+                    <p><b>{{ __('content.id_doc_content_1') }}</b></p>
+                    <ul class="mb-0">
+                        <li>{{ __('content.id_doc_content_2') }}</li>
+                        <li>{{ __('content.id_doc_content_3') }}</li>
+                        <li>{{ __('content.id_doc_content_4') }}</li>
+                    </ul>
+                </div>
+            </div>
+
+            @if (current_affiliate_config_key('id_wise', 'global'))
+                <div class="form-group row">
+                    @if ($user_documents && array_key_exists('id_card_1', $user_documents))
+                        <div class="offset-xl-3 col-md-4">
+                            @php
+                                $path_1 = $user_documents['id_card_1'];
+                                $path_src = asset('/storage/user-documents/' . $path_1);
+                            @endphp
+
+                            @if (strtolower(pathinfo($path_1, PATHINFO_EXTENSION)) == 'pdf')
+                                <a class="pdf-viewer-modal thumbnail" href='#pdf-viewer-modal'
+                                    data-user="{{ $path_src }}" data-toggle='modal'
+                                    data-asset-url="{{ $path_src }}">
+                                    <span class="bg-image"
+                                        style="background-image:url({{ asset_local('templates/crm/default/imgs/pdf-icon.png') }})"></span>
+                                </a>
+                            @else
+                                <a class="img-viewer-modal thumbnail" href='#img-viewer-modal'
+                                    data-user="{{ $path_src }}" data-toggle='modal'
+                                    data-asset-url="{{ $path_src }}">
+                                    <span class="bg-image"
+                                        style="background-image:url('{{ $path_src }}')"></span>
+                                </a>
+                            @endif
+
+                            <div class="text-capitalize caption mt-1">
+                                <label>{{ __('content.id_front') }}</label>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if ($user_documents && array_key_exists('id_card_2', $user_documents))
+                        <div class="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-xs-12 mb-1">
+                            @php
+                                $path_2 = $user_documents['id_card_2'];
+                                $path_src = asset('/storage/user-documents/' . $path_2);
+                            @endphp
+
+                            @if (strtolower(pathinfo($path_2, PATHINFO_EXTENSION)) == 'pdf')
+                                <a class="pdf-viewer-modal thumbnail" href='#pdf-viewer-modal'
+                                    data-user="{{ $path_src }}" data-toggle='modal'
+                                    data-asset-url="{{ $path_src }}">
+                                    <span class="bg-image"
+                                        style="background-image:url({{ asset_local('templates/crm/default/imgs/pdf-icon.png') }})"></span>
+                                </a>
+                            @else
+                                <a class="img-viewer-modal thumbnail" href='#img-viewer-modal'
+                                    data-user="{{ $path_src }}" data-toggle='modal'
+                                    data-asset-url="{{ $path_src }}">
+                                    <span class="bg-image"
+                                        style="background-image:url('{{ $path_src }}')"></span>
+                                </a>
+                            @endif
+
+                            <div class="text-capitalize caption mt-1">
+                                <label>{{ __('content.id_back') }}</label>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if ($user_documents && array_key_exists('passport', $user_documents))
+                        <div class="offset-xl-3 col-xl-4 col-lg-6 col-md-6 col-sm-6 col-xs-12 mb-1">
+                            @php
+                                $path_2 = $user_documents['passport'];
+                                $path_src = asset('/storage/user-documents/' . $path_2);
+                            @endphp
+
+                            @if (strtolower(pathinfo($path_2, PATHINFO_EXTENSION)) == 'pdf')
+                                <a class="pdf-viewer-modal thumbnail" href='#pdf-viewer-modal'
+                                    data-user="{{ $path_src }}" data-toggle='modal'
+                                    data-asset-url="{{ $path_src }}">
+                                    <span class="bg-image"
+                                        style="background-image:url({{ asset_local('templates/crm/default/imgs/pdf-icon.png') }})"></span>
+                                </a>
+                            @else
+                                <a class="img-viewer-modal thumbnail" href='#img-viewer-modal'
+                                    data-user="{{ $path_src }}" data-toggle='modal'
+                                    data-asset-url="{{ $path_src }}">
+                                    <span class="bg-image"
+                                        style="background-image:url('{{ $path_src }}')"></span>
+                                </a>
+                            @endif
+
+                            <div class="text-capitalize caption mt-1">
+                                <label>{{ __('content.passport') }}</label>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if ($user_documents && array_key_exists('back_of_the_proof_of_identification', $user_documents))
+                        <div class="offset-xl-3 col-xl-4 col-lg-6 col-md-6 col-sm-6 col-xs-12 mb-1">
+                            @php
+                                $path_2 = $user_documents['back_of_the_proof_of_identification'];
+                                $path_src = asset('/storage/user-documents/' . $path_2);
+                            @endphp
+
+                            @if (strtolower(pathinfo($path_2, PATHINFO_EXTENSION)) == 'pdf')
+                                <a class="pdf-viewer-modal thumbnail" href='#pdf-viewer-modal'
+                                    data-user="{{ $path_src }}" data-toggle='modal'
+                                    data-asset-url="{{ $path_src }}">
+                                    <span class="bg-image"
+                                        style="background-image:url({{ asset_local('templates/crm/default/imgs/pdf-icon.png') }})"></span>
+                                </a>
+                            @else
+                                <a class="img-viewer-modal thumbnail" href='#img-viewer-modal'
+                                    data-user="{{ $path_src }}" data-toggle='modal'
+                                    data-asset-url="{{ $path_src }}">
+                                    <span class="bg-image"
+                                        style="background-image:url('{{ $path_src }}')"></span>
+                                </a>
+                            @endif
+
+                            <div class="text-capitalize caption mt-1">
+                                <label>{{ __('content.back_of_the_proof_of_identification') }}</label>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if ($user_documents && array_key_exists('others', $user_documents))
+                        <div class="offset-xl-3 col-xl-4 col-lg-6 col-md-6 col-sm-6 col-xs-12 mb-1">
+                            @php
+                                $path_2 = $user_documents['others'];
+                                $path_src = asset('/storage/user-documents/' . $path_2);
+                            @endphp
+
+                            @if (strtolower(pathinfo($path_2, PATHINFO_EXTENSION)) == 'pdf')
+                                <a class="pdf-viewer-modal thumbnail" href='#pdf-viewer-modal'
+                                    data-user="{{ $path_src }}" data-toggle='modal'
+                                    data-asset-url="{{ $path_src }}">
+                                    <span class="bg-image"
+                                        style="background-image:url({{ asset_local('templates/crm/default/imgs/pdf-icon.png') }})"></span>
+                                </a>
+                            @else
+                                <a class="img-viewer-modal thumbnail" href='#img-viewer-modal'
+                                    data-user="{{ $path_src }}" data-toggle='modal'
+                                    data-asset-url="{{ $path_src }}">
+                                    <span class="bg-image"
+                                        style="background-image:url('{{ $path_src }}')"></span>
+                                </a>
+                            @endif
+
+                            <div class="text-capitalize caption mt-1">
+                                <label>{{ __('content.other') }}</label>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
+                @if (isset($app_verification) && $app_verification && auth()->user()->can('id-wise-user_document'))
+                    <div class="form-group row">
+                        <div class="offset-md-3 col-md-6">
+                            <a class="btn btn-dark" target="__blank"
+                                href="{{ route('manage-applications.upload-documents-verification', [
+                                    'application_id' => $user->application_id,
+                                ]) }}">
+                                {{ __('content.upload_documents') }}
+                            </a>
+                        </div>
+                    </div>
+                @endif
+            @else
+                <div class="form-group row {{ $errors->has('front_id') ? ' has-error' : '' }}">
+                    <label class="col-md-3 label-control">{{ __('content.id_front') }}</label>
+                    <div class="col-12 col-md-9">
+                        <div class="input-group {{ $errors->has('front_id') ? 'is-invalid' : '' }}">
+                            <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
+                                x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
+                                <input wire:model.blur="front_id" type="file" id="front_id" name="front_id"
+                                    class="custom-file-input animated">
+                                <label class="custom-file-label" for="front_id">
+                                    <div style="display: none" x-show="state==2">
+                                        <i class="las la-check text-success"></i>
+                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                    </div>
+                                    <div style="display: none" x-show="state==3">
+                                        <i class="las la-times text-danger"></i>
+                                        <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
+                                    </div>
+                                    <div x-show="state == 0" wire:ignore class="choose_file">
+                                        {{ __('content.choose_file') }}</div>
+                                    <div style="display: none" x-show="state==1" wire:ignore
+                                        class="spinner-border spinner-border-sm text-info"></div>
+                                </label>
+                            </div>
+
+                            @if ($user_documents && array_key_exists('id_card_1', $user_documents))
+                                @php
+                                    $path = $user_documents['id_card_1'];
+                                    $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                    $path_src = asset('/storage/user-documents/' . $path);
+                                @endphp
+                                <div class="input-group-append">
+                                    @if (strtolower($path_extention) == 'pdf')
+                                        <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
+                                            data-toggle='modal' data-asset-url="{{ $path_src }}">
+                                            <i class="las la-cloud-download-alt"></i>
+                                        </x-button>
+                                    @else
+                                        <x-button type="button" class='img-viewer-modal' href='#img-viewer-modal'
+                                            data-toggle='modal' data-asset-url="{{ $path_src }}">
+                                            <i class="las la-cloud-download-alt"></i>
+                                        </x-button>
+                                    @endif
+
+                                    @can('delete-user_document')
+                                        <x-button type="button" color="dark"
+                                            class='confirmation_dialog d-flex align-items-center' data-toggle='modal'
+                                            data-url="{{ route('user-documents.destroy', $path) }}" data-method="DELETE">
+                                            <i class="las la-times"></i>
+                                        </x-button>
+                                    @endcan
+                                </div>
+                            @endif
+                            @if ($errors->has('front_id'))
+                                <span class="help-block">
+                                    <strong>{{ $errors->first('front_id') }}</strong>
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group row {{ $errors->has('back_id') ? ' has-error' : '' }}">
+                    <label class="col-md-3 label-control">{{ __('content.id_back') }}</label>
+                    <div class="col-md-9 col-12">
+                        <div class="input-group {{ $errors->has('back_id') ? 'is-invalid' : '' }}">
+                            <div class="custom-file " x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
+                                x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
+                                <input wire:model.blur="back_id" type="file" id="back_id" name="back_id"
+                                    class="custom-file-input ">
+                                <label class="custom-file-label" for="back_id">
+                                    <div style="display: none" x-show="state==2">
+                                        <i class="las la-check text-success"></i>
+                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                    </div>
+                                    <div style="display: none" x-show="state==3">
+                                        <i class="las la-times text-danger"></i>
+                                        <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
+                                    </div>
+                                    <div x-show="state == 0" wire:ignore class="choose_file">
+                                        {{ __('content.choose_file') }}</div>
+                                    <div style="display: none" x-show="state==1" wire:ignore
+                                        class="spinner-border spinner-border-sm text-info"></div>
+                                </label>
+                            </div>
+                            @if ($user_documents && array_key_exists('id_card_2', $user_documents))
+                                @php
+                                    $path = $user_documents['id_card_2'];
+                                    $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                    $path_src = asset('/storage/user-documents/' . $path);
+                                @endphp
+                                <div class="input-group-append">
+                                    @if (strtolower($path_extention) == 'pdf')
+                                        <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
+                                            data-toggle='modal' data-asset-url="{{ $path_src }}">
+                                            <i class="las la-cloud-download-alt"></i>
+                                        </x-button>
+                                    @else
+                                        <x-button type="button" class='img-viewer-modal' href='#img-viewer-modal'
+                                            data-toggle='modal' data-asset-url="{{ $path_src }}">
+                                            <i class="las la-cloud-download-alt"></i>
+                                        </x-button>
+                                    @endif
+
+                                    @can('delete-user_document')
+                                        <x-button type="button" color="dark"
+                                            class='confirmation_dialog d-flex align-items-center' data-toggle='modal'
+                                            data-url="{{ route('user-documents.destroy', $path) }}" data-method="DELETE">
+                                            <i class="las la-times"></i>
+                                        </x-button>
+                                    @endcan
+                                </div>
+                            @endif
+                            @if ($errors->has('back_id'))
+                                <span class="help-block">
+                                    <strong>{{ $errors->first('back_id') }}</strong>
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            @endif
+
+            @php $idwise_journey_id = $user?->userExtra?->idwise_journey_id; @endphp
+            <div class="form-group row">
+                <div class="col-12 offset-md-3 col-md-9">
+                    <div class="w-100 d-flex">
+                        @php $documents_verification = $user?->userExtra?->documents_verification; @endphp
+                        @if ($idwise_journey_id)
+                            @can('id-wise-user_document')
+                                <a target="_blank" href="{{ $user->generateIdwiseJourneysUrl() }}"
+                                    class="btn mr-1 btn-{{ $documents_verification == 'Approved' ? 'success' : ($documents_verification == 'Rejected' ? 'danger' : ($documents_verification == 'Incomplete' ? 'info' : 'warning')) }}">
+                                    {{ __('content.idwise_portal') }}
+                                    {{ __('content.idwise_no_portal', ['STATUS' => $documents_verification]) }}
+                                </a>
+                            @endcan
+                        @endif
+
+                        @can('documents-activity-activity_log')
+                            <a target="_blank"
+                                href="{{ route('activity-log.documents-activity', ['id' => $user?->id]) }}"
+                                class="btn btn-outline-secondary">
+                                {{ __('content.documents_history') }}
+                            </a>
+                        @endcan
+                    </div>
+                </div>
+            </div>
+
+            @include('templates.crm.forms.proof-of-residence-types', [
+                'isAgent' => false,
+                'countryModel' => 'country'
+            ])
+        </div>
+    </form>
+@endif

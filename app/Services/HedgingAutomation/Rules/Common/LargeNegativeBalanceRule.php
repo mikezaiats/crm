@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Services\HedgingAutomation\Rules\Common;
+
+use App\Models\MtAccount;
+use App\Models\MTSync\Real\MTRealAccount;
+use App\Models\Transaction;
+use App\Models\User;
+use App\Services\HedgingAutomation\Rules\BaseHedgingRule;
+
+class LargeNegativeBalanceRule extends BaseHedgingRule
+{
+    private const ASSIGNEE_ROLE = 'hedging';
+
+    private const NEGATIVE_BALANCE_THRESHOLD_USD = 5000;
+
+    public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
+    {
+        if ($transactionType === 'internal_transfer') {
+            $applicationId = $transaction->senderMtAccount->application_id;
+        } else {
+            $applicationId = $transaction->application_id;
+        }
+
+        $mtAccounts = MtAccount::query()
+            ->realAccounts()
+            ->where('application_id', $applicationId)
+            ->pluck('id')
+            ->toArray();
+
+        $hasLargeNegativeBalance = MTRealAccount::query()
+            ->whereIn('mt_account_id', $mtAccounts)
+            ->where('balance', '<', 0)
+            ->whereRaw('ABS(balance) > ?', [self::NEGATIVE_BALANCE_THRESHOLD_USD])
+            ->exists();
+
+        if ($hasLargeNegativeBalance) {
+            return $this->fail(self::ASSIGNEE_ROLE, 'Account has negative balance exceeding $5,000 USD');
+        }
+
+        return false;
+    }
+}
