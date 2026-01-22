@@ -684,8 +684,8 @@ class ProfileController extends Controller
 
     public function profileDocument(Request $request)
     {
-        $company_holders_owners = [];
         $user = $this->user;
+        $company_holders_owners = [];
 
         $user_documents = $user->userDocument()->pluck('path', 'type')->toArray();
         if ($user->can('access-corporate-account')) {

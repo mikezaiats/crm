@@ -53,7 +53,7 @@
 
                                                 <tr>
                                                     <td style="margin-bottom:10px; margin: auto;  text-align: center; padding-bottom:10px">
-                                                        <img style="margin: auto; text-align: center; width:110px; border: none !important; margin-bottom:10px;margin-top:10px" width="95" height="auto" src="{{ asset('storage/uploads/' . trans_config('site_dark_logo', $source))}}"/>
+                                                        <img style="margin: auto; text-align: center; width:110px; border: none !important; margin-bottom:10px;margin-top:10px" width="95" height="auto" src="{{ asset_local('/templates/pub/imgs/dark-logo.png') }}"/>
                                                     </td>
                                                 </tr>
 

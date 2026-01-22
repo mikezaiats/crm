@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers\Auth;
 
-use Exception;
-use App\Mail\OTPMail;
-use App\Services\OtpService;
-use Illuminate\Http\Request;
-use App\Models\User2FADevice;
-use App\Services\TwilioService;
-use App\Models\UserVerification;
-use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
+use App\Mail\OTPMail;
+use App\Models\Country;
+use App\Models\User2FADevice;
+use App\Models\UserVerification;
+use App\Services\OtpService;
+use App\Services\TwilioService;
+use Exception;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-use Twilio\Exceptions\TwilioException;
 use Propaganistas\LaravelPhone\PhoneNumber;
+use Throwable;
+use Twilio\Exceptions\TwilioException;
 
 class TwoFactorController extends Controller
 {
@@ -33,35 +35,52 @@ class TwoFactorController extends Controller
 
         $devices = $user->twoFactorDevices()->get()->toArray();
 
-        $available_methods = [
+        $affiliateWebsiteId = $user->application?->affiliate_website_id ?? null;
+
+        $validPhone = false;
+
+        $otpChannels = Country::query()
+            ->where('id', $user->country_id)
+            ->when(!empty($affiliateWebsiteId), function ($query) use ($affiliateWebsiteId) {
+                $query->where(function ($query) use ($affiliateWebsiteId) {
+                    $query->whereJsonContains('websites', (string) $affiliateWebsiteId)
+                        ->orWhereJsonContains('nationalities_websites', (string) $affiliateWebsiteId);
+                });
+            })
+            ->value('otp_verification_channels');
+
+        $availableMethods = [
             [
                 'type' => 'email',
                 'name' => 'Email'
             ],[
                 'type' => 'app',
                 'name' => '2FA App'
+            ], [
+                'type' => 'sms',
+                'name' => 'SMS'
             ]
         ];
 
-        // display only for clients
         try {
-            $valid_phone = false;
             $phone = convert_to_e164($user->phone);
             if ($phone) {
-                $valid_phone = (new PhoneNumber($phone))->isValid();
+                $validPhone = (new PhoneNumber($phone))->isValid();
             }
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
         }
 
-        if ($valid_phone && ($user->can('access-user-account') || $user->isAdmin())) {
-            $available_methods[] = [
-                'type' => 'sms',
-                'name' => 'SMS'
-            ];
+        // remove sms type
+        $disableSmsOtp = $validPhone && in_array('sms', $otpChannels, true) && !$user->can('access-employee-account');
+        if ($disableSmsOtp) {
+            $availableMethods = array_values(array_filter(
+                $availableMethods,
+                fn ($method) => $method['type'] !== 'sms'
+            ));
         }
 
         return response()->json(['data' => [
-            'available' => $available_methods,
+            'available' => $availableMethods,
             'current' => $devices,
             'user' => [
                 'phone' => $user->phone,

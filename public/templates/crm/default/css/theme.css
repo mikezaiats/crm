@@ -79,20 +79,20 @@ button.bg-primary:focus {
 
 .bg-aurora.animate {
     background-size: 300% 300%;
-    animation: gradient 40s ease infinite;
-    -webkit-animation: gradient 40s ease infinite;
+    animation: gradient 50s ease infinite;
+    -webkit-animation: gradient 50s ease infinite;
 }
 
 .bg-aurora {
     --v-theme-overlay-multiplier: var(--v-theme-primary-overlay-multiplier);
-    background: linear-gradient(135deg, #512382, #BD1C80, #2e7eb8, #512382);
+    background: linear-gradient(135deg, #512382, #BD1C80, #2e7eb8);
     color: rgb(var(--v-theme-on-primary)) !important;
     background-size: 300% 300%;
 }
 
 .auth-social-login img {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
 }
 
 section.bg-aurora {

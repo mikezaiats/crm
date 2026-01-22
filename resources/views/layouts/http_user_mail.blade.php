@@ -5,7 +5,7 @@
                 <table cellspacing='0' cellpadding='0' bgcolor='#ffffff' width='100%' style='max-width: 900px; margin: 0 auto; border-spacing: 0;' width='100%'>
                     <tr>
                         <td width='100%' style="text-align: {{ text_align($lang ?? 'en') }}; direction: {{ direction($lang ?? 'en') }}; padding: 2.5%;">
-                            <img style='max-width: 110px;' src='{{ asset('storage/uploads/' . trans_config('site_dark_logo', $source ?? '', $lang ?? 'en')) }}' />
+                            <img style='max-width: 110px;' src='{{ asset_local('/templates/pub/imgs/dark-logo.png') }}' />
                         </td>
                     </tr>
                     @if($withEmailBanner ?? true)

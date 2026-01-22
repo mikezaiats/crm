@@ -27,7 +27,7 @@
         <div class="full-screen d-flex flex-column justify-content-center">
             <div class="my-2 text-center">
                 <a class="logo" target="_blank" href="{{ route('dashboard') }}">
-                    <img class="img-fluid" src="{{ asset('storage/uploads/' . trans_config('site_dark_logo')) }}" alt="{{ __('content.ingot_brokers') }}">
+                    <img class="img-fluid" src="{{ asset_local('/templates/pub/imgs/dark-logo.png') }}" alt="{{ __('content.ingot_brokers') }}">
                 </a>
             </div>
 

@@ -13,7 +13,7 @@
                     <div>
                         <div class="text-center mb-3">
                             <a class="site-logo" target="_blank" href="{{ route('login') }}">
-                                <img class="img-fluid" src="{{ asset('storage/uploads/' . trans_config('site_light_logo')) }}" alt="{{ __('content.ingot_brokers') }}">
+                                <img class="img-fluid" src="{{ asset_local('/templates/pub/imgs/light-logo.png') }}" alt="{{ __('content.ingot_brokers') }}">
                             </a>
                         </div>
 

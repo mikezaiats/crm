@@ -25,7 +25,7 @@ class DynamicMailHelper
         $bannerPath = $bannerExist ? asset('/storage/dynamic-email-templates/' . $template->banner_id) : '';
         $text_align = text_align();
         $direction = direction();
-        $logo = asset('storage/uploads/' . trans_config('site_dark_logo', $source ?? '', $lang ?? 'en'));
+        $logo = asset_local('/templates/pub/imgs/dark-logo.png');
         $email_disclosure = trans_config('email_disclosure', $source ?? '', $lang ?? 'en');
         $regards = __('emails.kind_regards');
         $ingot_brokers_team = __('emails.ingot_brokers_team');

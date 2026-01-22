@@ -50,7 +50,7 @@ class NetworkPay
                     'merchant' => [
                         'name' => __('content.ingot_brokers'),
                         'url' => "https://{$application->affiliateWebsite?->site_name}",
-                        'logo' => !is_local_env() ? asset('storage/uploads/' . trans_config('site_dark_logo')) : null,
+                        'logo' => asset_local('/templates/pub/imgs/dark-logo.png'),
                     ],
                     'style' => [
                         'accentColor' => '#BD1C80',

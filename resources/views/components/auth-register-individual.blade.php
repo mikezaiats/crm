@@ -197,9 +197,9 @@
 
             <div class="mt-2">
                 <button type="submit" class="btn btn-dark btn-block btn-lg" wire:loading.attr="disabled" wire:target="submit">
-                <span wire:loading.remove wire:target="submit">
-                    {{ __('content.' . $buttonLabel) }}
-                </span>
+                    <span wire:loading.remove wire:target="submit">
+                        {{ __('content.' . $buttonLabel) }}
+                    </span>
                     <span class="spinner-border spinner-border-sm mx-2" role="status" wire:loading wire:target="submit"></span>
                 </button>
             </div>

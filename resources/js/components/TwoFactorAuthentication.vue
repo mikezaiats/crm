@@ -356,7 +356,6 @@
                         console.log(error);
                     });
             },
-
             loadModalHandler(item, action) {
                 if (item.type === "app") {
                     this.appModalTitleMessage = "Please Scan QR code and enter OTP";

@@ -767,15 +767,15 @@ if (!function_exists('recursive_array_list_print')) {
 if (!function_exists('logo_theme')) {
     function logo_theme(): string
     {
-        $site_logo = trans_config('site_dark_logo');
+        $site_logo = asset_local('/templates/pub/imgs/dark-logo.png');
         if ($user = auth()->user()) {
             $theme_mode = $user->getUserThemeMode();
             if ($theme_mode == 'dark') {
-                $site_logo = trans_config('site_light_logo');
+                $site_logo = asset_local('/templates/pub/imgs/light-logo.png');
             }
         }
 
-        return asset('storage/uploads/' . $site_logo);
+        return $site_logo;
     }
 }
 
