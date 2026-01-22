@@ -3995,7 +3995,7 @@ return [
     'individual_account_not_approved' => 'The client does not have an approved individual account',
     'user_exists_by_email' => 'The account exists by this email',
     'user_exists_by_phone' => 'The account exists by this phone',
-    'user_activity_history_not_found' => 'No activity history found for this user. Activities will appear here when actions are performed.',
+    'user_activity_history_not_found' => 'No activity history found for this user. Activities will appear here when actions are performed',
     'no_additional_details' => 'No additional details available',
     'expo_dubai' => 'Expo Dubai 2025',
     'referred_clients' => 'Referred Clients',
