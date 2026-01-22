@@ -186,7 +186,7 @@
 
             <div class="col-md-9">
                 <div class="custom-control custom-radio custom-control-inline">
-                    <input class="custom-control-input" type="radio" wire:model.blur="document_type"
+                    <input class="custom-control-input" type="radio" wire:model.live="document_type"
                         id="document_type_id_card" value="id_card">
                     <label class="custom-control-label" for="document_type_id_card">
                         {{ __('content.id_card') }}
@@ -194,7 +194,7 @@
                 </div>
 
                 <div class="custom-control custom-radio custom-control-inline">
-                    <input class="custom-control-input" type="radio" wire:model.blur="document_type"
+                    <input class="custom-control-input" type="radio" wire:model.live="document_type"
                         id="document_type_passport" value="passport">
                     <label class="custom-control-label" for="document_type_passport">
                         {{ __('content.passport') }}
@@ -202,7 +202,7 @@
                 </div>
 
                 <div class="custom-control custom-radio custom-control-inline">
-                    <input class="custom-control-input" type="radio" wire:model.blur="document_type"
+                    <input class="custom-control-input" type="radio" wire:model.live="document_type"
                         id="document_type_drivers_license" value="drivers_license">
                     <label class="custom-control-label" for="document_type_drivers_license">
                         {{ __('content.drivers_license') }}
@@ -210,7 +210,7 @@
                 </div>
 
                 <div class="custom-control custom-radio custom-control-inline">
-                    <input class="custom-control-input" type="radio" wire:model.blur="document_type"
+                    <input class="custom-control-input" type="radio" wire:model.live="document_type"
                         id="document_type_residence_permit" value="residence_permit">
                     <label class="custom-control-label" for="document_type_residence_permit">
                         {{ __('content.residence_permit') }}

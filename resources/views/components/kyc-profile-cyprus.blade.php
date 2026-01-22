@@ -72,7 +72,7 @@
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input id="{{ $gender['name'] }}"
                                         class="custom-control-input @error('gender_id') is-invalid @enderror"
-                                        type="radio" wire:model.blur="gender_id" value="{{ $gender['id'] }}" />
+                                        type="radio" wire:model.live="gender_id" value="{{ $gender['id'] }}" />
                                     <label class="custom-control-label" for="{{ $gender['name'] }}">
                                         {{ $gender['name'] }}</label>
                                 </div>
@@ -232,7 +232,7 @@
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="has_ssn_tin_number_yes"
                                     class="custom-control-input @error('has_ssn_tin_number') is-invalid @enderror"
-                                    type="radio" wire:model.blur="has_ssn_tin_number" value="1" />
+                                    type="radio" wire:model.live="has_ssn_tin_number" value="1" />
 
                                 <label class="custom-control-label" for="has_ssn_tin_number_yes">
                                     {{ __('content.yes') }}
@@ -241,7 +241,7 @@
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="has_ssn_tin_number_no"
                                     class="custom-control-input @error('has_ssn_tin_number') is-invalid @enderror"
-                                    type="radio" wire:model.blur="has_ssn_tin_number" value="0" />
+                                    type="radio" wire:model.live="has_ssn_tin_number" value="0" />
                                 <label class="custom-control-label"
                                     for="has_ssn_tin_number_no">{{ __('content.no') }}</label>
                             </div>
@@ -270,7 +270,7 @@
                                 <div class="custom-control custom-radio custom-control">
                                     <input
                                         class="custom-control-input @error('no_ssn_tin_reason') is-invalid @enderror"
-                                        type="radio" wire:model.blur="no_ssn_tin_reason"
+                                        type="radio" wire:model.live="no_ssn_tin_reason"
                                         id="no_ssn_tin_reason_reason_a_cy" value="reason_a_cy">
                                     <label class="custom-control-label"
                                         for="no_ssn_tin_reason_reason_a_cy">{{ __('content.reason_a_cy') }}</label>
@@ -279,7 +279,7 @@
                                 <div class="custom-control custom-radio custom-control">
                                     <input
                                         class="custom-control-input @error('no_ssn_tin_reason') is-invalid @enderror"
-                                        type="radio" wire:model.blur="no_ssn_tin_reason"
+                                        type="radio" wire:model.live="no_ssn_tin_reason"
                                         id="no_ssn_tin_reason_reason_b_cy" value="reason_b_cy">
                                     <label class="custom-control-label"
                                         for="no_ssn_tin_reason_reason_b_cy">{{ __('content.reason_b_cy') }}</label>
@@ -288,7 +288,7 @@
                                 <div class="custom-control custom-radio custom-control">
                                     <input
                                         class="custom-control-input @error('no_ssn_tin_reason') is-invalid @enderror"
-                                        type="radio" wire:model.blur="no_ssn_tin_reason"
+                                        type="radio" wire:model.live="no_ssn_tin_reason"
                                         id="no_ssn_tin_reason_reason_c_cy" value="reason_c_cy">
                                     <label class="custom-control-label"
                                         for="no_ssn_tin_reason_reason_c_cy">{{ __('content.reason_c_cy') }}</label>
@@ -814,14 +814,14 @@
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="trading_on_behalf_yes"
                                     class="custom-control-input @error('trading_on_behalf') is-invalid @enderror"
-                                    type="radio" wire:model.blur="trading_on_behalf" value="0" />
+                                    type="radio" wire:model.live="trading_on_behalf" value="0" />
                                 <label class="custom-control-label"
                                     for="trading_on_behalf_yes">{{ __('content.yes') }}</label>
                             </div>
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="trading_on_behalf_no"
                                     class="custom-control-input @error('trading_on_behalf') is-invalid @enderror"
-                                    type="radio" wire:model.blur="trading_on_behalf" value="1" />
+                                    type="radio" wire:model.live="trading_on_behalf" value="1" />
                                 <label class="custom-control-label"
                                     for="trading_on_behalf_no">{{ __('content.i_am_trading_on_behalf_of_someone') }}</label>
                             </div>
@@ -855,14 +855,14 @@
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="politically_person_yes"
                                     class="custom-control-input @error('politically_person') is-invalid @enderror"
-                                    type="radio" wire:model.blur="politically_person" value="1" />
+                                    type="radio" wire:model.live="politically_person" value="1" />
                                 <label class="custom-control-label"
                                     for="politically_person_yes">{{ __('content.yes') }}</label>
                             </div>
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="politically_person_no"
                                     class="custom-control-input @error('politically_person') is-invalid @enderror"
-                                    type="radio" wire:model.blur="politically_person" value="0" />
+                                    type="radio" wire:model.live="politically_person" value="0" />
                                 <label class="custom-control-label"
                                     for="politically_person_no">{{ __('content.no') }}</label>
                             </div>

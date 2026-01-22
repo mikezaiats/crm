@@ -29,7 +29,7 @@
                         @foreach ($proof_of_residence_types as $type)
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input class="custom-control-input @error('proof_of_residence_type') is-invalid @enderror"
-                                    type="radio" wire:model.blur="proof_of_residence_type" id="{{ $type }}" value="{{ $type }}">
+                                    type="radio" wire:model.live="proof_of_residence_type" id="{{ $type }}" value="{{ $type }}">
                                 <label class="custom-control-label" for="{{ $type }}">{{ __('content.' . $type) }}</label>
                             </div>
                         @endforeach

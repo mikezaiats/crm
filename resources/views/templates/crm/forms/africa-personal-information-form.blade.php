@@ -19,7 +19,7 @@
                 @foreach ($userTitles as $title)
                     <div class="custom-control custom-radio custom-control-inline">
                         <input class="custom-control-input @error('user_title_id') is-invalid @enderror"
-                               type="radio" wire:model.blur="user_title_id" id="{{ $title['name'] }}"
+                               type="radio" wire:model.live="user_title_id" id="{{ $title['name'] }}"
                                value="{{ $title['id'] }}">
                         <label class="custom-control-label" for="{{ $title['name'] }}">{{ $title['name'] }}</label>
                     </div>

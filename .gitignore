@@ -31,3 +31,4 @@ duster.json
 healthy.html
 qodana.yaml
 /.rector_cache
+.claude/settings.local.json

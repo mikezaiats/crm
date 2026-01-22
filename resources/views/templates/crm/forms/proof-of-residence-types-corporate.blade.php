@@ -27,7 +27,7 @@
                     <input
                         class="custom-control-input
                         @error($scope.'.proof_of_residence_type') is-invalid @enderror"
-                           type="radio" wire:model.blur="{{ $scope }}.proof_of_residence_type" id="{{ $proofOfResidenceType }}" value="{{ $type }}">
+                           type="radio" wire:model.live="{{ $scope }}.proof_of_residence_type" id="{{ $proofOfResidenceType }}" value="{{ $type }}">
                     <label class="custom-control-label" for="{{ $proofOfResidenceType }}">{{ __('content.' . $type) }}</label>
                 </div>
             @endforeach

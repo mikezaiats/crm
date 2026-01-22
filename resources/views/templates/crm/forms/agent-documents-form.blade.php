@@ -79,7 +79,7 @@
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input
                                         class="custom-control-input @error('proof_of_residence_type') is-invalid @enderror"
-                                        type="radio" wire:model.blur="proof_of_residence_type" id="kra_type"
+                                        type="radio" wire:model.live="proof_of_residence_type" id="kra_type"
                                         value="kra">
                                     <label class="custom-control-label" for="kra_type">{{ __('content.kra') }}</label>
                                 </div>
@@ -87,7 +87,7 @@
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input
                                         class="custom-control-input @error('proof_of_residence_type') is-invalid @enderror"
-                                        type="radio" wire:model.blur="proof_of_residence_type"
+                                        type="radio" wire:model.live="proof_of_residence_type"
                                         id="declaration_of_address" value="affidavit">
                                     <label class="custom-control-label"
                                         for="declaration_of_address">{{ __('content.declaration_of_address') }}

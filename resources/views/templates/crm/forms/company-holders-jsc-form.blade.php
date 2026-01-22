@@ -336,7 +336,7 @@
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input id="new_holder_trading_on_behalf_yes"
                                         class="custom-control-input @error('new_holder_trading_on_behalf') is-invalid @enderror"
-                                        type="radio" wire:model.blur="new_holder_trading_on_behalf"
+                                        type="radio" wire:model.live="new_holder_trading_on_behalf"
                                         value="0" />
                                     <label class="custom-control-label"
                                         for="new_holder_trading_on_behalf_yes">{{ __('content.yes') }}</label>
@@ -344,7 +344,7 @@
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input id="new_holder_trading_on_behalf_no"
                                         class="custom-control-input @error('new_holder_trading_on_behalf') is-invalid @enderror"
-                                        type="radio" wire:model.blur="new_holder_trading_on_behalf"
+                                        type="radio" wire:model.live="new_holder_trading_on_behalf"
                                         value="1" />
                                     <label class="custom-control-label"
                                         for="new_holder_trading_on_behalf_no">{{ __('content.i_am_trading_on_behalf_of_someone') }}</label>
@@ -378,7 +378,7 @@
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input id="new_holder_politically_person_yes"
                                         class="custom-control-input @error('new_holder_politically_person') is-invalid @enderror"
-                                        type="radio" wire:model.blur="new_holder_politically_person"
+                                        type="radio" wire:model.live="new_holder_politically_person"
                                         value="1" />
                                     <label class="custom-control-label"
                                         for="new_holder_politically_person_yes">{{ __('content.yes') }}</label>
@@ -386,7 +386,7 @@
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input id="new_holder_politically_person_no"
                                         class="custom-control-input @error('new_holder_politically_person') is-invalid @enderror"
-                                        type="radio" wire:model.blur="new_holder_politically_person"
+                                        type="radio" wire:model.live="new_holder_politically_person"
                                         value="0" />
                                     <label class="custom-control-label"
                                         for="new_holder_politically_person_no">{{ __('content.no') }}</label>

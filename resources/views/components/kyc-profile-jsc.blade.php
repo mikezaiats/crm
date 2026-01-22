@@ -31,7 +31,7 @@
                             @foreach ($userTitles as $title)
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input class="custom-control-input @error('user_title_id') is-invalid @enderror"
-                                        type="radio" wire:model.blur="user_title_id" id="{{ $title['name'] }}"
+                                        type="radio" wire:model.live="user_title_id" id="{{ $title['name'] }}"
                                         value="{{ $title['id'] }}">
                                     <label class="custom-control-label"
                                         for="{{ $title['name'] }}">{{ $title['name'] }}</label>
@@ -171,7 +171,7 @@
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input
                                         class="custom-control-input @error('marital_status_id') is-invalid @enderror"
-                                        type="radio" wire:model.blur="marital_status_id"
+                                        type="radio" wire:model.live="marital_status_id"
                                         id="marital_status_{{ $status['id'] }}" value="{{ $status['id'] }}">
                                     <label class="custom-control-label"
                                         for="marital_status_{{ $status['id'] }}">{{ $status['status'] }}
@@ -213,7 +213,7 @@
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input id="{{ $gender['name'] }}"
                                         class="custom-control-input @error('gender_id') is-invalid @enderror"
-                                        type="radio" wire:model.blur="gender_id" value="{{ $gender['id'] }}" />
+                                        type="radio" wire:model.live="gender_id" value="{{ $gender['id'] }}" />
                                     <label class="custom-control-label" for="{{ $gender['name'] }}">
                                         {{ $gender['name'] }}</label>
                                 </div>
@@ -380,7 +380,7 @@
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input id="{{ $professionalism['name'] }}"
                                         class="custom-control-input @error('professionalism') is-invalid @enderror"
-                                        type="radio" wire:model.blur="professionalism"
+                                        type="radio" wire:model.live="professionalism"
                                         value="{{ $professionalism['id'] }}" />
                                     <label class="custom-control-label"
                                         for="{{ $professionalism['name'] }}">{{ $professionalism['name'] }}</label>
@@ -630,14 +630,14 @@
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="trading_on_behalf_yes"
                                     class="custom-control-input @error('trading_on_behalf') is-invalid @enderror"
-                                    type="radio" wire:model.blur="trading_on_behalf" value="0" />
+                                    type="radio" wire:model.live="trading_on_behalf" value="0" />
                                 <label class="custom-control-label"
                                     for="trading_on_behalf_yes">{{ __('content.yes') }}</label>
                             </div>
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="trading_on_behalf_no"
                                     class="custom-control-input @error('trading_on_behalf') is-invalid @enderror"
-                                    type="radio" wire:model.blur="trading_on_behalf" value="1" />
+                                    type="radio" wire:model.live="trading_on_behalf" value="1" />
                                 <label class="custom-control-label"
                                     for="trading_on_behalf_no">{{ __('content.i_am_trading_on_behalf_of_someone') }}</label>
                             </div>
@@ -670,14 +670,14 @@
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="politically_person_yes"
                                     class="custom-control-input @error('politically_person') is-invalid @enderror"
-                                    type="radio" wire:model.blur="politically_person" value="1" />
+                                    type="radio" wire:model.live="politically_person" value="1" />
                                 <label class="custom-control-label"
                                     for="politically_person_yes">{{ __('content.yes') }}</label>
                             </div>
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="politically_person_no"
                                     class="custom-control-input @error('politically_person') is-invalid @enderror"
-                                    type="radio" wire:model.blur="politically_person" value="0" />
+                                    type="radio" wire:model.live="politically_person" value="0" />
                                 <label class="custom-control-label"
                                     for="politically_person_no">{{ __('content.no') }}</label>
                             </div>

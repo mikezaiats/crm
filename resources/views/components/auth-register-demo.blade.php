@@ -74,7 +74,7 @@
 
         <div class="mb-2">
             <div class="form-floating">
-                <input type="email" class="form-control @error('email') is-invalid @enderror" wire:model.lazy="email" wire:key="item-email" onpaste="return false" placeholder="{{ __('content.email_address') }}">
+                <input type="email" class="form-control @error('email') is-invalid @enderror" wire:model.blur="email" wire:key="item-email" onpaste="return false" placeholder="{{ __('content.email_address') }}">
                 <label class="text-igray-500 text-base" for="email">{{ __('content.email_address') }} </label>
                 @error('email')
                     <div class="has-error">{{ $message }}</div>
