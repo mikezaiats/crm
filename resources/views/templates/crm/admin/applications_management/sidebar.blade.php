@@ -291,7 +291,7 @@
                     @endcan
                 @endif
 
-                @can('activity-manage_application')
+                @if(auth()->user()?->can('activity-manage_application') && config('activitylog.enabled'))
                     <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
                         <div class="text-center">
                             <a href="{{ route('manage-applications.activity', $application->id) }}">
@@ -300,7 +300,7 @@
                             </a>
                         </div>
                     </div>
-                @endcan
+                @endif
 
                 @can('archive-manage_application')
                     <div class="col-xl-4 col-2lg-6 col-lg-12 col-4 py-xs">
