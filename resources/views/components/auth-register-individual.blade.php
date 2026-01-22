@@ -159,7 +159,7 @@
             @can('access-africa-domain')
                 <div class="mb-2">
                     <div class="form-check">
-                        <input value="1" type="checkbox" wire:model.blur="unclaimed_assets_policy"
+                        <input value="1" type="checkbox" wire:model.live="unclaimed_assets_policy"
                             wire:key="item-unclaimed_assets_policy" id="unclaimed_assets_policy"
                             class="form-check-input @error('unclaimed_assets_policy') is-invalid @enderror">
                         <label for="unclaimed_assets_policy" class="form-check-label text-sm">
@@ -184,7 +184,7 @@
             @cannot('access-asic-domain')
                 <div class="mb-2">
                     <div class="form-check">
-                        <input value="1" type="checkbox" wire:model.blur="receive_email_and_sms"
+                        <input value="1" type="checkbox" wire:model.live="receive_email_and_sms"
                             wire:key="item-receive_email_and_sms" id="receive_email_and_sms"
                             class="form-check-input @error('receive_email_and_sms') is-invalid @enderror">
                         <label for="receive_email_and_sms" class="form-check-label text-sm">{{ __('content.receive_email_and_sms') }}</label>

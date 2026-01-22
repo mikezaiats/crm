@@ -304,7 +304,7 @@
                         <div class="col-md-9 offset-md-3">
                             <div class="custom-control custom-checkbox custom-control">
                                 <input class="custom-control-input @error('info_declaration') is-invalid @enderror"
-                                    type="checkbox" wire:model.blur="info_declaration" id="info_declaration"
+                                    type="checkbox" wire:model.live="info_declaration" id="info_declaration"
                                     value="1">
                                 <label class="custom-control-label"
                                     for="info_declaration">{{ __('content.info_declaration') }}</label>
@@ -319,7 +319,7 @@
                         <div class="col-md-9 offset-md-3">
                             <div class="custom-control custom-checkbox custom-control">
                                 <input class="custom-control-input @error('contact_consent') is-invalid @enderror"
-                                    type="checkbox" wire:model.blur="contact_consent" id="contact_consent"
+                                    type="checkbox" wire:model.live="contact_consent" id="contact_consent"
                                     value="1">
                                 <label class="custom-control-label"
                                     for="contact_consent">{{ __('content.contact_consent') }}</label>
@@ -335,7 +335,7 @@
                             <div class="custom-control custom-checkbox custom-control">
                                 <input
                                     class="custom-control-input @error('acknowledgment_of_risk') is-invalid @enderror"
-                                    type="checkbox" wire:model.blur="acknowledgment_of_risk"
+                                    type="checkbox" wire:model.live="acknowledgment_of_risk"
                                     id="acknowledgment_of_risk" value="1">
                                 <label class="custom-control-label" for="acknowledgment_of_risk">
                                     {{ __('content.acknowledgment_of_risk') }}
@@ -354,7 +354,7 @@
                             <div class="custom-control custom-checkbox custom-control">
                                 <input
                                     class="custom-control-input @error('sustainability_acknowledgment') is-invalid @enderror"
-                                    type="checkbox" wire:model.blur="sustainability_acknowledgment"
+                                    type="checkbox" wire:model.live="sustainability_acknowledgment"
                                     id="sustainability_acknowledgment" value="1">
                                 <label class="custom-control-label" for="sustainability_acknowledgment">
                                     {{ __('content.sustainability_acknowledgment') }}
@@ -910,7 +910,7 @@
                             <div class="custom-control custom-checkbox custom-control-inline">
                                 <input id='citizenship_confirmed_at' value="1"
                                     class="custom-control-input @error('citizenship_confirmed_at') is-invalid @enderror"
-                                    type="checkbox" wire:model.blur="citizenship_confirmed_at" />
+                                    type="checkbox" wire:model.live="citizenship_confirmed_at" />
                                 <label class="custom-control-label" for="citizenship_confirmed_at">
                                     <p>
                                         {!! __('content.us_citizen_or_declarations') !!}

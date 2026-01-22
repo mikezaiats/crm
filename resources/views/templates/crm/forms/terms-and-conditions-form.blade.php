@@ -120,7 +120,7 @@
                         <h4 class="fw-bold mb-1">{{ __('content.us_citizen') }}</h4>
                         <div class="custom-control custom-checkbox custom-control-inline">
                             <input id='citizenship_confirmed_at' value="1" class="custom-control-input @error('citizenship_confirmed_at') is-invalid @enderror"
-                                   type="checkbox" wire:model.blur="citizenship_confirmed_at" />
+                                   type="checkbox" wire:model.live="citizenship_confirmed_at" />
                             <label class="custom-control-label" for="citizenship_confirmed_at">
                                 <p>{!!__('content.us_citizen_or_declarations') !!}</p>
                             </label>
@@ -215,7 +215,7 @@
                             <h4 class="fw-bold mb-1">{{ __('content.us_citizen') }}</h4>
 
                             <div class="custom-control custom-checkbox custom-control-inline">
-                                <input id='term_agrement' value="1" class="custom-control-input @error('term_agrement') is-invalid @enderror" type="checkbox" wire:model.blur="term_agrement" />
+                                <input id='term_agrement' value="1" class="custom-control-input @error('term_agrement') is-invalid @enderror" type="checkbox" wire:model.live="term_agrement" />
                                 <label class="custom-control-label" for="term_agrement">
                                     <p>{!!__('content.us_citizen_or_declarations') !!}</p>
                                 </label>

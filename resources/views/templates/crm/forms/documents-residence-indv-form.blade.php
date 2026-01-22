@@ -211,7 +211,7 @@
                         <div class="custom-control custom-checkbox custom-control-inline">
                             <input id='address_confirm' value="1"
                                 class="custom-control-input @error('address_confirm') is-invalid @enderror"
-                                type="checkbox" wire:model.blur="address_confirm" />
+                                type="checkbox" wire:model.live="address_confirm" />
                             <label class="custom-control-label" for="address_confirm">
                                 <p>
                                     {!! __('content.kenya_address_confirm_1') !!}

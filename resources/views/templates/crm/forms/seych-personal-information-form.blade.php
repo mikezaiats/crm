@@ -110,7 +110,7 @@
             <div class="col-md-9">
                 @foreach ($genders as $gender)
                     <div class="custom-control custom-radio custom-control-inline">
-                        <input id="{{ $gender['name'] }}" class="custom-control-input" type="radio" name="gender_id" value="{{ $gender['id'] }}"  wire:model.blur="gender_id" />
+                        <input id="{{ $gender['name'] }}" class="custom-control-input" type="radio" name="gender_id" value="{{ $gender['id'] }}"  wire:model.live="gender_id" />
                         <label class="custom-control-label" for="{{ $gender['name'] }}">{{ $gender['name'] }}</label>
                     </div>
                 @endforeach

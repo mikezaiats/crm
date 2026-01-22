@@ -436,7 +436,7 @@
                                 <div class="custom-control custom-checkbox custom-control-inline">
                                     <input id='new_holder_citizenship_confirmed_at' value="1"
                                         class="custom-control-input @error('new_holder_citizenship_confirmed_at') is-invalid @enderror"
-                                        type="checkbox" wire:model.blur="new_holder_citizenship_confirmed_at" />
+                                        type="checkbox" wire:model.live="new_holder_citizenship_confirmed_at" />
                                     <label class="custom-control-label" for="new_holder_citizenship_confirmed_at">
                                         <p>
                                             {!! __('content.us_citizen_or_declarations') !!}

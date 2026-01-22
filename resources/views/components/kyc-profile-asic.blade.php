@@ -915,7 +915,7 @@
                         <div class="custom-control custom-checkbox custom-control-inline">
                             <input id='citizenship_confirmed_at' value="1"
                                 class="custom-control-input @error('citizenship_confirmed_at') is-invalid @enderror"
-                                type="checkbox" wire:model.blur="citizenship_confirmed_at" />
+                                type="checkbox" wire:model.live="citizenship_confirmed_at" />
                             <label class="custom-control-label" for="citizenship_confirmed_at">
                                 <p>
                                     {!! __('content.us_citizen_or_declarations') !!}
@@ -1483,7 +1483,7 @@
                         <div class="col-md-9 offset-md-3">
                             <div class="custom-control custom-checkbox custom-control">
                                 <input class="custom-control-input @error('contact_method') is-invalid @enderror"
-                                    type="checkbox" wire:model.blur="contact_method" id="contact_method_phone"
+                                    type="checkbox" wire:model.live="contact_method" id="contact_method_phone"
                                     value="phone_call">
                                 <label class="custom-control-label"
                                     for="contact_method_phone">{{ __('content.phone_call') }}</label>
@@ -1491,7 +1491,7 @@
 
                             <div class="custom-control custom-checkbox custom-control">
                                 <input class="custom-control-input @error('contact_method') is-invalid @enderror"
-                                    type="checkbox" wire:model.blur="contact_method" id="contact_method_text_messages"
+                                    type="checkbox" wire:model.live="contact_method" id="contact_method_text_messages"
                                     value="text_messages">
                                 <label class="custom-control-label"
                                     for="contact_method_text_messages">{{ __('content.text_messages') }}</label>
@@ -1499,7 +1499,7 @@
 
                             <div class="custom-control custom-checkbox custom-control">
                                 <input class="custom-control-input @error('contact_method') is-invalid @enderror"
-                                    type="checkbox" wire:model.blur="contact_method"
+                                    type="checkbox" wire:model.live="contact_method"
                                     id="contact_method_contact_when_have_question" value="contact_when_have_question">
                                 <label class="custom-control-label"
                                     for="contact_method_contact_when_have_question">{{ __('content.contact_when_have_question') }}</label>

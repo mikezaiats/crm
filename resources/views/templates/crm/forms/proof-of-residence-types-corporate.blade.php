@@ -318,7 +318,7 @@
             <div class="custom-control custom-checkbox custom-control-inline">
                 <input id="{{ $scope }}.address_confirm" value="1"
                        class="custom-control-input @error($scope.'.address_confirm') is-invalid @enderror"
-                       type="checkbox" wire:model.blur="{{ $scope }}.address_confirm" />
+                       type="checkbox" wire:model.live="{{ $scope }}.address_confirm" />
                 <label class="custom-control-label" for="{{ $scope }}.address_confirm">
                     <p>
                         {!! __('content.global_address_confirm_1') !!}
