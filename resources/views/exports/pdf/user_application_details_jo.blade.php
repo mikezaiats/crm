@@ -214,7 +214,7 @@
     <div class="main-sections header">
         <div class=" wd-50-prc">
             <div class="img-box" style="width: 130px">
-                <img src="{{ asset('storage/uploads/' . trans_config('site_dark_logo', $source ?? '', $lang ?? 'en')) }}"
+                <img src="{{ asset_local('/templates/pub/imgs/dark-logo.png') }}"
                     alt="INGOT Brokers">
             </div>
         </div>

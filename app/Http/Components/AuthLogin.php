@@ -109,7 +109,7 @@ class AuthLogin extends Component
 
         // Edge-case failure: log ONCE
         $this->incrementLoginAttempts($request);
-        
+
         $this->logFailedLoginAttempt($request, 'Login attempt failed');
 
         return $this->sendFailedLoginResponse($request);

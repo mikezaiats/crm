@@ -3287,7 +3287,7 @@ class UserPaymentController extends Controller
                 'language' => 'EN',
                 'pay_to_email' => $deposit_merchant_account,
                 'status_url' => $deposit_merchant_account,
-                'logo_url' => asset('storage/uploads/' . trans_config('site_dark_logo')),
+                'logo_url' => asset_local('/templates/pub/imgs/dark-logo.png'),
                 'recipient_description' => 'INGOT Brokers Online Funding',
                 'amount2_description' => 'Online Funding',
                 'amount2' => $amount,

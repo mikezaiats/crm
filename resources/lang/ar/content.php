@@ -4193,4 +4193,6 @@ return [
     'documents_residence_indv' => 'إثبات السكن',
     'ignore_internals_txs' => 'تجاهل المعاملات الداخلية',
     'required_otp_verification' => 'مطلوب التحقق عبر OTP',
+    'clear_cache' => 'Clear Cache',
+    'cache_cleared_successfully' => 'Cache cleared successfully',
 ];
