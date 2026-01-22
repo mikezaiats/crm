@@ -650,7 +650,7 @@ class KycCorporateProfileGlobal extends Component
             }
 
             $this->shareholding_percentage = $user->companyHolder->percentage_shareholding ?? '';
-            $this->user_as_holder = $user->companyHolder ? 1 : null;
+            $this->user_as_holder = $user->companyHolder ? true : false;
 
             $this->completed_profile = $this->app_strength['strength_data']['profile_information'][$this->user->id] == 1 ?? false;
             $this->company_holders_owners = $this->user->application->company?->companyHoldersOwners()?->with([
