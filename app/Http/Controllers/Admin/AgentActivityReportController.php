@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use Exception;
+use App\Helpers\SqlFunctions;
 use App\Models\AppType;
 use App\Models\MtGroup;
 use App\Models\ErrorLog;
@@ -190,8 +191,10 @@ class AgentActivityReportController extends Controller
     public function getDate($platform, $mtAccounts)
     {
         if ($platform == TradingPlatform::$MT4_PLATFORM) {
+            $sql = SqlFunctions::for(MT4Trade::class);
+            $volume = $sql->toNumeric('volume');
             $tradeData = MT4Trade::query()
-                ->selectRaw('SUM(volume) as total_traded_lots, GREATEST(MAX(COALESCE(open_time, close_time)), MAX(COALESCE(close_time, open_time))) as max_date')
+                ->selectRaw("SUM({$volume}) as total_traded_lots, GREATEST(MAX(COALESCE(open_time, close_time)), MAX(COALESCE(close_time, open_time))) as max_date")
                 ->where('symbol', '!=', '')
                 ->whereIn('action', [0, 1, 3, 4, 5])
                 ->whereIntegerInRaw('login', $mtAccounts)
@@ -200,8 +203,10 @@ class AgentActivityReportController extends Controller
             $total_traded_lots = $tradeData->total_traded_lots ?? 0;
             $last_traded_date = $tradeData->max_date ?? null;
         } else {
+            $sql = SqlFunctions::for(MT5Deal::class);
+            $volume = $sql->toNumeric('volume');
             $dealData = MT5Deal::query()
-                ->selectRaw('SUM(volume) as total_traded_lots, MAX(COALESCE(CASE WHEN action IN (0, 1) THEN time ELSE NULL END, 0)) as max_time')
+                ->selectRaw("SUM({$volume}) as total_traded_lots, MAX(COALESCE(CASE WHEN action IN (0, 1) THEN time ELSE NULL END, 0)) as max_time")
                 ->where('symbol', '!=', '')
                 ->whereIn('action', [0, 1])
                 ->whereIntegerInRaw('login', $mtAccounts)

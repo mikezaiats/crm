@@ -73,43 +73,57 @@ return [
             ]) : [],
         ],
 
-        'meta_trader_real' => [
+        'meta_trader_real' => array_merge([
             'driver' => env('DB_META_TRADER_REAL_DRIVER', 'mysql'),
             'host' => env('DB_META_TRADER_REAL_HOST', '127.0.0.1'),
             'port' => env('DB_META_TRADER_REAL_PORT', '3306'),
             'database' => env('DB_META_TRADER_REAL_DATABASE', 'meta_trader_real'),
             'username' => env('DB_META_TRADER_REAL_USERNAME', 'meta_trader_real_user'),
             'password' => env('DB_META_TRADER_REAL_PASSWORD', ''),
+            'prefix' => '',
+            'strict' => true,
+        ], env('DB_META_TRADER_REAL_DRIVER', 'mysql') === 'pgsql' ? [
+            // PostgreSQL-specific settings
+            'charset' => 'utf8',
+            'schema' => env('DB_META_TRADER_REAL_SCHEMA', 'public'),
+            'sslmode' => env('DB_META_TRADER_REAL_SSLMODE', 'prefer'),
+        ] : [
+            // MySQL-specific settings
             'unix_socket' => env('DB_MT5_SOCKET', ''),
             'charset' => 'utf8mb4',
             'collation' => 'utf8mb4_general_ci',
-            'prefix' => '',
-            'strict' => true,
             'engine' => 'innodb',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_COMPRESS => env('MYSQL_ATTR_COMPRESS'),
                 PDO::ATTR_TIMEOUT => env('DB_QUERY_TIMEOUT', 5),
             ]) : [],
-        ],
+        ]),
 
-        'meta_trader_demo' => [
+        'meta_trader_demo' => array_merge([
             'driver' => env('DB_META_TRADER_DEMO_DRIVER', 'mysql'),
             'host' => env('DB_META_TRADER_DEMO_HOST', '127.0.0.1'),
             'port' => env('DB_META_TRADER_DEMO_PORT', '3306'),
             'database' => env('DB_META_TRADER_DEMO_DATABASE', 'meta_trader_demo'),
             'username' => env('DB_META_TRADER_DEMO_USERNAME', 'meta_trader_demo_user'),
             'password' => env('DB_META_TRADER_DEMO_PASSWORD', ''),
+            'prefix' => '',
+            'strict' => true,
+        ], env('DB_META_TRADER_DEMO_DRIVER', 'mysql') === 'pgsql' ? [
+            // PostgreSQL-specific settings
+            'charset' => 'utf8',
+            'schema' => env('DB_META_TRADER_DEMO_SCHEMA', 'public'),
+            'sslmode' => env('DB_META_TRADER_DEMO_SSLMODE', 'prefer'),
+        ] : [
+            // MySQL-specific settings
             'unix_socket' => env('DB_MT5_SOCKET', ''),
             'charset' => 'utf8mb4',
             'collation' => 'utf8mb4_general_ci',
-            'prefix' => '',
-            'strict' => true,
             'engine' => 'innodb',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_COMPRESS => env('MYSQL_ATTR_COMPRESS'),
                 PDO::ATTR_TIMEOUT => env('DB_QUERY_TIMEOUT', 5),
             ]) : [],
-        ],
+        ]),
 
         'cellxpert' => [
             'driver' => env('DB_CELLXPERT_DRIVER', 'mysql'),

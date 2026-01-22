@@ -2,6 +2,7 @@
 
 namespace App\Models\MTSync\Real;
 
+use App\Helpers\SqlFunctions;
 use App\Models\Comment;
 use App\Models\MtAccount;
 use Illuminate\Database\Eloquent\Model;
@@ -44,7 +45,9 @@ class MT4Trade extends Model
             $obj = $obj->select($select_arr);
         }
 
-        $obj = $obj->whereRaw("TIME_TO_SEC(TIMEDIFF(close_time, open_time))/60  <= $allowedTime");
+        $sql = SqlFunctions::for(self::class);
+        $diffExpr = $sql->dateDiffMinutes('close_time', 'open_time');
+        $obj = $obj->whereRaw("{$diffExpr} <= ?", [$allowedTime]);
 
         if (!empty($where_arr)) {
             $obj = $obj->where($where_arr);
@@ -170,9 +173,10 @@ class MT4Trade extends Model
 
     public static function getMonthlyDepositAndWithdrawal($login, $filter = ['from_date' => '', 'to_date' => ''], $group_by_fn = [])
     {
+        $sql = SqlFunctions::for(self::class);
         $group_by_part_arr = [];
         foreach ($group_by_fn as $fn) {
-            $group_by_part_arr[] = $fn . '(open_time)';
+            $group_by_part_arr[] = $sql->extractDate($fn, 'open_time');
         }
         $group_by_part = implode(',', (array) $group_by_part_arr);
 
@@ -194,10 +198,11 @@ class MT4Trade extends Model
         ];
 
         $obj = new self();
+        $zero = $sql->numericZero();
 
         return $obj::select(
-            DB::raw('SUM(CASE WHEN profit > 0 AND comment NOT LIKE \'agent%\' AND comment NOT LIKE \'rebate%\' THEN profit ELSE 0 END) AS deposit'),
-            DB::raw('SUM(CASE WHEN profit < 0 THEN profit ELSE 0 END) AS withdrawal'),
+            DB::raw("SUM(CASE WHEN profit > 0 AND comment NOT LIKE 'agent%' AND comment NOT LIKE 'rebate%' THEN profit ELSE {$zero} END) AS deposit"),
+            DB::raw("SUM(CASE WHEN profit < 0 THEN profit ELSE {$zero} END) AS withdrawal"),
             DB::raw($select_part . ' as date')
         )
             ->where($where_part)
@@ -215,9 +220,10 @@ class MT4Trade extends Model
             $logins = (array) $logins;
         }
 
+        $sql = SqlFunctions::for(self::class);
         $group_by_part_arr = [];
         foreach ($group_by_fn as $fn) {
-            $group_by_part_arr[] = $fn . '(open_time)';
+            $group_by_part_arr[] = $sql->extractDate($fn, 'open_time');
         }
         $group_by_part = implode(',', (array) $group_by_part_arr);
 
@@ -237,8 +243,10 @@ class MT4Trade extends Model
             ['close_time', '<=', $filter['to_date']],
         ];
 
+        $volume = $sql->toNumeric('volume');
+
         return $obj::select(
-            DB::raw('ROUND(SUM(volume), 2) as lots'),
+            DB::raw("ROUND(SUM({$volume}), 2) as lots"),
             DB::raw($select_part . ' as date')
         )
         ->whereIn('action', ['0', '1'])
@@ -256,7 +264,10 @@ class MT4Trade extends Model
             $logins = (array) $logins;
         }
 
-        return self::select('symbol', DB::raw('SUM(volume) as total'), DB::raw('SUM(profit) as profit'))
+        $sql = SqlFunctions::for(self::class);
+        $volume = $sql->toNumeric('volume');
+
+        return self::select('symbol', DB::raw("SUM({$volume}) as total"), DB::raw('SUM(profit) as profit'))
             ->whereIn('login', $logins)
             ->whereIn('action', ['0', '1'])
             ->groupBy('symbol')
@@ -267,9 +278,10 @@ class MT4Trade extends Model
 
     public static function getCommissions($login, $filter = ['from_date' => '', 'to_date' => ''], $interval = 'monthly', $group_by_fn = [])
     {
+        $sql = SqlFunctions::for(self::class);
         $group_by_part_arr = [];
         foreach ($group_by_fn as $fn) {
-            $group_by_part_arr[] = $fn . '(open_time)';
+            $group_by_part_arr[] = $sql->extractDate($fn, 'open_time');
         }
         $group_by_part = implode(',', (array) $group_by_part_arr);
 
@@ -290,10 +302,11 @@ class MT4Trade extends Model
         ];
 
         $obj = new self();
+        $zero = $sql->numericZero();
 
         return $obj::select(
-            DB::raw('SUM(CASE WHEN comment LIKE \'agent%\' THEN profit ELSE 0 END) AS total_commission'),
-            DB::raw('SUM(CASE WHEN comment LIKE \'rebate%\' THEN profit ELSE 0 END) AS total_rebates'),
+            DB::raw("SUM(CASE WHEN comment LIKE 'agent%' THEN profit ELSE {$zero} END) AS total_commission"),
+            DB::raw("SUM(CASE WHEN comment LIKE 'rebate%' THEN profit ELSE {$zero} END) AS total_rebates"),
             DB::raw($select_part . ' as date')
         )
             ->where($where_part)
@@ -309,7 +322,10 @@ class MT4Trade extends Model
             $logins = (array) $logins;
         }
 
-        return $obj::select('action as CMD', DB::raw('SUM(volume) as TOTAL'))
+        $sql = SqlFunctions::for(self::class);
+        $volume = $sql->toNumeric('volume');
+
+        return $obj::select('action as CMD', DB::raw("SUM({$volume}) as TOTAL"))
             ->whereIn('login', $logins)
             ->whereIn('action', ['0', '1'])
             ->groupBy('action')
@@ -522,7 +538,7 @@ class MT4Trade extends Model
             ->whereIn('position.action', [0, 1, 2, 3, 4, 5])
             ->select(
                 'position.login as login',
-                DB::raw('position.volume/100 as volume'),
+                DB::raw(SqlFunctions::for(self::class)->toNumeric('position.volume') . '/100 as volume'),
                 'position.open_time as time',
                 'position.symbol as symbol',
                 'position.open_price as price',
@@ -533,8 +549,11 @@ class MT4Trade extends Model
 
     public static function getTotalVolumes($logins)
     {
+        $sql = SqlFunctions::for(self::class);
+        $volume = $sql->toNumeric('volume');
+
         return self::query()
-            ->select(DB::raw('SUM(volume) AS volumes'))
+            ->select(DB::raw("SUM({$volume}) AS volumes"))
             ->whereIntegerInRaw('login', $logins)
             ->whereIn('action', ['0', '1'])
             ->value('volumes');

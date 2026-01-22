@@ -2,6 +2,7 @@
 
 namespace App\Services\HedgingAutomation\Rules\InternalTransfers\Trading;
 
+use App\Helpers\SqlFunctions;
 use App\Models\MtAccount;
 use App\Models\MTSync\Real\MT4Trade;
 use App\Models\MTSync\Real\MT5Deal;
@@ -45,18 +46,24 @@ class HighVolumePerDepositRule extends BaseHedgingRule
         $totalVolume = 0;
 
         if (! empty($mt5MetaIds)) {
+            $sql = SqlFunctions::for(MT5Deal::class);
+            $volume = $sql->toNumeric('volume');
             $totalVolume += MT5Deal::query()
                 ->whereIn('account_id', $mt5MetaIds)
                 ->whereIn('action', ['0', '1'])
                 ->where('entry', '1')
-                ->sum('volume');
+                ->selectRaw("SUM({$volume}) as total")
+                ->value('total') ?? 0;
         }
 
         if (! empty($mt4MetaIds)) {
+            $sql = SqlFunctions::for(MT4Trade::class);
+            $volume = $sql->toNumeric('volume');
             $totalVolume += MT4Trade::query()
                 ->whereIn('account_id', $mt4MetaIds)
                 ->whereIn('action', [0, 1])
-                ->sum('volume');
+                ->selectRaw("SUM({$volume}) as total")
+                ->value('total') ?? 0;
         }
 
         $volumePerThousand = ($totalVolume / $totalDeposits) * 1000;

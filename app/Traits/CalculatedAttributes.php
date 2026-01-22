@@ -3,8 +3,10 @@
 namespace App\Traits;
 
 use App\Enums\MetaTrader5Enum;
+use App\Helpers\SqlFunctions;
 use App\Models\MTSync\Real\MT4Trade;
 use App\Models\MTSync\Real\MT5Deal;
+use App\Models\MTSync\Real\MT5Position;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -14,12 +16,16 @@ trait CalculatedAttributes
     {
         if ($this->isMt4()) {
             $model = $this->mt4Trades();
+            $sql = SqlFunctions::for(MT4Trade::class);
         } else {
             $model = $this->mt5Deals();
+            $sql = SqlFunctions::for(MT5Deal::class);
         }
 
+        $volume = $sql->toNumeric('volume');
+
         return $model
-            ->select(DB::raw('SUM(profit) as total_profit'), DB::raw('SUM(volume) as total_volume'))
+            ->select(DB::raw('SUM(profit) as total_profit'), DB::raw("SUM({$volume}) as total_volume"))
             ->where('reason', '1')
             ->whereIn('action', ['0', '1'])->first();
     }
@@ -46,6 +52,9 @@ trait CalculatedAttributes
     public function mt4CommissionSummary($data = [])
     {
         $query = [];
+        $sql = SqlFunctions::for(MT4Trade::class);
+        $thirtyDaysAgo = $sql->dateSubtract(30, 'DAY');
+        $sevenDaysAgo = $sql->dateSubtract(7, 'DAY');
 
         $model = $this->mt4Trades()
             ->where('action', 6)
@@ -56,10 +65,10 @@ trait CalculatedAttributes
             $query[] = DB::raw('SUM(commission) as total_commissions');
         }
         if (array_intersect(['all', 'thirty_days_commissions'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN open_time >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN commission ELSE 0 END) AS thirty_days_commissions');
+            $query[] = DB::raw("SUM(CASE WHEN open_time >= {$thirtyDaysAgo} THEN commission ELSE 0 END) AS thirty_days_commissions");
         }
         if (array_intersect(['all', 'seven_days_commissions'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN open_time  >= DATE_SUB(NOW(), INTERVAL 7 DAY) THEN commission ELSE 0 END) AS seven_days_commissions');
+            $query[] = DB::raw("SUM(CASE WHEN open_time >= {$sevenDaysAgo} THEN commission ELSE 0 END) AS seven_days_commissions");
         }
 
         return $model->select($query)->first();
@@ -68,6 +77,9 @@ trait CalculatedAttributes
     public function mt5CommissionSummary($data = [])
     {
         $query = [];
+        $sql = SqlFunctions::for(MT5Deal::class);
+        $thirtyDaysAgo = $sql->dateSubtract(30, 'DAY');
+        $sevenDaysAgo = $sql->dateSubtract(7, 'DAY');
 
         $model = $this->mt5Deals()->whereIn('action', array_keys(MetaTrader5Enum::AGENT_COMMISSION_DEAL_ACTION));
 
@@ -75,10 +87,10 @@ trait CalculatedAttributes
             $query[] = DB::raw('SUM(commission) as total_commissions');
         }
         if (array_intersect(['all', 'thirty_days_commissions'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN time >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN commission ELSE 0 END) AS thirty_days_commissions');
+            $query[] = DB::raw("SUM(CASE WHEN time >= {$thirtyDaysAgo} THEN commission ELSE 0 END) AS thirty_days_commissions");
         }
         if (array_intersect(['all', 'seven_days_commissions'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN time >= DATE_SUB(NOW(), INTERVAL 7 DAY) THEN commission ELSE 0 END) AS seven_days_commissions');
+            $query[] = DB::raw("SUM(CASE WHEN time >= {$sevenDaysAgo} THEN commission ELSE 0 END) AS seven_days_commissions");
         }
 
         return $model->select($query)->first();
@@ -87,15 +99,20 @@ trait CalculatedAttributes
     public function mt4AccountTradesSummary($data = [])
     {
         $query = [];
+        $sql = SqlFunctions::for(MT4Trade::class);
+        $thirtyDaysAgo = $sql->dateSubtract(30, 'DAY');
+        $sevenDaysAgo = $sql->dateSubtract(7, 'DAY');
+        $volume = $sql->toNumeric('volume');
+        $zero = $sql->numericZero();
 
         if (array_intersect(['all', 'total_trades_count'], $data)) {
             $query[] = DB::raw('COUNT(ticket) as total_trades_count');
         }
         if (array_intersect(['all', 'thirty_days_trades_count'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN open_time >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN 1 ELSE 0 END) AS thirty_days_trades_count');
+            $query[] = DB::raw("SUM(CASE WHEN open_time >= {$thirtyDaysAgo} THEN 1 ELSE 0 END) AS thirty_days_trades_count");
         }
         if (array_intersect(['all', 'seven_days_trades_count'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN open_time >= DATE_SUB(NOW(), INTERVAL 7 DAY) THEN 1 ELSE 0 END) AS seven_days_trades_count');
+            $query[] = DB::raw("SUM(CASE WHEN open_time >= {$sevenDaysAgo} THEN 1 ELSE 0 END) AS seven_days_trades_count");
         }
         if (array_intersect(['all', 'total_wining_trades_count'], $data)) {
             $query[] = DB::raw('SUM(CASE WHEN profit >= 0 THEN 1 ELSE 0 END) AS total_wining_trades_count');
@@ -110,10 +127,10 @@ trait CalculatedAttributes
             $query[] = DB::raw('AVG(CASE WHEN profit < 0 THEN profit ELSE 0 END) AS avg_losing_trades');
         }
         if (array_intersect(['all', 'total_open_trades_vol'], $data)) {
-            $query[] = DB::raw("SUM(CASE WHEN close_time = '1970-01-01 00:00:00' THEN volume ELSE 0 END) AS total_open_trades_vol");
+            $query[] = DB::raw("SUM(CASE WHEN close_time = '1970-01-01 00:00:00' THEN {$volume} ELSE {$zero} END) AS total_open_trades_vol");
         }
         if (array_intersect(['all', 'total_closed_trades_vol'], $data)) {
-            $query[] = DB::raw("SUM(CASE WHEN close_time > '1970-01-01 00:00:00' THEN volume ELSE 0 END) AS total_closed_trades_vol");
+            $query[] = DB::raw("SUM(CASE WHEN close_time > '1970-01-01 00:00:00' THEN {$volume} ELSE {$zero} END) AS total_closed_trades_vol");
         }
 
         return $this->mt4Trades()->select($query)
@@ -123,15 +140,20 @@ trait CalculatedAttributes
     public function mt5AccountTradesSummary($data = [])
     {
         $query = [];
+        $sql = SqlFunctions::for(MT5Deal::class);
+        $thirtyDaysAgo = $sql->dateSubtract(30, 'DAY');
+        $sevenDaysAgo = $sql->dateSubtract(7, 'DAY');
+        $volume = $sql->toNumeric('volume');
+        $zero = $sql->numericZero();
 
         if (array_intersect(['all', 'total_trades_count'], $data)) {
             $query[] = DB::raw('COUNT(Deal) as total_trades_count');
         }
         if (array_intersect(['all', 'thirty_days_trades_count'], $data)) {
-            $query[] = DB::raw('ROUND(SUM(CASE WHEN time >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN 1 ELSE 0 END), 2) AS thirty_days_trades_count');
+            $query[] = DB::raw("ROUND(SUM(CASE WHEN time >= {$thirtyDaysAgo} THEN 1 ELSE 0 END), 2) AS thirty_days_trades_count");
         }
         if (array_intersect(['all', 'seven_days_trades_count'], $data)) {
-            $query[] = DB::raw('ROUND(SUM(CASE WHEN time >= DATE_SUB(NOW(), INTERVAL 7 DAY) THEN 1 ELSE 0 END), 2) AS seven_days_trades_count');
+            $query[] = DB::raw("ROUND(SUM(CASE WHEN time >= {$sevenDaysAgo} THEN 1 ELSE 0 END), 2) AS seven_days_trades_count");
         }
         if (array_intersect(['all', 'total_wining_trades_count'], $data)) {
             $query[] = DB::raw('ROUND(SUM(CASE WHEN profit >= 0 THEN 1 ELSE 0 END), 2) AS total_wining_trades_count');
@@ -146,7 +168,7 @@ trait CalculatedAttributes
             $query[] = DB::raw('ROUND(AVG(CASE WHEN profit < 0 THEN profit ELSE 0 END), 2) AS avg_losing_trades');
         }
         if (array_intersect(['all', 'total_closed_trades_vol'], $data)) {
-            $query[] = DB::raw('ROUND((SUM(CASE WHEN entry = 1 THEN volume ELSE 0 END) + SUM(CASE WHEN entry = 3 THEN volume ELSE 0 END)/2), 2) as total_closed_trades_vol');
+            $query[] = DB::raw("ROUND((SUM(CASE WHEN entry = 1 THEN {$volume} ELSE {$zero} END) + SUM(CASE WHEN entry = 3 THEN {$volume} ELSE {$zero} END)/2), 2) as total_closed_trades_vol");
         }
 
         $open_positions = $this->getTotalMt5OpenPositions($this->login);
@@ -165,7 +187,10 @@ trait CalculatedAttributes
 
     public function getTotalMt5OpenPositions($login)
     {
-        return $this->mt5Positions()->select(DB::raw('SUM(Volume) AS total'))->where(['Login' => $login])->first();
+        $sql = SqlFunctions::for(MT5Position::class);
+        $volume = $sql->toNumeric('Volume');
+
+        return $this->mt5Positions()->select(DB::raw("SUM({$volume}) AS total"))->where(['Login' => $login])->first();
     }
 
     public function highestProfitableTrade()
@@ -195,16 +220,21 @@ trait CalculatedAttributes
 
     public function mt4clientTransactionSummary($data = [])
     {
+        $sql = SqlFunctions::for(MT4Trade::class);
+        $thirtyDaysAgo = $sql->dateSubtract(30, 'DAY');
+        $sevenDaysAgo = $sql->dateSubtract(7, 'DAY');
+        $query = [];
+
         if (array_intersect(['all', 'total_deposits'], $data)) {
             $query[] = DB::raw('SUM(CASE WHEN profit > 0 AND comment LIKE \'Deposit%\' THEN profit ELSE 0 END) AS total_deposits');
         }
 
         if (array_intersect(['all', 'thirty_days_deposits'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN open_time >= DATE_SUB(NOW(), INTERVAL 30 DAY) AND profit > 0 AND comment LIKE \'Deposit%\' THEN profit ELSE 0 END) AS thirty_days_deposits');
+            $query[] = DB::raw("SUM(CASE WHEN open_time >= {$thirtyDaysAgo} AND profit > 0 AND comment LIKE 'Deposit%' THEN profit ELSE 0 END) AS thirty_days_deposits");
         }
 
         if (array_intersect(['all', 'seven_days_deposits'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN open_time >= DATE_SUB(NOW(), INTERVAL 7 DAY) AND profit > 0 AND comment LIKE \'Deposit%\' THEN profit ELSE 0 END) AS seven_days_deposits');
+            $query[] = DB::raw("SUM(CASE WHEN open_time >= {$sevenDaysAgo} AND profit > 0 AND comment LIKE 'Deposit%' THEN profit ELSE 0 END) AS seven_days_deposits");
         }
 
         if (array_intersect(['all', 'total_withdraws'], $data)) {
@@ -212,11 +242,11 @@ trait CalculatedAttributes
         }
 
         if (array_intersect(['all', 'thirty_days_withdraws'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN open_time >= DATE_SUB(NOW(), INTERVAL 30 DAY) AND profit < 0 AND comment LIKE \'Withdrawal%\' THEN profit ELSE 0 END) AS thirty_days_withdraws');
+            $query[] = DB::raw("SUM(CASE WHEN open_time >= {$thirtyDaysAgo} AND profit < 0 AND comment LIKE 'Withdrawal%' THEN profit ELSE 0 END) AS thirty_days_withdraws");
         }
 
         if (array_intersect(['all', 'seven_days_withdraws'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN open_time >= DATE_SUB(NOW(), INTERVAL 7 DAY) and profit < 0 AND comment LIKE \'Withdrawal%\' THEN profit ELSE 0 END) AS seven_days_withdraws');
+            $query[] = DB::raw("SUM(CASE WHEN open_time >= {$sevenDaysAgo} AND profit < 0 AND comment LIKE 'Withdrawal%' THEN profit ELSE 0 END) AS seven_days_withdraws");
         }
 
         $obj = $this->mt4Trades()
@@ -231,17 +261,20 @@ trait CalculatedAttributes
     public function mt5clientTransactionSummary($data = [])
     {
         $query = [];
+        $sql = SqlFunctions::for(MT5Deal::class);
+        $thirtyDaysAgo = $sql->dateSubtract(30, 'DAY');
+        $sevenDaysAgo = $sql->dateSubtract(7, 'DAY');
 
         if (array_intersect(['all', 'total_deposits'], $data)) {
             $query[] = DB::raw('SUM(CASE WHEN profit > 0 AND comment LIKE \'Deposit%\' THEN profit ELSE 0 END) AS total_deposits');
         }
 
         if (array_intersect(['all', 'thirty_days_deposits'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN time >= DATE_SUB(NOW(), INTERVAL 30 DAY) AND profit > 0 AND comment LIKE \'Deposit%\'  THEN profit ELSE 0 END) AS thirty_days_deposits');
+            $query[] = DB::raw("SUM(CASE WHEN time >= {$thirtyDaysAgo} AND profit > 0 AND comment LIKE 'Deposit%' THEN profit ELSE 0 END) AS thirty_days_deposits");
         }
 
         if (array_intersect(['all', 'seven_days_deposits'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN time >= DATE_SUB(NOW(), INTERVAL 7 DAY) AND profit > 0 AND comment LIKE \'Deposit%\'  THEN profit ELSE 0 END) AS seven_days_deposits');
+            $query[] = DB::raw("SUM(CASE WHEN time >= {$sevenDaysAgo} AND profit > 0 AND comment LIKE 'Deposit%' THEN profit ELSE 0 END) AS seven_days_deposits");
         }
 
         if (array_intersect(['all', 'total_withdraws'], $data)) {
@@ -249,11 +282,11 @@ trait CalculatedAttributes
         }
 
         if (array_intersect(['all', 'thirty_days_withdraws'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN time >= DATE_SUB(NOW(), INTERVAL 30 DAY) and profit < 0 AND comment LIKE \'Withdrawal%\' THEN profit ELSE 0 END) AS thirty_days_withdraws');
+            $query[] = DB::raw("SUM(CASE WHEN time >= {$thirtyDaysAgo} AND profit < 0 AND comment LIKE 'Withdrawal%' THEN profit ELSE 0 END) AS thirty_days_withdraws");
         }
 
         if (array_intersect(['all', 'seven_days_withdraws'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN time >= DATE_SUB(NOW(), INTERVAL 7 DAY) and profit < 0 AND comment LIKE \'Withdrawal%\' THEN profit ELSE 0 END) AS seven_days_withdraws');
+            $query[] = DB::raw("SUM(CASE WHEN time >= {$sevenDaysAgo} AND profit < 0 AND comment LIKE 'Withdrawal%' THEN profit ELSE 0 END) AS seven_days_withdraws");
         }
 
         $obj = $this->mt5Deals()->where('action', '2')
@@ -267,17 +300,20 @@ trait CalculatedAttributes
     public function mt4ProfitSummary($data = [])
     {
         $query = [];
+        $sql = SqlFunctions::for(MT4Trade::class);
+        $thirtyDaysAgo = $sql->dateSubtract(30, 'DAY');
+        $sevenDaysAgo = $sql->dateSubtract(7, 'DAY');
 
         if (array_intersect(['all', 'total_profit'], $data)) {
             $query[] = DB::raw('SUM(profit) AS total_profit');
         }
 
         if (array_intersect(['all', 'thirty_days_profit'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN open_time >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN profit ELSE 0 END) AS thirty_days_profit');
+            $query[] = DB::raw("SUM(CASE WHEN open_time >= {$thirtyDaysAgo} THEN profit ELSE 0 END) AS thirty_days_profit");
         }
 
         if (array_intersect(['all', 'seven_days_profit'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN open_time >= DATE_SUB(NOW(), INTERVAL 7 DAY) THEN profit ELSE 0 END) AS seven_days_profit');
+            $query[] = DB::raw("SUM(CASE WHEN open_time >= {$sevenDaysAgo} THEN profit ELSE 0 END) AS seven_days_profit");
         }
 
         $obj = $this->mt4Trades()->whereIn('action', ['0', '1'])
@@ -289,17 +325,20 @@ trait CalculatedAttributes
     public function mt5ProfitSummary($data = [])
     {
         $query = [];
+        $sql = SqlFunctions::for(MT5Deal::class);
+        $thirtyDaysAgo = $sql->dateSubtract(30, 'DAY');
+        $sevenDaysAgo = $sql->dateSubtract(7, 'DAY');
 
         if (array_intersect(['all', 'total_profit'], $data)) {
             $query[] = DB::raw('SUM(profit) AS total_profit');
         }
 
         if (array_intersect(['all', 'thirty_days_profit'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN time >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN profit ELSE 0 END) AS thirty_days_profit');
+            $query[] = DB::raw("SUM(CASE WHEN time >= {$thirtyDaysAgo} THEN profit ELSE 0 END) AS thirty_days_profit");
         }
 
         if (array_intersect(['all', 'seven_days_profit'], $data)) {
-            $query[] = DB::raw('SUM(CASE WHEN time >= DATE_SUB(NOW(), INTERVAL 7 DAY) THEN profit ELSE 0 END) AS seven_days_profit');
+            $query[] = DB::raw("SUM(CASE WHEN time >= {$sevenDaysAgo} THEN profit ELSE 0 END) AS seven_days_profit");
         }
 
         $obj = $this->mt5Deals()->whereIn('action', ['0', '1'])
@@ -310,8 +349,11 @@ trait CalculatedAttributes
 
     public function mt5ProfitExpert()
     {
+        $sql = SqlFunctions::for(MT5Deal::class);
+        $volume = $sql->toNumeric('volume');
+
         $expert = $this->mt5Deals()
-            ->select(DB::raw('SUM(profit) as total_profit'), DB::raw('SUM(volume) as total_volume'))
+            ->select(DB::raw('SUM(profit) as total_profit'), DB::raw("SUM({$volume}) as total_volume"))
             ->where('login', $this->login)
             ->where('reason', '1')
             ->whereIn('action', ['0', '1']);
@@ -321,8 +363,11 @@ trait CalculatedAttributes
 
     public function mt4ProfitExpert()
     {
+        $sql = SqlFunctions::for(MT4Trade::class);
+        $volume = $sql->toNumeric('volume');
+
         $expert = $this->mt4Trades()
-            ->select(DB::raw('SUM(profit) as total_profit'), DB::raw('SUM(volume) as total_volume'))
+            ->select(DB::raw('SUM(profit) as total_profit'), DB::raw("SUM({$volume}) as total_volume"))
             ->where('login', $this->login)
             ->where('reason', '1')
             ->whereIn('action', ['0', '1']);
