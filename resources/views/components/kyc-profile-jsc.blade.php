@@ -462,7 +462,7 @@
                                                 class="custom-control-input @error("source_of_fund_answers.source_of_fund_answer_id-$question[id]") is-invalid @enderror"
                                                 type="{{ $question['type'] }}"
                                                 @if ($question['type'] == 'radio') wire:model.blur="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}"
-                                                   @else wire:model.blur="source_of_fund_multi_answers.{{ $question['id'] }}.{{ $answer['id'] }}" @endif
+                                                   @else wire:model.blur="source_of_fund_multi_answers.{{ $question['id'] }}" @endif
                                                 value="{{ $answer['id'] }}" />
                                             <label class="custom-control-label"
                                                 for="source_of_fund_{{ $answer['id'] }}">

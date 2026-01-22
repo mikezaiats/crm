@@ -251,7 +251,7 @@ class KycProfileCyprus extends Component
                         }
                     } else {
                         foreach ($answers as $answer) {
-                            $this->source_of_fund_multi_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['source_of_fund_answer_id'];
+                            $this->source_of_fund_multi_answers[$question_id][] = (string) $answer['source_of_fund_answer_id'];
                             if ($answer['answer_text']) {
                                 // For multi answers (checkbox), store text under question ID and answer ID
                                 $this->source_of_fund_text_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['answer_text'];

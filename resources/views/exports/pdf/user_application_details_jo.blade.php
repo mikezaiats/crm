@@ -1042,7 +1042,7 @@
                                         <div class="answer">
                                             <ul style="padding-left:12px">
                                                 @foreach ($question['answers'] as $answer)
-                                                    @if (in_array($answer['id'], array_keys($source_of_fund_multi_answers[$question['id']])))
+                                                    @if (in_array((string) $answer['id'], $source_of_fund_multi_answers[$question['id']] ?? []))
                                                         <li>{{ $answer['name'] }}</li>
                                                     @endif
                                                 @endforeach

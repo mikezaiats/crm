@@ -512,7 +512,7 @@ class KycCorporateProfileAfrica extends Component
                         $this->source_of_fund_answers[$key.'-'.$question_id] = $answers[0][$key];
                     } else {
                         foreach ($answers as $answer) {
-                            $this->source_of_fund_multi_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['source_of_fund_answer_id'];
+                            $this->source_of_fund_multi_answers[$question_id][] = (string) $answer['source_of_fund_answer_id'];
                         }
                     }
                 }
