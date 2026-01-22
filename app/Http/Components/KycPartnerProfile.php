@@ -295,7 +295,7 @@ class KycPartnerProfile extends Component
             $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at;
 
             if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }
@@ -495,7 +495,7 @@ class KycPartnerProfile extends Component
             $userExtra->political_position = $this->political_position;
             $userExtra->citizenship_confirmed_at = $this->citizenship_confirmed_at ? now() : null;
             if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }

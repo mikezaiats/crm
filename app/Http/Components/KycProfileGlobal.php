@@ -591,10 +591,10 @@ class KycProfileGlobal extends Component
                 $this->political_position = $userExtra->political_position;
                 $this->id_card_number = $userExtra->document_number;
                 $this->place_of_issue = $userExtra->place_of_issue;
-                $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? 1 : 0;
+                $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? true : false;
 
                 if ($userExtra->politically_person == '0') {
-                    $this->politically_exposed_confirm = '1';
+                    $this->politically_exposed_confirm = true;
                 } else {
                     $this->politically_exposed_confirm = false;
                 }
@@ -843,7 +843,7 @@ class KycProfileGlobal extends Component
             $userExtra->political_position = $this->political_position;
             $userExtra->citizenship_confirmed_at = $this->citizenship_confirmed_at ? now() : null;
             if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }

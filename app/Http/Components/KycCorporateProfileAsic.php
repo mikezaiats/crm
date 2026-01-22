@@ -514,7 +514,7 @@ class KycCorporateProfileAsic extends Component
             }
 
             $this->shareholding_percentage = $user->companyHolder->percentage_shareholding ?? '';
-            $this->user_as_holder = $user->companyHolder ? 1 : null;
+            $this->user_as_holder = $user->companyHolder ? true : false;
 
             $this->completed_profile = $this->app_strength['strength_data']['profile_information'][$this->user->id] == 1 ?? false;
             if ($this->user->can('access-corporate-account')) {
@@ -826,7 +826,7 @@ class KycCorporateProfileAsic extends Component
             $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at;
 
             if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }
@@ -1660,7 +1660,7 @@ class KycCorporateProfileAsic extends Component
             $userExtra->political_position = $this->political_position;
             $userExtra->citizenship_confirmed_at = $this->citizenship_confirmed_at ? now() : null;
             if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }

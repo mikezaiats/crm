@@ -1577,11 +1577,11 @@ class KycCorporateProfileJsc extends Component
             }
 
             $this->main_user_political_position = $user_extra->political_position;
-            $this->main_user_political_confirm = $user_extra->public_sector_confirm ? '1' : false;
-            $this->main_user_us_citizenship_confirm = $user_extra->citizenship_confirmed_at ? '1' : false;
+            $this->main_user_political_confirm = $user_extra->public_sector_confirm ? true : false;
+            $this->main_user_us_citizenship_confirm = $user_extra->citizenship_confirmed_at ? true : false;
             $this->user_public_sector_confirm = isset($user_extra->public_sector_confirm);
-            $this->user_as_holder = $user->companyHolder ? 1 : null;
-            $this->show_user_as_holder_fields = $user->companyHolder ? 1 : null;
+            $this->user_as_holder = $user->companyHolder ? true : false;
+            $this->show_user_as_holder_fields = $user->companyHolder ? true : false;
 
             $this->completed_profile = $this->app_strength['strength_data']['profile_information'][$this->user->id] == 1 ?? false;
             if ($this->user->can('access-corporate-account')) {
@@ -1730,8 +1730,8 @@ class KycCorporateProfileJsc extends Component
         }
 
         if ($this->form == 'terms_and_conditions' || ($this->multiSteps == false && in_array('terms_and_conditions', $this->forms))) {
-            $this->receive_calls = $this->user->userExtra?->receive_calls ? '1' : false;
-            $this->real_beneficiary = (isset($this->user->userExtra?->trading_on_behalf) && $this->user->userExtra?->trading_on_behalf == '0') ? '1' : false;
+            $this->receive_calls = $this->user->userExtra?->receive_calls ? true : false;
+            $this->real_beneficiary = (isset($this->user->userExtra?->trading_on_behalf) && $this->user->userExtra?->trading_on_behalf == '0') ? true : false;
         }
     }
 

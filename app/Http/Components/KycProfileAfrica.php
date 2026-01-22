@@ -1037,7 +1037,7 @@ class KycProfileAfrica extends Component
         $this->us_citizen = isset($userExtra?->citizenship_confirmed_at) ? '0' : null;
 
         if ($userExtra?->politically_person == '0') {
-            $this->politically_exposed_confirm = '1';
+            $this->politically_exposed_confirm = true;
         } else {
             $this->politically_exposed_confirm = false;
         }
