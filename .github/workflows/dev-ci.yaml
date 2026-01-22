@@ -1,4 +1,4 @@
-name: Docker Image CI
+name: DEV CI&CD
 
 on:
   push:
@@ -43,7 +43,7 @@ jobs:
       - name: push portal-nginx to ECR
         run: docker push 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal-nginx:${{ steps.tag.outputs.new_tag }}
 
-  deploy:
+  chage-helm-version:
     needs: build
     runs-on: wh-dev-runner
     steps:
@@ -59,7 +59,7 @@ jobs:
           commit_message: "Automation. Set version to ${{ needs.build.outputs.new_tag }} for portal dev"
 
   sync:
-    needs: update-version
+    needs:  chage-helm-version
     runs-on: wh-dev-runner
     steps:
       - name: Sync ArgoCD app
