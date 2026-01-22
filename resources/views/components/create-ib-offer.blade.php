@@ -61,7 +61,7 @@
             <div class="col-md-9 my-auto">
                 @foreach ($commission_models as $value => $label)
                     <div class="custom-control custom-radio custom-control-inline">
-                        <input value="{{ $value }}" type="radio" class="custom-control-input" id="commission_model_{{ $value }}" wire:model.blur="commission_model"
+                        <input value="{{ $value }}" type="radio" class="custom-control-input" id="commission_model_{{ $value }}" wire:model.live="commission_model"
                            @if ($value == old('commission_model')) checked @endif>
                         <label class="custom-control-label" for="commission_model_{{ $value }}">{{ __("content.$label") }}
                         </label>
@@ -82,7 +82,7 @@
                     <div class="custom-control custom-checkbox custom-control-inline">
                         <input target='#container' id="trading_platform_ids_{{$value}}" class="custom-control-input show_field"
                                type="checkbox"
-                               name="trading_platform_ids_{{$value}}" value="{{$value}}" wire:model.blur="trading_platform_ids"/>
+                               name="trading_platform_ids_{{$value}}" value="{{$value}}" wire:model.live="trading_platform_ids"/>
                         <label class="custom-control-label" for="trading_platform_ids_{{$value}}"> {{ $label }}</label>
                     </div>
                 @endforeach
@@ -100,7 +100,7 @@
                 @foreach ($currencies as $currency => $currency_code)
                     <div class="custom-control custom-radio custom-control-inline">
                         <input type="radio" class="custom-control-input" id="currency_{{ $currency }}"
-                            wire:model.blur="currency_id" value="{{ $currency }}">
+                            wire:model.live="currency_id" value="{{ $currency }}">
                         <label class="custom-control-label"
                             for="currency_{{ $currency }}">{{ $currency_code }}</label>
                     </div>
@@ -122,7 +122,7 @@
                             <input id='offer_scenario_group_id_{{$group->id}}'
                                    value="{{$group->id}}"
                                    class="custom-control-input @error('offer_scenario_group_id') has-error @enderror"
-                                   type="checkbox" wire:model.blur="selected_offer_scenario_groups"
+                                   type="checkbox" wire:model.live="selected_offer_scenario_groups"
                             />
                             <label
                                 class="custom-control-label text-uppercase"

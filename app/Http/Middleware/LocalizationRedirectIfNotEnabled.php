@@ -25,14 +25,21 @@ class LocalizationRedirectIfNotEnabled
         // (optional safety: only process if it's one of config locales)
         $supportedLocales = array_keys(site_langs() ?? []);
 
+        // Resolve the DEFAULT locale for this user (geo/site fallback)
+        $defaultLangLocale = $this->resolveDefaultLocaleByEntity();
+
+        // ignore if no language supported
+        if (empty($supportedLocales)) {
+            $this->setAppLocale($defaultLangLocale);
+
+            return $next($request);
+        }
+
         if ($requestedLocale && in_array($requestedLocale, $supportedLocales, true)) {
             $this->setAppLocale($requestedLocale);
 
             return $next($request);
         }
-
-        // Resolve the DEFAULT locale for this user (geo/site fallback)
-        $defaultLangLocale = $this->resolveDefaultLocaleByEntity();
 
         // Determine if the requested locale is enabled for this user/site
         $isRequestedEnabled = in_array($requestedLocale, $supportedLocales, true);
@@ -91,8 +98,12 @@ class LocalizationRedirectIfNotEnabled
         return $defaultLang ?: 'en';
     }
 
-    private function setAppLocale(string $locale): void
+    private function setAppLocale($locale): void
     {
+        if (blank($locale)) {
+            return;
+        }
+
         Config::set('app.locale', $locale);
 
         app()->setLocale($locale);

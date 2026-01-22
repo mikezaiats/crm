@@ -48,7 +48,7 @@
                             <div class="input-group" id="deposit_amount">
                                 <div class="input-group-prepend">
                                   <div class="input-group-text">
-                                    <input type="checkbox" value="1" id="has_deposited" wire:model.blur="has_deposited">
+                                    <input type="checkbox" value="1" id="has_deposited" wire:model.live="has_deposited">
                                     <label class="text-capitalize mb-0 ml-sm" for="has_deposited">{{__('content.has_deposited')}}</label>
                                   </div>
                                 </div>
@@ -60,7 +60,7 @@
                             <div class="input-group" id="withdraw_amount">
                                 <div class="input-group-prepend">
                                   <div class="input-group-text">
-                                    <input type="checkbox" value="1" id="has_withdrawal" wire:model.blur="has_withdrawal">
+                                    <input type="checkbox" value="1" id="has_withdrawal" wire:model.live="has_withdrawal">
                                     <label class="text-capitalize mb-0 ml-sm" for="has_withdrawal">{{__('content.has_withdrawal')}}</label>
                                   </div>
                                 </div>
@@ -85,11 +85,11 @@
                         <div class="col-xl-3 col-lg-3 col-md-12 mb-1">
                             <h6 class="card-title font-weight-bold mb-1 text-uppercase text-secondary">{{ __('content.transactions') }}</h6>
                             <div class="custom-control custom-checkbox custom-control">
-                                <input type="checkbox" value="1" class="custom-control-input" id="has_not_deposited" wire:model.blur="has_not_deposited">
+                                <input type="checkbox" value="1" class="custom-control-input" id="has_not_deposited" wire:model.live="has_not_deposited">
                                 <label class="custom-control-label text-capitalize" for="has_not_deposited">{{__('content.has_not_deposited')}}</label>
                             </div>
                             <div class="custom-control custom-checkbox custom-control">
-                                <input type="checkbox" value="1" class="custom-control-input" id="has_not_withdrawal" wire:model.blur="has_not_withdrawal">
+                                <input type="checkbox" value="1" class="custom-control-input" id="has_not_withdrawal" wire:model.live="has_not_withdrawal">
                                 <label class="custom-control-label text-capitalize" for="has_not_withdrawal">{{__('content.has_not_withdrawal')}}</label>
                             </div>
                         </div>
@@ -97,23 +97,23 @@
                         <div class="col-xl-3 col-lg-3 col-md-12 mb-1">
                             <h6 class="card-title font-weight-bold mb-1 text-uppercase text-secondary">{{ __('content.accounts') }}</h6>
                             <div class="custom-control custom-checkbox custom-control">
-                                <input type="checkbox" value="1" class="custom-control-input" id="has_demo" wire:model.blur="has_demo">
+                                <input type="checkbox" value="1" class="custom-control-input" id="has_demo" wire:model.live="has_demo">
                                 <label class="custom-control-label text-capitalize" for="has_demo">{{__('content.has_demo')}}</label>
                             </div>
                             <div class="custom-control custom-checkbox custom-control">
-                                <input type="checkbox" value="1" class="custom-control-input" id="has_not_demo" wire:model.blur="has_not_demo">
+                                <input type="checkbox" value="1" class="custom-control-input" id="has_not_demo" wire:model.live="has_not_demo">
                                 <label class="custom-control-label text-capitalize" for="has_not_demo">{{__('content.has_not_demo')}}</label>
                             </div>
                             <div class="custom-control custom-checkbox custom-control">
-                                <input type="checkbox" value="1" class="custom-control-input" id="has_trading_account" wire:model.blur="has_trading_account">
+                                <input type="checkbox" value="1" class="custom-control-input" id="has_trading_account" wire:model.live="has_trading_account">
                                 <label class="custom-control-label text-capitalize" for="has_trading_account">{{__('content.has_trading_account')}}</label>
                             </div>
                             <div class="custom-control custom-checkbox custom-control">
-                                <input type="checkbox" value="1" class="custom-control-input" id="has_not_real" wire:model.blur="has_not_real">
+                                <input type="checkbox" value="1" class="custom-control-input" id="has_not_real" wire:model.live="has_not_real">
                                 <label class="custom-control-label text-capitalize" for="has_not_real">{{__('content.has_not_real')}}</label>
                             </div>
                             <div class="custom-control custom-checkbox custom-control">
-                                <input type="checkbox" value="1" class="custom-control-input" id="has_mam_pamm" wire:model.blur="has_mam_pamm">
+                                <input type="checkbox" value="1" class="custom-control-input" id="has_mam_pamm" wire:model.live="has_mam_pamm">
                                 <label class="custom-control-label text-capitalize" for="has_mam_pamm">{{__('content.has_mam_pamm')}}</label>
                             </div>
                         </div>
@@ -121,7 +121,7 @@
                         <div class="col-xl-3 col-lg-3 col-md-12 mb-1">
                             <h6 class="card-title font-weight-bold mb-1 text-uppercase text-secondary">{{ __('content.applications') }}</h6>
                             <div class="custom-control custom-checkbox custom-control">
-                                <input type="checkbox" value="1" class="custom-control-input" id="completed_application" wire:model.blur="completed_application">
+                                <input type="checkbox" value="1" class="custom-control-input" id="completed_application" wire:model.live="completed_application">
                                 <label class="custom-control-label text-capitalize" for="completed_application">{{__('content.completed')}}</label>
                             </div>
                         </div>
@@ -389,12 +389,12 @@
                         @enderror
 
                         <div class="form-group mb-1">
-                            <input type="radio" id="PreDefinedTemplates" name="templates_types" wire:model.blur="templates_types" value="pre_defined" >
+                            <input type="radio" id="PreDefinedTemplates" name="templates_types" wire:model.live="templates_types" value="pre_defined" >
                             <label for="PreDefinedTemplates">{{__('content.pre_defined_templates')}}</label>
                         </div>
 
                         <div class="form-group mb-1">
-                            <input type="radio" id="OtherTemplate" name="templates_types" value="other" wire:model.blur="templates_types">
+                            <input type="radio" id="OtherTemplate" name="templates_types" value="other" wire:model.live="templates_types">
                             <label for="OtherTemplate">{{__('content.other')}}</label>
                         </div>
 

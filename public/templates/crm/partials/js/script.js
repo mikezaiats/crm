@@ -6013,7 +6013,7 @@ window?.addEventListener('DocumentReady', () => {
 });
 
 window?.addEventListener('openModal', function (evt) {
-    switch (evt.detail) {
+    switch (evt.detail.data) {
         case 'holder':
             $("#add_holder_form").modal('show');
             break;
@@ -6032,7 +6032,7 @@ window?.addEventListener('openModal', function (evt) {
     }
 });
 
-window?.addEventListener('closeModal', () => {
+window?.addEventListener('closeModal', (evt) => {
     $("#add_holder_form").modal('hide');
     $("#add_manager_form").modal('hide');
     $("#add_signatory_form").modal('hide');
@@ -6040,7 +6040,7 @@ window?.addEventListener('closeModal', () => {
 });
 
 window?.addEventListener('openDeleteModal', function (evt) {
-    switch (evt.detail) {
+    switch (evt.detail.data) {
         case 'holder':
             $("#delete-holder-modal").modal('show');
             break;

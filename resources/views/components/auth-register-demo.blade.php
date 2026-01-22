@@ -74,7 +74,7 @@
 
         <div class="mb-2">
             <div class="form-floating">
-                <input type="email" class="form-control @error('email') is-invalid @enderror" wire:model.lazy="email" wire:key="item-email" onpaste="return false" placeholder="{{ __('content.email_address') }}">
+                <input type="email" class="form-control @error('email') is-invalid @enderror" wire:model.blur="email" wire:key="item-email" onpaste="return false" placeholder="{{ __('content.email_address') }}">
                 <label class="text-igray-500 text-base" for="email">{{ __('content.email_address') }} </label>
                 @error('email')
                     <div class="has-error">{{ $message }}</div>
@@ -220,7 +220,7 @@
         @cannot('access-asic-domain')
             <div class="mb-2">
                 <div class="form-check">
-                    <input value="1" type="checkbox" wire:model.blur="receive_email_and_sms"
+                    <input value="1" type="checkbox" wire:model.live="receive_email_and_sms"
                         wire:key="item-receive_email_and_sms" id="receive_email_and_sms"
                         class="form-check-input @error('receive_email_and_sms') is-invalid @enderror">
                     <label for="receive_email_and_sms" class="form-check-label text-sm">{{ __('content.receive_email_and_sms') }}</label>

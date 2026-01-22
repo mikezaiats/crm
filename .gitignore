@@ -11,7 +11,7 @@
 /storage/*.key
 /storage/logs/*
 /storage/laravel-excel/*
-/vendor
+/vendor/*
 /database/maxmind/*
 /bootstrap/cache/*
 /nbproject/*
@@ -31,3 +31,4 @@ duster.json
 healthy.html
 qodana.yaml
 /.rector_cache
+.claude/settings.local.json

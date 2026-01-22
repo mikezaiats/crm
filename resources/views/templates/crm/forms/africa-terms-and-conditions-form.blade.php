@@ -33,11 +33,11 @@
 
                 <div class="col-md-9 offset-md-3 mb-2">
                     <div class="custom-control custom-radio custom-control-inline">
-                        <input id="politically_person_yes"  class="custom-control-input @error('politically_person') is-invalid @enderror" type="radio" wire:model.blur="politically_person" value="1" />
+                        <input id="politically_person_yes"  class="custom-control-input @error('politically_person') is-invalid @enderror" type="radio" wire:model.live="politically_person" value="1" />
                         <label class="custom-control-label" for="politically_person_yes">{{ __('content.yes') }}</label>
                     </div>
                     <div class="custom-control custom-radio custom-control-inline">
-                        <input id="politically_person_no"  class="custom-control-input @error('politically_person') is-invalid @enderror" type="radio" wire:model.blur="politically_person" value="0" />
+                        <input id="politically_person_no"  class="custom-control-input @error('politically_person') is-invalid @enderror" type="radio" wire:model.live="politically_person" value="0" />
                         <label class="custom-control-label" for="politically_person_no">{{ __('content.no') }}</label>
                     </div>
                     @error('politically_person') <div class="help-block">{{ __('validation.required') }}</div>@enderror
@@ -81,11 +81,11 @@
 
                     <div class="col-md-9 offset-md-3 mb-2">
                         <div class="custom-control custom-radio custom-control-inline">
-                            <input id="us_citizen_yes"  class="custom-control-input @error('us_citizen') is-invalid @enderror" type="radio" wire:model.blur="us_citizen" value="1" />
+                            <input id="us_citizen_yes"  class="custom-control-input @error('us_citizen') is-invalid @enderror" type="radio" wire:model.live="us_citizen" value="1" />
                             <label class="custom-control-label" for="us_citizen_yes">{{ __('content.yes') }}</label>
                         </div>
                         <div class="custom-control custom-radio custom-control-inline">
-                            <input id="us_citizen_no"  class="custom-control-input @error('us_citizen') is-invalid @enderror" type="radio" wire:model.blur="us_citizen" value="0" />
+                            <input id="us_citizen_no"  class="custom-control-input @error('us_citizen') is-invalid @enderror" type="radio" wire:model.live="us_citizen" value="0" />
                             <label class="custom-control-label" for="us_citizen_no">{{ __('content.no') }}</label>
                         </div>
                         @error('us_citizen') <div class="help-block">{{ __('validation.required') }}</div>@enderror

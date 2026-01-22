@@ -449,9 +449,9 @@ class KycProfileCyprus extends Component
             $this->real_beneficiary_name = $this->user->userExtra?->real_beneficiary_name;
             $this->politically_person = $this->user->userExtra?->politically_person;
             $this->political_position = $this->user->userExtra?->political_position;
-            $this->citizenship_confirmed_at = $this->user->userExtra?->citizenship_confirmed_at ? 1 : 0;
+            $this->citizenship_confirmed_at = $this->user->userExtra?->citizenship_confirmed_at ? true : false;
             if ($this->user->userExtra?->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }
@@ -998,7 +998,7 @@ class KycProfileCyprus extends Component
             $this->user->userExtra->place_of_issue = $this->place_of_issue;
             $this->user->userExtra->citizenship_confirmed_at = $this->citizenship_confirmed_at ? now() : null;
             if ($this->user->userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }

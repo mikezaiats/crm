@@ -365,10 +365,10 @@ class KycProfileJsc extends Component
             $this->electrical_meter_number = $userExtra->electrical_meter_number;
             $this->water_meter_number = $userExtra->water_meter_number;
             $this->place_of_issue = $userExtra->place_of_issue;
-            $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? 1 : 0;
+            $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? true : false;
 
             if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }

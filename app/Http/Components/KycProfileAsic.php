@@ -824,10 +824,10 @@ class KycProfileAsic extends Component
             $this->real_beneficiary_name = $userExtraDetails->real_beneficiary_name;
             $this->show_political_position_name = $userExtraDetails->politically_person == '1' ? true : false;
             $this->political_position = $userExtraDetails->political_position;
-            $this->citizenship_confirmed_at = $userExtraDetails->citizenship_confirmed_at ? 1 : 0;
+            $this->citizenship_confirmed_at = $userExtraDetails->citizenship_confirmed_at ? true : false;
             $this->contact_method = $userExtraDetails->contact_method ?? [];
             if ($userExtraDetails->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }
