@@ -19,23 +19,19 @@ class IDWiseService
 
     public function __construct()
     {
-        $this->baseUrl = rtrim(config('idwise.base_url'), '/');
+        $baseUrl = affiliate_config_key('idwise_base_url', 'global');
+        $this->baseUrl = $baseUrl ? rtrim($baseUrl, '/') : null;
     }
 
     /**
-     * Set API credentials based on the entity code.
+     * Set API credentials based on the affiliate website iso.
+     *
+     * @param  string  $iso  The affiliate website iso (e.g., 'global', 'jo', 'au', 'africa', 'cyprus')
      */
-    public function setCredentials(string $entityCode): self
+    public function setCredentials(string $iso): self
     {
-        $credentials = match ($entityCode) {
-            'jsc', 'jo' => [config('idwise.jo_username'), config('idwise.jo_password')],
-            'asic' => [config('idwise.asic_username'), config('idwise.asic_password')],
-            'africa' => [config('idwise.africa_username'), config('idwise.africa_password')],
-            'cyprus' => [config('idwise.cyprus_username'), config('idwise.cyprus_password')],
-            default => [config('idwise.global_username'), config('idwise.global_password')],
-        };
-
-        [$this->username, $this->password] = $credentials;
+        $this->username = affiliate_config_key('idwise_username', $iso);
+        $this->password = affiliate_config_key('idwise_password', $iso);
 
         return $this;
     }

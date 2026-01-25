@@ -858,8 +858,8 @@ class User extends Authenticatable
             return null;
         }
 
-        $journeysUsername = config('idwise.' . $affiliateIso . '_username');
-        $studioUrl = config('idwise.studio_url');
+        $journeysUsername = affiliate_config_key('idwise_username', $affiliateIso);
+        $studioUrl = affiliate_config_key('idwise_studio_url', $affiliateIso);
 
         $idwiseJourneyId = $this->userExtra?->idwise_journey_id;
 

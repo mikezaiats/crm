@@ -14,7 +14,7 @@
             @endforeach
         @endif
 
-        <form wire:submit.prevent="" class="form-horizontal">
+        <form wire:submit.prevent class="form-horizontal">
             @if ($app_verification)
                 <div class="form-actions">
                     <div class="form-group row mt-3 mb-0">
@@ -33,7 +33,7 @@
                                 </x-button>
                             </div>
                         @else
-                            @if (current_affiliate_config_key('id_wise', $user->application->affiliateWebsite?->iso))
+                            @if (affiliate_config_key('idwise_enabled', $user->application->affiliateWebsite?->iso))
                                 @if (!in_array($this->form, ['seych-documents', 'upload-options']) || (($this->form == 'seych-documents' && $this->docs_uploaded) || $this->docs_saved))
                                     <div @if ($currentStep == 0) class="col-6 offset-6 text-right" @else class="col-md-3 offset-md-3  col-6 text-right" @endif>
                                         <x-button wire:click="next">

@@ -1,4 +1,4 @@
-<form wire:submit.prevent="" class="form-horizontal">
+<form wire:submit.prevent class="form-horizontal">
     <div class="form-body mb-5">
         <div class="form-group row">
             @if ($multiSteps && !is_mobile_user())

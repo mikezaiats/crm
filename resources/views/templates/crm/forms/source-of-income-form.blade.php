@@ -1,6 +1,6 @@
 
 @if (isset($source_of_fund_questions) && count($source_of_fund_questions))
-    <form wire:submit.prevent="" class="form-horizontal mb-5">
+    <form wire:submit.prevent class="form-horizontal mb-5">
         <div class="form-body">
             <div class="form-group row">
                 @if($multiSteps)
