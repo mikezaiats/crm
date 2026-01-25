@@ -4311,4 +4311,8 @@ return [
     'required_otp_verification' => 'Required OTP verification',
     'clear_cache' => 'Clear Cache',
     'cache_cleared_successfully' => 'Cache cleared successfully',
+    'error_running_job' => 'Could not run the job, please try again later.',
+    'job_started_successfully' => 'Job Started successfully',
+    'force_run' => 'Force Run',
+    'invalid_job_payload' => 'Invalid job payload.'
 ];
