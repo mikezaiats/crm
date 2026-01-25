@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Models\Country;
 use App\Models\ErrorLog;
 use App\Models\Language;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use App\Helpers\LocationHelper;
 use App\Models\AffiliateWebsite;
@@ -970,5 +971,32 @@ if (!function_exists('normalize_string')) {
 
         // Trim spaces
         return trim($email);
+    }
+}
+
+if (!function_exists('sendApiError')) {
+    /**
+     * Send a standardized API error response.
+     */
+    function sendApiError(
+        mixed $data = [],
+        ?string $message = null,
+        int|string|null $code = null
+    ): \Illuminate\Http\JsonResponse {
+        $customCode = null;
+
+        if (is_null($code)) {
+            $code = Response::HTTP_BAD_REQUEST;
+        }
+
+        if (!array_key_exists($code, Response::$statusTexts)) {
+            $customCode = $code;
+        }
+
+        return response()->json([
+            'code' => !is_null($customCode) ? $customCode : $code,
+            'message' => $message,
+            'details' => $data,
+        ], !is_null($customCode) ? \Symfony\Component\HttpFoundation\Response::HTTP_BAD_REQUEST : $code);
     }
 }
