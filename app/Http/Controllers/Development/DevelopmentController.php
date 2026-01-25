@@ -26,7 +26,7 @@ class DevelopmentController extends Controller
             $langCode = basename($languageDir);
             $files = File::allFiles($languageDir);
             foreach ($files as $file) {
-                if ($file->getFilename() === 'emails.php') {
+                if ($file->getFilename() === 'content.php') {
                     $content = include $file->getPathname();
                     foreach ($content as $key => $value) {
                         $allLangData[$key][$langCode] = $value;
