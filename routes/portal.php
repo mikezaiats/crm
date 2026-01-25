@@ -137,15 +137,6 @@ Route::group([
     Route::get('/fraud-dashboard/{app_id}', 'FraudManagementController@show')->name('fraud-dashboard');
 });
 
-Route::group([
-    'namespace' => 'Admin',
-    'prefix' => $current_locale . '',
-    'middleware' => ['can:admin-access'],
-], function () {
-    Route::get('/app-version', 'InternalController@appVersion')->name('app-version');
-    Route::get('/clear-cache', 'InternalController@clearCache')->name('clear-cache');
-});
-
 # routes shared with admin and user
 Route::group([
     'namespace' => 'Admin',
