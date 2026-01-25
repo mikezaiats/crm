@@ -18,7 +18,7 @@
                     <div class="custom-control custom-radio custom-control-inline">
                         <input id="{{ $professionalism['name'] }}"
                                class="custom-control-input @error('professionalism') is-invalid @enderror"
-                               type="radio" wire:model.blur="professionalism" value="{{ $professionalism['id'] }}" />
+                               type="radio" wire:model.live="professionalism" value="{{ $professionalism['id'] }}" />
                         <label class="custom-control-label" for="{{ $professionalism['name'] }}">{{ $professionalism['name'] }}</label>
                     </div>
                 @endforeach

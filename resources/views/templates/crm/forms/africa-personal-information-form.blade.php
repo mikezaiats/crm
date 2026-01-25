@@ -19,7 +19,7 @@
                 @foreach ($userTitles as $title)
                     <div class="custom-control custom-radio custom-control-inline">
                         <input class="custom-control-input @error('user_title_id') is-invalid @enderror"
-                               type="radio" wire:model.blur="user_title_id" id="{{ $title['name'] }}"
+                               type="radio" wire:model.live="user_title_id" id="{{ $title['name'] }}"
                                value="{{ $title['id'] }}">
                         <label class="custom-control-label" for="{{ $title['name'] }}">{{ $title['name'] }}</label>
                     </div>
@@ -185,7 +185,7 @@
                 <div class="col-md-9 offset-md-3">
                     <div class="custom-control custom-checkbox custom-control">
                         <input class="custom-control-input @error('age_risk_acknowledged_at') is-invalid @enderror"
-                               type="checkbox" wire:model.blur="age_risk_acknowledged_at" id="age_risk_acknowledged_at" value="1">
+                               type="checkbox" wire:model.live="age_risk_acknowledged_at" id="age_risk_acknowledged_at" value="1">
                         <label class="custom-control-label" for="age_risk_acknowledged_at">
                             {!! __('content.age_warning_message', [
                                 'url' => asset('storage/account-forms/' . $risk_warning_disclosure_document),

@@ -391,11 +391,9 @@ class KycProfileGlobal extends Component
                     # remove false values from request
                     if ($this->source_of_fund_multi_answers) {
                         foreach ($this->source_of_fund_multi_answers as $question_id => $answers) {
-                            foreach ($answers as $answer_id => $answer) {
-                                if ($answer === false || $answer_id === '' || $answer_id === null || $answer == 0) {
-                                    unset($this->source_of_fund_multi_answers[$question_id][$answer_id]);
-                                }
-                            }
+                            $this->source_of_fund_multi_answers[$question_id] = array_values(array_filter($answers, function ($answer) {
+                                return $answer !== false && $answer !== '' && $answer !== null;
+                            }));
                         }
                     }
 
@@ -512,7 +510,7 @@ class KycProfileGlobal extends Component
                         $this->source_of_fund_answers[$key . '-' . $question_id] = $answers[0][$key];
                     } else {
                         foreach ($answers as $answer) {
-                            $this->source_of_fund_multi_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['source_of_fund_answer_id'];
+                            $this->source_of_fund_multi_answers[$question_id][] = (string) $answer['source_of_fund_answer_id'];
                         }
                     }
                 }
@@ -524,7 +522,7 @@ class KycProfileGlobal extends Component
                 foreach ($user_not_answered as $question) {
                     if ($question->type == 'checkbox') {
                         // multiple answers
-                        $this->source_of_fund_multi_answers[$question->id][] = null;
+                        $this->source_of_fund_multi_answers[$question->id] = [];
                     } else {
                         $key = $question->type == 'number' ? 'answer_text' : 'source_of_fund_answer_id';
                         $this->source_of_fund_answers[$key . '-' . $question->id] = null;
@@ -591,10 +589,10 @@ class KycProfileGlobal extends Component
                 $this->political_position = $userExtra->political_position;
                 $this->id_card_number = $userExtra->document_number;
                 $this->place_of_issue = $userExtra->place_of_issue;
-                $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? 1 : 0;
+                $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? true : false;
 
                 if ($userExtra->politically_person == '0') {
-                    $this->politically_exposed_confirm = '1';
+                    $this->politically_exposed_confirm = true;
                 } else {
                     $this->politically_exposed_confirm = false;
                 }
@@ -843,7 +841,7 @@ class KycProfileGlobal extends Component
             $userExtra->political_position = $this->political_position;
             $userExtra->citizenship_confirmed_at = $this->citizenship_confirmed_at ? now() : null;
             if ($userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }

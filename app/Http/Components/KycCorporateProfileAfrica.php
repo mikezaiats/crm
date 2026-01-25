@@ -464,7 +464,7 @@ class KycCorporateProfileAfrica extends Component
             }
 
             $this->shareholding_percentage = $user->companyHolder->percentage_shareholding ?? '';
-            $this->user_as_holder = $user->companyHolder ? 1 : null;
+            $this->user_as_holder = $user->companyHolder ? true : false;
 
             $this->completed_profile = $this->app_strength['strength_data']['profile_information'][$this->user->id] == 1 ?? false;
             $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with('userDocument', 'user')->get();
@@ -512,7 +512,7 @@ class KycCorporateProfileAfrica extends Component
                         $this->source_of_fund_answers[$key.'-'.$question_id] = $answers[0][$key];
                     } else {
                         foreach ($answers as $answer) {
-                            $this->source_of_fund_multi_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['source_of_fund_answer_id'];
+                            $this->source_of_fund_multi_answers[$question_id][] = (string) $answer['source_of_fund_answer_id'];
                         }
                     }
                 }

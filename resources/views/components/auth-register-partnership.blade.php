@@ -192,7 +192,7 @@
         @cannot('access-asic-domain')
             <div class="mb-2">
                 <div class="form-check">
-                    <input value="1" type="checkbox" wire:model.blur="receive_email_and_sms"
+                    <input value="1" type="checkbox" wire:model.live="receive_email_and_sms"
                         wire:key="item-receive_email_and_sms" id="receive_email_and_sms"
                         class="form-check-input @error('receive_email_and_sms') is-invalid @enderror">
                     <label for="receive_email_and_sms"

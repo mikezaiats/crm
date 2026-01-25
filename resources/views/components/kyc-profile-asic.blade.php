@@ -31,7 +31,7 @@
                             @foreach ($userTitles as $title)
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input class="custom-control-input @error('user_title_id') is-invalid @enderror"
-                                        type="radio" wire:model.blur="user_title_id" id="{{ $title['name'] }}"
+                                        type="radio" wire:model.live="user_title_id" id="{{ $title['name'] }}"
                                         value="{{ $title['id'] }}">
                                     <label class="custom-control-label"
                                         for="{{ $title['name'] }}">{{ $title['name'] }}</label>
@@ -681,7 +681,7 @@
                                                 type="{{ $question['type'] }}"
                                                 @if ($question['type'] == 'radio') wire:model.blur="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}"
                                                 @else
-                                                wire:model.blur="source_of_fund_multi_answers.{{ $question['id'] }}.{{ $answer['id'] }}" @endif
+                                                wire:model.blur="source_of_fund_multi_answers.{{ $question['id'] }}" @endif
                                                 value="{{ $answer['id'] }}" />
                                             <label class="custom-control-label"
                                                 for="source_of_fund_{{ $answer['id'] }}">
@@ -745,14 +745,14 @@
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="trading_on_behalf_yes"
                                     class="custom-control-input @error('trading_on_behalf') is-invalid @enderror"
-                                    type="radio" wire:model.blur="trading_on_behalf" value="0" />
+                                    type="radio" wire:model.live="trading_on_behalf" value="0" />
                                 <label class="custom-control-label"
                                     for="trading_on_behalf_yes">{{ __('content.yes') }}</label>
                             </div>
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="trading_on_behalf_no"
                                     class="custom-control-input @error('trading_on_behalf') is-invalid @enderror"
-                                    type="radio" wire:model.blur="trading_on_behalf" value="1" />
+                                    type="radio" wire:model.live="trading_on_behalf" value="1" />
                                 <label class="custom-control-label"
                                     for="trading_on_behalf_no">{{ __('content.i_am_trading_on_behalf_of_someone') }}</label>
                             </div>
@@ -783,7 +783,7 @@
                         <div class="col-md-9 offset-md-3">
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input class="custom-control-input @error('politically_person') is-invalid @enderror"
-                                    type="radio" wire:model.blur="politically_person" id="politically_person_yes"
+                                    type="radio" wire:model.live="politically_person" id="politically_person_yes"
                                     value="1">
                                 <label class="custom-control-label" for="politically_person_yes">
                                     {{ __('content.yes') }}
@@ -792,7 +792,7 @@
 
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input class="custom-control-input @error('politically_person') is-invalid @enderror"
-                                    type="radio" wire:model.blur="politically_person" id="politically_person_no"
+                                    type="radio" wire:model.live="politically_person" id="politically_person_no"
                                     value="0">
                                 <label class="custom-control-label" for="politically_person_no">
                                     {{ __('content.no') }}
@@ -915,7 +915,7 @@
                         <div class="custom-control custom-checkbox custom-control-inline">
                             <input id='citizenship_confirmed_at' value="1"
                                 class="custom-control-input @error('citizenship_confirmed_at') is-invalid @enderror"
-                                type="checkbox" wire:model.blur="citizenship_confirmed_at" />
+                                type="checkbox" wire:model.live="citizenship_confirmed_at" />
                             <label class="custom-control-label" for="citizenship_confirmed_at">
                                 <p>
                                     {!! __('content.us_citizen_or_declarations') !!}
@@ -1483,7 +1483,7 @@
                         <div class="col-md-9 offset-md-3">
                             <div class="custom-control custom-checkbox custom-control">
                                 <input class="custom-control-input @error('contact_method') is-invalid @enderror"
-                                    type="checkbox" wire:model.blur="contact_method" id="contact_method_phone"
+                                    type="checkbox" wire:model.live="contact_method" id="contact_method_phone"
                                     value="phone_call">
                                 <label class="custom-control-label"
                                     for="contact_method_phone">{{ __('content.phone_call') }}</label>
@@ -1491,7 +1491,7 @@
 
                             <div class="custom-control custom-checkbox custom-control">
                                 <input class="custom-control-input @error('contact_method') is-invalid @enderror"
-                                    type="checkbox" wire:model.blur="contact_method" id="contact_method_text_messages"
+                                    type="checkbox" wire:model.live="contact_method" id="contact_method_text_messages"
                                     value="text_messages">
                                 <label class="custom-control-label"
                                     for="contact_method_text_messages">{{ __('content.text_messages') }}</label>
@@ -1499,7 +1499,7 @@
 
                             <div class="custom-control custom-checkbox custom-control">
                                 <input class="custom-control-input @error('contact_method') is-invalid @enderror"
-                                    type="checkbox" wire:model.blur="contact_method"
+                                    type="checkbox" wire:model.live="contact_method"
                                     id="contact_method_contact_when_have_question" value="contact_when_have_question">
                                 <label class="custom-control-label"
                                     for="contact_method_contact_when_have_question">{{ __('content.contact_when_have_question') }}</label>

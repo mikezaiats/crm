@@ -337,7 +337,9 @@ class MtGroupController extends Controller
         $changeLeverageOptions = MtGroupAllowLeverageOptions::cases();
 
         $statuses = MtGroupEnum::toSelectArray();
+
         $classifications = MtGroup::$classifications;
+
         $enabled_for_statues = MtGroup::$enabled_for;
 
         return view('templates.crm.admin.mt_group.create', compact(
@@ -577,7 +579,7 @@ class MtGroupController extends Controller
         $balances = MtGroup::$balances;
 
         $activities = new Collection();
-        if ($this->user->can('access-mt-groups-activity-logs')) {
+        if ($this->user->can('access-mt-groups-activity-logs') && config('activitylog.enabled')) {
             $mtGroup->loadMissing([
                 'activities.causer:id,first_name,last_name',
             ]);

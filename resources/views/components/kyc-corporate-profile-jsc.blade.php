@@ -1468,7 +1468,7 @@
                                 class="custom-control custom-checkbox custom-control-inline @error('receive_calls') has-error @enderror">
                                 <input id='receive_calls' value="1"
                                     class="custom-control-input @error('receive_calls') has-error @enderror"
-                                    type="checkbox" wire:model.blur="receive_calls" />
+                                    type="checkbox" wire:model.live="receive_calls" />
                                 <label class="custom-control-label" for="receive_calls">
                                     <p>{!! __('content.receive_calls') !!}</p>
                                 </label>
@@ -1483,7 +1483,7 @@
                                 class="custom-control custom-checkbox custom-control-inline @error('real_beneficiary') has-error @enderror">
                                 <input id='real_beneficiary' value="1"
                                     class="custom-control-input @error('real_beneficiary') has-error @enderror"
-                                    type="checkbox" wire:model.blur="real_beneficiary" />
+                                    type="checkbox" wire:model.live="real_beneficiary" />
                                 <label class="custom-control-label" for="real_beneficiary">
                                     <p>{!! __('content.real_beneficiary') !!}</p>
                                 </label>

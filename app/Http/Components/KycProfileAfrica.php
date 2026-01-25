@@ -384,7 +384,7 @@ class KycProfileAfrica extends Component
                         $this->source_of_fund_answers[$key . '-' . $question_id] = $answers[0][$key];
                     } else {
                         foreach ($answers as $answer) {
-                            $this->source_of_fund_multi_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['source_of_fund_answer_id'];
+                            $this->source_of_fund_multi_answers[$question_id][] = (string) $answer['source_of_fund_answer_id'];
                         }
                     }
                 }
@@ -1037,7 +1037,7 @@ class KycProfileAfrica extends Component
         $this->us_citizen = isset($userExtra?->citizenship_confirmed_at) ? '0' : null;
 
         if ($userExtra?->politically_person == '0') {
-            $this->politically_exposed_confirm = '1';
+            $this->politically_exposed_confirm = true;
         } else {
             $this->politically_exposed_confirm = false;
         }
@@ -1228,11 +1228,9 @@ class KycProfileAfrica extends Component
                     # remove false values from request
                     if ($this->source_of_fund_multi_answers) {
                         foreach ($this->source_of_fund_multi_answers as $question_id => $answers) {
-                            foreach ($answers as $answer_id => $answer) {
-                                if ($answer === false || $answer_id === '' || $answer_id === null || $answer == 0) {
-                                    unset($this->source_of_fund_multi_answers[$question_id][$answer_id]);
-                                }
-                            }
+                            $this->source_of_fund_multi_answers[$question_id] = array_values(array_filter($answers, function ($answer) {
+                                return $answer !== false && $answer !== '' && $answer !== null;
+                            }));
                         }
                     }
 

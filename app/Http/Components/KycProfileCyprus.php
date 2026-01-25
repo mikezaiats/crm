@@ -251,7 +251,7 @@ class KycProfileCyprus extends Component
                         }
                     } else {
                         foreach ($answers as $answer) {
-                            $this->source_of_fund_multi_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['source_of_fund_answer_id'];
+                            $this->source_of_fund_multi_answers[$question_id][] = (string) $answer['source_of_fund_answer_id'];
                             if ($answer['answer_text']) {
                                 // For multi answers (checkbox), store text under question ID and answer ID
                                 $this->source_of_fund_text_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['answer_text'];
@@ -449,9 +449,9 @@ class KycProfileCyprus extends Component
             $this->real_beneficiary_name = $this->user->userExtra?->real_beneficiary_name;
             $this->politically_person = $this->user->userExtra?->politically_person;
             $this->political_position = $this->user->userExtra?->political_position;
-            $this->citizenship_confirmed_at = $this->user->userExtra?->citizenship_confirmed_at ? 1 : 0;
+            $this->citizenship_confirmed_at = $this->user->userExtra?->citizenship_confirmed_at ? true : false;
             if ($this->user->userExtra?->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }
@@ -998,7 +998,7 @@ class KycProfileCyprus extends Component
             $this->user->userExtra->place_of_issue = $this->place_of_issue;
             $this->user->userExtra->citizenship_confirmed_at = $this->citizenship_confirmed_at ? now() : null;
             if ($this->user->userExtra->politically_person == '0') {
-                $this->politically_exposed_confirm = '1';
+                $this->politically_exposed_confirm = true;
             } else {
                 $this->politically_exposed_confirm = false;
             }

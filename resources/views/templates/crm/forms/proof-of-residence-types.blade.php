@@ -10,7 +10,7 @@
             @foreach ($proof_of_residence_types as $type)
                 <div class="custom-control custom-radio custom-control-inline">
                     <input class="custom-control-input @error('proof_of_residence_type') is-invalid @enderror"
-                           type="radio" wire:model.blur="proof_of_residence_type" id="{{ $type }}" value="{{ $type }}">
+                           type="radio" wire:model.live="proof_of_residence_type" id="{{ $type }}" value="{{ $type }}">
                     <label class="custom-control-label" for="{{ $type }}">{{ __('content.' . $type) }}</label>
                 </div>
             @endforeach
@@ -409,7 +409,7 @@
             <div class="custom-control custom-checkbox custom-control-inline">
                 <input id='address_confirm' value="1"
                        class="custom-control-input @error('address_confirm') is-invalid @enderror"
-                       type="checkbox" wire:model.blur="address_confirm"/>
+                       type="checkbox" wire:model.live="address_confirm"/>
                 <label class="custom-control-label" for="address_confirm">
                     <p>
                         {!! __('content.global_address_confirm_1') !!}

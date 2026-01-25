@@ -23,11 +23,11 @@
 
                     <div class="col-md-9 offset-md-3 mb-2">
                         <div class="custom-control custom-radio custom-control-inline">
-                            <input id="trading_on_behalf_yes"  class="custom-control-input @error('trading_on_behalf') is-invalid @enderror" type="radio" wire:model.blur="trading_on_behalf" value="0"/>
+                            <input id="trading_on_behalf_yes"  class="custom-control-input @error('trading_on_behalf') is-invalid @enderror" type="radio" wire:model.live="trading_on_behalf" value="0"/>
                             <label class="custom-control-label" for="trading_on_behalf_yes">{{ __('content.yes') }}</label>
                         </div>
                         <div class="custom-control custom-radio custom-control-inline">
-                            <input id="trading_on_behalf_no"  class="custom-control-input @error('trading_on_behalf') is-invalid @enderror" type="radio" wire:model.blur="trading_on_behalf" value="1" />
+                            <input id="trading_on_behalf_no"  class="custom-control-input @error('trading_on_behalf') is-invalid @enderror" type="radio" wire:model.live="trading_on_behalf" value="1" />
                             <label class="custom-control-label" for="trading_on_behalf_no">{{ __('content.i_am_trading_on_behalf_of_someone') }}</label>
                         </div>
                         @error('trading_on_behalf') <div class="help-block">{{ __('validation.required') }}</div>@enderror
@@ -51,11 +51,11 @@
 
                     <div class="col-md-9 offset-md-3 mb-2">
                         <div class="custom-control custom-radio custom-control-inline">
-                            <input id="politically_person_yes"  class="custom-control-input @error('politically_person') is-invalid @enderror" type="radio" wire:model.blur="politically_person" value="1" />
+                            <input id="politically_person_yes"  class="custom-control-input @error('politically_person') is-invalid @enderror" type="radio" wire:model.live="politically_person" value="1" />
                             <label class="custom-control-label" for="politically_person_yes">{{ __('content.yes') }}</label>
                         </div>
                         <div class="custom-control custom-radio custom-control-inline">
-                            <input id="politically_person_no"  class="custom-control-input @error('politically_person') is-invalid @enderror" type="radio" wire:model.blur="politically_person" value="0" />
+                            <input id="politically_person_no"  class="custom-control-input @error('politically_person') is-invalid @enderror" type="radio" wire:model.live="politically_person" value="0" />
                             <label class="custom-control-label" for="politically_person_no">{{ __('content.no') }}</label>
                         </div>
                         @error('politically_person') <div class="help-block">{{ __('validation.required') }}</div>@enderror
@@ -120,7 +120,7 @@
                         <h4 class="fw-bold mb-1">{{ __('content.us_citizen') }}</h4>
                         <div class="custom-control custom-checkbox custom-control-inline">
                             <input id='citizenship_confirmed_at' value="1" class="custom-control-input @error('citizenship_confirmed_at') is-invalid @enderror"
-                                   type="checkbox" wire:model.blur="citizenship_confirmed_at" />
+                                   type="checkbox" wire:model.live="citizenship_confirmed_at" />
                             <label class="custom-control-label" for="citizenship_confirmed_at">
                                 <p>{!!__('content.us_citizen_or_declarations') !!}</p>
                             </label>
@@ -160,11 +160,11 @@
 
                         <div class="col-md-9 offset-md-3 mb-2">
                             <div class="custom-control custom-radio custom-control-inline">
-                                <input id="trading_on_behalf_yes"  class="custom-control-input @error('trading_on_behalf') is-invalid @enderror" type="radio" wire:model.blur="trading_on_behalf" value="0"/>
+                                <input id="trading_on_behalf_yes"  class="custom-control-input @error('trading_on_behalf') is-invalid @enderror" type="radio" wire:model.live="trading_on_behalf" value="0"/>
                                 <label class="custom-control-label" for="trading_on_behalf_yes">{{ __('content.yes') }}</label>
                             </div>
                             <div class="custom-control custom-radio custom-control-inline">
-                                <input id="trading_on_behalf_no"  class="custom-control-input @error('trading_on_behalf') is-invalid @enderror" type="radio" wire:model.blur="trading_on_behalf" value="1" />
+                                <input id="trading_on_behalf_no"  class="custom-control-input @error('trading_on_behalf') is-invalid @enderror" type="radio" wire:model.live="trading_on_behalf" value="1" />
                                 <label class="custom-control-label" for="trading_on_behalf_no">{{ __('content.i_am_trading_on_behalf_of_someone') }}</label>
                             </div>
                             @error('trading_on_behalf') <div class="help-block">{{ __('validation.required') }}</div>@enderror
@@ -191,11 +191,11 @@
 
                         <div class="col-md-9 offset-md-3 mb-2">
                             <div class="custom-control custom-radio custom-control-inline">
-                                <input id="politically_person_yes"  class="custom-control-input @error('politically_person') is-invalid @enderror" type="radio" wire:model.blur="politically_person" value="1" />
+                                <input id="politically_person_yes"  class="custom-control-input @error('politically_person') is-invalid @enderror" type="radio" wire:model.live="politically_person" value="1" />
                                 <label class="custom-control-label" for="politically_person_yes">{{ __('content.yes') }}</label>
                             </div>
                             <div class="custom-control custom-radio custom-control-inline">
-                                <input id="politically_person_no"  class="custom-control-input @error('politically_person') is-invalid @enderror" type="radio" wire:model.blur="politically_person" value="0" />
+                                <input id="politically_person_no"  class="custom-control-input @error('politically_person') is-invalid @enderror" type="radio" wire:model.live="politically_person" value="0" />
                                 <label class="custom-control-label" for="politically_person_no">{{ __('content.i_am_politically_exposed_person') }}</label>
                             </div>
                             @error('politically_person') <div class="help-block">{{ __('validation.required') }}</div>@enderror
@@ -215,7 +215,7 @@
                             <h4 class="fw-bold mb-1">{{ __('content.us_citizen') }}</h4>
 
                             <div class="custom-control custom-checkbox custom-control-inline">
-                                <input id='term_agrement' value="1" class="custom-control-input @error('term_agrement') is-invalid @enderror" type="checkbox" wire:model.blur="term_agrement" />
+                                <input id='term_agrement' value="1" class="custom-control-input @error('term_agrement') is-invalid @enderror" type="checkbox" wire:model.live="term_agrement" />
                                 <label class="custom-control-label" for="term_agrement">
                                     <p>{!!__('content.us_citizen_or_declarations') !!}</p>
                                 </label>

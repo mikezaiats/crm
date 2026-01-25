@@ -55,13 +55,13 @@
             <div class="col-md-9 offset-3">
                 <div class="custom-control custom-radio custom-control-inline">
                     <input class="custom-control-input @error('proof_of_residence_type') is-invalid @enderror"
-                        type="radio" wire:model.blur="proof_of_residence_type" id="kra_type" value="kra">
+                        type="radio" wire:model.live="proof_of_residence_type" id="kra_type" value="kra">
                     <label class="custom-control-label" for="kra_type">{{ __('content.kra') }}</label>
                 </div>
 
                 <div class="custom-control custom-radio custom-control-inline">
                     <input class="custom-control-input @error('proof_of_residence_type') is-invalid @enderror"
-                        type="radio" wire:model.blur="proof_of_residence_type" id="declaration_of_address"
+                        type="radio" wire:model.live="proof_of_residence_type" id="declaration_of_address"
                         value="affidavit">
                     <label class="custom-control-label"
                         for="declaration_of_address">{{ __('content.declaration_of_address') }} </label>
@@ -204,7 +204,7 @@
                     <div class="custom-control custom-checkbox custom-control-inline">
                         <input id='address_confirm' value="1"
                             class="custom-control-input @error('address_confirm') is-invalid @enderror"
-                            type="checkbox" wire:model.blur="address_confirm" />
+                            type="checkbox" wire:model.live="address_confirm" />
                         <label class="custom-control-label" for="address_confirm">
                             <p>
                                 {!! __('content.kenya_address_confirm_1') !!}
@@ -624,13 +624,13 @@
                 <div class="col-md-9 offset-3">
                     <div class="custom-control custom-radio custom-control-inline">
                         <input class="custom-control-input @error('proof_of_residence_type') is-invalid @enderror"
-                            type="radio" wire:model.blur="proof_of_residence_type" id="kra_type" value="kra">
+                            type="radio" wire:model.live="proof_of_residence_type" id="kra_type" value="kra">
                         <label class="custom-control-label" for="kra_type">{{ __('content.kra') }}</label>
                     </div>
 
                     <div class="custom-control custom-radio custom-control-inline">
                         <input class="custom-control-input @error('proof_of_residence_type') is-invalid @enderror"
-                            type="radio" wire:model.blur="proof_of_residence_type" id="declaration_of_address"
+                            type="radio" wire:model.live="proof_of_residence_type" id="declaration_of_address"
                             value="affidavit">
                         <label class="custom-control-label"
                             for="declaration_of_address">{{ __('content.declaration_of_address') }} </label>
@@ -774,7 +774,7 @@
                         <div class="custom-control custom-checkbox custom-control-inline">
                             <input id='address_confirm' value="1"
                                 class="custom-control-input @error('address_confirm') is-invalid @enderror"
-                                type="checkbox" wire:model.blur="address_confirm" />
+                                type="checkbox" wire:model.live="address_confirm" />
                             <label class="custom-control-label" for="address_confirm">
                                 <p>
                                     {!! __('content.kenya_address_confirm_1') !!}
