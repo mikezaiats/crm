@@ -425,7 +425,7 @@ class MTRealAccount extends Model
         $dateColumn = $this->isMt5() ? 'time' : 'time';
 
         return $this->equityHistory()
-            ->whereIn(\DB::raw('DATE(' . $dateColumn . ')'), $dates)
+            ->whereDateIn($dateColumn, $dates)
             ->get()
             ->keyBy(fn($item) => \Carbon\Carbon::parse($item->time)->toDateString())
             ->toArray();

@@ -2,11 +2,9 @@
 
 namespace App\Models\MTSync\Real;
 
-use App\Helpers\SqlFunctions;
 use App\Models\MtAccount;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\DB;
 
 class MT5Position extends Model
 {
@@ -93,12 +91,12 @@ class MT5Position extends Model
             ->whereIn('position.action', [0, 1])
             ->select(
                 'position.login as login',
-                DB::raw(SqlFunctions::for(self::class)->toNumeric('position.volume') . '/10000 as volume'),
                 'position.time_created as time',
                 'position.open_price as price',
                 'position.symbol as symbol',
                 'position.profit as profit'
             )
+            ->selectVolumeAs('position.volume', 10000, 'volume')
             ->get();
     }
 }

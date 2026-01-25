@@ -207,7 +207,8 @@ return [
         App\Providers\MembersServiceProvider::class,
         Intervention\Image\Laravel\ServiceProvider::class,
         App\Providers\CallerServiceProvider::class,
-        Mews\Captcha\CaptchaServiceProvider::class
+        Mews\Captcha\CaptchaServiceProvider::class,
+        App\Providers\DatabaseMacrosServiceProvider::class
     ],
 
     /*
