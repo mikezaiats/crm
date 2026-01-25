@@ -150,25 +150,28 @@ trait CalculatedAttributes
             $query[] = DB::raw('COUNT(Deal) as total_trades_count');
         }
         if (array_intersect(['all', 'thirty_days_trades_count'], $data)) {
-            $query[] = DB::raw("ROUND(SUM(CASE WHEN time >= {$thirtyDaysAgo} THEN 1 ELSE 0 END), 2) AS thirty_days_trades_count");
+            $query[] = DB::raw("SUM(CASE WHEN time >= {$thirtyDaysAgo} THEN 1 ELSE 0 END) AS thirty_days_trades_count");
         }
         if (array_intersect(['all', 'seven_days_trades_count'], $data)) {
-            $query[] = DB::raw("ROUND(SUM(CASE WHEN time >= {$sevenDaysAgo} THEN 1 ELSE 0 END), 2) AS seven_days_trades_count");
+            $query[] = DB::raw("SUM(CASE WHEN time >= {$sevenDaysAgo} THEN 1 ELSE 0 END) AS seven_days_trades_count");
         }
         if (array_intersect(['all', 'total_wining_trades_count'], $data)) {
-            $query[] = DB::raw('ROUND(SUM(CASE WHEN profit >= 0 THEN 1 ELSE 0 END), 2) AS total_wining_trades_count');
+            $query[] = DB::raw('SUM(CASE WHEN profit >= 0 THEN 1 ELSE 0 END) AS total_wining_trades_count');
         }
         if (array_intersect(['all', 'total_losing_trades_count'], $data)) {
-            $query[] = DB::raw('ROUND(SUM(CASE WHEN profit < 0 THEN 1 ELSE 0 END), 2) AS total_losing_trades_count');
+            $query[] = DB::raw('SUM(CASE WHEN profit < 0 THEN 1 ELSE 0 END) AS total_losing_trades_count');
         }
         if (array_intersect(['all', 'avg_profitable_trades'], $data)) {
-            $query[] = DB::raw('ROUND(AVG(CASE WHEN profit >= 0 THEN profit ELSE 0 END), 2) AS avg_profitable_trades');
+            $avgProfitable = $sql->round('AVG(CASE WHEN profit >= 0 THEN profit ELSE 0 END)', 2);
+            $query[] = DB::raw("{$avgProfitable} AS avg_profitable_trades");
         }
         if (array_intersect(['all', 'avg_losing_trades'], $data)) {
-            $query[] = DB::raw('ROUND(AVG(CASE WHEN profit < 0 THEN profit ELSE 0 END), 2) AS avg_losing_trades');
+            $avgLosing = $sql->round('AVG(CASE WHEN profit < 0 THEN profit ELSE 0 END)', 2);
+            $query[] = DB::raw("{$avgLosing} AS avg_losing_trades");
         }
         if (array_intersect(['all', 'total_closed_trades_vol'], $data)) {
-            $query[] = DB::raw("ROUND((SUM(CASE WHEN entry = 1 THEN {$volume} ELSE {$zero} END) + SUM(CASE WHEN entry = 3 THEN {$volume} ELSE {$zero} END)/2), 2) as total_closed_trades_vol");
+            $closedVol = $sql->round("SUM(CASE WHEN entry = 1 THEN {$volume} ELSE {$zero} END) + SUM(CASE WHEN entry = 3 THEN {$volume} ELSE {$zero} END)/2", 2);
+            $query[] = DB::raw("{$closedVol} as total_closed_trades_vol");
         }
 
         $open_positions = $this->getTotalMt5OpenPositions($this->login);
@@ -190,7 +193,7 @@ trait CalculatedAttributes
         $sql = SqlFunctions::for(MT5Position::class);
         $volume = $sql->toNumeric('Volume');
 
-        return $this->mt5Positions()->select(DB::raw("SUM({$volume}) AS total"))->where(['Login' => $login])->first();
+        return $this->mt5Positions()->select(DB::raw("SUM({$volume}) AS total"))->where(['login' => $login])->first();
     }
 
     public function highestProfitableTrade()

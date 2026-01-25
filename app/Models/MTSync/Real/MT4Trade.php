@@ -174,16 +174,11 @@ class MT4Trade extends Model
     public static function getMonthlyDepositAndWithdrawal($login, $filter = ['from_date' => '', 'to_date' => ''], $group_by_fn = [])
     {
         $sql = SqlFunctions::for(self::class);
-        $group_by_part_arr = [];
-        foreach ($group_by_fn as $fn) {
-            $group_by_part_arr[] = $sql->extractDate($fn, 'open_time');
-        }
-        $group_by_part = implode(',', (array) $group_by_part_arr);
 
-        if (count($group_by_part_arr) > 1) {
-            $select_part = 'CONCAT(' . $group_by_part . ')';
+        if (count($group_by_fn) > 1) {
+            $select_part = $sql->concatDateParts($group_by_fn, 'open_time');
         } else {
-            $select_part = $group_by_part;
+            $select_part = $sql->extractDate($group_by_fn[0] ?? 'YEAR', 'open_time');
         }
 
         if (empty($filter['to_date'])) {
@@ -221,16 +216,11 @@ class MT4Trade extends Model
         }
 
         $sql = SqlFunctions::for(self::class);
-        $group_by_part_arr = [];
-        foreach ($group_by_fn as $fn) {
-            $group_by_part_arr[] = $sql->extractDate($fn, 'open_time');
-        }
-        $group_by_part = implode(',', (array) $group_by_part_arr);
 
-        if (count($group_by_part_arr) > 1) {
-            $select_part = 'CONCAT(' . $group_by_part . ')';
+        if (count($group_by_fn) > 1) {
+            $select_part = $sql->concatDateParts($group_by_fn, 'open_time');
         } else {
-            $select_part = $group_by_part;
+            $select_part = !empty($group_by_fn) ? $sql->extractDate($group_by_fn[0], 'open_time') : 'open_time';
         }
 
         if (empty($filter['to_date'])) {
@@ -244,9 +234,10 @@ class MT4Trade extends Model
         ];
 
         $volume = $sql->toNumeric('volume');
+        $lotsExpr = $sql->round("SUM({$volume})", 2);
 
         return $obj::select(
-            DB::raw("ROUND(SUM({$volume}), 2) as lots"),
+            DB::raw("{$lotsExpr} as lots"),
             DB::raw($select_part . ' as date')
         )
         ->whereIn('action', ['0', '1'])
@@ -279,17 +270,13 @@ class MT4Trade extends Model
     public static function getCommissions($login, $filter = ['from_date' => '', 'to_date' => ''], $interval = 'monthly', $group_by_fn = [])
     {
         $sql = SqlFunctions::for(self::class);
-        $group_by_part_arr = [];
-        foreach ($group_by_fn as $fn) {
-            $group_by_part_arr[] = $sql->extractDate($fn, 'open_time');
-        }
-        $group_by_part = implode(',', (array) $group_by_part_arr);
 
-        if (count($group_by_part_arr) > 1) {
-            $select_part = 'CONCAT(' . $group_by_part . ')';
+        if (count($group_by_fn) > 1) {
+            $select_part = $sql->concatDateParts($group_by_fn, 'open_time');
         } else {
-            $select_part = $group_by_part;
+            $select_part = $sql->extractDate($group_by_fn[0] ?? 'YEAR', 'open_time');
         }
+
         if (empty($filter['to_date'])) {
             $filter['to_date'] = date('Y-m-d H:s:i');
         }

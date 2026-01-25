@@ -419,4 +419,26 @@ class MTRealAccount extends Model
 
         return  $mt4Deposits + $mt5Deposits;
     }
+
+    public function historicalEquityBatch(array $dates): array
+    {
+        $dateColumn = $this->isMt5() ? 'time' : 'time';
+
+        return $this->equityHistory()
+            ->whereIn(\DB::raw('DATE(' . $dateColumn . ')'), $dates)
+            ->get()
+            ->keyBy(fn($item) => \Carbon\Carbon::parse($item->time)->toDateString())
+            ->toArray();
+    }
+
+    public function equityHistory(): HasMany
+    {
+        if ($this->isMt5()) {
+            return $this->setConnection(DatabaseConnectionsEnum::META_TRADER_REAL->value)
+                ->hasMany(MT5Daily::class, 'account_id');
+        }
+
+        return $this->setConnection(DatabaseConnectionsEnum::META_TRADER_REAL->value)
+            ->hasMany(MT4Daily::class, 'account_id');
+    }
 }

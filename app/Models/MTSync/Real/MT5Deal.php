@@ -198,16 +198,11 @@ class MT5Deal extends Model
     public static function getCommissions($login, $filter = ['from_date' => '', 'to_date' => ''], $interval = 'monthly', $group_by_fn = [])
     {
         $sql = SqlFunctions::for(self::class);
-        $group_by_part_arr = [];
-        foreach ($group_by_fn as $fn) {
-            $group_by_part_arr[] = $sql->extractDate($fn, 'time');
-        }
-        $group_by_part = implode(',', (array) $group_by_part_arr);
 
-        if (count($group_by_part_arr) > 1) {
-            $select_part = 'CONCAT(' . $group_by_part . ')';
+        if (count($group_by_fn) > 1) {
+            $select_part = $sql->concatDateParts($group_by_fn, 'time');
         } else {
-            $select_part = $group_by_part;
+            $select_part = $sql->extractDate($group_by_fn[0] ?? 'YEAR', 'time');
         }
 
         if (empty($filter['to_date'])) {
@@ -231,17 +226,13 @@ class MT5Deal extends Model
     public static function getMonthlyDepositAndWithdrawal($login, $filter = ['from_date' => '', 'to_date' => ''], $group_by_fn = [])
     {
         $sql = SqlFunctions::for(self::class);
-        $group_by_part_arr = [];
-        foreach ($group_by_fn as $fn) {
-            $group_by_part_arr[] = $sql->extractDate($fn, 'time');
-        }
-        $group_by_part = implode(',', (array) $group_by_part_arr);
 
-        if (count($group_by_part_arr) > 1) {
-            $select_part = 'CONCAT(' . $group_by_part . ')';
+        if (count($group_by_fn) > 1) {
+            $select_part = $sql->concatDateParts($group_by_fn, 'time');
         } else {
-            $select_part = $group_by_part;
+            $select_part = $sql->extractDate($group_by_fn[0] ?? 'YEAR', 'time');
         }
+
         if (empty($filter['to_date'])) {
             $filter['to_date'] = date('Y-m-d H:s:i');
         }
@@ -273,16 +264,11 @@ class MT5Deal extends Model
         }
 
         $sql = SqlFunctions::for(self::class);
-        $group_by_part_arr = [];
-        foreach ($group_by_fn as $fn) {
-            $group_by_part_arr[] = $sql->extractDate($fn, 'time');
-        }
-        $group_by_part = implode(',', (array) $group_by_part_arr);
 
-        if (count($group_by_part_arr) > 1) {
-            $select_part = 'CONCAT(' . $group_by_part . ')';
+        if (count($group_by_fn) > 1) {
+            $select_part = $sql->concatDateParts($group_by_fn, 'time');
         } else {
-            $select_part = $group_by_part;
+            $select_part = !empty($group_by_fn) ? $sql->extractDate($group_by_fn[0], 'time') : 'time';
         }
 
         if (empty($filter['to_date'])) {
@@ -296,15 +282,16 @@ class MT5Deal extends Model
 
         $zero = $sql->numericZero();
         $volume = $sql->toNumeric('volume');
+        $lotsExpr = $sql->round("SUM(CASE WHEN entry = 1 THEN {$volume} ELSE {$zero} END) + SUM(CASE WHEN entry = 3 THEN {$volume} ELSE {$zero} END)/2", 2);
 
         return self::select(
-            DB::raw("ROUND((SUM(CASE WHEN entry = 1 THEN {$volume} ELSE {$zero} END) + SUM(CASE WHEN entry = 3 THEN {$volume} ELSE {$zero} END)/2), 2) as lots"),
+            DB::raw("{$lotsExpr} as lots"),
             DB::raw($select_part . ' as date')
         )
         ->whereIn('action', ['0', '1'])
         ->whereIn('entry', [1, 3])
         ->where($where_part)
-        ->whereIn('Login', $logins)
+        ->whereIn('login', $logins)
         ->groupBy('date')
         ->orderBy('date')
         ->get();
@@ -320,10 +307,11 @@ class MT5Deal extends Model
         $sql = SqlFunctions::for(self::class);
         $zero = $sql->numericZero();
         $volume = $sql->toNumeric('volume');
+        $totalExpr = $sql->round("SUM(CASE WHEN entry = 1 THEN {$volume} ELSE {$zero} END) + SUM(CASE WHEN entry = 3 THEN {$volume} ELSE {$zero} END)/2", 2);
 
         return self::select(
             'symbol',
-            DB::raw("ROUND((SUM(CASE WHEN entry = 1 THEN {$volume} ELSE {$zero} END) + SUM(CASE WHEN entry = 3 THEN {$volume} ELSE {$zero} END)/2), 2) as total"),
+            DB::raw("{$totalExpr} as total"),
             DB::raw('SUM(profit) as profit')
         )
         ->whereIn('login', $logins)
@@ -345,10 +333,11 @@ class MT5Deal extends Model
         $sql = SqlFunctions::for(self::class);
         $zero = $sql->numericZero();
         $volume = $sql->toNumeric('volume');
+        $totalExpr = $sql->round("SUM(CASE WHEN entry = 1 THEN {$volume} ELSE {$zero} END) + SUM(CASE WHEN entry = 3 THEN {$volume} ELSE {$zero} END)/2", 2);
 
         $trade_count = self::select(
             'action as CMD',
-            DB::raw("ROUND((SUM(CASE WHEN entry = 1 THEN {$volume} ELSE {$zero} END) + SUM(CASE WHEN entry = 3 THEN {$volume} ELSE {$zero} END)/2), 2) as TOTAL")
+            DB::raw("{$totalExpr} as TOTAL")
         )
         ->whereIn('login', $logins)
         ->whereIn('action', ['0', '1'])
@@ -364,10 +353,11 @@ class MT5Deal extends Model
         $sql = SqlFunctions::for(self::class);
         $zero = $sql->numericZero();
         $volume = $sql->toNumeric('volume');
+        $volumesExpr = $sql->round("SUM(CASE WHEN entry = 1 THEN {$volume} ELSE {$zero} END) + SUM(CASE WHEN entry = 3 THEN {$volume} ELSE {$zero} END)/2", 2);
 
         return self::query()
             ->select(
-                DB::raw("ROUND((SUM(CASE WHEN entry = 1 THEN {$volume} ELSE {$zero} END) + SUM(CASE WHEN entry = 3 THEN {$volume} ELSE {$zero} END)/2), 2) as volumes")
+                DB::raw("{$volumesExpr} as volumes")
             )
             ->whereIn('action', ['0', '1'])
             ->whereIn('entry', [1, 3])
