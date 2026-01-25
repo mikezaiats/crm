@@ -523,7 +523,7 @@ class KycProfileJsc extends Component
 
     public function mount(User $user, $multiSteps = true)
     {
-        $this->id_wise_enabled = affiliate_config_key('idwise_enabled', 'jo');
+        $this->id_wise_enabled = (bool) affiliate_config_key('idwise_enabled', 'jo');
         $this->multiSteps = $multiSteps;
         $this->user = $user;
 

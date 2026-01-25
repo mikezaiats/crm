@@ -888,7 +888,7 @@ class KycProfileGlobal extends Component
     {
         $this->user = $user;
 
-        $this->id_wise_enabled = affiliate_config_key('idwise_enabled', $user->application->affiliateWebsite?->iso);
+        $this->id_wise_enabled = (bool) affiliate_config_key('idwise_enabled', $user->application->affiliateWebsite?->iso);
 
         $this->user_documents = $this->user->userDocument()->pluck('path', 'type')->toArray();
 

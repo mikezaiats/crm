@@ -1692,7 +1692,7 @@ class KycCorporateProfileAsic extends Component
     {
         $this->user = $user;
 
-        $this->id_wise_enabled = affiliate_config_key('idwise_enabled', $this->user->application?->affiliateWebsite?->iso ?? null);
+        $this->id_wise_enabled = (bool) affiliate_config_key('idwise_enabled', $this->user->application?->affiliateWebsite?->iso ?? null);
 
         $this->user_documents = $this->user->userDocument()->pluck('path', 'type')->toArray();
 

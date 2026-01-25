@@ -260,7 +260,7 @@ class KycProfileAfrica extends Component
 
     public function mount(User $user, $multiSteps = true)
     {
-        $this->id_wise_enabled = affiliate_config_key('idwise_enabled', 'africa');
+        $this->id_wise_enabled = (bool) affiliate_config_key('idwise_enabled', 'africa');
 
         $this->multiSteps = $multiSteps;
         $this->user = $user;
