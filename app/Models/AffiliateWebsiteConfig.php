@@ -2,24 +2,25 @@
 
 namespace App\Models;
 
-use App\Models\Scopes\AffiliateWebsiteConfigScopes;
-
 use App\Casts\CustomEncryptedCast;
+use App\Helpers\CacheHelper;
+
+use App\Models\Scopes\AffiliateWebsiteConfigScopes;
+use App\Traits\ActivityLog;
 use App\Traits\Cacheable;
 use App\Traits\IngotTrait;
 use App\Traits\TimezoneAware;
-use App\Traits\ActivityLog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AffiliateWebsiteConfig extends Model
 {
-    use IngotTrait;
+    use ActivityLog;
     use AffiliateWebsiteConfigScopes;
+    use Cacheable;
+    use IngotTrait;
     use SoftDeletes;
     use TimezoneAware;
-    use ActivityLog;
-    use Cacheable;
 
     public const INPUT_TYPES = [
         'text',
@@ -60,7 +61,7 @@ class AffiliateWebsiteConfig extends Model
                         return $array_config;
                     } else {
                         if (array_key_exists($key, $loadedConfigs)) {
-                            return  $loadedConfigs[$key];
+                            return $loadedConfigs[$key];
                         }
                     }
                 } else {
@@ -93,11 +94,18 @@ class AffiliateWebsiteConfig extends Model
         return $config;
     }
 
-    public static function getCurrentAffiliateWebsiteKey($key, $iso)
+    public static function getAffiliateWebsiteConfigValue(string $key, string $iso)
     {
-        return self::whereHas('affiliateWebsite', function ($q) use ($iso) {
-            $q->where('iso', $iso);
-        })->where('key', $key)->pluck('value', 'key')->first();
+        return resolve(CacheHelper::class)->remember(
+            key: "affiliate_config_{$iso}_{$key}",
+            callback: function () use ($key, $iso) {
+                return self::whereHas('affiliateWebsite', function ($q) use ($iso) {
+                    $q->where('iso', $iso);
+                })->where('key', $key)->value('value');
+            },
+            tags: static::getCacheKey(),
+            ttl: now()->addDays(3)
+        );
     }
 
     public function affiliateWebsite()

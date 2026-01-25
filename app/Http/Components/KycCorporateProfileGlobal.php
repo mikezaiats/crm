@@ -1182,7 +1182,7 @@ class KycCorporateProfileGlobal extends Component
 
     public function mount(User $user, $multiSteps = false)
     {
-        $this->isIdWiseEnabled = config('services.idwise_corporate.enabled');
+        $this->isIdWiseEnabled = (bool) affiliate_config_key('idwise_corporate_enabled', 'global');
 
         $this->user = $user;
 

@@ -141,10 +141,6 @@ return [
         'base_url' => env('TRADING_CENTRAL_BASE_URL'),
     ],
 
-    'idwise_corporate' => [
-        'enabled' => env('IDWISE_CORPORATE_ENABLED', false),
-    ],
-
     'ip_geolocation' => [
         'api_key' => env('IP_GEOLOCATION_API_KEY'),
         'base_url' => env('IP_GEOLOCATION_BASE_URL')

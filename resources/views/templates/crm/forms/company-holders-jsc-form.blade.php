@@ -11,7 +11,7 @@
                 </button>
             </div>
             <div class="modal-body mt-2">
-                <form wire:submit.prevent="" class="form-horizontal" enctype="multipart/form-data">
+                <form wire:submit.prevent class="form-horizontal" enctype="multipart/form-data">
                     <div class="form-body">
                         <div class="form-group row {{ $errors->has('new_holder_name') ? ' has-error' : '' }}">
                             <label for="name" class="col-md-3 label-control">{{ __('content.name') }}</label>
@@ -859,7 +859,7 @@
     </div>
 </div>
 
-<form wire:submit.prevent="" class="form-horizontal mb-5">
+<form wire:submit.prevent class="form-horizontal mb-5">
     <div class="form-body">
         <div class="form-group row">
             @if ($multiSteps && !is_mobile_user())

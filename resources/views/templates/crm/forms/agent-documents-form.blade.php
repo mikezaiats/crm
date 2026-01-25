@@ -1,6 +1,6 @@
 @php $iso = $user->application->affiliateWebsite?->iso; @endphp
 
-@if ($multiSteps && current_affiliate_config_key('id_wise', $iso))
+@if ($multiSteps && affiliate_config_key('idwise_enabled', $iso))
     <div class="form-body">
         <div id='proof_of_identity' class="setup-content">
             <div class="form-group row offset-md-3">
@@ -12,43 +12,47 @@
 
         @php
             if (isset($this->upload_type)) {
-                $config = match ($this->upload_type) {
-                    'upload' => "employee_document_upload_journey_{$iso}",
-                    default => "{$iso}_journey_id",
+                $configKey = match ($this->upload_type) {
+                    'upload' => 'idwise_employee_upload_journey',
+                    default => 'idwise_journey_id',
                 };
             } else {
-                $config = "{$iso}_journey_id";
+                $configKey = 'idwise_journey_id';
             }
         @endphp
 
         @if (isset($this->upload_type))
+            @script
             <script>
-                let idwise = IDWise.initialize({
-                        locale: '{{ locale() == 'fa' ? 'fa-AF' : locale() }}',
-                        clientKey: '{{ config("idwise.{$iso}_client_key") }}',
-                    })
-                    .then((idwise) => {
-                        idwise.startJourney({
-                            mount: '#idwise-mount',
-                            journeyDefinitionId: '{{ is_local_env() ? config("idwise.$config") : config("idwise.$config") }}',
-                            referenceNo: "{{ auth()->user()?->application_id }}",
-                            eventHandlers: {
-                                onFinished: function(details) {
-                                    @this.set('docs_uploaded', true);
-                                },
-                                onJourneyCancelled: function() {
-                                    window.location.reload();
-                                }
-                            }
+                if (typeof IDWise !== 'undefined') {
+                    IDWise.initialize({
+                            locale: '{{ locale() == 'fa' ? 'fa-AF' : locale() }}',
+                            clientKey: '{{ affiliate_config_key('idwise_client_key', $iso) }}',
                         })
-                    });
+                        .then((idwise) => {
+                            idwise.startJourney({
+                                mount: '#idwise-mount',
+                                journeyDefinitionId: '{{ affiliate_config_key($configKey, $iso) }}',
+                                referenceNo: "{{ auth()->user()?->application_id }}",
+                                eventHandlers: {
+                                    onFinished: function(details) {
+                                        $wire.set('docs_uploaded', true);
+                                    },
+                                    onJourneyCancelled: function() {
+                                        window.location.reload();
+                                    }
+                                }
+                            })
+                        });
+                }
             </script>
+            @endscript
         @endif
 
         <!-- if user upload his docs or docs already saved show additional docs -->
         @if ($docs_uploaded || $docs_saved)
             @if ($user->can('access-africa-regulation'))
-                <form id="proof_of_residence" wire:submit.prevent="" class="form-horizontal">
+                <form id="proof_of_residence" wire:submit.prevent class="form-horizontal">
                     <div class="form-body">
                         <div class="form-group row">
                             @if ($multiSteps && !is_mobile_user())
@@ -310,7 +314,7 @@
                     'countryModel' => 'declaration_country'
                 ])
             @else
-                <form id="identity_document" wire:submit.prevent="" class="form-horizontal">
+                <form id="identity_document" wire:submit.prevent class="form-horizontal">
                     <div class="form-group row">
                         @if ($multiSteps && !is_mobile_user())
                             <div class="col-3 label-control">
@@ -428,9 +432,9 @@
         @endif
     </div>
 @else
-    <form id="identity_document" wire:submit.prevent="" class="form-horizontal">
+    <form id="identity_document" wire:submit.prevent class="form-horizontal">
         <div class="form-body">
-            @if (current_affiliate_config_key('id_wise', $iso))
+            @if (affiliate_config_key('idwise_enabled', $iso))
                 <div class="form-group row">
                     @if ($multiSteps && !is_mobile_user())
                         <div class="col-3 label-control">
