@@ -100,15 +100,22 @@
                                         @can('delete-job')
                                             <td>
                                                 <div class="dropdown">
-                                                    <a id="ActionNav" data-boundary="window" data-toggle="dropdown"
-                                                        aria-haspopup="true" aria-expanded="true">
+                                                    <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                                                         <i class="la la-ellipsis-v la-2x align-middle"></i>
                                                     </a>
 
                                                     <span aria-labelledby="ActionNav" class="dropdown-menu">
-                                                        <a class="dropdown-item"
-                                                            href="{{ route('jobs.show', $job->id) }}">{{ __('content.show') }}
+                                                        <a class="dropdown-item" href="{{ route('jobs.show', $job->id) }}">
+                                                            {{ __('content.show') }}
                                                         </a>
+
+                                                        @can('force-run-job')
+                                                            <a class="dropdown-item confirmation_dialog"
+                                                                data-url="{{ route('jobs.force-run', $job->id) }}"
+                                                                data-method="POST">
+                                                                {{ __('content.force_run') }}
+                                                            </a>
+                                                        @endcan
                                                         
                                                         @can('delete-job')
                                                             <a class="dropdown-item confirmation_dialog"

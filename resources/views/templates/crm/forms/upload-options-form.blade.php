@@ -1,4 +1,4 @@
-<form id="id_wise_documents" wire:submit.prevent="" class="setup-content form-horizontal">
+<div id="id_wise_documents" class="setup-content form-horizontal">
     <div class="form-body">
         <div class="form-group row">
             <div class="col-3 label-control">
@@ -13,17 +13,23 @@
 
         <div class="form-group row">
             <div class="offset-md-3 col">
-                <x-button type="submit" class="text-uppercase" block wire:click="uploadOptions('upload')">
-                    <span class="mr-1"><i class="las la-4x la-cloud align-middle"></i></span>
-                    {{ __('content.upload') }}
+                <x-button type="button" class="text-uppercase d-flex align-items-center justify-content-center" block wire:click="uploadOptions('upload')" wire:loading.attr="disabled">
+                    <span class="mr-1" style="min-width: 48px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center;">
+                        <i class="las la-4x la-cloud" wire:loading.remove wire:target="uploadOptions('upload')"></i>
+                        <span wire:loading wire:target="uploadOptions('upload')" class="spinner-border" style="width: 2rem; height: 2rem;"></span>
+                    </span>
+                    <span>{{ __('content.upload') }}</span>
                 </x-button>
             </div>
 
             @if (!is_mobile_browser())
                 <div class="col">
-                    <x-button type="submit" class="text-uppercase" block wire:click="uploadOptions('scan_qr')">
-                        <span class="mr-1"><i class="las la-4x la-qrcode align-middle"></i></span>
-                        {{ __('content.qr_scan') }}
+                    <x-button type="button" class="text-uppercase d-flex align-items-center justify-content-center" block wire:click="uploadOptions('scan_qr')" wire:loading.attr="disabled">
+                        <span class="mr-1" style="min-width: 48px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center;">
+                            <i class="las la-4x la-qrcode" wire:loading.remove wire:target="uploadOptions('scan_qr')"></i>
+                            <span wire:loading wire:target="uploadOptions('scan_qr')" class="spinner-border" style="width: 2rem; height: 2rem;"></span>
+                        </span>
+                        <span>{{ __('content.qr_scan') }}</span>
                     </x-button>
                 </div>
             @endif
@@ -39,4 +45,4 @@
             </div>
         @enderror
     </div>
-</form>
+</div>

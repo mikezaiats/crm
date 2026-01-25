@@ -997,6 +997,13 @@ $models_config = [
                 'permission' => 'delete-job',
                 'params' => [],
             ],
+            'force-run' => [
+                'name' => 'force-run',
+                'fname' => 'forceRun',
+                'method' => 'post',
+                'permission' => null,
+                'params' => ['id'],
+            ],
             'failed-jobs' => [
                 'name' => 'failed-jobs',
                 'fname' => 'failedJob',

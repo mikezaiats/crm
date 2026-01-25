@@ -2,7 +2,7 @@
 
 namespace App\Helpers;
 
-use TCPDI;
+use setasign\Fpdi\Tcpdf\Fpdi;
 use App\Models\AppType;
 use App\Models\UserExtra;
 use App\Models\AccountForm;
@@ -179,7 +179,7 @@ class DocumentHelper
 
     private static function appendSignatureToPDF(string $fileName, string $filePath, $user, int $websiteId, string $locale): string
     {
-        $pdf = new TCPDI();
+        $pdf = new Fpdi();
         $pdf->SetAutoPageBreak(false);
 
         $pageCount = $pdf->setSourceFile($filePath);
@@ -209,7 +209,7 @@ class DocumentHelper
             $template = $pdf->importPage($page);
             $size = $pdf->getTemplateSize($template);
 
-            $pdf->AddPage('P', [$size['w'], $size['h']]);
+            $pdf->AddPage('P', [$size['width'], $size['height']]);
             $pdf->useTemplate($template);
 
             // Prepare text formatting
@@ -217,10 +217,10 @@ class DocumentHelper
             $pdf->SetTextColor(0, 0, 0);
 
             $textWidth = $pdf->GetStringWidth($fullName);
-            $yPosition = $size['h'] - 13;
+            $yPosition = $size['height'] - 13;
 
             // Calculate X position based on locale and language direction
-            $xPosition = self::calculateSignatureX($size['w'], $textWidth, $locale, $isArabic, $xOffset, $websiteId);
+            $xPosition = self::calculateSignatureX($size['width'], $textWidth, $locale, $isArabic, $xOffset, $websiteId);
 
             // Write name
             $pdf->SetXY($xPosition, $yPosition);
