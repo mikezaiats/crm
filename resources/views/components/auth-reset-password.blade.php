@@ -29,7 +29,7 @@
 
             <div class="mb-2">
                 <div class="form-floating">
-                    <input type="password" class="form-control @error('password_confirmation') is-invalid @enderror"
+                    <input type="password" class="form-control @error('password_confirmation') is-invalid @enderror is-password"
                         id="password_confirmation" placeholder="{{ __('content.password') }}"
                         wire:model="password_confirmation" />
                     <label for="password">{{ __('content.password') }} ({{ __('content.8_char_min') }})</label>
@@ -41,7 +41,7 @@
 
             <div class="mb-2">
                 <div class="form-floating">
-                    <input type="password" class="form-control @error('password') is-invalid @enderror" id="password"
+                    <input type="password" class="form-control @error('password') is-invalid @enderror is-password" id="password"
                         placeholder="{{ __('content.confirm_password') }}" wire:model="password"
                         wire:key="item-password" />
                     <label for="password">{{ __('content.confirm_password') }}</label>
