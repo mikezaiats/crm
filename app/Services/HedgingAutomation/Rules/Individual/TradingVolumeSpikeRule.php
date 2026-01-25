@@ -2,7 +2,6 @@
 
 namespace App\Services\HedgingAutomation\Rules\Individual;
 
-use App\Helpers\SqlFunctions;
 use App\Models\MtAccount;
 use App\Models\MTSync\Real\MT4Trade;
 use App\Models\MTSync\Real\MT5Deal;
@@ -38,9 +37,9 @@ class TradingVolumeSpikeRule extends BaseHedgingRule
 
         $last24HVolume = 0;
         if (! empty($mt5MetaIds)) {
-            $sql = SqlFunctions::for(MT5Deal::class);
-            $volume = $sql->toNumeric('volume');
-            $last24HVolume += MT5Deal::query()
+            $query = MT5Deal::query();
+            $volume = $query->getNumericColumn('volume');
+            $last24HVolume += $query
                 ->whereIn('account_id', $mt5MetaIds)
                 ->whereIn('action', [0, 1])
                 ->where('time', '>=', now()->subHours(24))
@@ -48,9 +47,9 @@ class TradingVolumeSpikeRule extends BaseHedgingRule
                 ->value('total') ?? 0;
         }
         if (! empty($mt4MetaIds)) {
-            $sql = SqlFunctions::for(MT4Trade::class);
-            $volume = $sql->toNumeric('volume');
-            $last24HVolume += MT4Trade::query()
+            $query = MT4Trade::query();
+            $volume = $query->getNumericColumn('volume');
+            $last24HVolume += $query
                 ->whereIn('account_id', $mt4MetaIds)
                 ->whereIn('action', [0, 1])
                 ->where('open_time', '>=', now()->subHours(24))
@@ -60,9 +59,9 @@ class TradingVolumeSpikeRule extends BaseHedgingRule
 
         $thirtyDayVolume = 0;
         if (! empty($mt5MetaIds)) {
-            $sql = SqlFunctions::for(MT5Deal::class);
-            $volume = $sql->toNumeric('volume');
-            $thirtyDayVolume += MT5Deal::query()
+            $query = MT5Deal::query();
+            $volume = $query->getNumericColumn('volume');
+            $thirtyDayVolume += $query
                 ->whereIn('account_id', $mt5MetaIds)
                 ->whereIn('action', [0, 1])
                 ->where('time', '>=', now()->subDays(30))
@@ -71,9 +70,9 @@ class TradingVolumeSpikeRule extends BaseHedgingRule
                 ->value('total') ?? 0;
         }
         if (! empty($mt4MetaIds)) {
-            $sql = SqlFunctions::for(MT4Trade::class);
-            $volume = $sql->toNumeric('volume');
-            $thirtyDayVolume += MT4Trade::query()
+            $query = MT4Trade::query();
+            $volume = $query->getNumericColumn('volume');
+            $thirtyDayVolume += $query
                 ->whereIn('account_id', $mt4MetaIds)
                 ->whereIn('action', [0, 1])
                 ->where('open_time', '>=', now()->subDays(30))

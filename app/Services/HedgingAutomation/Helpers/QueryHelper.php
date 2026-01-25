@@ -3,7 +3,6 @@
 namespace App\Services\HedgingAutomation\Helpers;
 
 use App\Enums\MetaTrader5Enum;
-use App\Helpers\SqlFunctions;
 use App\Models\Application;
 use App\Models\MtAccount;
 use App\Models\MtGroup;
@@ -194,9 +193,9 @@ class QueryHelper
         $totalVolume = 0;
 
         if (!empty($mt5MetaIds)) {
-            $sql = SqlFunctions::for(MT5Deal::class);
-            $volume = $sql->toNumeric('volume');
-            $totalVolume += MT5Deal::query()
+            $query = MT5Deal::query();
+            $volume = $query->getNumericColumn('volume');
+            $totalVolume += $query
                 ->whereIn('account_id', $mt5MetaIds)
                 ->whereIn('action', [0, 1])
                 ->whereBetween('time', [$startDate, $endDate])
@@ -205,9 +204,9 @@ class QueryHelper
         }
 
         if (!empty($mt4MetaIds)) {
-            $sql = SqlFunctions::for(MT4Trade::class);
-            $volume = $sql->toNumeric('volume');
-            $totalVolume += MT4Trade::query()
+            $query = MT4Trade::query();
+            $volume = $query->getNumericColumn('volume');
+            $totalVolume += $query
                 ->whereIn('account_id', $mt4MetaIds)
                 ->whereIn('action', [0, 1])
                 ->whereBetween('open_time', [$startDate, $endDate])
@@ -382,15 +381,12 @@ class QueryHelper
      */
     public function getMT4FullyClosedScalpingCount(array $mt4MetaIds): int
     {
-        $sql = SqlFunctions::for(MT4Trade::class);
-        $diffExpr = $sql->dateDiffMinutes('close_time', 'open_time');
-
         return MT4Trade::query()
             ->whereIn('account_id', $mt4MetaIds)
             ->whereIn('action', [0, 1]) // buy or sell
             ->where('close_time', '!=', MT4Trade::OPENED_TRADE_DATE)
-            ->whereRaw("{$diffExpr} <= ?", [2])
-            ->whereRaw("{$diffExpr} >= 0")
+            ->whereDateDiffMinutes('close_time', 'open_time', '<=', 2)
+            ->whereDateDiffMinutes('close_time', 'open_time', '>=', 0)
             ->count();
     }
 
@@ -456,19 +452,18 @@ class QueryHelper
     public function getMT4FullyClosedScalpingVolume(array $mt4MetaIds, int $days): float
     {
         $startDate = now()->subDays($days);
-        $sql = SqlFunctions::for(MT4Trade::class);
-        $diffExpr = $sql->dateDiffMinutes('close_time', 'open_time');
-        $volume = $sql->toNumeric('volume');
+        $query = MT4Trade::query();
+        $volume = $query->getNumericColumn('volume');
 
         // Get fully closed trades (close_time != OPENED_TRADE_DATE means closed)
         // within the scalping time threshold
-        return MT4Trade::query()
+        return $query
             ->whereIn('account_id', $mt4MetaIds)
             ->whereIn('action', [0, 1]) // buy or sell
             ->where('close_time', '!=', MT4Trade::OPENED_TRADE_DATE)
             ->where('open_time', '>=', $startDate)
-            ->whereRaw("{$diffExpr} <= ?", [2])
-            ->whereRaw("{$diffExpr} >= 0")
+            ->whereDateDiffMinutes('close_time', 'open_time', '<=', 2)
+            ->whereDateDiffMinutes('close_time', 'open_time', '>=', 0)
             ->selectRaw("SUM({$volume}) as total")
             ->value('total') ?? 0;
     }

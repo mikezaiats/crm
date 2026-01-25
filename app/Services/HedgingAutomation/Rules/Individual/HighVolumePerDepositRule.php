@@ -2,7 +2,6 @@
 
 namespace App\Services\HedgingAutomation\Rules\Individual;
 
-use App\Helpers\SqlFunctions;
 use App\Models\MtAccount;
 use App\Models\MTSync\Real\MT4Trade;
 use App\Models\MTSync\Real\MT5Deal;
@@ -46,9 +45,9 @@ class HighVolumePerDepositRule extends BaseHedgingRule
         $totalVolume = 0;
 
         if (! empty($mt5MetaIds)) {
-            $sql = SqlFunctions::for(MT5Deal::class);
-            $volume = $sql->toNumeric('volume');
-            $totalVolume += MT5Deal::query()
+            $query = MT5Deal::query();
+            $volume = $query->getNumericColumn('volume');
+            $totalVolume += $query
                 ->whereIn('account_id', $mt5MetaIds)
                 ->whereIn('action', [0, 1])
                 ->selectRaw("SUM({$volume}) as total")
@@ -56,9 +55,9 @@ class HighVolumePerDepositRule extends BaseHedgingRule
         }
 
         if (! empty($mt4MetaIds)) {
-            $sql = SqlFunctions::for(MT4Trade::class);
-            $volume = $sql->toNumeric('volume');
-            $totalVolume += MT4Trade::query()
+            $query = MT4Trade::query();
+            $volume = $query->getNumericColumn('volume');
+            $totalVolume += $query
                 ->whereIn('account_id', $mt4MetaIds)
                 ->whereIn('action', [0, 1])
                 ->selectRaw("SUM({$volume}) as total")

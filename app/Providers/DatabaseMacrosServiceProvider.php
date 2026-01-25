@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Helpers\SqlFunctions;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -27,10 +28,12 @@ use Illuminate\Support\ServiceProvider;
  *
  * ## How It Works
  *
- * 1. Macros are registered on `Illuminate\Database\Query\Builder`
- * 2. When a macro is called, it detects the connection's database driver
- * 3. It uses SqlFunctions to generate the correct SQL for that driver
- * 4. The generated SQL is added to the query via `addSelect()` or `whereRaw()`
+ * 1. Chainable macros are registered on `Illuminate\Database\Query\Builder`
+ * 2. "Getter" macros (that return strings) are also registered on `Illuminate\Database\Eloquent\Builder`
+ *    for compatibility with Eloquent relations like `$this->mt4Trades()`
+ * 3. When a macro is called, it detects the connection's database driver
+ * 4. It uses SqlFunctions to generate the correct SQL for that driver
+ * 5. The generated SQL is added to the query via `addSelect()` or `whereRaw()`
  *
  * ## Usage Examples
  *
@@ -105,8 +108,10 @@ use Illuminate\Support\ServiceProvider;
  *
  * ## Important Notes
  *
- * - Macros are available on both Query Builder and Eloquent Builder (Eloquent forwards calls)
- * - Always use `$this->connection->getName()` to get the connection name for SqlFunctions
+ * - Chainable macros (returning `$this`) are registered on Query Builder and forwarded by Eloquent
+ * - "Getter" macros (returning strings) must be registered on BOTH Query Builder and Eloquent Builder
+ * - For Query Builder macros: use `$this->connection->getName()` to get the connection name
+ * - For Eloquent Builder macros: use `$this->getQuery()->getConnection()->getName()`
  * - Return `$this` to allow method chaining
  * - Use `addSelect()` instead of `select()` to preserve existing selections
  *
@@ -123,7 +128,9 @@ class DatabaseMacrosServiceProvider extends ServiceProvider
     {
         $this->registerSelectMacros();
         $this->registerMTSyncMacros();
+        $this->registerDateMacros();
         $this->registerWhereMacros();
+        $this->registerEloquentBuilderMacros();
     }
 
     /**
@@ -277,6 +284,94 @@ class DatabaseMacrosServiceProvider extends ServiceProvider
     }
 
     /**
+     * Register date/time related macros.
+     *
+     * These macros handle date arithmetic that differs between MySQL and PostgreSQL:
+     * - Date subtraction (NOW() - INTERVAL)
+     * - Conditional sums based on date ranges
+     */
+    protected function registerDateMacros(): void
+    {
+        /**
+         * Select a conditional SUM for records within a date range from now.
+         *
+         * Usage: ->selectSumAfterDate('open_time', 30, 'DAY', 'profit', 'thirty_days_profit')
+         * Generates: SUM(CASE WHEN open_time >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN profit ELSE 0 END)
+         */
+        Builder::macro('selectSumAfterDate', function (string $dateColumn, int $value, string $unit, string $sumColumn, string $alias) {
+            /** @var Builder $this */
+            $sql = SqlFunctions::for($this->connection->getName());
+            $dateExpr = $sql->dateSubtract($value, $unit);
+            $zero = $sql->numericZero();
+
+            return $this->addSelect(DB::raw("SUM(CASE WHEN {$dateColumn} >= {$dateExpr} THEN {$sumColumn} ELSE {$zero} END) AS {$alias}"));
+        });
+
+        /**
+         * Select a conditional COUNT for records within a date range from now.
+         *
+         * Usage: ->selectCountAfterDate('open_time', 30, 'DAY', 'thirty_days_count')
+         */
+        Builder::macro('selectCountAfterDate', function (string $dateColumn, int $value, string $unit, string $alias) {
+            /** @var Builder $this */
+            $sql = SqlFunctions::for($this->connection->getName());
+            $dateExpr = $sql->dateSubtract($value, $unit);
+
+            return $this->addSelect(DB::raw("SUM(CASE WHEN {$dateColumn} >= {$dateExpr} THEN 1 ELSE 0 END) AS {$alias}"));
+        });
+
+        /**
+         * Get a date subtraction expression for use in complex raw queries.
+         * Returns the expression string, doesn't add to query.
+         *
+         * Usage: $expr = $query->getDateSubtractExpr(30, 'DAY');
+         */
+        Builder::macro('getDateSubtractExpr', function (int $value, string $unit): string {
+            /** @var Builder $this */
+            $sql = SqlFunctions::for($this->connection->getName());
+
+            return $sql->dateSubtract($value, $unit);
+        });
+
+        /**
+         * Get the numeric zero value for CASE statements.
+         * Returns the expression string for PostgreSQL compatibility.
+         *
+         * Usage: $zero = $query->getNumericZero();
+         */
+        Builder::macro('getNumericZero', function (): string {
+            /** @var Builder $this */
+            $sql = SqlFunctions::for($this->connection->getName());
+
+            return $sql->numericZero();
+        });
+
+        /**
+         * Get a column cast to numeric for PostgreSQL compatibility.
+         *
+         * Usage: $volume = $query->getNumericColumn('volume');
+         */
+        Builder::macro('getNumericColumn', function (string $column): string {
+            /** @var Builder $this */
+            $sql = SqlFunctions::for($this->connection->getName());
+
+            return $sql->toNumeric($column);
+        });
+
+        /**
+         * Get a ROUND expression with proper numeric handling.
+         *
+         * Usage: $rounded = $query->getRoundExpr('AVG(profit)', 2);
+         */
+        Builder::macro('getRoundExpr', function (string $expression, int $decimals = 2): string {
+            /** @var Builder $this */
+            $sql = SqlFunctions::for($this->connection->getName());
+
+            return $sql->round($expression, $decimals);
+        });
+    }
+
+    /**
      * Register WHERE clause macros.
      *
      * These macros handle WHERE conditions that require database-specific syntax:
@@ -306,6 +401,57 @@ class DatabaseMacrosServiceProvider extends ServiceProvider
             $diffExpr = $sql->dateDiffMinutes($column1, $column2);
 
             return $this->whereRaw("{$diffExpr} {$operator} ?", [$value]);
+        });
+    }
+
+    /**
+     * Register macros on Eloquent Builder for compatibility with Eloquent relations.
+     *
+     * When using methods like $this->mt4Trades() which return HasMany relations,
+     * the underlying builder is an Eloquent Builder, not a Query Builder.
+     * Chainable macros are forwarded automatically, but "getter" macros that
+     * return values (strings) need to be registered on both builders.
+     */
+    protected function registerEloquentBuilderMacros(): void
+    {
+        /**
+         * Get a date subtraction expression for use in complex raw queries.
+         */
+        EloquentBuilder::macro('getDateSubtractExpr', function (int $value, string $unit): string {
+            /** @var EloquentBuilder $this */
+            $sql = SqlFunctions::for($this->getQuery()->getConnection()->getName());
+
+            return $sql->dateSubtract($value, $unit);
+        });
+
+        /**
+         * Get the numeric zero value for CASE statements.
+         */
+        EloquentBuilder::macro('getNumericZero', function (): string {
+            /** @var EloquentBuilder $this */
+            $sql = SqlFunctions::for($this->getQuery()->getConnection()->getName());
+
+            return $sql->numericZero();
+        });
+
+        /**
+         * Get a column cast to numeric for PostgreSQL compatibility.
+         */
+        EloquentBuilder::macro('getNumericColumn', function (string $column): string {
+            /** @var EloquentBuilder $this */
+            $sql = SqlFunctions::for($this->getQuery()->getConnection()->getName());
+
+            return $sql->toNumeric($column);
+        });
+
+        /**
+         * Get a ROUND expression with proper numeric handling.
+         */
+        EloquentBuilder::macro('getRoundExpr', function (string $expression, int $decimals = 2): string {
+            /** @var EloquentBuilder $this */
+            $sql = SqlFunctions::for($this->getQuery()->getConnection()->getName());
+
+            return $sql->round($expression, $decimals);
         });
     }
 }
