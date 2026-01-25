@@ -944,6 +944,61 @@ class KycCorporateProfileAsic extends Component
         }
     }
 
+    public function goToStep(int $step): void
+    {
+        $this->redirectIfNotAllowed();
+
+        $maxStep = $this->getMaxStepIndex();
+
+        if ($step < 0 || $step > $maxStep) {
+            return;
+        }
+
+        // Don't navigate if clicking on current step
+        if ($step === $this->currentStep) {
+            return;
+        }
+
+        // Only save when moving forward
+        if ($step > $this->currentStep) {
+            $this->store();
+
+            if ($this->multiSteps) {
+                if ($this->form == 'client_eligibility' && !$this->pass) {
+                    return;
+                }
+
+                if ($this->form == 'target_market_determination' && !$this->pass) {
+                    return;
+                }
+
+                if ($this->form == 'questionnaire_for_client_risk' && !$this->pass) {
+                    return;
+                }
+            }
+        }
+
+        $currentStepStatus = $this->stepsStatus[$this->currentStep] ?? null;
+
+        $nextStepStatus = collect($this->stepsStatus)
+            ->slice($this->currentStep + 1)
+            ->firstWhere('completed', false);
+
+        if ($currentStepStatus && $nextStepStatus && $currentStepStatus['completed'] && $nextStepStatus['completed'] === false) {
+            $step = array_search($nextStepStatus, $this->stepsStatus);
+        }
+
+        $this->clearTemp();
+
+        if (!empty($documentKeys = $this->getAllFilesInputs())) {
+            $this->reset($documentKeys);
+        }
+
+        $this->currentStep = $step;
+        $this->form = $this->forms[$this->currentStep] ?? $this->form;
+        $this->fetchStepData($this->currentStep);
+    }
+
     public function store()
     {
         $this->validation($this->form);
