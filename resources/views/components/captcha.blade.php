@@ -45,7 +45,7 @@
 	@else
 		<div>
 			<div wire:ignore
-				x-data="{state: $wire.entangle('{{ $inputName }}')}"
+				x-data="{ state: @entangle($inputName) }"
 				x-ref="turnstile"
 				data-sitekey="{{ config('cloudflare.site_key') }}"
 				data-input-name="{{ $inputName }}"
