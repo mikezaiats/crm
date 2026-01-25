@@ -700,7 +700,7 @@ class KycCorporateProfileGlobal extends Component
                 ->get()
                 ->groupBy('source_of_fund_question_id');
             
-            if ($user_answers->isNotEmpty()) {
+            if ($user_answers?->isNotEmpty()) {
                 foreach ($user_answers as $question_id => $answers) {
                     if (count($answers) == 1 && $answers[0]->sourceOfFundQuestion?->type != 'checkbox') {
                         $key = ($answers[0]['answer_text'] ? 'answer_text' : 'source_of_fund_answer_id');
