@@ -98,12 +98,6 @@
                                 <input type="file" class="file form-control d-none profile_pic" name="profile_pic">
                             </form>
 
-                            @if (auth()->user()->isAdmin())
-                                <a class="dropdown-item" href="{{ route('app-version') }}">
-                                    {{ __('content.app_version') }}
-                                </a>
-                            @endif
-
                             <div class="dropdown-divider"></div>
 
                             <a class="dropdown-item"

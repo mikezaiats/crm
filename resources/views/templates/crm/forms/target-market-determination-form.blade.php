@@ -1,4 +1,4 @@
-<form wire:submit.prevent="" class="form-horizontal" enctype="multipart/form-data">
+<form wire:submit.prevent class="form-horizontal" enctype="multipart/form-data">
     <div id='client_eligibility'>
         <div class="form-group row">
             @if($multiSteps)

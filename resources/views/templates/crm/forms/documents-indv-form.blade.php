@@ -1,4 +1,4 @@
-@if($multiSteps && current_affiliate_config_key('sumsub', $user->application->affiliateWebsite?->iso) == 'true' )
+@if($multiSteps && affiliate_config_key('sumsub', $user->application->affiliateWebsite?->iso))
     <div wire:ignore>
         @include('templates.crm.partials.sumsub')
     </div>

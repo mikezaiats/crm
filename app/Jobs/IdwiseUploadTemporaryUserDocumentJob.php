@@ -94,10 +94,10 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
 
     private function uploadDocumentsToIdwise(Collection $documents, string $modelClass, int $modelId): void
     {
-        $entityCode = $this->getEntityCode();
-        $flowId = $this->determineFlowId($documents, $entityCode);
+        $iso = $this->getIso();
+        $flowId = $this->determineFlowId($documents, $iso);
         if (!$flowId) {
-            $this->fail("Missing IDWise flow ID configuration for entity code: {$entityCode}");
+            $this->fail("Missing IDWise flow ID configuration for iso: {$iso}");
 
             return;
         }
@@ -203,10 +203,10 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
 
     private function executeJourneyUpload(string $referenceNumber, array $preparedDocuments, string $flowId): ?JourneyResult
     {
-        $entityCode = $this->getEntityCode();
+        $iso = $this->getIso();
 
         return resolve(IDWiseService::class)
-            ->setCredentials($entityCode)
+            ->setCredentials($iso)
             ->uploadDocumentsJourney($flowId, $referenceNumber, $preparedDocuments);
     }
 
@@ -254,12 +254,9 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
         ];
     }
 
-    private function getEntityCode(): string
+    private function getIso(): string
     {
-        return match ($this->user->application->affiliateWebsite->iso) {
-            'au' => 'asic',
-            default => $this->user->application->affiliateWebsite->iso,
-        };
+        return $this->user->application->affiliateWebsite->iso;
     }
 
     private function isCorporateApplication(): bool
@@ -343,16 +340,16 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
         ];
     }
 
-    private function determineFlowId(Collection $documents, string $entityCode): ?string
+    private function determineFlowId(Collection $documents, string $iso): ?string
     {
         if ($this->isCorporateApplication()) {
-            return config("idwise.{$entityCode}_corporate_journey_id");
+            return affiliate_config_key('idwise_corporate_journey_id', $iso);
         }
 
         $journeyType = $documents->count() > 2
-            ? 'id_utility'
-            : 'id_only';
+            ? 'idwise_id_utility_journey_id'
+            : 'idwise_id_only_journey_id';
 
-        return config("idwise.{$entityCode}_{$journeyType}_journey_id");
+        return affiliate_config_key($journeyType, $iso);
     }
 }

@@ -1578,8 +1578,6 @@ class AccountController extends Controller
         $entityIso = $user->application->affiliateWebsite->iso ?? null;
         $country = $user->country_id;
 
-        $idwiseConfig = config('idwise');
-
         // Check eligibility based on payment method availability
         $ingotCardPaymentEnabled = PaymentGateway::query()
             ->where('slug', 'gate-to-pay')
@@ -1625,8 +1623,8 @@ class AccountController extends Controller
                 'idWise' => [
                     'shouldDisplay' => $shouldDisplayIdWise,
                     'referenceId' => $user->application->id,
-                    'clientKey' => $idwiseConfig[$entityIso . '_client_key'] ?? null,
-                    'journeyId' => $idwiseConfig[$entityIso . '_journey_id'] ?? null,
+                    'clientKey' => $entityIso ? affiliate_config_key('idwise_client_key', $entityIso) : null,
+                    'journeyId' => $entityIso ? affiliate_config_key('idwise_journey_id', $entityIso) : null,
                 ],
             ],
             'succeeded' => true,

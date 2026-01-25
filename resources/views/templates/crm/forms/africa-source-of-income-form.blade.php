@@ -1,4 +1,4 @@
-<form id='source_of_income' wire:submit.prevent="" class="setup-content form-horizontal" >
+<form id='source_of_income' wire:submit.prevent class="setup-content form-horizontal" >
     <div class="form-body">
         <div class="form-group row">
             @if($multiSteps)

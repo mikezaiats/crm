@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Models\Country;
 use App\Models\ErrorLog;
 use App\Models\Language;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use App\Helpers\LocationHelper;
 use App\Models\AffiliateWebsite;
@@ -218,15 +219,26 @@ if (!function_exists('trans_config')) {
     }
 }
 
-if (!function_exists('current_affiliate_config_key')) {
-    function current_affiliate_config_key($key, $iso)
+if (!function_exists('affiliate_config_key')) {
+    function affiliate_config_key(string $key, string|null $iso)
     {
-        $value = AffiliateWebsiteConfig::getCurrentAffiliateWebsiteKey($key, $iso);
-        if ($key == 'id_wise') {
-            $value = match ($value) {
-                'true' => true,
-                default => false,
-            };
+        if (blank($iso)) {
+            $affiliate = site_current();
+            $iso = $affiliate?->iso ?? 'global';
+        }
+
+        $value = AffiliateWebsiteConfig::getAffiliateWebsiteConfigValue($key, $iso);
+
+        if (is_string($value)) {
+            $lowered = strtolower(trim($value));
+
+            if (in_array($lowered, ['true', 'yes', 'on', '1'], true)) {
+                return true;
+            }
+
+            if (in_array($lowered, ['false', 'no', 'off', '0'], true)) {
+                return false;
+            }
         }
 
         return $value;
@@ -273,7 +285,7 @@ if (!function_exists('text_align')) {
     }
 }
 
-if (!function_exists('get_current_site')) {
+if (!function_exists('site_current')) {
     function site_current()
     {
         $affiliateName = host_name();
@@ -959,5 +971,32 @@ if (!function_exists('normalize_string')) {
 
         // Trim spaces
         return trim($email);
+    }
+}
+
+if (!function_exists('sendApiError')) {
+    /**
+     * Send a standardized API error response.
+     */
+    function sendApiError(
+        mixed $data = [],
+        ?string $message = null,
+        int|string|null $code = null
+    ): \Illuminate\Http\JsonResponse {
+        $customCode = null;
+
+        if (is_null($code)) {
+            $code = Response::HTTP_BAD_REQUEST;
+        }
+
+        if (!array_key_exists($code, Response::$statusTexts)) {
+            $customCode = $code;
+        }
+
+        return response()->json([
+            'code' => !is_null($customCode) ? $customCode : $code,
+            'message' => $message,
+            'details' => $data,
+        ], !is_null($customCode) ? \Symfony\Component\HttpFoundation\Response::HTTP_BAD_REQUEST : $code);
     }
 }
