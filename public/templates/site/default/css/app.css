@@ -728,6 +728,7 @@ html[dir="ltr"] .lang-nav.show > .dropdown-menu {
 .password-toggle-btn .las.la-eye,
 .password-toggle-btn .las.la-eye-slash {
   font-size: 1.4rem !important;
+  color: #6b6f82;
 }
 
 @media (min-width: 992px) {
