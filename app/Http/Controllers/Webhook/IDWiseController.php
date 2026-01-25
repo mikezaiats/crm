@@ -26,7 +26,7 @@ class IDWiseController extends Controller
                 'response' => json_encode($request->all()),
             ]);
 
-            if (!config('idwise.status')) {
+            if (!affiliate_config_key('idwise_enabled', 'global')) {
                 return response()->json([
                     'status' => 'success',
                     'message' => 'IDWise integration is disabled.',
