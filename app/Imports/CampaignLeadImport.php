@@ -203,7 +203,7 @@ class CampaignLeadImport implements WithHeadingRow, WithValidation, OnEachRow, W
             $rowNumber = $failure->row();
 
             // Increment total counter only once per unique row
-            if (! isset($processedRows[$rowNumber])) {
+            if (!isset($processedRows[$rowNumber])) {
                 Cache::increment("{$cachePrefix}:total");
                 $processedRows[$rowNumber] = true;
             }

@@ -28,10 +28,15 @@ class SmtpApiTransport extends AbstractTransport
         $defaultSource = app()->runningInConsole()
             ? AffiliateWebsite::getDefaultAffiliateWebsiteName()
             : host_name();
+
         $source = $email->getHeaders()->getHeaderBody('x-metadata-source') ?? $defaultSource;
 
         // Fetch configuration based on the source
         $config = $this->getConfigBySource($source);
+
+        if (empty($config)) {
+            return;
+        }
 
         try {
             $payload = [
