@@ -1544,7 +1544,6 @@ class KycCorporateProfileAsic extends Component
 
                 $this->pass = false;
                 $this->errorMessage = true;
-                return 'falied';
 
                 return redirect()->back()->with('error', __('messages.based_on_your_selection'));
             } else {
