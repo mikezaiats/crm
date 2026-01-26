@@ -207,7 +207,7 @@
                                         </td>
                                         <td>{{ $c->user->getUserCountry() }}</td>
                                         <td>{{ $c->subject_subject ?? $c->subject_id }}</td>
-                                        <td>{{ str_limit(strip_tags($c->description), 25) }}</td>
+                                        <td>{{ Str::limit(strip_tags($c->description), 25) }}</td>
                                         <td>{{ $c->firstAgentComplaintConversation ? $c->firstAgentComplaintConversation->user->getUserHolderName() : '-' }}</td>
                                         <td>{{ $c->latestComplaintConversation ? $c->latestComplaintConversation->user->getUserHolderName() : '-' }}</td>
                                         <td>{{ trans_choice('content.replies_count', $c->complaint_conversations_count) }}</td>

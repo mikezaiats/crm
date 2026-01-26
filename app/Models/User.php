@@ -940,7 +940,7 @@ class User extends Authenticatable
 
         foreach ($attributes_to_check as $attribute) {
             foreach ($keywords as $keyword) {
-                if (str_contains($attribute, $keyword)) {
+                if (Str::contains($attribute, $keyword)) {
                     return true;
                 }
             }

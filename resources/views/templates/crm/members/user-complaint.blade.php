@@ -42,7 +42,7 @@
                                                 </div>
                                             </div>
                                             <p class="card-text mb-1 text-secondary small">
-                                                {!! str_limit(strip_tags($t->description), 75) !!}
+                                                {!! Str::limit(strip_tags($t->description), 75) !!}
                                             </p>
                                             <div class="d-flex justify-content-between small">
                                                 <span class="card-link mr-2 text-primary">

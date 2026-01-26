@@ -450,9 +450,9 @@ class KycProfileJsc extends Component
 
         if ($this->form == 'source_of_income' || !$this->multiSteps) {
             $this->source_of_fund_questions = [];
-            
+
             $source_of_fund = SourceOfFundQuestion::getTranslatedContent(
-                SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), 
+                SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(),
                 session('locale')
             );
 

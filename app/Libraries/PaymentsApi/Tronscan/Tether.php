@@ -2,9 +2,10 @@
 
 namespace App\Libraries\PaymentsApi\Tronscan;
 
-use GuzzleHttp\Client;
 use App\Models\ErrorLog;
 use Exception;
+use GuzzleHttp\Client;
+use Illuminate\Support\Str;
 
 class Tether
 {
@@ -28,7 +29,7 @@ class Tether
 
     public function getTransaction($hash)
     {
-        if (str_contains($hash, '0x')) {
+        if (Str::contains($hash, '0x')) {
             $hash = str_replace('0x', '', $hash);
         }
 

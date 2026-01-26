@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class EditDotEnvSeeder extends Seeder
 {
@@ -82,7 +83,7 @@ class EditDotEnvSeeder extends Seeder
         $envContent = trim($envContent)."\n";
 
         $original = file_get_contents($envPath);
-        $usesCrlf = str_contains($original, "\r\n");
+        $usesCrlf = Str::contains($original, "\r\n");
         if ($usesCrlf) {
             $envContent = str_replace("\n", "\r\n", $envContent);
         }

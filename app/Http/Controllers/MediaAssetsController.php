@@ -21,6 +21,7 @@ use App\Helpers\CustomUrlGenerator;
 use App\Models\TransactionAttachement;
 use Illuminate\Support\Facades\Storage;
 use App\Models\CompanyHoldersOwnersDocument;
+use Illuminate\Support\Str;
 
 class MediaAssetsController extends Controller
 {
@@ -88,7 +89,7 @@ class MediaAssetsController extends Controller
         $contentType = Storage::mimeType($file);
         $fileContent = Storage::get($file);
 
-        if (str_contains($contentType, 'image')) {
+        if (Str::contains($contentType, 'image')) {
             return response($fileContent)
                 ->header('Content-Type', $contentType)
                 ->header('Content-Disposition', 'inline; filename="'.basename($file).'"');
