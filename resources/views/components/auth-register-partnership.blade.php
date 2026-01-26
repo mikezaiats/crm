@@ -6,7 +6,7 @@
             <div class="mb-2">
                 <div class="@error('agent_app_type') is-invalid @enderror">
                     <div class="form-floating">
-                        <select wire:model.blur="agent_app_type" wire:key="item-agent_app_type" class="form-select"
+                        <select wire:model.live="agent_app_type" wire:key="item-agent_app_type" class="form-select"
                             id="agent_app_type_picker">
                             <option value="">{{ __('content.account_type') }}</option>
                             @foreach ($agent_app_types as $id => $name)
