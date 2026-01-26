@@ -9,6 +9,7 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Illuminate\Support\Stringable;
 
 class EmailHistoryController extends Controller
@@ -83,7 +84,7 @@ class EmailHistoryController extends Controller
                 })
                 ->when($request->filled('subject'), function ($collection) use ($request) {
                     return $collection->filter(function ($item) use ($request) {
-                        return str_contains($item['subject'], $request->subject);
+                        return Str::contains($item['subject'], $request->subject);
                     });
                 })->when($request->filled('from'), function ($collection) use ($request) {
                     return $collection->filter(function ($item) use ($request) {

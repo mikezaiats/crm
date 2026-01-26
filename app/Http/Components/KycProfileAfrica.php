@@ -31,7 +31,6 @@ use App\Models\SourceOfFundQuestion;
 use Illuminate\Support\Facades\Mail;
 use App\Rules\EnglishAlphaNumberDash;
 use App\Traits\WithCustomFileUploads;
-use App\Models\UserSourceOfFundAnswer;
 use App\Rules\AcceptedRegulationCountry;
 use App\Models\PoliticallyPersonQuestion;
 use App\Traits\HandlesKycStepNavigation;
@@ -370,19 +369,37 @@ class KycProfileAfrica extends Component
         }
 
         if ($this->form == 'africa-source-of-income' || !$this->multiSteps) {
-            $source_of_fund = SourceOfFundQuestion::getTranslatedContent(SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), session('locale'));
+            $this->source_of_fund_questions = [];
+
+            $source_of_fund = SourceOfFundQuestion::getTranslatedContent(
+                SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(),
+                session('locale')
+            );
+
             foreach ($source_of_fund as $question) {
                 $question->answers = $question->getTranslatedAnswers(session('locale'))->toArray();
                 $this->source_of_fund_questions[] = $question->toArray();
-            }
-            $user_answers = UserSourceOfFundAnswer::with(['sourceOfFundQuestion'])->where('user_id', $this->user->id)->get()->groupBy('source_of_fund_question_id');
 
-            if ($user_answers) {
+                if ($question->type == 'checkbox') {
+                    $this->source_of_fund_multi_answers[$question->id] = [];
+                }
+            }
+
+            $user_answers = $this->user->userSourceOfFundAnswers()
+                ->with(['sourceOfFundQuestion'])
+                ->get()
+                ->groupBy('source_of_fund_question_id');
+
+            if ($user_answers?->isNotEmpty()) {
                 foreach ($user_answers as $question_id => $answers) {
                     if (count($answers) == 1 && $answers[0]->sourceOfFundQuestion?->type != 'checkbox') {
                         $key = ($answers[0]['answer_text'] ? 'answer_text' : 'source_of_fund_answer_id');
                         $this->source_of_fund_answers[$key . '-' . $question_id] = $answers[0][$key];
                     } else {
+                        if (!isset($this->source_of_fund_multi_answers[$question_id])) {
+                            $this->source_of_fund_multi_answers[$question_id] = [];
+                        }
+
                         foreach ($answers as $answer) {
                             $this->source_of_fund_multi_answers[$question_id][] = (string) $answer['source_of_fund_answer_id'];
                         }

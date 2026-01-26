@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Http\Request;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -90,6 +93,22 @@ class AppServiceProvider extends ServiceProvider
 
         Blade::if('hideOnMobileMode', function () {
             return !has_mobile_token();
+        });
+
+        RateLimiter::for('api', function (Request $request) {
+            if (in_array(server_ip_address(), config('app.whitelist_api_ips'))) {
+                return Limit::none()->by(server_ip_address());
+            }
+
+            if (in_array(remote_ip_address(), config('app.whitelist_api_ips'))) {
+                return Limit::none()->by(remote_ip_address());
+            }
+
+            if (in_array(ip_address(), config('app.whitelist_api_ips'))) {
+                return Limit::none()->by(ip_address());
+            }
+
+            return Limit::perMinute(120)->by($request->user()?->id ?: ip_address());
         });
     }
 

@@ -35,6 +35,8 @@
 
 namespace App\Libraries\CellxpertApi;
 
+use Illuminate\Support\Str;
+
 class Cellxpert
 {
     public static $approvedStatus = '0';
@@ -138,7 +140,7 @@ class Cellxpert
     {
         $response = self::callApi($parameters, self::$admin, 'post');
 
-        if (str_contains($response['message'], 'SUCCESS')) {
+        if (Str::contains($response['message'], 'SUCCESS')) {
             return true;
         }
 

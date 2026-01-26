@@ -2789,16 +2789,6 @@ textarea.form-control.is-valid {
     border-radius: 0.25rem;
 }
 
-.was-validated .form-control:invalid,
-.form-control.is-invalid {
-    border-color: #dc3545;
-    padding-left: calc(1.25em + 1.5rem);
-    background-image: url('data:image/svg+xml,%3csvg xmlns=\'http://www.w3.org/2000/svg\' fill=\'%23cd2124\' viewBox=\'-2 -2 7 7\'%3e%3cpath stroke=\'%23cd2124\' d=\'M0 0l3 3m0-3L0 3\'/%3e%3ccircle r=\'.5\'/%3e%3ccircle cx=\'3\' r=\'.5\'/%3e%3ccircle cy=\'3\' r=\'.5\'/%3e%3ccircle cx=\'3\' cy=\'3\' r=\'.5\'/%3e%3c/svg%3E');
-    background-repeat: no-repeat;
-    background-position: center left calc(0.3125em + 0.375rem);
-    background-size: calc(0.625em + 0.75rem) calc(0.625em + 0.75rem);
-}
-
 .was-validated .form-control:invalid:focus,
 .form-control.is-invalid:focus {
     border-color: #dc3545;

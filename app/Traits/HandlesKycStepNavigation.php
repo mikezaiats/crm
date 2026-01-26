@@ -194,6 +194,20 @@ trait HandlesKycStepNavigation
         // Only save when moving forward
         if ($step > $this->currentStep) {
             $this->store();
+
+            if ($this->multiSteps && property_exists($this, 'pass')) {
+                if ($this->form == 'client_eligibility' && !$this->pass) {
+                    return;
+                }
+
+                if ($this->form == 'target_market_determination' && !$this->pass) {
+                    return;
+                }
+
+                if ($this->form == 'questionnaire_for_client_risk' && !$this->pass) {
+                    return;
+                }
+            }
         }
 
         $currentStepStatus = $this->stepsStatus[$this->currentStep] ?? null;
