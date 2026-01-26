@@ -184,7 +184,7 @@
 
         <div class="mb-2">
             <div class="form-floating">
-                <input type="password" class="form-control @error('password') is-invalid @enderror"
+                <input type="password" class="form-control @error('password') is-invalid @enderror is-password"
                     wire:model.blur="password" wire:key="item-password" onpaste="return false"
                     placeholder="{{ __('content.mt_password_pattern') }}">
                 <label for="password">{{ __('content.password') }}

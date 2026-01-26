@@ -2740,7 +2740,7 @@ return [
     'events' => 'Events',
     'promotions' => 'Promotions',
     'our_news' => 'Updates On Our News',
-    'receive_email_and_sms' => 'Subscribe to receive email and SMS updates on our latest news, promotions, events, and more.',
+    'receive_email_and_sms' => 'Subscribe to receive email and SMS updates about our latest news, promotions, events, and important announcements.',
     'sms_body' => 'SMS Body',
     'bulk_sms' => 'SMS Notifier',
     'clients' => 'Clients',
