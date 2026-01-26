@@ -7,7 +7,8 @@ use App\Models\FailedJob;
 use App\Models\Job;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
-use Exception;
+use Illuminate\Support\Facades\Bus;
+use Throwable;
 
 class JobController extends Controller
 {
@@ -43,9 +44,40 @@ class JobController extends Controller
     public function destroy(Request $request, $id)
     {
         $jobs = Job::findOrFail($id);
+
         $jobs->delete();
 
         session()->flash('success', trans('content.deleted_successfully'));
+    }
+
+    public function forceRun(int $id)
+    {
+        try {
+            $jobRow = Job::findOrFail($id);
+
+            $payload = json_decode($jobRow->payload, true, 512, JSON_THROW_ON_ERROR);
+
+            if (!isset($payload['data']['command'])) {
+                session()->flash('fail', trans('content.error_running_job'));
+
+                return;
+            }
+
+            $jobInstance = unserialize(
+                $payload['data']['command'],
+                ['allowed_classes' => true]
+            );
+
+            // Dispatch the job immediately
+            Bus::dispatchSync($jobInstance);
+
+            // Delete the job from the jobs table after successful execution
+            $jobRow->forceDelete();
+
+            session()->flash('success', trans('content.job_started_successfully'));
+        } catch (Throwable $e) {
+            session()->flash('fail', trans('content.error_running_job'));
+        }
     }
 
     public function destroyAll(Request $request)
@@ -125,7 +157,7 @@ class JobController extends Controller
             } else {
                 session()->flash('fail', trans('content.error_retrying_job'));
             }
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('fail', trans('content.error_retrying_job'));
         }
     }
@@ -150,7 +182,7 @@ class JobController extends Controller
             } else {
                 session()->flash('fail', trans('content.no_failed_jobs_to_retry'));
             }
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('fail', trans('content.error_retrying_job'));
         }
     }

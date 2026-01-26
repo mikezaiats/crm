@@ -14,13 +14,13 @@
             @endforeach
         @endif
 
-        <form wire:submit.prevent="" class="form-horizontal">
+        <div class="form-horizontal">
             @if ($app_verification)
                 <div class="form-actions">
                     <div class="form-group row mt-3 mb-0">
                         @if ($currentStep != 0 && $multiSteps == true)
                             <div class="col-md-3 offset-md-3  col-6">
-                                <x-button  color="danger" outlined  wire:click="back">
+                                <x-button type="button" color="danger" outlined wire:click="back">
                                     {{ __('content.back') }}
                                 </x-button>
                             </div>
@@ -28,15 +28,15 @@
 
                         @if ($currentStep == $totalStep || $multiSteps == false)
                             <div @if ($multiSteps == false) class="offset-6 col-6 text-right" @else class="col-md-3 offset-md-3  col-6 text-right" @endif>
-                                <x-button wire:click="submit">
+                                <x-button type="button" wire:click="submit">
                                     {{ __('content.submit') }}
                                 </x-button>
                             </div>
                         @else
-                            @if (current_affiliate_config_key('id_wise', $user->application->affiliateWebsite?->iso))
+                            @if (affiliate_config_key('idwise_enabled', $user->application->affiliateWebsite?->iso))
                                 @if (!in_array($this->form, ['seych-documents', 'upload-options']) || (($this->form == 'seych-documents' && $this->docs_uploaded) || $this->docs_saved))
                                     <div @if ($currentStep == 0) class="col-6 offset-6 text-right" @else class="col-md-3 offset-md-3  col-6 text-right" @endif>
-                                        <x-button wire:click="next">
+                                        <x-button type="button" wire:click="next">
                                             {{ __('content.next') }}
                                         </x-button>
                                     </div>
@@ -44,7 +44,7 @@
                             @else
                                 <div
                                     @if ($currentStep == 0) class="col-6 offset-6 text-right" @else class="col-md-3 offset-md-3  col-6 text-right" @endif>
-                                    <x-button wire:click="next">
+                                    <x-button type="button" wire:click="next">
                                         {{ __('content.next') }}
                                     </x-button>
                                 </div>
@@ -53,6 +53,6 @@
                     </div>
                 </div>
             @endif
-        </form>
+        </div>
     </div>
 </div>

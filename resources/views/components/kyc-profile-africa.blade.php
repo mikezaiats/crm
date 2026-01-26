@@ -4,7 +4,7 @@
             'currentStep' => $currentStep
         ])
     @endif
-    <form wire:submit.prevent="" class="form-horizontal">
+    <form wire:submit.prevent class="form-horizontal">
         @if($multiSteps)
             @include("templates.crm.forms.$form-form")
         @else
@@ -38,7 +38,7 @@
                             </x-button>
                         </div>
                     @else
-                        @if(current_affiliate_config_key('id_wise', 'africa'))
+                        @if(affiliate_config_key('idwise_enabled', 'africa'))
                             @if(!in_array($this->form, ['africa-documents' ,'upload-options']) || ($this->form == 'africa-documents' && $this->docs_uploaded || $this->docs_saved))
                                 <div
                                     @if ($currentStep == 0)

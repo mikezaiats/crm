@@ -5,6 +5,7 @@ namespace App\Payments;
 use App\Models\Currency;
 use App\Models\ErrorLog;
 use App\Models\PaymentGatewayConfig;
+use Illuminate\Support\Str;
 
 class HexoPay
 {
@@ -38,7 +39,7 @@ class HexoPay
             $ip_address = ip_address();
         }
 
-        if (!str_contains($ip_address, '.')) {
+        if (!Str::contains($ip_address, '.')) {
             return $default_ip;
         }
 

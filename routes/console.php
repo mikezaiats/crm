@@ -1,8 +1,78 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+|--------------------------------------------------------------------------
+| Queue Scheduling
+|--------------------------------------------------------------------------
+*/
+
+$transactionQueue = (string) config('queue.queues_names.web.transaction');
+$notifyQueue = (string) config('queue.queues_names.web.notify');
+$defaultQueue = (string) config('queue.connections.database.queue');
+$thirdPartyQueue = (string) config('queue.queues_names.web.third_party');
+$longRunQueue = (string) config('queue.queues_names.web.long_run');
+
+// Keep this if your cache store supports atomic locks (Redis/Memcached)
+Schedule::command('queue:restart')->hourly()->onOneServer();
+
+/* Fast / transaction */
+Schedule::command('queue:work', [
+    '--queue' => $transactionQueue,
+    '--stop-when-empty',
+    '--no-interaction',
+    '--sleep' => 1,
+    '--backoff' => 60,
+    '--timeout' => 300,
+    '--memory' => 512,
+    '--max-jobs' => 100,
+])->withoutOverlapping()->runInBackground();
+
+/* Notify */
+Schedule::command('queue:work', [
+    '--queue' => $notifyQueue,
+    '--stop-when-empty',
+    '--no-interaction',
+    '--sleep' => 2,
+    '--backoff' => 120,
+    '--timeout' => 600,
+    '--memory' => 512,
+    '--max-jobs' => 120,
+])->withoutOverlapping()->runInBackground();
+
+/* Default */
+Schedule::command('queue:work', [
+    '--queue' => $defaultQueue,
+    '--stop-when-empty',
+    '--no-interaction',
+    '--sleep' => 3,
+    '--backoff' => 180,
+    '--timeout' => 1200,
+    '--memory' => 1024,
+    '--max-jobs' => 120,
+])->withoutOverlapping()->runInBackground();
+
+/* Third party */
+Schedule::command('queue:work', [
+    '--queue' => $thirdPartyQueue,
+    '--stop-when-empty',
+    '--no-interaction',
+    '--sleep' => 4,
+    '--backoff' => 300,
+    '--timeout' => 1800,
+    '--memory' => 1024,
+    '--max-jobs' => 120,
+])->withoutOverlapping()->runInBackground();
+
+/* Long-run */
+Schedule::command('queue:work', [
+    '--queue' => $longRunQueue,
+    '--stop-when-empty',
+    '--no-interaction',
+    '--sleep' => 5,
+    '--backoff' => 300,
+    '--timeout' => 3600,
+    '--memory' => 2048,
+    '--max-jobs' => 60,
+])->withoutOverlapping()->runInBackground();

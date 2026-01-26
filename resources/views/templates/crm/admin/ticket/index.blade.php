@@ -237,7 +237,7 @@
                                         </td>
                                         <td>{{ $t->user->getUserCountry() }}</td>
                                         <td>{{ $t->subject_subject ?? $t->subject_id }}</td>
-                                        <td>{{ str_limit(strip_tags($t->description), 25) }}</td>
+                                        <td>{{ Str::limit(strip_tags($t->description), 25) }}</td>
                                         <td>{{ $t->firstAgentTicketConversation ? $t->firstAgentTicketConversation->user->getUserHolderName() : '-' }}</td>
                                         <td>{{ $t->latestTicketConversation ? $t->latestTicketConversation->user->getUserHolderName() : '-' }}</td>
                                         <td>{{ trans_choice('content.replies_count', $t->ticket_conversations_count) }}</td>

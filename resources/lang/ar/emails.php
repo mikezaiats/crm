@@ -622,7 +622,7 @@ return [
     'reject_become_wholesale_3' => 'If you have any further questions or need clarification, please feel free to reach out to us. Our team is here to assist you with any other options or services that may be better suited to your needs.',
     'university_lead_confirmation_content_one' => 'لقد أتممت عملية التسجيل بنجاح، وحصلت معنا على "البرومو كود" التالي:',
     'university_lead_confirmation_content_two' => 'يُرجى الاحتفاظ به ومشاركته لاحقاً مع أصدقائك وزملائك ودائرة معارفك!',
-    'university_lead_confirmation_content_three' => 'سعيدون بانضمامك معنا !',
+    'university_lead_confirmation_content_three' => 'سعيدون بانضمامك معنا!',
 
     'welcome_ingot' => 'أهلاً فيك بإنجوت بروكرز',
     'university_promo_c_1' => 'وبهيك بتكون كمّلت عملية التسجيل بنجاح، و وصلك البرومو كود <b>:PROMO_CODE</b>',

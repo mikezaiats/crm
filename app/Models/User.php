@@ -858,8 +858,8 @@ class User extends Authenticatable
             return null;
         }
 
-        $journeysUsername = config('idwise.' . $affiliateIso . '_username');
-        $studioUrl = config('idwise.studio_url');
+        $journeysUsername = affiliate_config_key('idwise_username', $affiliateIso);
+        $studioUrl = affiliate_config_key('idwise_studio_url', $affiliateIso);
 
         $idwiseJourneyId = $this->userExtra?->idwise_journey_id;
 
@@ -940,7 +940,7 @@ class User extends Authenticatable
 
         foreach ($attributes_to_check as $attribute) {
             foreach ($keywords as $keyword) {
-                if (str_contains($attribute, $keyword)) {
+                if (Str::contains($attribute, $keyword)) {
                     return true;
                 }
             }

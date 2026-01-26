@@ -699,7 +699,7 @@ class ProfileController extends Controller
     {
         $iso = auth()->user()?->application?->affiliateWebsite?->iso;
 
-        $id_wise = current_affiliate_config_key('id_wise', $iso);
+        $id_wise = affiliate_config_key('idwise_enabled', $iso);
         if ($id_wise) {
             return view('templates.crm.members.upload-documents');
         } else {

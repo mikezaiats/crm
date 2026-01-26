@@ -1,5 +1,5 @@
 
-<form class="form-horizontal" wire:submit.prevent="" autocomplete="off" autocomplete="chrome-off" enctype='multipart/form-data'>
+<form class="form-horizontal" wire:submit.prevent autocomplete="off" autocomplete="chrome-off" enctype='multipart/form-data'>
     <div>
         @if($multiSteps)
             @include('components.kyc-profile-wizard-header', [
@@ -758,7 +758,7 @@
                                 {{ __('content.submit') }}
                             </x-button>
                         @else
-                            @if (current_affiliate_config_key('id_wise', 'jo'))
+                            @if (affiliate_config_key('idwise_enabled', 'jo'))
                                 @if (
                                     !in_array($this->form, ['proof_of_identity', 'upload_options']) ||
                                         (($this->form == 'proof_of_identity' && $this->docs_uploaded) || $this->docs_saved))
