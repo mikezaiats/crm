@@ -1,4 +1,4 @@
-<form id="id_wise_documents" wire:submit.prevent="" class="setup-content form-horizontal">
+<form id="id_wise_documents" wire:submit.prevent class="setup-content form-horizontal">
     <div class="form-body">
         <div class="form-group row">
             <div class="col-3 label-control">

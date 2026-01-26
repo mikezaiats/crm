@@ -36,8 +36,8 @@
         var localeSetting = @json(locale() === 'fa' ? 'fa-AF' : locale());
         var iso = @json("{$application?->affiliateWebsite?->iso}");
         var isLocalEnv = @json(is_local_env());
-        var clientKey = @json( config("idwise.{$application?->affiliateWebsite?->iso}_client_key"));
-        var journeyDefinitionId = @json(config("idwise.employee_document_upload_journey_{$application?->affiliateWebsite?->iso}"));
+        var clientKey = @json(affiliate_config_key('idwise_client_key', $application?->affiliateWebsite?->iso ?? 'global'));
+        var journeyDefinitionId = @json(affiliate_config_key('idwise_employee_upload_journey', $application?->affiliateWebsite?->iso));
 
         IDWise.initialize({
             locale: localeSetting,

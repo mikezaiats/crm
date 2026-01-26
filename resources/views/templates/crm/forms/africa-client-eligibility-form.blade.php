@@ -1,5 +1,5 @@
 
-<form id='client_eligibility' wire:submit.prevent="" class="setup-content form-horizontal" >
+<form id='client_eligibility' wire:submit.prevent class="setup-content form-horizontal" >
     <div class="form-body">
         <div class="form-group row">
             @if($multiSteps)

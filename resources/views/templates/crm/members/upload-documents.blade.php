@@ -43,11 +43,11 @@
     <script>
         let idwise = IDWise.initialize({
             locale: '{{ locale() == 'fa' ? 'fa-AF' : locale() }}',
-            clientKey: '{{ config("idwise.{$iso}_client_key") }}'
+            clientKey: '{{ affiliate_config_key('idwise_client_key', $iso) }}'
         }).then((idwise) => {
             idwise.startJourney({
                 mount: '#idwise-mount',
-                journeyDefinitionId: '{{ config("idwise.employee_document_upload_journey_$iso") }}',
+                journeyDefinitionId: '{{ affiliate_config_key('idwise_employee_upload_journey', $iso) }}',
                 referenceNo: {{ $application_id }},
                 eventHandlers: {
                     onFinished: function (details) {

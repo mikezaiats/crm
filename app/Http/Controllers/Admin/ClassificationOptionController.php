@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ClassificationOption;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class ClassificationOptionController extends Controller
 {
@@ -43,7 +44,7 @@ class ClassificationOptionController extends Controller
             'status' => 'required|between:0,1',
         ]);
 
-        $option['key'] = str_slug($request->display_name, '-');
+        $option['key'] = Str::slug($request->display_name, '-');
 
         ClassificationOption::query()->create($option);
 
@@ -91,7 +92,7 @@ class ClassificationOptionController extends Controller
         $this->validate($request, $rules);
 
         $option->display_name = $request->display_name;
-        $option->key = str_slug($request->display_name, '-');
+        $option->key = Str::slug($request->display_name, '-');
         $option->status = $request->status;
         $option->locale = $request->get('locale');
         $option->save();

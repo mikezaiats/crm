@@ -153,6 +153,7 @@ class GenericApiController extends Controller
             'Transaction',
             'Ticket',
             'Complaint',
+            'Order',
         ];
 
         $modelClass = '\\App\\Models\\' . $model;

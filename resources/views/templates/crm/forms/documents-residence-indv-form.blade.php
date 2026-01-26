@@ -1,5 +1,5 @@
 @if ($user->can('access-africa-regulation'))
-    <form id="proof_of_residence" wire:submit.prevent="" class="form-horizontal">
+    <form id="proof_of_residence" wire:submit.prevent class="form-horizontal">
         <div class="form-body">
             <div class="form-group row">
                 @if ($multiSteps && !is_mobile_user())
@@ -237,7 +237,7 @@
             'countryModel' => 'declaration_country'
         ])
     @else
-        <form id="proof_of_residence" wire:submit.prevent="" class="form-horizontal">
+        <form id="proof_of_residence" wire:submit.prevent class="form-horizontal">
             <div class="form-body">
                 <div class="form-group row">
                     @if ($multiSteps && !is_mobile_user())

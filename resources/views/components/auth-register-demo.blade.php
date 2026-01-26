@@ -78,7 +78,7 @@
                 <label class="text-igray-500 text-base" for="email">{{ __('content.email_address') }} </label>
                 @error('email')
                     <div class="has-error">{{ $message }}</div>
-                @elseif ($otpChannels && in_array('email', $otpChannels))
+                @elseif ($hasOtp && $otpChannels && in_array('email', $otpChannels))
                     <div class="text-muted has-hint">
                         <i class="las la-exclamation-circle"></i>
                         {{ __('content.required_otp_verification') }}
@@ -96,7 +96,7 @@
                     <label class="text-igray-500 text-base" for="post_code">{{ __('content.post_code') }} </label>
                     @error('post_code')
                         <div class="has-error">{{ $message }}</div>
-                    @elseif ($otpChannels && in_array('sms', $otpChannels))
+                    @elseif ($hasOtp && $otpChannels && in_array('sms', $otpChannels))
                         <div class="text-muted has-hint">
                             <i class="las la-exclamation-circle"></i>
                             {{ __('content.required_otp_verification') }}
@@ -119,7 +119,7 @@
 
         <div class="mb-3">
             <div class="form-floating">
-                <input type="password" class="form-control @error('password') is-invalid @enderror"
+                <input type="password" class="form-control @error('password') is-invalid @enderror is-password"
                     wire:model.blur="password" wire:key="item-password" onpaste="return false"
                     placeholder="{{ __('content.mt_password_pattern') }}">
                 <label for="password">{{ __('content.password') }}
