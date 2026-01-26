@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 use PhpParser\Error;
 use PhpParser\Lexer\Emulative as EmulativeLexer;
 use PhpParser\Node;
@@ -48,7 +49,7 @@ class ExtractModelScopes extends Command
         foreach ($files as $f) {
             $path = $f->getRealPath();
             $code = file_get_contents($path);
-            $eol = str_contains($code, "\r\n") ? "\r\n" : "\n";
+            $eol = Str::contains($code, "\r\n") ? "\r\n" : "\n";
 
             try {
                 $lexer->startLexing($code);
@@ -443,7 +444,7 @@ class ExtractModelScopes extends Command
 
                 continue;
             }
-            if (str_contains($short, '\\')) {
+            if (Str::contains($short, '\\')) {
                 $out[] = $short;
 
                 continue;

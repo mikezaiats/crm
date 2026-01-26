@@ -4,6 +4,7 @@ namespace App\Helpers;
 
 use App\Models\AffiliateWebsite;
 use Illuminate\Routing\UrlGenerator;
+use Illuminate\Support\Str;
 
 class CustomUrlGenerator extends UrlGenerator
 {
@@ -35,7 +36,7 @@ class CustomUrlGenerator extends UrlGenerator
 
     public function asset($path, $secure = null)
     {
-        if (str_contains($path, 'vendor')) {
+        if (Str::contains($path, 'vendor')) {
             return parent::asset($path, $secure);
         }
 

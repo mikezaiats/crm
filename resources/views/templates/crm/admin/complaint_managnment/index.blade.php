@@ -190,7 +190,7 @@
 							<td>{{ $c->subject_subject ?? $c->subject_id }}</td>
 							<td>
 								<a class="border-dashed" href="{{ route('manage-complaints.show', $c->id) }}">
-									{{ str_limit(strip_tags($c->description), 40) ?? '-' }}
+									{{ Str::limit(strip_tags($c->description), 40) ?? '-' }}
 								</a>
 							</td>
 							<td>{{ $c->firstAgentComplaintConversation ? $c->firstAgentComplaintConversation->user->getUserHolderName() : '-' }}</td>

@@ -22,6 +22,7 @@ use App\Models\UserLoginLog;
 use App\Services\TransactionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class FraudManagementController extends Controller
 {
@@ -656,7 +657,7 @@ class FraudManagementController extends Controller
         $locationData = [];
 
         foreach ($ipAddresses as $ipAddress) {
-            if (str_contains($ipAddress, ',')) {
+            if (Str::contains($ipAddress, ',')) {
                 $ipAddress = explode(',', $ipAddress)[0];
             }
 
