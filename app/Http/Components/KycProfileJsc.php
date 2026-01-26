@@ -450,11 +450,19 @@ class KycProfileJsc extends Component
 
         if ($this->form == 'source_of_income' || !$this->multiSteps) {
             $this->source_of_fund_questions = [];
-            // get row data each question and their answers
-            $source_of_fund = SourceOfFundQuestion::getTranslatedContent(SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), session('locale'));
+
+            $source_of_fund = SourceOfFundQuestion::getTranslatedContent(
+                SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(),
+                session('locale')
+            );
+
             foreach ($source_of_fund as $question) {
                 $question->answers = $question->getTranslatedAnswers(session('locale'))->toArray();
                 $this->source_of_fund_questions[] = $question->toArray();
+
+                if ($question->type == 'checkbox') {
+                    $this->source_of_fund_multi_answers[$question->id] = [];
+                }
             }
 
             // handle user answers
@@ -471,8 +479,12 @@ class KycProfileJsc extends Component
                         $key = ($answers[0]['answer_text'] ? 'answer_text' : 'source_of_fund_answer_id');
                         $init_source_of_fund_answers[$key . '-' . $question_id] = $answers[0][$key];
                     } else {
+                        if (!isset($this->source_of_fund_multi_answers[$question_id])) {
+                            $this->source_of_fund_multi_answers[$question_id] = [];
+                        }
+
                         foreach ($answers as $answer) {
-                            $init_source_of_fund_multi_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['source_of_fund_answer_id'];
+                            $init_source_of_fund_multi_answers[$question_id][] = (string) $answer['source_of_fund_answer_id'];
                         }
                     }
                 }
@@ -487,7 +499,7 @@ class KycProfileJsc extends Component
                 foreach ($user_not_answered as $question) {
                     if ($question->type == 'checkbox') {
                         // multiple answers
-                        $this->source_of_fund_multi_answers[$question->id][] = null;
+                        $this->source_of_fund_multi_answers[$question->id] = [];
                     } else {
                         $key = $question->type == 'number' ? 'answer_text' : 'source_of_fund_answer_id';
                         $this->source_of_fund_answers[$key . '-' . $question->id] = null;
@@ -511,7 +523,7 @@ class KycProfileJsc extends Component
 
     public function mount(User $user, $multiSteps = true)
     {
-        $this->id_wise_enabled = current_affiliate_config_key('id_wise', 'jo');
+        $this->id_wise_enabled = (bool) affiliate_config_key('idwise_enabled', 'jo');
         $this->multiSteps = $multiSteps;
         $this->user = $user;
 
@@ -1166,11 +1178,9 @@ class KycProfileJsc extends Component
                     # remove false values from request
                     if ($this->source_of_fund_multi_answers) {
                         foreach ($this->source_of_fund_multi_answers as $question_id => $answers) {
-                            foreach ($answers as $answer_id => $answer) {
-                                if ($answer === false || $answer_id === '' || $answer_id === null || $answer == 0) {
-                                    unset($this->source_of_fund_multi_answers[$question_id][$answer_id]);
-                                }
-                            }
+                            $this->source_of_fund_multi_answers[$question_id] = array_values(array_filter($answers, function ($answer) {
+                                return $answer !== false && $answer !== '' && $answer !== null;
+                            }));
                         }
                     }
 

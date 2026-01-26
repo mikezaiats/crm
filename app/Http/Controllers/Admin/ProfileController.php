@@ -75,7 +75,7 @@ class ProfileController extends Controller
 
         $genders = Gender::getGenders();
 
-        $isEmployeeOrAdmin = in_array($this->user->role->name, Role::$account_manager_roles);
+        $isEmployeeOrAdmin = $this->user->canAny(['access-employee-account', 'access-admin-account']);
 
         $userPhones = collect($user->phones)->keyBy('regulation_entity_id')->toArray();
 
@@ -98,7 +98,7 @@ class ProfileController extends Controller
 
         $old_data = clone $user;
 
-        $isEmployeeOrAdmin = in_array($this->user->role->name, Role::$account_manager_roles);
+        $isEmployeeOrAdmin = $this->user->canAny(['access-employee-account', 'access-admin-account']);
 
         $rules = [
             'first_name' => 'required|string|alpha_spaces|max:50',
@@ -699,7 +699,7 @@ class ProfileController extends Controller
     {
         $iso = auth()->user()?->application?->affiliateWebsite?->iso;
 
-        $id_wise = current_affiliate_config_key('id_wise', $iso);
+        $id_wise = affiliate_config_key('idwise_enabled', $iso);
         if ($id_wise) {
             return view('templates.crm.members.upload-documents');
         } else {

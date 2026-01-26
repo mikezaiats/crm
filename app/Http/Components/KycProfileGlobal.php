@@ -391,11 +391,9 @@ class KycProfileGlobal extends Component
                     # remove false values from request
                     if ($this->source_of_fund_multi_answers) {
                         foreach ($this->source_of_fund_multi_answers as $question_id => $answers) {
-                            foreach ($answers as $answer_id => $answer) {
-                                if ($answer === false || $answer_id === '' || $answer_id === null || $answer == 0) {
-                                    unset($this->source_of_fund_multi_answers[$question_id][$answer_id]);
-                                }
-                            }
+                            $this->source_of_fund_multi_answers[$question_id] = array_values(array_filter($answers, function ($answer) {
+                                return $answer !== false && $answer !== '' && $answer !== null;
+                            }));
                         }
                     }
 
@@ -498,21 +496,37 @@ class KycProfileGlobal extends Component
         if ($this->form == 'seych-source-of-income' || !$this->multiSteps) {
             $this->source_of_fund_questions = [];
 
-            $source_of_fund = SourceOfFundQuestion::getTranslatedContent(SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), session('locale'));
+            $source_of_fund = SourceOfFundQuestion::getTranslatedContent(
+                SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(),
+                session('locale')
+            );
+
             foreach ($source_of_fund as $question) {
                 $question->answers = $question->getTranslatedAnswers(session('locale'))->toArray();
                 $this->source_of_fund_questions[] = $question->toArray();
+
+                if ($question->type == 'checkbox') {
+                    $this->source_of_fund_multi_answers[$question->id] = [];
+                }
             }
 
-            $user_answers = $this->user->userSourceOfFundAnswers()->with(['sourceOfFundQuestion'])->get()->groupBy('source_of_fund_question_id');
-            if ($user_answers) {
+            $user_answers = $this->user->userSourceOfFundAnswers()
+                ->with(['sourceOfFundQuestion'])
+                ->get()
+                ->groupBy('source_of_fund_question_id');
+
+            if ($user_answers?->isNotEmpty()) {
                 foreach ($user_answers as $question_id => $answers) {
                     if (count($answers) == 1 && $answers[0]->sourceOfFundQuestion?->type != 'checkbox') {
                         $key = ($answers[0]['answer_text'] ? 'answer_text' : 'source_of_fund_answer_id');
                         $this->source_of_fund_answers[$key . '-' . $question_id] = $answers[0][$key];
                     } else {
+                        if (!isset($this->source_of_fund_multi_answers[$question_id])) {
+                            $this->source_of_fund_multi_answers[$question_id] = [];
+                        }
+
                         foreach ($answers as $answer) {
-                            $this->source_of_fund_multi_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['source_of_fund_answer_id'];
+                            $this->source_of_fund_multi_answers[$question_id][] = (string) $answer['source_of_fund_answer_id'];
                         }
                     }
                 }
@@ -524,7 +538,7 @@ class KycProfileGlobal extends Component
                 foreach ($user_not_answered as $question) {
                     if ($question->type == 'checkbox') {
                         // multiple answers
-                        $this->source_of_fund_multi_answers[$question->id][] = null;
+                        $this->source_of_fund_multi_answers[$question->id] = [];
                     } else {
                         $key = $question->type == 'number' ? 'answer_text' : 'source_of_fund_answer_id';
                         $this->source_of_fund_answers[$key . '-' . $question->id] = null;
@@ -874,7 +888,7 @@ class KycProfileGlobal extends Component
     {
         $this->user = $user;
 
-        $this->id_wise_enabled = current_affiliate_config_key('id_wise', $user->application->affiliateWebsite?->iso);
+        $this->id_wise_enabled = (bool) affiliate_config_key('idwise_enabled', $user->application->affiliateWebsite?->iso);
 
         $this->user_documents = $this->user->userDocument()->pluck('path', 'type')->toArray();
 

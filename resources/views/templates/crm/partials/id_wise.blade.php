@@ -1,4 +1,4 @@
-@if ($multiSteps && current_affiliate_config_key('id_wise', 'jo'))
+@if ($multiSteps && affiliate_config_key('idwise_enabled', 'jo'))
     <div id='proof_of_identity' class="setup-content">
         <div class="form-group row offset-md-3">
             <div class="col-xl-12 col-lg-12 col-md-12">
@@ -9,38 +9,42 @@
 
     @php
         if (isset($this->upload_type)) {
-            $config = match ($this->upload_type) {
-                'upload' => 'employee_document_upload_journey_jo',
-                default => 'jo_journey_id',
+            $configKey = match ($this->upload_type) {
+                'upload' => 'idwise_employee_upload_journey',
+                default => 'idwise_journey_id',
             };
         } else {
-            $config = 'jo_journey_id';
+            $configKey = 'idwise_journey_id';
         }
     @endphp
 
     @if (isset($this->upload_type))
+        @script
         <script>
-            let idwise = IDWise.initialize({
-                locale: '{{ locale() == 'fa' ? 'fa-AF' : locale() }}',
-                clientKey: '{{ config('idwise.jo_client_key') }}',
-            }).then((idwise) => {
-                idwise.startJourney({
-                    mount: '#idwise-mount',
-                    journeyDefinitionId: '{{ config("idwise.$config") }}',
-                    referenceNo: "{{ auth()->user()?->application_id }}",
-                    eventHandlers: {
-                        onFinished: function(details) {
-                            @this.set('docs_uploaded', true);
-                        },
-                        onJourneyCancelled: function() {
-                            window.location.reload();
+            if (typeof IDWise !== 'undefined') {
+                IDWise.initialize({
+                    locale: '{{ locale() == 'fa' ? 'fa-AF' : locale() }}',
+                    clientKey: '{{ affiliate_config_key('idwise_client_key', 'jo') }}',
+                }).then((idwise) => {
+                    idwise.startJourney({
+                        mount: '#idwise-mount',
+                        journeyDefinitionId: '{{ affiliate_config_key($configKey, 'jo') }}',
+                        referenceNo: "{{ auth()->user()?->application_id }}",
+                        eventHandlers: {
+                            onFinished: function(details) {
+                                $wire.set('docs_uploaded', true);
+                            },
+                            onJourneyCancelled: function() {
+                                window.location.reload();
+                            }
                         }
-                    }
+                    });
+                }).catch(() => {
+                    console.error('IDWise initialization failed');
                 });
-            }).catch(() => {
-                console.error('IDWise initialization failed');
-            });
+            }
         </script>
+        @endscript
     @endif
 
     <!-- if user upload his docs or docs already saved show additional docs -->
@@ -192,7 +196,7 @@
             </div>
         </div>
 
-        @if (current_affiliate_config_key('id_wise', 'jo'))
+        @if (affiliate_config_key('idwise_enabled', 'jo'))
             <div class="form-group row">
                 @if (
                     (isset($user_documents) && array_key_exists('id_card_1', $user_documents)) ||

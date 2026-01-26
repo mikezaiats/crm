@@ -70,7 +70,7 @@
                             </div>
                         </div>
 
-                        <div id="inputs" clpass="answers_section">
+                        <div id="inputs" class="answers_section">
                             @if (!old('answers') && count($answers) == 0)
                                 <div class="form-group mt-3 row answer-row" data-index="0">
                                     <label class="col-12 col-md-3 label-control">{{ __('content.answers') }}</label>

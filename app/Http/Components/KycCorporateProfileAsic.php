@@ -812,7 +812,7 @@ class KycCorporateProfileAsic extends Component
         if ($this->form == 'company-holders' || (!$this->multiSteps && in_array('company_holders', $this->forms))) {
             $company = $this->user->application->company()->first();
             $this->company = $company;
-            $this->company_holders_owners = $company->companyHoldersOwners()->with('user')->get();
+            $this->company_holders_owners = $company->companyHoldersOwners()->with(['user','country'])->get();
         }
 
         if ($userExtra && ($this->form == 'terms-and-conditions' || (!$this->multiSteps && in_array('terms_and_conditions', $this->forms)))) {
@@ -1507,72 +1507,6 @@ class KycCorporateProfileAsic extends Component
             }
         }
 
-        if ($this->form == 'target-market-determination' || ($this->multiSteps == false && in_array('target_market_determination', $this->forms))) {
-            $questions_answers = [];
-            foreach ($this->target_market_determination_question as $eligibility) {
-                foreach ($eligibility->asicQuestion->asicAnswer as $item) {
-                    $questions_answers[$eligibility->asicQuestion->id][$item->id] = $item->correct;
-                }
-            }
-
-            $required_correct_answers = ceil(count($this->target_market_determination_question));
-            $correct_answers_count = 0;
-            foreach ($this->user_eligibility_answers_new as $question_id => $answer_id) {
-                if (data_get($questions_answers, $question_id . '.' . $answer_id) == 1) {
-                    $correct_answers_count++;
-                }
-            }
-
-            if ($correct_answers_count != count($this->target_market_determination_question)) {
-                foreach ($this->target_market_determination_question as &$question) {
-                    if (isset($this->user_eligibility_answers_new[$question->asic_question_id])) {
-                        $question->asic_answer_id = $this->user_eligibility_answers_new[$question->asic_question_id];
-                        $question->answer_text = $this->user_eligibility_text_answers[$question->asic_question_id] ?? null;
-                        $question->save();
-                    }
-                }
-
-                if ($this->is_user) {
-                    $this->user->application->approved = '-1';
-                    $this->user->application->completed = '0';
-                    $this->user->application->save();
-
-                    $comment = trans('content.reason_failed_target_market_determination');
-
-                    $this->createOrder($comment);
-                }
-
-                $this->pass = false;
-                $this->errorMessage = true;
-
-                return redirect()->back()->with('error', __('messages.based_on_your_selection'));
-            } else {
-                foreach ($this->target_market_determination_question as &$question) {
-                    if (isset($this->user_eligibility_answers_new[$question->asic_question_id])) {
-                        $question->asic_answer_id = $this->user_eligibility_answers_new[$question->asic_question_id];
-                        $question->save();
-                    }
-                }
-
-                $hasDataTmd = $this->user->application
-                    ->userEligibility()
-                    ->whereHas('asicQuestion', function ($q) {
-                        $q->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION_CORPORATE);
-                    })
-                    ->where(function ($q) {
-                        $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
-                    })
-                    ->exists();
-
-                if ($hasDataTmd) {
-                    $this->markStepCompleted();
-                    Application::updateApplicationStrength('target_market_determination', $this->user);
-                }
-
-                $this->pass = true;
-            }
-        }
-
         if ($this->form == 'questionnaire-for-client-risk' || ($this->multiSteps == false && in_array('questionnaire_for_client_risk', $this->forms))) {
             $questions_answers = [];
             foreach ($this->questionnaire_for_client_risk as $eligibility) {
@@ -1686,13 +1620,79 @@ class KycCorporateProfileAsic extends Component
                 }
             }
         }
+
+        if ($this->form == 'target-market-determination' || ($this->multiSteps == false && in_array('target_market_determination', $this->forms))) {
+            $questions_answers = [];
+            foreach ($this->target_market_determination_question as $eligibility) {
+                foreach ($eligibility->asicQuestion->asicAnswer as $item) {
+                    $questions_answers[$eligibility->asicQuestion->id][$item->id] = $item->correct;
+                }
+            }
+
+            $required_correct_answers = ceil(count($this->target_market_determination_question));
+            $correct_answers_count = 0;
+            foreach ($this->user_eligibility_answers_new as $question_id => $answer_id) {
+                if (data_get($questions_answers, $question_id . '.' . $answer_id) == 1) {
+                    $correct_answers_count++;
+                }
+            }
+
+            if ($correct_answers_count != count($this->target_market_determination_question)) {
+                foreach ($this->target_market_determination_question as &$question) {
+                    if (isset($this->user_eligibility_answers_new[$question->asic_question_id])) {
+                        $question->asic_answer_id = $this->user_eligibility_answers_new[$question->asic_question_id];
+                        $question->answer_text = $this->user_eligibility_text_answers[$question->asic_question_id] ?? null;
+                        $question->save();
+                    }
+                }
+
+                if ($this->is_user) {
+                    $this->user->application->approved = '-1';
+                    $this->user->application->completed = '0';
+                    $this->user->application->save();
+
+                    $comment = trans('content.reason_failed_target_market_determination');
+
+                    $this->createOrder($comment);
+                }
+
+                $this->pass = false;
+                $this->errorMessage = true;
+
+                return redirect()->back()->with('error', __('messages.based_on_your_selection'));
+            } else {
+                foreach ($this->target_market_determination_question as &$question) {
+                    if (isset($this->user_eligibility_answers_new[$question->asic_question_id])) {
+                        $question->asic_answer_id = $this->user_eligibility_answers_new[$question->asic_question_id];
+                        $question->save();
+                    }
+                }
+
+                $hasDataTmd = $this->user->application
+                    ->userEligibility()
+                    ->whereHas('asicQuestion', function ($q) {
+                        $q->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION_CORPORATE);
+                    })
+                    ->where(function ($q) {
+                        $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
+                    })
+                    ->exists();
+
+                if ($hasDataTmd) {
+                    $this->markStepCompleted();
+                    Application::updateApplicationStrength('target_market_determination', $this->user);
+                }
+
+                $this->pass = true;
+            }
+        }
     }
 
     public function mount(User $user, $multiSteps = false)
     {
         $this->user = $user;
 
-        $this->id_wise_enabled = current_affiliate_config_key('id_wise', $this->user->application?->affiliateWebsite?->iso ?? null);
+        $this->id_wise_enabled = (bool) affiliate_config_key('idwise_enabled', $this->user->application?->affiliateWebsite?->iso ?? null);
 
         $this->user_documents = $this->user->userDocument()->pluck('path', 'type')->toArray();
 
@@ -1759,7 +1759,7 @@ class KycCorporateProfileAsic extends Component
             }
         }
 
-        if (current_affiliate_config_key('id_wise', $this->user->application?->affiliateWebsite?->iso)
+        if (affiliate_config_key('idwise_enabled', $this->user->application?->affiliateWebsite?->iso)
             && array_key_exists('documents-residence-indv', $this->forms)
         ) {
             unset($this->forms[array_search('documents-residence-indv', $this->forms)]);

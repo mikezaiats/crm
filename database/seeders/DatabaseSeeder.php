@@ -15,8 +15,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             PermissionsTableSeeder::class,
-            EditDotEnvSeeder::class,
             FixDataSeeder::class,
+            IdwiseConfigSeeder::class
         ]);
     }
 }

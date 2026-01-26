@@ -32,17 +32,15 @@ class SymbolGroupController extends Controller
      */
     public function store(Request $request)
     {
-        $this->validate(request(), [
+        $validated = $this->validate(request(), [
             'name' => 'required|string|max:191',
         ]);
 
-        $data = $request->all();
+        SymbolGroup::create($validated);
 
-        SymbolGroup::create($data);
-
-        $request->session()->flash('success', trans('content.added_successfully'));
-
-        return redirect()->route('symbol-groups.index');
+        return redirect()
+            ->route('symbol-groups.index')
+            ->with('success', __('content.added_successfully'));
     }
 
     /**
@@ -72,17 +70,16 @@ class SymbolGroupController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $this->validate(request(), [
+        $symbol_group = SymbolGroup::query()->findOrFail($id);
+
+        $validated = $this->validate(request(), [
             'name' => 'required|string|max:191',
         ]);
 
-        $data = $request->all();
+        $symbol_group->update($validated);
 
-        SymbolGroup::query()->findOrFail($id)->update($data);
-
-        $request->session()->flash('success', trans('content.updated_successfully'));
-
-        return redirect()->back();
+        return redirect()->back()
+            ->with('success', __('content.updated_successfully'));
     }
 
     /**

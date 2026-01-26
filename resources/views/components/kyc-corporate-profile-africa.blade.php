@@ -1,4 +1,4 @@
-<form class="form-horizontal" wire:submit.prevent="" autocomplete="off" enctype='multipart/form-data'>
+<form class="form-horizontal" wire:submit.prevent autocomplete="off" enctype='multipart/form-data'>
     <div>
         @if($multiSteps)
             @include('components.kyc-profile-wizard-header', [

@@ -1,5 +1,5 @@
 
-<form class="form-horizontal" wire:submit.prevent="" autocomplete="off" autocomplete="chrome-off" enctype='multipart/form-data'>
+<form class="form-horizontal" wire:submit.prevent autocomplete="off" autocomplete="chrome-off" enctype='multipart/form-data'>
     <div>
         @if($multiSteps)
             @include('components.kyc-profile-wizard-header', [
@@ -462,7 +462,7 @@
                                                 class="custom-control-input @error("source_of_fund_answers.source_of_fund_answer_id-$question[id]") is-invalid @enderror"
                                                 type="{{ $question['type'] }}"
                                                 @if ($question['type'] == 'radio') wire:model.blur="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}"
-                                                   @else wire:model.blur="source_of_fund_multi_answers.{{ $question['id'] }}.{{ $answer['id'] }}" @endif
+                                                   @else wire:model.blur="source_of_fund_multi_answers.{{ $question['id'] }}" @endif
                                                 value="{{ $answer['id'] }}" />
                                             <label class="custom-control-label"
                                                 for="source_of_fund_{{ $answer['id'] }}">
@@ -758,7 +758,7 @@
                                 {{ __('content.submit') }}
                             </x-button>
                         @else
-                            @if (current_affiliate_config_key('id_wise', 'jo'))
+                            @if (affiliate_config_key('idwise_enabled', 'jo'))
                                 @if (
                                     !in_array($this->form, ['proof_of_identity', 'upload_options']) ||
                                         (($this->form == 'proof_of_identity' && $this->docs_uploaded) || $this->docs_saved))

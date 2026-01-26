@@ -446,7 +446,8 @@
         </div>
     </div>
 
-    <script type="application/javascript">
+    @script
+    <script>
         window?.addEventListener('closeModal', event => {
             $(".modal").modal('hide');
         });
@@ -462,10 +463,11 @@
                 callbacks: {
                     onKeyup: function(e) {
                         const value = $(this).val()
-                        @this.set('email_text', value);
+                        $wire.set('email_text', value);
                     }
                 }
             });
         })
     </script>
+    @endscript
 </div>

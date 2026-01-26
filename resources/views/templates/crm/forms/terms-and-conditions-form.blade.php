@@ -1,6 +1,6 @@
 
 @if(in_array($user->application->appType->name, $user->role::$agent_roles))
-    <form wire:submit.prevent="" class="form-horizontal mb-5" autocomplete="chrome-off" >
+    <form wire:submit.prevent class="form-horizontal mb-5" autocomplete="chrome-off" >
         <div class="form-body">
             <div id='terms_and_conditions' class="setup-content">
                 <div class="form-group row">
@@ -132,7 +132,7 @@
         </div>
     </form>
 @else
-    <form wire:submit.prevent="" class="form-horizontal mb-5" autocomplete="chrome-off" >
+    <form wire:submit.prevent class="form-horizontal mb-5" autocomplete="chrome-off" >
         <div class="form-body">
             @if($user->can('access-jsc-regulation'))
                 <div id='terms_and_conditions' class="setup-content">
