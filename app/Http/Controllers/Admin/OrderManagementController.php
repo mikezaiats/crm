@@ -125,6 +125,7 @@ use App\Repositories\Interfaces\RoleRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Throwable;
 
@@ -716,7 +717,7 @@ class OrderManagementController extends Controller
                     $old_data_json = json_decode($data->old, true);
 
                     foreach ($new_data_json as $key => $value) {
-                        if (starts_with($key, 'holder')) {
+                        if (Str::startsWith($key, 'holder')) {
                             $id = explode('_', $key)[1];
                             $name = CompanyHoldersOwners::find($id)->name;
                         } else {
@@ -1787,7 +1788,7 @@ class OrderManagementController extends Controller
                     foreach ($data_to_edit as $key => $value) {
                         $value = json_decode($value, true);
                         foreach ($value as $type => $path) {
-                            if (starts_with($key, 'holder')) {
+                            if (Str::startsWith($key, 'holder')) {
                                 $id = explode('_', $key)[1];
                                 CompanyHoldersOwnersDocument::updateOrCreate(['type' => $type, 'company_holders_owners_id' => $id], ['path' => $path]);
                             } else {

@@ -152,7 +152,7 @@
                     }
 
                     $phone_number = $user_phone;
-                    if ($user_phone && str_contains($user_phone, '-')) {
+                    if ($user_phone && Str::contains($user_phone, '-')) {
                         $user_phone = explode('-', $user_phone);
                         $post_code = $user_phone[0] ?? null;
                         $phone_number = $user_phone[1] ?? null;

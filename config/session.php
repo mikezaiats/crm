@@ -19,8 +19,6 @@ return [
 
     'driver' => env('SESSION_DRIVER', 'file'),
 
-    'prefix' => env('SESSION_PREFIX', Str::slug(env('APP_NAME', 'crm'), '_').'_session_'),
-
     /*
     |--------------------------------------------------------------------------
     | Session Lifetime
@@ -34,7 +32,7 @@ return [
 
     'lifetime' => env('SESSION_LIFETIME', 120),
 
-    'expire_on_close' => true,
+    'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 
     /*
     |--------------------------------------------------------------------------
@@ -47,7 +45,7 @@ return [
     |
      */
 
-    'encrypt' => true,
+    'encrypt' => env('SESSION_ENCRYPT', false),
 
     /*
     |--------------------------------------------------------------------------
@@ -86,7 +84,7 @@ return [
     |
      */
 
-    'table' => 'sessions',
+    'table' => env('SESSION_TABLE', 'sessions'),
 
     /*
     |--------------------------------------------------------------------------
@@ -125,7 +123,10 @@ return [
     |
      */
 
-    'cookie' => env('SESSION_COOKIE', Str::slug(env('APP_NAME', 'ingot'), '_') . '_session'),
+    'cookie' => env(
+        'SESSION_COOKIE',
+        Str::slug(env('APP_NAME', 'ingot'), '_').'_session'
+    ),
 
     /*
     |--------------------------------------------------------------------------
@@ -138,7 +139,7 @@ return [
     |
      */
 
-    'path' => '/',
+    'path' => env('SESSION_PATH', '/'),
 
     /*
     |--------------------------------------------------------------------------
@@ -177,7 +178,7 @@ return [
     |
      */
 
-    'http_only' => true,
+    'http_only' => env('SESSION_HTTP_ONLY', true),
 
     /*
     |--------------------------------------------------------------------------
@@ -192,5 +193,18 @@ return [
     |
      */
 
-    'same_site' => 'lax',
+    'same_site' => env('SESSION_SAME_SITE', 'lax'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Partitioned Cookies
+    |--------------------------------------------------------------------------
+    |
+    | Setting this value to true will tie the cookie to the top-level site for
+    | a cross-site context. Partitioned cookies are accepted by the browser
+    | when flagged "secure" and the Same-Site attribute is set to "none".
+    |
+    */
+
+    'partitioned' => env('SESSION_PARTITIONED_COOKIE', false),
 ];
