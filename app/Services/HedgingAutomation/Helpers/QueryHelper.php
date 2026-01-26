@@ -2,8 +2,8 @@
 
 namespace App\Services\HedgingAutomation\Helpers;
 
-use App\Database\Facades\DB;
 use App\Enums\MetaTrader5Enum;
+use App\Helpers\SqlExpressions;
 use App\Models\Application;
 use App\Models\MtAccount;
 use App\Models\MtGroup;
@@ -194,7 +194,7 @@ class QueryHelper
 
         $totalVolume = 0;
         $conn = self::MT_CONNECTION;
-        $volume = DB::toNumeric('volume')->toRaw($conn);
+        $volume = SqlExpressions::toNumeric('volume', $conn);
 
         if (!empty($mt5MetaIds)) {
             $totalVolume += MT5Deal::query()
@@ -382,7 +382,7 @@ class QueryHelper
     public function getMT4FullyClosedScalpingCount(array $mt4MetaIds): int
     {
         $conn = self::MT_CONNECTION;
-        $diffExpr = DB::dateDiffMinutes('close_time', 'open_time')->toRaw($conn);
+        $diffExpr = SqlExpressions::dateDiffMinutes('close_time', 'open_time', $conn);
 
         return MT4Trade::query()
             ->whereIn('account_id', $mt4MetaIds)
@@ -456,8 +456,8 @@ class QueryHelper
     {
         $startDate = now()->subDays($days);
         $conn = self::MT_CONNECTION;
-        $volume = DB::toNumeric('volume')->toRaw($conn);
-        $diffExpr = DB::dateDiffMinutes('close_time', 'open_time')->toRaw($conn);
+        $volume = SqlExpressions::toNumeric('volume', $conn);
+        $diffExpr = SqlExpressions::dateDiffMinutes('close_time', 'open_time', $conn);
 
         // Get fully closed trades (close_time != OPENED_TRADE_DATE means closed)
         // within the scalping time threshold

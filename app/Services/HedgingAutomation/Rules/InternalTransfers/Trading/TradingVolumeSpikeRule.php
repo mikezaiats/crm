@@ -2,7 +2,7 @@
 
 namespace App\Services\HedgingAutomation\Rules\InternalTransfers\Trading;
 
-use App\Database\Facades\DB;
+use App\Helpers\SqlExpressions;
 use App\Models\MtAccount;
 use App\Models\MTSync\Real\MT4Trade;
 use App\Models\MTSync\Real\MT5Deal;
@@ -38,7 +38,7 @@ class TradingVolumeSpikeRule extends BaseHedgingRule
         $mt4MetaIds = $accounts->where('trading_platform', 'mt4')->pluck('id')->toArray();
         $mt5MetaIds = $accounts->where('trading_platform', 'mt5')->pluck('id')->toArray();
 
-        $volume = DB::toNumeric('volume')->toRaw(self::MT_CONNECTION);
+        $volume = SqlExpressions::toNumeric('volume', self::MT_CONNECTION);
 
         $last24HVolume = 0;
         if (! empty($mt5MetaIds)) {

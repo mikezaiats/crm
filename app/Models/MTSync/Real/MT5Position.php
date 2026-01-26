@@ -2,9 +2,10 @@
 
 namespace App\Models\MTSync\Real;
 
-use App\Database\Facades\DB;
+use App\Helpers\SqlExpressions;
 use App\Models\MtAccount;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MT5Position extends Model
@@ -101,7 +102,7 @@ class MT5Position extends Model
                 'position.symbol as symbol',
                 'position.profit as profit'
             )
-            ->addSelect(DB::raw(DB::toNumeric('position.volume')->toRaw($conn) . ' / 10000 AS volume'))
+            ->addSelect(DB::raw(SqlExpressions::toNumeric('position.volume', $conn) . ' / 10000 AS volume'))
             ->get();
     }
 }

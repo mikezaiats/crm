@@ -2,11 +2,12 @@
 
 namespace App\Traits;
 
-use App\Database\Facades\DB;
 use App\Enums\MetaTrader5Enum;
+use App\Helpers\SqlExpressions;
 use App\Models\MTSync\Real\MT4Trade;
 use App\Models\MTSync\Real\MT5Deal;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 trait CalculatedAttributes
 {
@@ -19,7 +20,7 @@ trait CalculatedAttributes
         }
 
         $conn = $this->getConnectionName();
-        $volume = DB::toNumeric('volume')->toRaw($conn);
+        $volume = SqlExpressions::toNumeric('volume', $conn);
 
         return $model
             ->select(DB::raw('SUM(profit) as total_profit'), DB::raw("SUM({$volume}) as total_volume"))
@@ -54,8 +55,8 @@ trait CalculatedAttributes
             ->where('comment', 'like', '%rebate%');
 
         $conn = $this->getConnectionName();
-        $thirtyDaysAgo = DB::subDays(30)->toRaw($conn);
-        $sevenDaysAgo = DB::subDays(7)->toRaw($conn);
+        $thirtyDaysAgo = SqlExpressions::subDays(30, $conn);
+        $sevenDaysAgo = SqlExpressions::subDays(7, $conn);
         $query = [];
 
         if (array_intersect(['all', 'total_commissions'], $data)) {
@@ -76,8 +77,8 @@ trait CalculatedAttributes
         $model = $this->mt5Deals()->whereIn('action', array_keys(MetaTrader5Enum::AGENT_COMMISSION_DEAL_ACTION));
 
         $conn = $this->getConnectionName();
-        $thirtyDaysAgo = DB::subDays(30)->toRaw($conn);
-        $sevenDaysAgo = DB::subDays(7)->toRaw($conn);
+        $thirtyDaysAgo = SqlExpressions::subDays(30, $conn);
+        $sevenDaysAgo = SqlExpressions::subDays(7, $conn);
         $query = [];
 
         if (array_intersect(['all', 'total_commissions'], $data)) {
@@ -97,10 +98,10 @@ trait CalculatedAttributes
     {
         $model = $this->mt4Trades();
         $conn = $this->getConnectionName();
-        $thirtyDaysAgo = DB::subDays(30)->toRaw($conn);
-        $sevenDaysAgo = DB::subDays(7)->toRaw($conn);
-        $volume = DB::toNumeric('volume')->toRaw($conn);
-        $zero = DB::numericZero()->toRaw($conn);
+        $thirtyDaysAgo = SqlExpressions::subDays(30, $conn);
+        $sevenDaysAgo = SqlExpressions::subDays(7, $conn);
+        $volume = SqlExpressions::toNumeric('volume', $conn);
+        $zero = SqlExpressions::numericZero($conn);
         $query = [];
 
         if (array_intersect(['all', 'total_trades_count'], $data)) {
@@ -139,10 +140,10 @@ trait CalculatedAttributes
     {
         $model = $this->mt5Deals();
         $conn = $this->getConnectionName();
-        $thirtyDaysAgo = DB::subDays(30)->toRaw($conn);
-        $sevenDaysAgo = DB::subDays(7)->toRaw($conn);
-        $volume = DB::toNumeric('volume')->toRaw($conn);
-        $zero = DB::numericZero()->toRaw($conn);
+        $thirtyDaysAgo = SqlExpressions::subDays(30, $conn);
+        $sevenDaysAgo = SqlExpressions::subDays(7, $conn);
+        $volume = SqlExpressions::toNumeric('volume', $conn);
+        $zero = SqlExpressions::numericZero($conn);
         $query = [];
 
         if (array_intersect(['all', 'total_trades_count'], $data)) {
@@ -161,15 +162,15 @@ trait CalculatedAttributes
             $query[] = DB::raw('SUM(CASE WHEN profit < 0 THEN 1 ELSE 0 END) AS total_losing_trades_count');
         }
         if (array_intersect(['all', 'avg_profitable_trades'], $data)) {
-            $avgProfitable = DB::round('AVG(CASE WHEN profit >= 0 THEN profit ELSE 0 END)', 2)->toRaw($conn);
+            $avgProfitable = SqlExpressions::round('AVG(CASE WHEN profit >= 0 THEN profit ELSE 0 END)', 2, $conn);
             $query[] = DB::raw("{$avgProfitable} AS avg_profitable_trades");
         }
         if (array_intersect(['all', 'avg_losing_trades'], $data)) {
-            $avgLosing = DB::round('AVG(CASE WHEN profit < 0 THEN profit ELSE 0 END)', 2)->toRaw($conn);
+            $avgLosing = SqlExpressions::round('AVG(CASE WHEN profit < 0 THEN profit ELSE 0 END)', 2, $conn);
             $query[] = DB::raw("{$avgLosing} AS avg_losing_trades");
         }
         if (array_intersect(['all', 'total_closed_trades_vol'], $data)) {
-            $closedVol = DB::round("SUM(CASE WHEN entry = 1 THEN {$volume} ELSE {$zero} END) + SUM(CASE WHEN entry = 3 THEN {$volume} ELSE {$zero} END)/2", 2)->toRaw($conn);
+            $closedVol = SqlExpressions::round("SUM(CASE WHEN entry = 1 THEN {$volume} ELSE {$zero} END) + SUM(CASE WHEN entry = 3 THEN {$volume} ELSE {$zero} END)/2", 2, $conn);
             $query[] = DB::raw("{$closedVol} as total_closed_trades_vol");
         }
 
@@ -191,7 +192,7 @@ trait CalculatedAttributes
     {
         $model = $this->mt5Positions();
         $conn = $this->getConnectionName();
-        $volume = DB::toNumeric('Volume')->toRaw($conn);
+        $volume = SqlExpressions::toNumeric('Volume', $conn);
 
         return $model->select(DB::raw("SUM({$volume}) AS total"))->where(['login' => $login])->first();
     }
@@ -225,8 +226,8 @@ trait CalculatedAttributes
     {
         $model = $this->mt4Trades();
         $conn = $this->getConnectionName();
-        $thirtyDaysAgo = DB::subDays(30)->toRaw($conn);
-        $sevenDaysAgo = DB::subDays(7)->toRaw($conn);
+        $thirtyDaysAgo = SqlExpressions::subDays(30, $conn);
+        $sevenDaysAgo = SqlExpressions::subDays(7, $conn);
         $query = [];
 
         if (array_intersect(['all', 'total_deposits'], $data)) {
@@ -265,8 +266,8 @@ trait CalculatedAttributes
     {
         $model = $this->mt5Deals();
         $conn = $this->getConnectionName();
-        $thirtyDaysAgo = DB::subDays(30)->toRaw($conn);
-        $sevenDaysAgo = DB::subDays(7)->toRaw($conn);
+        $thirtyDaysAgo = SqlExpressions::subDays(30, $conn);
+        $sevenDaysAgo = SqlExpressions::subDays(7, $conn);
         $query = [];
 
         if (array_intersect(['all', 'total_deposits'], $data)) {
@@ -304,8 +305,8 @@ trait CalculatedAttributes
     {
         $model = $this->mt4Trades();
         $conn = $this->getConnectionName();
-        $thirtyDaysAgo = DB::subDays(30)->toRaw($conn);
-        $sevenDaysAgo = DB::subDays(7)->toRaw($conn);
+        $thirtyDaysAgo = SqlExpressions::subDays(30, $conn);
+        $sevenDaysAgo = SqlExpressions::subDays(7, $conn);
         $query = [];
 
         if (array_intersect(['all', 'total_profit'], $data)) {
@@ -329,8 +330,8 @@ trait CalculatedAttributes
     {
         $model = $this->mt5Deals();
         $conn = $this->getConnectionName();
-        $thirtyDaysAgo = DB::subDays(30)->toRaw($conn);
-        $sevenDaysAgo = DB::subDays(7)->toRaw($conn);
+        $thirtyDaysAgo = SqlExpressions::subDays(30, $conn);
+        $sevenDaysAgo = SqlExpressions::subDays(7, $conn);
         $query = [];
 
         if (array_intersect(['all', 'total_profit'], $data)) {
@@ -354,7 +355,7 @@ trait CalculatedAttributes
     {
         $model = $this->mt5Deals();
         $conn = $this->getConnectionName();
-        $volume = DB::toNumeric('volume')->toRaw($conn);
+        $volume = SqlExpressions::toNumeric('volume', $conn);
 
         return $model
             ->select(DB::raw('SUM(profit) as total_profit'), DB::raw("SUM({$volume}) as total_volume"))
@@ -368,7 +369,7 @@ trait CalculatedAttributes
     {
         $model = $this->mt4Trades();
         $conn = $this->getConnectionName();
-        $volume = DB::toNumeric('volume')->toRaw($conn);
+        $volume = SqlExpressions::toNumeric('volume', $conn);
 
         return $model
             ->select(DB::raw('SUM(profit) as total_profit'), DB::raw("SUM({$volume}) as total_volume"))

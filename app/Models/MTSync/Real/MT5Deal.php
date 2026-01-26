@@ -2,10 +2,11 @@
 
 namespace App\Models\MTSync\Real;
 
-use App\Database\Facades\DB;
 use App\Enums\MetaTrader5Enum;
+use App\Helpers\SqlExpressions;
 use App\Models\Comment;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MT5Deal extends Model
@@ -39,12 +40,13 @@ class MT5Deal extends Model
     protected static function mt5VolumeLotsSql(string $column, string $alias): \Illuminate\Database\Query\Expression
     {
         $conn = self::DB_CONNECTION;
-        $volume = DB::toNumeric($column)->toRaw($conn);
-        $zero = DB::numericZero()->toRaw($conn);
-        $expr = DB::round(
+        $volume = SqlExpressions::toNumeric($column, $conn);
+        $zero = SqlExpressions::numericZero($conn);
+        $expr = SqlExpressions::round(
             "SUM(CASE WHEN entry = 1 THEN {$volume} ELSE {$zero} END) + SUM(CASE WHEN entry = 3 THEN {$volume} ELSE {$zero} END)/2",
-            2
-        )->toRaw($conn);
+            2,
+            $conn
+        );
 
         return DB::raw("{$expr} AS {$alias}");
     }
@@ -227,12 +229,12 @@ class MT5Deal extends Model
 
         $conn = self::DB_CONNECTION;
         $query = self::query()
-            ->addSelect(DB::raw(DB::sum('profit')->toRaw($conn) . ' AS total_commission'));
+            ->addSelect(DB::raw(SqlExpressions::sum('profit', $conn) . ' AS total_commission'));
 
         if (count($group_by_fn) > 1) {
-            $query->addSelect(DB::raw(DB::concatDateParts($group_by_fn, 'time')->toRaw($conn) . ' AS date'));
+            $query->addSelect(DB::raw(SqlExpressions::concatDateParts($group_by_fn, 'time', $conn) . ' AS date'));
         } else {
-            $query->addSelect(DB::raw(DB::extract($group_by_fn[0] ?? 'YEAR', 'time')->toRaw($conn) . ' AS date'));
+            $query->addSelect(DB::raw(SqlExpressions::extract($group_by_fn[0] ?? 'YEAR', 'time', $conn) . ' AS date'));
         }
 
         return $query
@@ -258,13 +260,13 @@ class MT5Deal extends Model
 
         $conn = self::DB_CONNECTION;
         $query = self::query()
-            ->addSelect(DB::raw(DB::sumCase('profit > 0', 'profit')->toRaw($conn) . ' AS deposit'))
-            ->addSelect(DB::raw(DB::sumCase('profit < 0', 'profit')->toRaw($conn) . ' AS withdrawal'));
+            ->addSelect(DB::raw(SqlExpressions::sumCase('profit > 0', 'profit', $conn) . ' AS deposit'))
+            ->addSelect(DB::raw(SqlExpressions::sumCase('profit < 0', 'profit', $conn) . ' AS withdrawal'));
 
         if (count($group_by_fn) > 1) {
-            $query->addSelect(DB::raw(DB::concatDateParts($group_by_fn, 'time')->toRaw($conn) . ' AS date'));
+            $query->addSelect(DB::raw(SqlExpressions::concatDateParts($group_by_fn, 'time', $conn) . ' AS date'));
         } else {
-            $query->addSelect(DB::raw(DB::extract($group_by_fn[0] ?? 'YEAR', 'time')->toRaw($conn) . ' AS date'));
+            $query->addSelect(DB::raw(SqlExpressions::extract($group_by_fn[0] ?? 'YEAR', 'time', $conn) . ' AS date'));
         }
 
         return $query
@@ -295,9 +297,9 @@ class MT5Deal extends Model
             ->addSelect(self::mt5VolumeLotsSql('volume', 'lots'));
 
         if (count($group_by_fn) > 1) {
-            $query->addSelect(DB::raw(DB::concatDateParts($group_by_fn, 'time')->toRaw($conn) . ' AS date'));
+            $query->addSelect(DB::raw(SqlExpressions::concatDateParts($group_by_fn, 'time', $conn) . ' AS date'));
         } elseif (!empty($group_by_fn)) {
-            $query->addSelect(DB::raw(DB::extract($group_by_fn[0], 'time')->toRaw($conn) . ' AS date'));
+            $query->addSelect(DB::raw(SqlExpressions::extract($group_by_fn[0], 'time', $conn) . ' AS date'));
         } else {
             $query->addSelect('time as date');
         }
@@ -324,7 +326,7 @@ class MT5Deal extends Model
         return self::query()
             ->select('symbol')
             ->addSelect(self::mt5VolumeLotsSql('volume', 'total'))
-            ->addSelect(DB::raw(DB::sum('profit')->toRaw($conn) . ' AS profit'))
+            ->addSelect(DB::raw(SqlExpressions::sum('profit', $conn) . ' AS profit'))
             ->whereIn('login', $logins)
             ->whereIn('action', ['0', '1'])
             ->whereIn('entry', [1, 3])
