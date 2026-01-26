@@ -146,6 +146,7 @@ class SourceOfFundController extends Controller
         $question->name = $request->get('name');
         $question->type = $request->get('type');
         $question->is_required = $request->get('is_required') ? '1' : '0';
+        $question->has_answer = in_array($request->get('type'), ['text', 'file', 'number']) ? '0' : '1';
         $question->locale = $locale;
         $question->save();
 
@@ -164,9 +165,10 @@ class SourceOfFundController extends Controller
                 $isText = $is_texts[$key] ?? 0;
                 $placeholder = $placeholders[$key] ?? 'Please specify';
 
-                if (is_numeric($key)) {
-                    $answer = SourceOfFundAnswer::find($key);
-                    if ($answer && ($answer->name != $answerName || $answer->is_text != $isText || $answer->placeholder != $placeholder)) {
+                $answer = is_numeric($key) ? SourceOfFundAnswer::find($key) : null;
+
+                if ($answer) {
+                    if ($answer->name != $answerName || $answer->is_text != $isText || $answer->placeholder != $placeholder) {
                         $answer->name = $answerName;
                         $answer->is_text = $isText;
                         $answer->placeholder = $placeholder;
