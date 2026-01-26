@@ -2,6 +2,7 @@
 
 namespace App\Services\HedgingAutomation\Rules\Individual;
 
+use App\Database\Facades\DB;
 use App\Models\MtAccount;
 use App\Models\MTSync\Real\MT4Trade;
 use App\Models\MTSync\Real\MT5Deal;
@@ -15,6 +16,8 @@ class HighVolumePerDepositRule extends BaseHedgingRule
     private const ASSIGNEE_ROLE = 'hedging';
 
     private const TRADING_VOLUME_PER_DEPOSIT_THRESHOLD = 10;
+
+    private const MT_CONNECTION = 'meta_trader_real';
 
     public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
     {
@@ -42,12 +45,11 @@ class HighVolumePerDepositRule extends BaseHedgingRule
         $mt4MetaIds = $accounts->where('trading_platform', 'mt4')->pluck('id')->toArray();
         $mt5MetaIds = $accounts->where('trading_platform', 'mt5')->pluck('id')->toArray();
 
+        $volume = DB::toNumeric('volume')->toRaw(self::MT_CONNECTION);
         $totalVolume = 0;
 
         if (! empty($mt5MetaIds)) {
-            $query = MT5Deal::query();
-            $volume = $query->getNumericColumn('volume');
-            $totalVolume += $query
+            $totalVolume += MT5Deal::query()
                 ->whereIn('account_id', $mt5MetaIds)
                 ->whereIn('action', [0, 1])
                 ->selectRaw("SUM({$volume}) as total")
@@ -55,9 +57,7 @@ class HighVolumePerDepositRule extends BaseHedgingRule
         }
 
         if (! empty($mt4MetaIds)) {
-            $query = MT4Trade::query();
-            $volume = $query->getNumericColumn('volume');
-            $totalVolume += $query
+            $totalVolume += MT4Trade::query()
                 ->whereIn('account_id', $mt4MetaIds)
                 ->whereIn('action', [0, 1])
                 ->selectRaw("SUM({$volume}) as total")

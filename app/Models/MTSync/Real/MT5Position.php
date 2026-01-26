@@ -2,6 +2,7 @@
 
 namespace App\Models\MTSync\Real;
 
+use App\Database\Facades\DB;
 use App\Models\MtAccount;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class MT5Position extends Model
 {
     protected $connection = 'meta_trader_real';
+
+    protected const DB_CONNECTION = 'meta_trader_real';
 
     protected $table = 'mt5_positions';
 
@@ -83,6 +86,8 @@ class MT5Position extends Model
             $q->userApplications();
         })->pluck('id');
 
+        $conn = self::DB_CONNECTION;
+
         return MTRealAccount::query()
             ->whereIn('mt_account_id', $mt_account_ids)
             ->join('mt5_positions as position', 'position.account_id', '=', 'accounts.id')
@@ -96,7 +101,7 @@ class MT5Position extends Model
                 'position.symbol as symbol',
                 'position.profit as profit'
             )
-            ->selectVolumeAs('position.volume', 10000, 'volume')
+            ->addSelect(DB::raw(DB::toNumeric('position.volume')->toRaw($conn) . ' / 10000 AS volume'))
             ->get();
     }
 }

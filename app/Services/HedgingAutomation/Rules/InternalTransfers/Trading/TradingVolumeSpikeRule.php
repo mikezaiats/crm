@@ -2,6 +2,7 @@
 
 namespace App\Services\HedgingAutomation\Rules\InternalTransfers\Trading;
 
+use App\Database\Facades\DB;
 use App\Models\MtAccount;
 use App\Models\MTSync\Real\MT4Trade;
 use App\Models\MTSync\Real\MT5Deal;
@@ -15,6 +16,8 @@ class TradingVolumeSpikeRule extends BaseHedgingRule
     private const ASSIGNEE_ROLE = 'hedging';
 
     private const VOLUME_SPIKE_THRESHOLD = 2.0;
+
+    private const MT_CONNECTION = 'meta_trader_real';
 
     public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
     {
@@ -35,11 +38,11 @@ class TradingVolumeSpikeRule extends BaseHedgingRule
         $mt4MetaIds = $accounts->where('trading_platform', 'mt4')->pluck('id')->toArray();
         $mt5MetaIds = $accounts->where('trading_platform', 'mt5')->pluck('id')->toArray();
 
+        $volume = DB::toNumeric('volume')->toRaw(self::MT_CONNECTION);
+
         $last24HVolume = 0;
         if (! empty($mt5MetaIds)) {
-            $query = MT5Deal::query();
-            $volume = $query->getNumericColumn('volume');
-            $last24HVolume += $query
+            $last24HVolume += MT5Deal::query()
                 ->whereIn('account_id', $mt5MetaIds)
                 ->whereIn('action', [0, 1])
                 ->where('time', '>=', now()->subHours(24))
@@ -47,9 +50,7 @@ class TradingVolumeSpikeRule extends BaseHedgingRule
                 ->value('total') ?? 0;
         }
         if (! empty($mt4MetaIds)) {
-            $query = MT4Trade::query();
-            $volume = $query->getNumericColumn('volume');
-            $last24HVolume += $query
+            $last24HVolume += MT4Trade::query()
                 ->whereIn('account_id', $mt4MetaIds)
                 ->whereIn('action', [0, 1])
                 ->where('open_time', '>=', now()->subHours(24))
@@ -59,9 +60,7 @@ class TradingVolumeSpikeRule extends BaseHedgingRule
 
         $thirtyDayVolume = 0;
         if (! empty($mt5MetaIds)) {
-            $query = MT5Deal::query();
-            $volume = $query->getNumericColumn('volume');
-            $thirtyDayVolume += $query
+            $thirtyDayVolume += MT5Deal::query()
                 ->whereIn('account_id', $mt5MetaIds)
                 ->whereIn('action', [0, 1])
                 ->where('time', '>=', now()->subDays(30))
@@ -70,9 +69,7 @@ class TradingVolumeSpikeRule extends BaseHedgingRule
                 ->value('total') ?? 0;
         }
         if (! empty($mt4MetaIds)) {
-            $query = MT4Trade::query();
-            $volume = $query->getNumericColumn('volume');
-            $thirtyDayVolume += $query
+            $thirtyDayVolume += MT4Trade::query()
                 ->whereIn('account_id', $mt4MetaIds)
                 ->whereIn('action', [0, 1])
                 ->where('open_time', '>=', now()->subDays(30))

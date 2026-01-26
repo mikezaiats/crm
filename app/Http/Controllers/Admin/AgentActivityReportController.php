@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Database\Facades\DB;
 use Exception;
 use App\Models\AppType;
 use App\Models\MtGroup;
@@ -189,10 +190,11 @@ class AgentActivityReportController extends Controller
 
     public function getDate($platform, $mtAccounts)
     {
+        $conn = 'meta_trader_real';
+        $volume = DB::toNumeric('volume')->toRaw($conn);
+
         if ($platform == TradingPlatform::$MT4_PLATFORM) {
-            $query = MT4Trade::query();
-            $volume = $query->getNumericColumn('volume');
-            $tradeData = $query
+            $tradeData = MT4Trade::query()
                 ->selectRaw("SUM({$volume}) as total_traded_lots, GREATEST(MAX(COALESCE(open_time, close_time)), MAX(COALESCE(close_time, open_time))) as max_date")
                 ->where('symbol', '!=', '')
                 ->whereIn('action', [0, 1, 3, 4, 5])
@@ -202,9 +204,7 @@ class AgentActivityReportController extends Controller
             $total_traded_lots = $tradeData->total_traded_lots ?? 0;
             $last_traded_date = $tradeData->max_date ?? null;
         } else {
-            $query = MT5Deal::query();
-            $volume = $query->getNumericColumn('volume');
-            $dealData = $query
+            $dealData = MT5Deal::query()
                 ->selectRaw("SUM({$volume}) as total_traded_lots, MAX(time) as max_time")
                 ->where('symbol', '!=', '')
                 ->whereIn('action', [0, 1])

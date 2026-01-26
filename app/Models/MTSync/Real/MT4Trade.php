@@ -2,6 +2,7 @@
 
 namespace App\Models\MTSync\Real;
 
+use App\Database\Facades\DB;
 use App\Models\Comment;
 use App\Models\MtAccount;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class MT4Trade extends Model
 {
     protected $connection = 'meta_trader_real';
+
+    protected const DB_CONNECTION = 'meta_trader_real';
 
     protected $table = 'mt4_trades';
 
@@ -43,7 +46,9 @@ class MT4Trade extends Model
             $query = $query->select($select_arr);
         }
 
-        $query = $query->whereDateDiffMinutes('close_time', 'open_time', '<=', $allowedTime);
+        $conn = self::DB_CONNECTION;
+        $diffExpr = DB::dateDiffMinutes('close_time', 'open_time')->toRaw($conn);
+        $query = $query->whereRaw("{$diffExpr} <= ?", [$allowedTime]);
 
         if (!empty($where_arr)) {
             $query = $query->where($where_arr);
@@ -181,14 +186,15 @@ class MT4Trade extends Model
             ['login', '=', $login],
         ];
 
+        $conn = self::DB_CONNECTION;
         $query = self::query()
-            ->selectConditionalSum("profit > 0 AND comment NOT LIKE 'agent%' AND comment NOT LIKE 'rebate%'", 'profit', 'deposit')
-            ->selectConditionalSum('profit < 0', 'profit', 'withdrawal');
+            ->addSelect(DB::raw(DB::sumCase("profit > 0 AND comment NOT LIKE 'agent%' AND comment NOT LIKE 'rebate%'", 'profit')->toRaw($conn) . ' AS deposit'))
+            ->addSelect(DB::raw(DB::sumCase('profit < 0', 'profit')->toRaw($conn) . ' AS withdrawal'));
 
         if (count($group_by_fn) > 1) {
-            $query->selectDateParts($group_by_fn, 'open_time', 'date');
+            $query->addSelect(DB::raw(DB::concatDateParts($group_by_fn, 'open_time')->toRaw($conn) . ' AS date'));
         } else {
-            $query->selectDatePart($group_by_fn[0] ?? 'YEAR', 'open_time', 'date');
+            $query->addSelect(DB::raw(DB::extract($group_by_fn[0] ?? 'YEAR', 'open_time')->toRaw($conn) . ' AS date'));
         }
 
         return $query
@@ -214,13 +220,14 @@ class MT4Trade extends Model
             ['close_time', '<=', $filter['to_date']],
         ];
 
+        $conn = self::DB_CONNECTION;
         $query = self::query()
-            ->selectRounded('SUM(volume)', 2, 'lots');
+            ->addSelect(DB::raw(DB::round('SUM(volume)', 2)->toRaw($conn) . ' AS lots'));
 
         if (count($group_by_fn) > 1) {
-            $query->selectDateParts($group_by_fn, 'open_time', 'date');
+            $query->addSelect(DB::raw(DB::concatDateParts($group_by_fn, 'open_time')->toRaw($conn) . ' AS date'));
         } elseif (!empty($group_by_fn)) {
-            $query->selectDatePart($group_by_fn[0], 'open_time', 'date');
+            $query->addSelect(DB::raw(DB::extract($group_by_fn[0], 'open_time')->toRaw($conn) . ' AS date'));
         } else {
             $query->addSelect('open_time as date');
         }
@@ -240,10 +247,12 @@ class MT4Trade extends Model
             $logins = (array) $logins;
         }
 
+        $conn = self::DB_CONNECTION;
+
         return self::query()
             ->select('symbol')
-            ->selectMt4VolumeSum('volume', 'total')
-            ->selectSumAs('profit', 'profit')
+            ->addSelect(DB::raw(DB::sum(DB::toNumeric('volume'))->toRaw($conn) . ' AS total'))
+            ->addSelect(DB::raw(DB::sum('profit')->toRaw($conn) . ' AS profit'))
             ->whereIn('login', $logins)
             ->whereIn('action', ['0', '1'])
             ->groupBy('symbol')
@@ -266,14 +275,15 @@ class MT4Trade extends Model
             ['login', '=', $login],
         ];
 
+        $conn = self::DB_CONNECTION;
         $query = self::query()
-            ->selectConditionalSum("comment LIKE 'agent%'", 'profit', 'total_commission')
-            ->selectConditionalSum("comment LIKE 'rebate%'", 'profit', 'total_rebates');
+            ->addSelect(DB::raw(DB::sumCase("comment LIKE 'agent%'", 'profit')->toRaw($conn) . ' AS total_commission'))
+            ->addSelect(DB::raw(DB::sumCase("comment LIKE 'rebate%'", 'profit')->toRaw($conn) . ' AS total_rebates'));
 
         if (count($group_by_fn) > 1) {
-            $query->selectDateParts($group_by_fn, 'open_time', 'date');
+            $query->addSelect(DB::raw(DB::concatDateParts($group_by_fn, 'open_time')->toRaw($conn) . ' AS date'));
         } else {
-            $query->selectDatePart($group_by_fn[0] ?? 'YEAR', 'open_time', 'date');
+            $query->addSelect(DB::raw(DB::extract($group_by_fn[0] ?? 'YEAR', 'open_time')->toRaw($conn) . ' AS date'));
         }
 
         return $query
@@ -288,9 +298,11 @@ class MT4Trade extends Model
             $logins = (array) $logins;
         }
 
+        $conn = self::DB_CONNECTION;
+
         return self::query()
             ->select('action as CMD')
-            ->selectMt4VolumeSum('volume', 'TOTAL')
+            ->addSelect(DB::raw(DB::sum(DB::toNumeric('volume'))->toRaw($conn) . ' AS TOTAL'))
             ->whereIn('login', $logins)
             ->whereIn('action', ['0', '1'])
             ->groupBy('action')
@@ -494,6 +506,8 @@ class MT4Trade extends Model
             $q->userApplications();
         })->pluck('id');
 
+        $conn = self::DB_CONNECTION;
+
         return MTRealAccount::query()
             ->whereIn('mt_account_id', $mt_account_ids)
             ->join('mt4_trades as position', 'position.account_id', '=', 'accounts.id')
@@ -508,14 +522,16 @@ class MT4Trade extends Model
                 'position.open_price as price',
                 'position.profit as profit'
             )
-            ->selectVolumeAs('position.volume', 100, 'volume')
+            ->addSelect(DB::raw(DB::toNumeric('position.volume')->toRaw($conn) . ' / 100 AS volume'))
             ->get();
     }
 
     public static function getTotalVolumes($logins)
     {
+        $conn = self::DB_CONNECTION;
+
         return self::query()
-            ->selectMt4VolumeSum('volume', 'volumes')
+            ->addSelect(DB::raw(DB::sum(DB::toNumeric('volume'))->toRaw($conn) . ' AS volumes'))
             ->whereIntegerInRaw('login', $logins)
             ->whereIn('action', ['0', '1'])
             ->value('volumes');

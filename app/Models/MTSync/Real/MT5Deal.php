@@ -2,6 +2,7 @@
 
 namespace App\Models\MTSync\Real;
 
+use App\Database\Facades\DB;
 use App\Enums\MetaTrader5Enum;
 use App\Models\Comment;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class MT5Deal extends Model
 {
     protected $connection = 'meta_trader_real';
+
+    protected const DB_CONNECTION = 'meta_trader_real';
 
     protected $table = 'mt5_deals';
 
@@ -27,6 +30,23 @@ class MT5Deal extends Model
     public function comments()
     {
         return $this->morphMany(Comment::class, 'model');
+    }
+
+    /**
+     * Get MT5 volume lots expression.
+     * Formula: SUM(entry=1 volumes) + SUM(entry=3 volumes)/2
+     */
+    protected static function mt5VolumeLotsSql(string $column, string $alias): \Illuminate\Database\Query\Expression
+    {
+        $conn = self::DB_CONNECTION;
+        $volume = DB::toNumeric($column)->toRaw($conn);
+        $zero = DB::numericZero()->toRaw($conn);
+        $expr = DB::round(
+            "SUM(CASE WHEN entry = 1 THEN {$volume} ELSE {$zero} END) + SUM(CASE WHEN entry = 3 THEN {$volume} ELSE {$zero} END)/2",
+            2
+        )->toRaw($conn);
+
+        return DB::raw("{$expr} AS {$alias}");
     }
 
     public static function getScalpingTrades($filter = [], $allowedTime = 10)
@@ -205,13 +225,14 @@ class MT5Deal extends Model
             ['login', '=', $login],
         ];
 
+        $conn = self::DB_CONNECTION;
         $query = self::query()
-            ->selectSumAs('profit', 'total_commission');
+            ->addSelect(DB::raw(DB::sum('profit')->toRaw($conn) . ' AS total_commission'));
 
         if (count($group_by_fn) > 1) {
-            $query->selectDateParts($group_by_fn, 'time', 'date');
+            $query->addSelect(DB::raw(DB::concatDateParts($group_by_fn, 'time')->toRaw($conn) . ' AS date'));
         } else {
-            $query->selectDatePart($group_by_fn[0] ?? 'YEAR', 'time', 'date');
+            $query->addSelect(DB::raw(DB::extract($group_by_fn[0] ?? 'YEAR', 'time')->toRaw($conn) . ' AS date'));
         }
 
         return $query
@@ -235,14 +256,15 @@ class MT5Deal extends Model
             ['login', '=', $login],
         ];
 
+        $conn = self::DB_CONNECTION;
         $query = self::query()
-            ->selectConditionalSum('profit > 0', 'profit', 'deposit')
-            ->selectConditionalSum('profit < 0', 'profit', 'withdrawal');
+            ->addSelect(DB::raw(DB::sumCase('profit > 0', 'profit')->toRaw($conn) . ' AS deposit'))
+            ->addSelect(DB::raw(DB::sumCase('profit < 0', 'profit')->toRaw($conn) . ' AS withdrawal'));
 
         if (count($group_by_fn) > 1) {
-            $query->selectDateParts($group_by_fn, 'time', 'date');
+            $query->addSelect(DB::raw(DB::concatDateParts($group_by_fn, 'time')->toRaw($conn) . ' AS date'));
         } else {
-            $query->selectDatePart($group_by_fn[0] ?? 'YEAR', 'time', 'date');
+            $query->addSelect(DB::raw(DB::extract($group_by_fn[0] ?? 'YEAR', 'time')->toRaw($conn) . ' AS date'));
         }
 
         return $query
@@ -268,13 +290,14 @@ class MT5Deal extends Model
             ['time', '<=', $filter['to_date']],
         ];
 
+        $conn = self::DB_CONNECTION;
         $query = self::query()
-            ->selectMt5VolumeLots('volume', 'lots');
+            ->addSelect(self::mt5VolumeLotsSql('volume', 'lots'));
 
         if (count($group_by_fn) > 1) {
-            $query->selectDateParts($group_by_fn, 'time', 'date');
+            $query->addSelect(DB::raw(DB::concatDateParts($group_by_fn, 'time')->toRaw($conn) . ' AS date'));
         } elseif (!empty($group_by_fn)) {
-            $query->selectDatePart($group_by_fn[0], 'time', 'date');
+            $query->addSelect(DB::raw(DB::extract($group_by_fn[0], 'time')->toRaw($conn) . ' AS date'));
         } else {
             $query->addSelect('time as date');
         }
@@ -296,10 +319,12 @@ class MT5Deal extends Model
             $logins = (array) $logins;
         }
 
+        $conn = self::DB_CONNECTION;
+
         return self::query()
             ->select('symbol')
-            ->selectMt5VolumeLots('volume', 'total')
-            ->selectSumAs('profit', 'profit')
+            ->addSelect(self::mt5VolumeLotsSql('volume', 'total'))
+            ->addSelect(DB::raw(DB::sum('profit')->toRaw($conn) . ' AS profit'))
             ->whereIn('login', $logins)
             ->whereIn('action', ['0', '1'])
             ->whereIn('entry', [1, 3])
@@ -318,7 +343,7 @@ class MT5Deal extends Model
 
         return self::query()
             ->select('action as CMD')
-            ->selectMt5VolumeLots('volume', 'TOTAL')
+            ->addSelect(self::mt5VolumeLotsSql('volume', 'TOTAL'))
             ->whereIn('login', $logins)
             ->whereIn('action', ['0', '1'])
             ->whereIn('entry', [1, 3])
@@ -329,7 +354,7 @@ class MT5Deal extends Model
     public static function getTotalVolumes($logins)
     {
         return self::query()
-            ->selectMt5VolumeLots('volume', 'volumes')
+            ->addSelect(self::mt5VolumeLotsSql('volume', 'volumes'))
             ->whereIn('action', ['0', '1'])
             ->whereIn('entry', [1, 3])
             ->whereIn('login', $logins)
