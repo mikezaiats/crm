@@ -118,3 +118,41 @@ function protectCheckboxes(checkboxState) {
         true
     );
 }
+
+
+// Password Toggle - is-password
+function initPasswordToggle() {
+    document
+        .querySelectorAll('input.is-password:not([data-toggle-init])')
+        .forEach(input => {
+            if (!input.parentElement) return;
+
+            input.dataset.toggleInit = 'true';
+            input.parentElement.classList.add('position-relative');
+
+            input.insertAdjacentHTML('afterend', `
+                <button type="button" class="btn btn-link password-toggle-btn" tabindex="-1">
+                    <i class="las la-eye"></i>
+                </button>
+            `);
+
+            input.nextElementSibling.addEventListener('click', function () {
+                const isPassword = input.type === 'password';
+                input.type = isPassword ? 'text' : 'password';
+                this.innerHTML = isPassword
+                    ? '<i class="las la-eye-slash"></i>'
+                    : '<i class="las la-eye"></i>';
+            });
+        });
+}
+
+// Initial load
+document.addEventListener('DOMContentLoaded', initPasswordToggle);
+
+// Livewire navigation
+document.addEventListener('livewire:navigated', initPasswordToggle);
+
+// Livewire DOM updates
+if (window.Livewire) {
+    Livewire.hook('morph.updated', initPasswordToggle);
+}

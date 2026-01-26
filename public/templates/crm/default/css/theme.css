@@ -91,8 +91,8 @@ button.bg-primary:focus {
 }
 
 .auth-social-login img {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
 }
 
 section.bg-aurora {
@@ -3283,7 +3283,6 @@ h6,
     line-height: 1.1em;
 }
 
-p,
 .lh-1-8,
 .custom-control-label {
     line-height: 1.8em !important;
@@ -4714,8 +4713,7 @@ span.input-group-text i {
 .footer-disclosure *,
 .copy-right {
     color: #fff !important;
-    line-height: 1.6em !important;
-    font-size: 12px !important;
+    font-size: 11px !important;
     text-align: justify;
 }
 

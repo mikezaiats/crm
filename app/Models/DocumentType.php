@@ -4,10 +4,11 @@ namespace App\Models;
 
 use App\Models\Scopes\DocumentTypeScopes;
 
-use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
+use App\Traits\TimezoneAware;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class DocumentType extends TranslationModel
 {
@@ -29,7 +30,7 @@ class DocumentType extends TranslationModel
         static::creating(function (self $type) {
             $i = 1;
             do {
-                $key = snake_case($type->name.'_'.$i);
+                $key = Str::snake($type->name.'_'.$i);
                 $type->key = $key;
                 $i++;
             } while (self::key($key)->exists());

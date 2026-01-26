@@ -26,7 +26,7 @@
 
         <div class="mb-2">
             <div class="form-floating">
-                <input type="password" class="form-control rounded @error('password') is-invalid @enderror"
+                <input type="password" class="form-control rounded @error('password') is-invalid @enderror is-password"
                     placeholder="{{ __('content.password') }}" id="password" wire:model="password"
                     wire:key="item-password" />
                 <label class="text-igray-500 text-base" for="password">{{ __('content.password') }}</label>

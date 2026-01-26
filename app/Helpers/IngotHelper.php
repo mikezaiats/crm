@@ -19,6 +19,7 @@ use App\Models\TrackAffiliateLink;
 use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Str;
 
 class IngotHelper
 {
@@ -80,7 +81,7 @@ class IngotHelper
                     $referral_value = str_replace('s_hash=' . $s_hash, '', $referral_value);
                 }
 
-                if (str_contains($referral_value, 'utm_')) {
+                if (Str::contains($referral_value, 'utm_')) {
                     $referral_value = http_build_query(array_filter(request()->all(), function ($key) {
                         return strpos($key, 'utm_') === 0;
                     }, ARRAY_FILTER_USE_KEY));

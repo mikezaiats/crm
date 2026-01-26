@@ -48,6 +48,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use App\Models\Cellxpert\Account as CellxpertAccount;
 use App\Jobs\MailingJob;
+use Illuminate\Support\Str;
 
 class Application extends Model implements RecipientInterface, CommentInterface
 {
@@ -3331,7 +3332,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
         // account manager or parent linked to AE
         return collect([
             $this->appRelation?->parentApplication?->mainUser?->role?->display_name,
-        ])->filter()->contains(fn ($name) => str_contains($name, 'AE'));
+        ])->filter()->contains(fn ($name) => Str::contains($name, 'AE'));
     }
 
     public function isEligibleForDubaiExpo()
