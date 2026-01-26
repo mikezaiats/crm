@@ -4184,7 +4184,7 @@ return [
     'edit_ASIC_answers_advanced_logics' => 'Editar respuestas ASIC Lógica avanzada',
     'base_question' => 'Pregunta base',
     'new_question' => 'Nueva pregunta',
-    'is_text' => 'Es texto',
+    'is_text' => 'Is Text',
     'enter_your_answer' => 'Ingrese su respuesta',
     'financial_assessment' => 'Evaluación financiera',
     'based_on_your_selection' => 'En base a su selección no podemos aceptar su solicitud.',

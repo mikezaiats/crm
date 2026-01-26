@@ -257,11 +257,12 @@ class KycProfileCyprus extends Component
                 foreach ($user_answers as $question_id => $answers) {
                     if (count($answers) == 1 && $answers[0]->sourceOfFundQuestion?->type != 'checkbox') {
                         $key = 'source_of_fund_answer_id';
-                        $this->source_of_fund_answers[$key . '-' . $question_id] = $answers[0]['source_of_fund_answer_id'];
+                        $this->source_of_fund_answers[$key . '-' . $question_id] = $answers[0][$key];
 
                         if ($answers[0]['answer_text']) {
-                            // For single answers (radio/dropdown), store text directly under question ID and answer ID
-                            $this->source_of_fund_text_answers[$question_id][$answers[0]['source_of_fund_answer_id']] = $answers[0]['answer_text'];
+                            $key = 'answer_text';
+                            $this->source_of_fund_text_answers[$question_id][$answers[0]['source_of_fund_answer_id']] = $answers[0][$key];
+                            $this->source_of_fund_answers[$key . '-' . $question_id] = $answers[0][$key];
                         }
                     } else {
                         if (!isset($this->source_of_fund_multi_answers[$question_id])) {
@@ -271,7 +272,6 @@ class KycProfileCyprus extends Component
                         foreach ($answers as $answer) {
                             $this->source_of_fund_multi_answers[$question_id][] = (string) $answer['source_of_fund_answer_id'];
                             if ($answer['answer_text']) {
-                                // For multi answers (checkbox), store text under question ID and answer ID
                                 $this->source_of_fund_text_answers[$question_id][$answer['source_of_fund_answer_id']] = $answer['answer_text'];
                             }
                         }
@@ -600,10 +600,10 @@ class KycProfileCyprus extends Component
         $this->has_ssn_tin_number = $user->userExtra?->ssn_tin_number ? true : false;
         $this->ssn_tin_number = $user->userExtra?->ssn_tin_number;
         $this->no_ssn_tin_reason = $user->userExtra?->no_ssn_tin_reason;
-        $this->info_declaration = $user->userExtra?->info_declaration;
-        $this->contact_consent = $user->userExtra?->contact_consent;
-        $this->acknowledgment_of_risk = $user->userExtra?->acknowledgment_of_risk;
-        $this->sustainability_acknowledgment = $user->userExtra?->sustainability_acknowledgment;
+        $this->info_declaration = $user->userExtra?->info_declaration ? true : false;
+        $this->contact_consent = $user->userExtra?->contact_consent ? true : false;
+        $this->acknowledgment_of_risk = $user->userExtra?->acknowledgment_of_risk ? true : false;
+        $this->sustainability_acknowledgment = $user->userExtra?->sustainability_acknowledgment ? true : false;
 
         // step 2  users table
         $this->place_of_residence = $user->country_id;
