@@ -78,6 +78,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth.accountDomainRoute' => \App\Http\Middleware\AuthAccountDomainRoute::class,
             'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
             'password.expiry' => \App\Http\Middleware\CheckPasswordExpiryMiddleware::class,
+            'Ingotbrokers' => \App\Http\Middleware\IngotbrokersMiddleware::class,
             'localize' => \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRoutes::class,
             'localizationRedirect' => \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
             'localeSessionRedirect' => \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,
