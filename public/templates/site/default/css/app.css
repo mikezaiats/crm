@@ -717,7 +717,6 @@ html[dir="ltr"] .lang-nav.show > .dropdown-menu {
   display: flex;
   align-items: center;
   inset-inline-end: 0.5rem;
-  z-index: 10;
   padding: 0 0.5rem;
   text-decoration: none !important;
 }
