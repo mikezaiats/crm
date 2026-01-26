@@ -16,7 +16,6 @@ use App\Models\AsicAnswer;
 use App\Rules\UniquePhone;
 use App\Models\Application;
 use Illuminate\Support\Arr;
-use App\Models\AsicQuestion;
 use App\Models\UserDocument;
 use App\Rules\StrongPassword;
 use App\Models\BusinessSector;
@@ -26,7 +25,6 @@ use Illuminate\Validation\Rule;
 use App\Jobs\UpdateMtAccountInfoJob;
 use App\Mail\ChangePasswordNotifyCS;
 use App\Models\SourceOfFundQuestion;
-use App\Models\UserEligibilityTrial;
 use Illuminate\Support\Facades\Mail;
 use App\Traits\WithCustomFileUploads;
 use App\Rules\AcceptedRegulationCountry;
@@ -36,9 +34,8 @@ use App\Libraries\ServicesApi\Sumsub\Sumsub;
 use App\Models\AccountForm;
 use App\Models\Order;
 use App\Models\OrderType;
-use App\Models\QuestionDependency;
 use App\Traits\HandlesKycStepNavigation;
-use Carbon\Carbon;
+use App\Traits\HandlesEligibilityQuestions;
 
 /*
     Account type: Individual && Demo
@@ -50,6 +47,7 @@ class KycProfileAsic extends Component
     use RedirectsImpersonationUser;
     use KYCSubmission;
     use HandlesKycStepNavigation;
+    use HandlesEligibilityQuestions;
 
     public $currentStep = 0;
 
@@ -199,6 +197,12 @@ class KycProfileAsic extends Component
     public $eligibility_question;
 
     public $target_market_determination_question;
+
+    public $tmd_answers;
+
+    public $risk_answers;
+
+    public $risk_text_answers = [];    
 
     public $questionnaire_for_client_risk;
 
@@ -363,250 +367,15 @@ class KycProfileAsic extends Component
         }
 
         if ($this->form == 'client_eligibility' || ($this->multiSteps == false && in_array('client_eligibility', $this->forms))) {
-            $this->passed_user_eligibility = $this->app_strength['strength_data']['client_eligibility'] ?? [];
-
-            // check if the client in the new questions (V3)
-            $questionsType = AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST;
-            $trialType = UserEligibilityTrial::ELIGIBILITY_ASSESSMENT_TEST;
-
-            $this->eligibility_question = $this->user->application->userEligibility()
-                ->whereHas('asicQuestion', function ($query) use ($questionsType) {
-                    $query->where('type', $questionsType)
-                        ->orWhere('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST);
-                })
-                ->with(['asicQuestion' => function ($query) {
-                    $query->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST)
-                        ->orWhere('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST)
-                    ->with(['asicAnswer' => function ($subQuery) {
-                        $subQuery->orderBy('sort_order');
-                    }]);
-                }])
-                ->withAggregate('asicQuestion', 'sort_order')
-                ->orderBy('asic_question_sort_order')
-                ->get();
-
-            // if ELIGIBILITY_ASSESSMENT_TEST not found, so check for old questions (V2)
-            if ($this->eligibility_question->count() == 0) {
-                $questionsType = AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD;
-                $trialType = UserEligibilityTrial::ELIGIBILITY_ASSESSMENT_TEST;
-
-                $this->eligibility_question = $this->user->application->userEligibility()
-                    ->whereHas('asicQuestion', function ($query) use ($questionsType) {
-                        $query->where('type', $questionsType)
-                            ->orWhere('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST_OLD);
-                    })
-                    ->with(['asicQuestion' => function ($query) {
-                        $query->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD)
-                            ->orWhere('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST_OLD)
-                        ->with(['asicAnswer' => function ($subQuery) {
-                            $subQuery->orderBy('sort_order');
-                        }]);
-                    }])
-                    ->withAggregate('asicQuestion', 'sort_order')
-                    ->orderBy('asic_question_sort_order')
-                    ->get();
-            }
-
-            //  if there is no new questions, so the client in oldest questions (V1)
-            if ($this->eligibility_question->count() == 0) {
-                $questionsType = AsicQuestion::KYC;
-                $trialType = UserEligibilityTrial::KYC;
-                $this->eligibility_question = $this->user->application->userEligibility()
-                    ->whereHas('asicQuestion', function ($query) use ($questionsType) {
-                        $query->where('type', $questionsType);
-                    })
-                    ->with(['asicQuestion' => function ($query) {
-                        $query->where('type', AsicQuestion::KYC)
-                        ->with(['asicAnswer' => function ($subQuery) {
-                            $subQuery->orderBy('sort_order');
-                        }]);
-                    }])
-                    ->withAggregate('asicQuestion', 'sort_order')
-                    ->orderBy('asic_question_sort_order')
-                    ->get();
-            }
-
-            $this->user_trial = UserEligibilityTrial::query()
-                    ->firstOrCreate([
-                        'application_id' => $this->user->application_id,
-                        'type' => $trialType,
-                    ], [
-                        'count' => 0,
-                    ]);
-
-            if ($this->user_trial?->count >= 3 && $this->multiSteps) {
-                $this->pass = false;
-                $this->errorMessage = true;
-            } else {
-                if ($this->user_trial?->count == 2 && now() <= Carbon::parse($this->user_trial?->updated_at)->addDay()->setTimezone(config('app.timezone'))) {
-                    $this->today_trials = false;
-                } else {
-                    $this->today_trials = true;
-                }
-            }
-
-            $this->user_eligibility_answers = $this->eligibility_question
-                    ->whereNotNull('asic_answer_id')
-                    ->pluck('asic_answer_id', 'asic_question_id')
-                    ->toArray();
-
-            $this->user_eligibility = [];
-
-            foreach ($this->eligibility_question as $question) {
-                if (!blank($question->answer_text)) {
-                    $this->shouldBeTextAnswers[] = $question->asic_answer_id;
-                    $this->user_eligibility_text_answers[$question->asic_question_id] = $question->answer_text;
-                }
-
-                foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
-                    $translated_answers = $translated_question->getTranslatedAsicAnswer(session('locale'));
-                    if ($translated_answers->isEmpty()) {
-                        continue;
-                    }
-
-                    $this->user_eligibility[$question->asic_question_id]['question'] = $translated_question->question;
-                    $this->user_eligibility[$question->asic_question_id]['note'] = $translated_question->note;
-                    $this->user_eligibility[$question->asic_question_id]['sort_order'] = $translated_question->sort_order ?? $question->asic_question_sort_order ?? 0;
-
-                    foreach ($translated_answers as $answer) {
-                        $this->user_eligibility[$question->asic_question_id]['answer'][$answer->id] =
-                        [
-                            'question_answer' => $answer->question_answer,
-                            'correct' => $answer->correct,
-                            'sort_order' => $answer->sort_order ?? 0,
-                            'is_text' => $answer->is_text,
-                        ];
-                    }
-                }
-            }
+            $this->loadClientEligibility();
         }
-
+        
         if ($this->form == 'target_market_determination' || ($this->multiSteps == false && in_array('target_market_determination', $this->forms))) {
-            $this->passed_user_eligibility_new = $this->app_strength['strength_data']['target_market_determination'];
-
-            $this->target_market_determination_question = $this->user->application->userEligibility()
-                ->whereHas('asicQuestion', function ($query) {
-                    $query->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION);
-                })
-                ->with(['asicQuestion' => function ($query) {
-                    $query->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION)
-                    ->with(['asicAnswer' => function ($subQuery) {
-                        $subQuery->orderBy('sort_order');
-                    }]);
-                }])
-                ->withAggregate('asicQuestion', 'sort_order')
-                ->orderBy('asic_question_sort_order')
-                ->get();
-
-            if ($this->target_market_determination_question->count() == 0) {
-                $this->target_market_determination_question = $this->user->application->userEligibility()
-                    ->whereHas('asicQuestion', function ($query) {
-                        $query->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION_OLD);
-                    })
-                    ->with(['asicQuestion' => function ($query) {
-                        $query->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION_OLD)
-                        ->with(['asicAnswer' => function ($subQuery) {
-                            $subQuery->orderBy('sort_order');
-                        }]);
-                    }])
-                    ->take(10)
-                    ->withAggregate('asicQuestion', 'sort_order')
-                    ->orderBy('asic_question_sort_order')
-                    ->get();
-            }
-
-            $this->user_eligibility_answers_new = $this->target_market_determination_question
-                    ->whereNotNull('asic_answer_id')
-                    ->pluck('asic_answer_id', 'asic_question_id')
-                    ->toArray();
-
-            $this->user_eligibility_new = [];
-
-            foreach ($this->target_market_determination_question as $question) {
-                foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
-                    $translated_answers = $translated_question->getTranslatedAsicAnswer(session('locale'));
-
-                    if ($translated_answers->isEmpty()) {
-                        continue;
-                    }
-
-                    $this->user_eligibility_new[$question->asic_question_id]['question'] = $translated_question->question;
-                    $this->user_eligibility_new[$question->asic_question_id]['note'] = $translated_question->note;
-                    $this->user_eligibility_new[$question->asic_question_id]['sort_order'] = $translated_question->sort_order ?? $question->asic_question_sort_order ?? 0;
-
-                    foreach ($translated_answers as $answer) {
-                        $this->user_eligibility_new[$question->asic_question_id]['answer'][$answer->id] =
-                        [
-                            'question_answer' => $answer->question_answer,
-                            'correct' => $answer->correct,
-                            'sort_order' => $answer->sort_order ?? 0,
-                        ];
-                    }
-                }
-            }
+            $this->loadTargetMarketDetermination();
         }
-
+        
         if ($this->form == 'questionnaire_for_client_risk' || ($this->multiSteps == false && in_array('questionnaire_for_client_risk', $this->forms))) {
-            $this->passed_user_eligibility_risk = $this->app_strength['strength_data']['questionnaire_for_client_risk'];
-
-            $this->questionnaire_for_client_risk = $this->user->application->userEligibility()
-                ->whereHas('asicQuestion', function ($query) {
-                    $query->where('type', AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK);
-                })
-                ->with(['asicQuestion' => function ($query) {
-                    $query->where('type', AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK)
-                    ->with(['asicAnswer' => function ($subQuery) {
-                        $subQuery->orderBy('sort_order');
-                    }]);
-                }])
-                ->withAggregate('asicQuestion', 'sort_order')
-                ->orderBy('asic_question_sort_order')
-                ->get();
-
-            if ($this->questionnaire_for_client_risk->count() == 0) {
-                $this->questionnaire_for_client_risk = $this->user->application->userEligibility()
-                    ->with(['asicQuestion.asicAnswer' => function ($subQuery) {
-                        $subQuery->orderBy('sort_order');
-                    }])
-                    ->withAggregate('asicQuestion', 'sort_order')
-                    ->orderBy('asic_question_sort_order')
-                    ->get();
-            }
-
-            $this->user_eligibility_answers_risk = $this->questionnaire_for_client_risk
-                    ->whereNotNull('asic_answer_id')
-                    ->pluck('asic_answer_id', 'asic_question_id')
-                    ->toArray();
-
-            $this->user_eligibility_risk = [];
-
-            foreach ($this->questionnaire_for_client_risk as $question) {
-                if (!blank($question->answer_text)) {
-                    $this->shouldBeTextAnswersRisk[] = $question->asic_answer_id;
-                    $this->user_eligibility_text_answers_risk[$question->asic_question_id] = $question->answer_text;
-                }
-
-                foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
-                    $translated_answers = $translated_question->getTranslatedAsicAnswer(session('locale'));
-
-                    if ($translated_answers->isEmpty()) {
-                        continue;
-                    }
-
-                    $this->user_eligibility_risk[$question->asic_question_id]['question'] = $translated_question->question;
-                    $this->user_eligibility_risk[$question->asic_question_id]['note'] = $translated_question->note;
-                    $this->user_eligibility_risk[$question->asic_question_id]['sort_order'] = $translated_question->sort_order ?? $question->asic_question_sort_order ?? 0;
-
-                    foreach ($translated_answers as $answer) {
-                        $this->user_eligibility_risk[$question->asic_question_id]['answer'][$answer->id] = [
-                            'question_answer' => $answer->question_answer,
-                            'correct' => $answer->correct,
-                            'is_text' => $answer->is_text,
-                            'sort_order' => $answer->sort_order ?? 0,
-                        ];
-                    }
-                }
-            }
+            $this->loadQuestionnaireForClientRisk();
         }
     }
 
@@ -958,476 +727,15 @@ class KycProfileAsic extends Component
         }
 
         if ($this->form == 'client_eligibility' || ($this->multiSteps == false && in_array('client_eligibility', $this->forms))) {
-            $questions_answers = [];
-            foreach ($this->eligibility_question as $eligibility) {
-                foreach ($eligibility->asicQuestion->asicAnswer as $item) {
-                    $questions_answers[$eligibility->asicQuestion->id][$item->id] = $item->correct;
-                }
-            }
-
-            if ($eligibility->asicQuestion->type == AsicQuestion::KYC) {
-                $required_correct_answers = ceil(count($this->eligibility_question) / 2);
-                $correct_answers_count = 0;
-                foreach ($this->user_eligibility_answers as $question_id => $answer_id) {
-                    if (data_get($questions_answers, $question_id . '.' . $answer_id) == 1) {
-                        $correct_answers_count++;
-                    }
-                }
-
-                if ($this->user_eligibility_answers && $correct_answers_count < $required_correct_answers) {
-                    if ($this->is_user) {
-                        $this->user_trial?->increment('count');
-                    }
-
-                    $random_questions = AsicQuestion::query()
-                        ->where('type', AsicQuestion::KYC)
-                        ->inRandomOrder()
-                        ->take(5)
-                        ->pluck('id')
-                        ->toArray();
-
-                    $i = 0;
-                    foreach ($this->eligibility_question as &$eligibility) {
-                        $eligibility->asic_answer_id = null;
-                        $eligibility->asic_question_id = $random_questions[$i++];
-                        $eligibility->save();
-                    }
-
-                    $this->today_trials = ($this->user_trial && $this->user_trial?->count <= 2) || now() > Carbon::parse($this->user_trial?->updated_at)->addDay()->setTimezone(config('app.timezone'));
-
-                    if ($this->user_trial?->count >= 3 && $this->multiSteps) {
-                        $this->pass = false;
-                        $this->errorMessage = true;
-                    } else {
-                        if ($this->user_trial?->count == 2 && now() <= Carbon::parse($this->user_trial?->updated_at)->addDay()->setTimezone(config('app.timezone'))) {
-                            $this->today_trials = false;
-                        } else {
-                            $this->today_trials = true;
-                        }
-                    }
-
-                    $this->user_eligibility = [];
-                    $this->user_eligibility_answers = [];
-
-                    foreach ($this->eligibility_question as $question) {
-                        foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
-                            $this->user_eligibility[$question->asic_question_id]['question'] = $translated_question->question;
-                            foreach ($translated_question->getTranslatedAsicAnswer(session('locale')) as $answer) {
-                                $this->user_eligibility[$question->asic_question_id]['answer'][$answer->id] =
-                                [
-                                    'question_answer' => $answer->question_answer,
-                                    'correct' => $answer->correct,
-                                    'sort_order' => $answer->sort_order ?? 0,
-                                    'is_text' => $answer->is_text,
-                                ];
-                            }
-                        }
-                    }
-
-                    $hasDataKyc = $user->application
-                        ->userEligibility()
-                        ->whereHas('asicQuestion', function ($q) {
-                            $q->where('type', AsicQuestion::KYC);
-                        })
-                        ->where(function ($q) {
-                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
-                        })
-                        ->exists();
-
-                    if ($hasDataKyc) {
-                        Application::updateApplicationStrength('client_eligibility', $this->user, '0');
-                    }
-
-                    Application::query()->where('id', $this->user->application_id)->update(['completed' => '0']);
-
-                    $this->pass = false;
-                } else {
-                    foreach ($this->eligibility_question as &$question) {
-                        if (isset($this->user_eligibility_answers[$question->asic_question_id])) {
-                            $question->asic_answer_id = $this->user_eligibility_answers[$question->asic_question_id];
-                            $question->answer_text = $this->user_eligibility_text_answers[$question->asic_question_id] ?? null;
-                            $question->save();
-                        }
-                    }
-
-                    $hasDataKyc = $user->application
-                        ->userEligibility()
-                        ->whereHas('asicQuestion', function ($q) {
-                            $q->where('type', AsicQuestion::KYC);
-                        })
-                        ->where(function ($q) {
-                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
-                        })
-                        ->exists();
-
-                    if ($hasDataKyc) {
-                        $this->markStepCompleted();
-                        Application::updateApplicationStrength('client_eligibility', $this->user);
-                    }
-                    $this->pass = true;
-                }
-            }
-
-            if ($eligibility->asicQuestion->type == AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD) {
-                $required_correct_answers = 4;
-                $correct_answers_count = 0;
-                foreach ($this->user_eligibility_answers as $question_id => $answer_id) {
-                    if (data_get($questions_answers, $question_id . '.' . $answer_id) == 1) {
-                        $correct_answers_count++;
-                    }
-                }
-
-                if ($this->user_eligibility_answers && $correct_answers_count < $required_correct_answers) {
-                    if ($this->is_user) {
-                        $this->user_trial?->increment('count');
-                    }
-
-                    $random_questions = AsicQuestion::query()
-                        ->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD)
-                        ->inRandomOrder()
-                        ->take(6)
-                        ->pluck('id')
-                        ->toArray();
-
-                    $i = 0;
-                    foreach ($this->eligibility_question as &$eligibility) {
-                        $eligibility->asic_answer_id = null;
-                        $eligibility->asic_question_id = $random_questions[$i++];
-                        $eligibility->save();
-                    }
-
-                    $this->today_trials = ($this->user_trial && $this->user_trial?->count <= 2) || now() > Carbon::parse($this->user_trial?->updated_at)->addDay()->setTimezone(config('app.timezone'));
-
-                    if ($this->user_trial?->count >= 3 && $this->multiSteps) {
-                        $this->pass = false;
-                        $this->errorMessage = true;
-                    } else {
-                        if ($this->user_trial?->count == 2 && now() <= Carbon::parse($this->user_trial?->updated_at)->addDay()->setTimezone(config('app.timezone'))) {
-                            $this->today_trials = false;
-                        } else {
-                            $this->today_trials = true;
-                        }
-                    }
-
-                    $this->user_eligibility = [];
-                    $this->user_eligibility_answers = [];
-
-                    foreach ($this->eligibility_question as $question) {
-                        foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
-                            $this->user_eligibility[$question->asic_question_id]['question'] = $translated_question->question;
-                            foreach ($translated_question->getTranslatedAsicAnswer(session('locale')) as $answer) {
-                                $this->user_eligibility[$question->asic_question_id]['answer'][$answer->id] =
-                                [
-                                    'question_answer' => $answer->question_answer,
-                                    'correct' => $answer->correct,
-                                    'sort_order' => $answer->sort_order ?? 0,
-                                    'is_text' => $answer->is_text,
-                                ];
-                            }
-                        }
-                    }
-
-                    $hasDataClientEligibility = $user->application
-                        ->userEligibility()
-                        ->whereHas('asicQuestion', function ($q) {
-                            $q->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD);
-                        })
-                        ->where(function ($q) {
-                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
-                        })
-                        ->exists();
-
-                    if ($hasDataClientEligibility) {
-                        Application::updateApplicationStrength('client_eligibility', $this->user, '0');
-                    }
-
-                    Application::query()->where('id', $this->user->application_id)->update(['completed' => '0']);
-
-                    $this->pass = false;
-                } else {
-                    foreach ($this->eligibility_question as &$question) {
-                        if (isset($this->user_eligibility_answers[$question->asic_question_id])) {
-                            $question->asic_answer_id = $this->user_eligibility_answers[$question->asic_question_id];
-                            $question->answer_text = $this->user_eligibility_text_answers[$question->asic_question_id] ?? null;
-                            $question->save();
-                        }
-                    }
-
-                    $hasDataClientEligibility = $user->application
-                        ->userEligibility()
-                        ->whereHas('asicQuestion', function ($q) {
-                            $q->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD);
-                        })
-                        ->where(function ($q) {
-                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
-                        })
-                        ->exists();
-
-                    if ($hasDataClientEligibility) {
-                        $this->markStepCompleted();
-                        Application::updateApplicationStrength('client_eligibility', $this->user);
-                    }
-
-                    $this->pass = true;
-                }
-            }
-
-            if ($eligibility->asicQuestion->type == AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST) {
-                $required_correct_answers = 8;
-                $correct_answers_count = 0;
-
-                foreach ($this->user_eligibility_answers as $question_id => $answer_id) {
-                    if (data_get($questions_answers, $question_id . '.' . $answer_id) == 1) {
-                        $correct_answers_count++;
-                    }
-                }
-
-                if ($this->user_eligibility_answers && $correct_answers_count < $required_correct_answers) {
-                    if ($this->is_user && $this->user_trial) {
-                        $this->user_trial?->increment('count');
-                    }
-
-                    $random_questions = AsicQuestion::query()
-                        ->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST)
-                        ->inRandomOrder()
-                        ->whereNotIn('id', $this->eligibility_question->pluck('asic_question_id')->toArray())
-                        ->take(8)
-                        ->select('id')
-                        ->union(
-                            AsicQuestion::query()
-                                ->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST)
-                                ->inRandomOrder()
-                                ->take(2)
-                                ->select('id')
-                        )
-                        ->inRandomOrder()
-                        ->pluck('id')
-                        ->toArray();
-
-                    $i = 0;
-                    foreach ($this->eligibility_question as &$eligibility) {
-                        $eligibility->asic_answer_id = null;
-                        $eligibility->asic_question_id = $random_questions[$i++];
-                        $eligibility->save();
-                    }
-
-                    if ($this->is_user && $this->user_trial?->count >= 3) {
-                        $this->user->application->approved = '-1';
-                        $this->user->application->completed = '0';
-                        $this->user->application->save();
-
-                        $comment = trans('content.reason_client_failed_eligibility');
-
-                        $this->createOrder($comment);
-
-                        $this->pass = false;
-                        $this->errorMessage = true;
-                    }
-
-                    if ($this->user_trial?->count == 2 && now() <= Carbon::parse($this->user_trial?->updated_at)->addDay()->setTimezone(config('app.timezone'))) {
-                        $this->today_trials = false;
-                    } else {
-                        $this->today_trials = true;
-                    }
-
-                    $this->user_eligibility = [];
-                    $this->user_eligibility_answers = [];
-
-                    foreach ($this->eligibility_question as $question) {
-                        foreach ($question->getTranslatedAsicQuestion(session('locale')) as $translated_question) {
-                            $this->user_eligibility[$question->asic_question_id]['question'] = $translated_question->question;
-                            foreach ($translated_question->getTranslatedAsicAnswer(session('locale')) as $answer) {
-                                $this->user_eligibility[$question->asic_question_id]['answer'][$answer->id] =
-                                    [
-                                        'question_answer' => $answer->question_answer,
-                                        'correct' => $answer->correct,
-                                        'sort_order' => $answer->sort_order ?? 0,
-                                        'is_text' => $answer->is_text,
-                                    ];
-                            }
-                        }
-                    }
-
-                    $hasDataClientEligibilityTest = $user->application
-                        ->userEligibility()
-                        ->whereHas('asicQuestion', function ($q) {
-                            $q->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST);
-                        })
-                        ->where(function ($q) {
-                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
-                        })
-                        ->exists();
-
-                    if ($hasDataClientEligibilityTest) {
-                        Application::updateApplicationStrength('client_eligibility', $this->user, '0');
-                    }
-
-                    Application::query()->where('id', $this->user->application_id)->update(['completed' => '0']);
-
-                    $this->pass = false;
-                } else {
-                    foreach ($this->eligibility_question as &$question) {
-                        if (isset($this->user_eligibility_answers[$question->asic_question_id])) {
-                            $question->asic_answer_id = $this->user_eligibility_answers[$question->asic_question_id];
-                            $question->answer_text = $this->user_eligibility_text_answers[$question->asic_question_id] ?? null;
-                            $question->save();
-                        }
-                    }
-
-                    if ($this->is_user && $this->user_trial) {
-                        //The user answered all questions correctly on the first attempt
-                        $this->user_trial->count = UserEligibilityTrial::FIRST_ATTEMPT;
-                        $this->user_trial->save();
-                    }
-
-                    $hasDataClientEligibilityTest = $user->application
-                        ->userEligibility()
-                        ->whereHas('asicQuestion', function ($q) {
-                            $q->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST);
-                        })
-                        ->where(function ($q) {
-                            $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
-                        })
-                        ->exists();
-
-                    if ($hasDataClientEligibilityTest) {
-                        $this->markStepCompleted();
-                        Application::updateApplicationStrength('client_eligibility', $this->user);
-                    }
-
-                    $this->pass = true;
-                }
-            }
+            $this->handleClientEligibility($user);
         }
 
         if ($this->form == 'target_market_determination' || ($this->multiSteps == false && in_array('target_market_determination', $this->forms))) {
-            $questions_answers = [];
-            foreach ($this->target_market_determination_question as $eligibility) {
-                foreach ($eligibility->asicQuestion->asicAnswer as $item) {
-                    $questions_answers[$eligibility->asicQuestion->id][$item->id] = $item->correct;
-                }
-            }
-
-            $required_correct_answers = ceil(count($this->target_market_determination_question));
-            $correct_answers_count = 0;
-
-            foreach ($this->user_eligibility_answers_new as $question_id => $answer_id) {
-                if (data_get($questions_answers, $question_id . '.' . $answer_id) == 1) {
-                    $correct_answers_count++;
-                }
-            }
-
-            $dependencies = QuestionDependency::query()
-                ->whereIn('question_id', array_keys($this->user_eligibility_answers_new))
-                ->whereIn('answer_id', array_values($this->user_eligibility_answers_new))
-                ->get();
-
-            if ($dependencies->isNotEmpty()) {
-                foreach ($dependencies as $dependency) {
-                    $first_question = $dependency->dependent_question_id;
-                    $second_question = $dependency->dependent_question_id_second;
-
-                    if ($first_question && !$second_question) {
-                        if (isset($this->user_eligibility_answers_new[$first_question])
-                            && $this->user_eligibility_answers_new[$first_question] == $dependency->dependent_answer_id) {
-                            $correct_answers_count--;
-                        }
-                    }
-
-                    if ($first_question && $second_question) {
-                        if (isset($this->user_eligibility_answers_new[$first_question])
-                            && $this->user_eligibility_answers_new[$first_question] == $dependency->dependent_answer_id
-                            && isset($this->user_eligibility_answers_new[$second_question])
-                            && $this->user_eligibility_answers_new[$second_question] == $dependency->dependent_answer_id_second) {
-                            $correct_answers_count--;
-                        }
-                    }
-                }
-            }
-
-            if ($correct_answers_count != count($this->target_market_determination_question) && $this->multiSteps) {
-                foreach ($this->target_market_determination_question as &$question) {
-                    if (isset($this->user_eligibility_answers_new[$question->asic_question_id])) {
-                        $question->asic_answer_id = $this->user_eligibility_answers_new[$question->asic_question_id];
-                        $question->answer_text = $this->user_eligibility_text_answers[$question->asic_question_id] ?? null;
-                        $question->save();
-                    }
-                }
-
-                if ($this->is_user) {
-                    $this->user->application->approved = '-1';
-                    $this->user->application->completed = '0';
-                    $this->user->application->save();
-
-                    $comment = trans('content.reason_failed_target_market_determination');
-
-                    $this->createOrder($comment);
-                }
-
-                $this->pass = false;
-                $this->errorMessage = true;
-
-                return redirect()->back()->with('error', __('messages.based_on_your_selection_tmd'));
-            } else {
-                foreach ($this->target_market_determination_question as &$question) {
-                    if (isset($this->user_eligibility_answers_new[$question->asic_question_id])) {
-                        $question->asic_answer_id = $this->user_eligibility_answers_new[$question->asic_question_id];
-                        $question->save();
-                    }
-                }
-
-                $hasDataTmd = $user->application
-                    ->userEligibility()
-                    ->whereHas('asicQuestion', function ($q) {
-                        $q->where('type', AsicQuestion::TARGET_MARKET_DETERMINATION);
-                        $q->orWhere('type', AsicQuestion::TARGET_MARKET_DETERMINATION_OLD);
-                    })
-                    ->where(function ($q) {
-                        $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
-                    })
-                    ->exists();
-
-                if ($hasDataTmd) {
-                    $this->markStepCompleted();
-                    Application::updateApplicationStrength('target_market_determination', $this->user);
-                }
-
-                $this->pass = true;
-            }
+            $this->handleTargetMarketDetermination($user);
         }
 
         if ($this->form == 'questionnaire_for_client_risk' || ($this->multiSteps == false && in_array('questionnaire_for_client_risk', $this->forms))) {
-            $questions_answers = [];
-            foreach ($this->questionnaire_for_client_risk as $eligibility) {
-                foreach ($eligibility->asicQuestion->asicAnswer as $item) {
-                    $questions_answers[$eligibility->asicQuestion->id][$item->id] = $item->correct;
-                }
-            }
-
-            foreach ($this->questionnaire_for_client_risk as &$question) {
-                if (isset($this->user_eligibility_answers_risk[$question->asic_question_id])) {
-                    $question->asic_answer_id = $this->user_eligibility_answers_risk[$question->asic_question_id];
-                    $question->answer_text = $this->user_eligibility_text_answers_risk[$question->asic_question_id] ?? null;
-                    $question->save();
-                }
-            }
-
-            $hasDataRisk = $user->application
-                ->userEligibility()
-                ->whereHas('asicQuestion', function ($q) {
-                    $q->where('type', AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK);
-                })
-                ->where(function ($q) {
-                    $q->whereNotNull('asic_answer_id')->orWhereNotNull('answer_text');
-                })
-                ->exists();
-
-            if ($hasDataRisk) {
-                $this->markStepCompleted();
-                Application::updateApplicationStrength('questionnaire_for_client_risk', $this->user);
-            }
-
-            $this->pass = true;
+            $this->handleQuestionnaireForClientRisk($user);
         }
 
         if ($this->form == 'source_of_income' || ($this->multiSteps == false && in_array('source_of_income', $this->forms))) {
@@ -1845,21 +1153,11 @@ class KycProfileAsic extends Component
                     new StrongPassword($this->user)
                 ],
             ],
-            'client_eligibility' => [
-                'user_eligibility_answers.*' => 'nullable|numeric|exists:asic_answers,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps),
-            ],
-            'target_market_determination' => [
-                'user_eligibility_answers_new.*' => 'nullable|numeric|exists:asic_answers,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps),
-            ],
-            'questionnaire_for_client_risk' => [
-                'user_eligibility_answers_risk.*' => 'nullable|numeric|exists:asic_answers,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps),
-            ],
-            'user_eligibility_text_answers' => [
-                'user_eligibility_text_answers.*' => 'nullable|string|max:191',
-            ],
-            'user_eligibility_text_answers_risk' => [
-                'user_eligibility_text_answers_risk.*' => 'nullable|string|max:191',
-            ],
+            'client_eligibility' => [],
+            'target_market_determination' => [],
+            'questionnaire_for_client_risk' => [],
+            'user_eligibility_text_answers' => [],
+            'risk_text_answers' => [],
             'employment_information' => [
                 'professionalism' => 'nullable|exists:professionalisms,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps),
             ],
@@ -1972,20 +1270,43 @@ class KycProfileAsic extends Component
 
         if ($this->form == 'client_eligibility' || !$this->multiSteps) {
             foreach ($this->user_eligibility as $id => $q) {
-                $rules['client_eligibility']["user_eligibility_answers.$id"] = 'nullable|numeric|exists:asic_answers,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps);
+                $rules['client_eligibility']["user_eligibility_answers.$id"] = [
+                    'nullable',
+                    'numeric',
+                    'exists:asic_answers,id,deleted_at,NULL',
+                    Rule::requiredIf($this->multiSteps),
+                ];
             }
+            
+            $rules['user_eligibility_text_answers'] = [
+                'user_eligibility_text_answers.*' => 'nullable|string|max:191',
+            ];
         }
-
+    
         if ($this->form == 'target_market_determination' || !$this->multiSteps) {
             foreach ($this->user_eligibility_new as $id => $q) {
-                $rules['target_market_determination']["user_eligibility_answers_new.$id"] = 'nullable|numeric|exists:asic_answers,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps);
+                $rules['target_market_determination']["tmd_answers.$id"] = [
+                    'nullable',
+                    'numeric',
+                    'exists:asic_answers,id,deleted_at,NULL',
+                    Rule::requiredIf($this->multiSteps),
+                ];
             }
         }
-
+    
         if ($this->form == 'questionnaire_for_client_risk' || !$this->multiSteps) {
             foreach ($this->user_eligibility_risk as $id => $q) {
-                $rules['questionnaire_for_client_risk']["user_eligibility_answers_risk.$id"] = 'nullable|numeric|exists:asic_answers,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps);
+                $rules['questionnaire_for_client_risk']["risk_answers.$id"] = [
+                    'nullable',
+                    'numeric',
+                    'exists:asic_answers,id,deleted_at,NULL',
+                    Rule::requiredIf($this->multiSteps),
+                ];
             }
+            
+            $rules['risk_text_answers'] = [
+                'risk_text_answers.*' => 'nullable|string|max:191',
+            ];
         }
 
         if (!$this->multiSteps) {

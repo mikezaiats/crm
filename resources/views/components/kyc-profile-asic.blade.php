@@ -227,349 +227,117 @@
 
             @if ($form == 'client_eligibility' || !$multiSteps)
                 <div id='client_eligibility'>
-                    <div class="form-group row">
-                        @if ($multiSteps)
-                            <div class="col-3 label-control">
-                                <img class="img-fluid white-filter icon3"
-                                    src="{{ asset_local('templates/crm/default/imgs/client_eligibility.png') }}"
-                                    alt="{{ __('content.client_eligibility') }}">
-                            </div>
-                        @endif
+                    @include('components.eligibility-header', [
+                        'title' => __('content.client_eligibility'),
+                        'showTrials' => !$multiSteps || !$errorMessage,
+                        'trialsCount' => $user_trial?->count ?? 0
+                    ])
 
-                        <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label class="h5 font-weight-bold mb-0 text-uppercase">
-                                {{ __('content.client_eligibility') }}
-                                @if (!$multiSteps || !$errorMessage)
-                                    ({{ trans_choice('content.triels_number', $user_trial?->count ?? 0) }})
-                                @endif
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                @if ($errorMessage)
-                    <div class="form-group row">
-                        <div class="col-md-9 offset-md-3">
-                            <div class="alert alert-danger alert-icon-left mb-0" role="alert">
-                                <span class="alert-icon"><i class="la la-exclamation-circle text-danger"></i></span>
-                                <p class="mb-0">
-                                    {!! __('content.based_on_your_selection_kyc') !!}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                @else
-                    @if ($passed_user_eligibility || !$is_user || $today_trials || $user_eligibility)
-                        @if (!$pass && $is_user)
-                            <div class="form-group row">
-                                <div class="col-md-9 offset-md-3">
-                                    <div class="alert alert-danger alert-icon-left mb-0" role="alert">
-                                        <span class="alert-icon"><i
-                                                class="la la-exclamation-circle text-danger"></i></span>
-                                        <p class="mb-0">
-                                            {{ __('content.failed_eligibility_test') }}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        @endif
-
-                        @php
-                            $sorted_questions = $user_eligibility;
-                            uasort($sorted_questions, function($a, $b) {
-                                return ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0);
-                            });
-                        @endphp
-
-                        @foreach ($sorted_questions as $q_id => $question)
-                            <div
-                                class="form-group row {{ $errors->has('user_eligibility_answers.' . $q_id) ? ' has-error' : '' }}">
-                                <label class="col-md-3 label-control"
-                                    for="{{ " question[$q_id]" }}">{{ __('content.question') }}
-                                    {{ $loop->index + 1 }}
-                                    @if (!empty($question['note']))
-                                        <i class="la la-question-circle text-info" data-title="tooltip"
-                                            data-placement="top"
-                                            title="{{ $question['note'] }}">
-                                        </i>
-                                    @endif
-                                </label>
-                                <div class="col-md-9">
-                                    <p class="font-weight-bold">{{ $question['question'] }}</p>
-                                    @php
-                                        $sorted_kyc_answers = collect($question['answer'])->sortBy('sort_order');
-                                    @endphp
-
-                                    @foreach ($sorted_kyc_answers as $a_id => $answer)
-                                        <div class="custom-control custom-radio text-justify">
-                                            <input @if ($is_user && ($passed_user_eligibility || $user->can('approved-account'))) disabled @endif
-                                                id="ans_{{ $a_id }}" value="{{ $a_id }}"
-                                                type="radio" class="custom-control-input"
-                                                wire:model.blur="user_eligibility_answers.{{ $q_id }}" />
-                                            <label class="custom-control-label" for="ans_{{ $a_id }}">
-                                                @if (is_scalar($answer))
-                                                    {{ $answer }}
-                                                @else
-                                                    {{ $answer['question_answer'] ?? '-' }}
-                                                @endif
-
-                                                @if (isset($answer['correct']) && (auth()->user()->isAdmin() || is_local_env()))
-                                                    @if ($answer['correct'])
-                                                        <span
-                                                            class="badge badge-pill badge-success ml-1 ml-1 xx-small">{{ __('content.correct') }}</span>
-                                                    @else
-                                                        <span
-                                                            class="badge badge-pill badge-danger ml-1 ml-1 xx-small">{{ __('content.incorrect') }}</span>
-                                                    @endif
-                                                @endif
-                                            </label>
-                                        </div>
-                                            @if (in_array($a_id, $shouldBeTextAnswers))
-                                                <input type="text"
-                                                    class="form-control mt-1 @error('user_eligibility_text_answers.' . $q_id) is-invalid @enderror"
-                                                    wire:model.blur="user_eligibility_text_answers.{{ $q_id }}"
-                                                    placeholder="{{ __('content.enter_your_answer') }}"
-                                                    name="user_eligibility_text_answers[{{ $q_id }}]">
-                                            @endif
-                                    @endforeach
-                                    @if ($errors->has('user_eligibility_answers.' . $q_id))
-                                        <span class="help-block">
-                                            <strong>{{ $errors->first('user_eligibility_answers.' . $q_id) }}</strong>
-                                        </span>
-                                    @endif
-                                </div>
-                            </div>
-                        @endforeach
+                    @if ($errorMessage)
+                        @include('components.eligibility-alert', [
+                            'type' => 'danger',
+                            'message' => __('content.based_on_your_selection_kyc')
+                        ])
                     @else
-                        <div class="form-group row">
-                            <div class="col-md-9 offset-md-3">
-                                <div class="alert alert-danger alert-icon-left mb-0" role="alert">
-                                    <span class="alert-icon"><i class="la la-exclamation-circle text-danger"></i></span>
-                                      <p class="mb-0">
-                                        {!! __('content.client_eligibility_failed_message', [
-                                            'url' => asset('storage/account-forms/' . $cfd_trading_knowledge)
-                                        ]) !!}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
+                        @if ($passed_user_eligibility || !$is_user || $today_trials || $user_eligibility)
+                            @if (!$pass && $is_user)
+                                @include('components.eligibility-alert', [
+                                    'type' => 'danger',
+                                    'message' => __('content.failed_eligibility_test')
+                                ])
+                            @endif
+
+                            @include('components.eligibility-questions', [
+                                'questions' => $user_eligibility,
+                                'answers_model' => 'user_eligibility_answers',
+                                'text_answers_model' => 'user_eligibility_text_answers',
+                                'text_answer_ids' => $shouldBeTextAnswers,
+                                'is_disabled' => $is_user && ($passed_user_eligibility || $user->can('approved-account')),
+                                'show_correct_badge' => true
+                            ])
+                        @else
+                            @include('components.eligibility-alert', [
+                                'type' => 'danger',
+                                'message' => __('content.client_eligibility_failed_message', [
+                                    'url' => asset('storage/account-forms/' . $cfd_trading_knowledge)
+                                ])
+                            ])
+                        @endif
                     @endif
-                @endif
+                </div>
             @endif
 
             @if ($form == 'target_market_determination' || (!$multiSteps && count($user_eligibility_new) > 0))
-                <div id='client_eligibility'>
-                    <div class="form-group row">
-                        @if ($multiSteps)
-                            <div class="col-3 label-control">
-                                <img class="img-fluid white-filter icon3"
-                                    src="{{ asset_local('templates/crm/default/imgs/client_eligibility.png') }}"
-                                    alt="{{ __('content.client_eligibility') }}">
-                            </div>
-                        @endif
-
-                        <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label class="h5 font-weight-bold mb-0 text-uppercase">
-                                {{ __('content.target_market_determination') }}
-                            </label>
-                        </div>
-                    </div>
+                <div id='target_market_determination'>
+                    @include('components.eligibility-header', [
+                        'title' => __('content.target_market_determination'),
+                        'showTrials' => false
+                    ])
 
                     @if ($errorMessage)
-                        <div class="form-group row">
-                            <div class="col-md-9 offset-md-3">
-                                <div class="alert alert-danger alert-icon-left mb-0" role="alert">
-                                    <span class="alert-icon"><i class="la la-exclamation-circle text-danger"></i></span>
-                                    <p class="mb-0">
-                                        {!! __('content.based_on_your_selection_tmd') !!}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
+                        @include('components.eligibility-alert', [
+                            'type' => 'danger',
+                            'message' => __('content.based_on_your_selection_tmd')
+                        ])
                     @else
                         @if ($multiSteps)
-                            <div class="form-group row">
-                                <div class="col-md-9 offset-md-3">
-                                    <div class="alert alert-secondary alert-icon-left mb-0" role="alert">
-                                        <span class="alert-icon"><i class="la la-exclamation-circle text-secondary"></i></span>
-                                        <p class="mb-0">
-                                            {!! __('content.explanation_tmd') !!}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
+                            @include('components.eligibility-alert', [
+                                'type' => 'secondary',
+                                'message' => __('content.explanation_tmd')
+                            ])
                         @endif
 
                         @if ($user_eligibility_new || !$is_user)
                             @if (!$pass && $is_user)
-                                <div class="form-group row">
-                                    <div class="col-md-9 offset-md-3">
-                                        <div class="alert alert-danger alert-icon-left mb-0" role="alert">
-                                            <span class="alert-icon"><i class="la la-exclamation-circle text-danger"></i></span>
-                                            <p class="mb-0">
-                                                {{ __('content.failed_eligibility_test') }}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
+                                @include('components.eligibility-alert', [
+                                    'type' => 'danger',
+                                    'message' => __('content.failed_eligibility_test')
+                                ])
                             @endif
 
-                            @php
-                                $sorted_new_questions = $user_eligibility_new;
-                                uasort($sorted_new_questions, function($a, $b) {
-                                    return ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0);
-                                });
-                            @endphp
-
-                            @foreach ($sorted_new_questions as $q_id => $question)
-                                <div
-                                    class="form-group row {{ $errors->has('user_eligibility_answers_new.' . $q_id) ? ' has-error' : '' }}">
-                                    <label class="col-md-3 label-control"
-                                        for="{{ " question[$q_id]" }}">{{ __('content.question') }}
-                                        {{ $loop->index + 1 }}
-                                        @if (!empty($question['note']))
-                                            <i class="la la-question-circle text-info" data-title="tooltip"
-                                                data-placement="top"
-                                                title="{{ $question['note'] }}">
-                                            </i>
-                                        @endif
-                                    </label>
-                                    <div class="col-md-9">
-                                        <p class="font-weight-bold">{{ $question['question'] }}</p>
-                                        @php
-                                            $sorted_new_answers = collect($question['answer'])->sortBy('sort_order');
-                                        @endphp
-
-                                        @foreach ($sorted_new_answers as $a_id => $answer)
-                                            <div class="custom-control custom-radio text-justify">
-                                                <input @if (($is_user && ($passed_user_eligibility_new || $user->can('approved-account'))) ||
-                                                        (!empty($disabledQuestions[$q_id]) && $a_id != $user_eligibility_answers_new[$q_id])) disabled @endif
-                                                    id="ans_{{ $a_id }}" value="{{ $a_id }}"
-                                                    type="radio" class="custom-control-input"
-                                                    wire:model.blur="user_eligibility_answers_new.{{ $q_id }}" />
-                                                <label class="custom-control-label" for="ans_{{ $a_id }}">
-                                                    {{ $answer['question_answer'] }}
-                                                    @if (isset($answer['correct']) && (auth()->user()->isAdmin() || is_local_env()))
-                                                        @if ($answer['correct'])
-                                                            <span class="badge badge-pill badge-success ml-1 ml-1 xx-small">{{ __('content.correct') }}</span>
-                                                        @else
-                                                            <span class="badge badge-pill badge-danger ml-1 ml-1 xx-small">{{ __('content.incorrect') }}</span>
-                                                        @endif
-                                                    @endif
-                                                </label>
-                                            </div>
-                                        @endforeach
-                                        
-                                        @if ($errors->has('user_eligibility_answers_new.' . $q_id))
-                                            <span class="help-block">
-                                                <strong>{{ $errors->first('user_eligibility_answers_new.' . $q_id) }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endforeach
+                            @include('components.eligibility-questions', [
+                                'questions' => $user_eligibility_new,
+                                'answers_model' => 'tmd_answers',
+                                'text_answers_model' => null,
+                                'text_answer_ids' => [],
+                                'is_disabled' => $is_user && ($passed_user_eligibility_new || $user->can('approved-account')),
+                                'disabled_questions' => $disabledQuestions ?? [],
+                                'show_correct_badge' => true
+                            ])
                         @endif
                     @endif
                 </div>
             @endif
 
             @if ($form == 'questionnaire_for_client_risk' || (!$multiSteps && count($user_eligibility_risk) > 0))
-                <div id='client_eligibility'>
-                    <div class="form-group row">
-                        @if ($multiSteps)
-                            <div class="col-3 label-control">
-                                <img class="img-fluid white-filter icon3"
-                                    src="{{ asset_local('templates/crm/default/imgs/client_eligibility.png') }}"
-                                    alt="{{ __('content.client_eligibility') }}">
-                            </div>
-                        @endif
-
-                        <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label class="h5 font-weight-bold mb-0 text-uppercase">
-                                {{ __('content.questionnaire_for_client_risk') }}
-                            </label>
-                        </div>
-                    </div>
+                <div id='questionnaire_for_client_risk'>
+                    @include('components.eligibility-header', [
+                        'title' => __('content.questionnaire_for_client_risk'),
+                        'showTrials' => false
+                    ])
 
                     @if ($errorMessage)
-                        <div class="form-group row">
-                            <div class="col-md-9 offset-md-3">
-                                <div class="alert alert-danger alert-icon-left mb-0" role="alert">
-                                    <span class="alert-icon"><i
-                                            class="la la-exclamation-circle text-danger"></i></span>
-                                    <p class="mb-0">
-                                        {{ __('content.based_on_your_selection') }}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
+                        @include('components.eligibility-alert', [
+                            'type' => 'danger',
+                            'message' => __('content.based_on_your_selection')
+                        ])
                     @else
                         @if ($user_eligibility_risk || !$is_user)
                             @if (!$pass && $is_user)
-                                <div class="form-group row">
-                                    <div class="col-md-9 offset-md-3">
-                                        <div class="alert alert-danger alert-icon-left mb-0" role="alert">
-                                            <span class="alert-icon"><i
-                                                    class="la la-exclamation-circle text-danger"></i></span>
-                                            <p class="mb-0">
-                                                {{ __('content.failed_eligibility_test') }}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
+                                @include('components.eligibility-alert', [
+                                    'type' => 'danger',
+                                    'message' => __('content.failed_eligibility_test')
+                                ])
                             @endif
 
-                            @php
-                                $sorted_risk_questions = $user_eligibility_risk;
-                                uasort($sorted_risk_questions, function($a, $b) {
-                                    return ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0);
-                                });
-                            @endphp
-
-                            @foreach ($sorted_risk_questions as $q_id => $question)
-                                <div
-                                    class="form-group row {{ $errors->has('user_eligibility_answers_risk.' . $q_id) ? ' has-error' : '' }}">
-                                    <label class="col-md-3 label-control"
-                                        for="{{ " question[$q_id]" }}">{{ __('content.question') }}
-                                        {{ $loop->index + 1 }}
-                                        @if (!empty($question['note']))
-                                            <i class="la la-question-circle text-info" data-title="tooltip"
-                                                data-placement="top"
-                                                title="{{ $question['note'] }}">
-                                            </i>
-                                        @endif
-                                    </label>
-                                    <div class="col-md-9">
-                                        <p class="font-weight-bold">{{ $question['question'] }}</p>
-                                        @php
-                                            $sorted_risk_answers = collect($question['answer'])->sortBy('sort_order');
-                                        @endphp
-                                        @foreach ($sorted_risk_answers as $a_id => $answer)
-                                            <div class="custom-control custom-radio text-justify">
-                                                <input @if ($is_user && ($passed_user_eligibility_risk || $user->can('approved-account'))) disabled @endif
-                                                    id="ans_{{ $a_id }}" value="{{ $a_id }}"
-                                                    type="radio" class="custom-control-input"
-                                                    wire:model.blur="user_eligibility_answers_risk.{{ $q_id }}" />
-                                                <label class="custom-control-label"
-                                                    for="ans_{{ $a_id }}">{{ $answer['question_answer'] }}</label>
-
-                                            </div>
-                                            @if (in_array($a_id, $shouldBeTextAnswersRisk))
-                                                <input type="text"
-                                                    class="form-control mt-1 @error('user_eligibility_answers_risk.' . $q_id) is-invalid @enderror"
-                                                    wire:model.blur="user_eligibility_text_answers_risk.{{ $q_id }}"
-                                                    placeholder="{{ __('content.enter_your_answer') }}"
-                                                    name="user_eligibility_text_answers_risk[{{ $q_id }}]">
-                                            @endif
-                                        @endforeach
-                                        @if ($errors->has('user_eligibility_answers_risk.' . $q_id))
-                                            <span class="help-block">
-                                                <strong>{{ $errors->first('user_eligibility_answers_risk.' . $q_id) }}</strong>
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endforeach
+                            @include('components.eligibility-questions', [
+                                'questions' => $user_eligibility_risk,
+                                'answers_model' => 'risk_answers',
+                                'text_answers_model' => 'risk_text_answers',
+                                'text_answer_ids' => $shouldBeTextAnswersRisk,
+                                'is_disabled' => $is_user && ($passed_user_eligibility_risk || $user->can('approved-account')),
+                                'show_correct_badge' => false
+                            ])
                         @endif
                     @endif
                 </div>
