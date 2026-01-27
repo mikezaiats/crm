@@ -30,6 +30,12 @@ class IDWiseService
      */
     public function setCredentials(string $iso): self
     {
+        $iso = match ($iso) {
+            'jsc' => 'jo',
+            'asic' => 'au',
+            default => $iso,
+        };
+
         $this->username = affiliate_config_key('idwise_username', $iso);
         $this->password = affiliate_config_key('idwise_password', $iso);
 
