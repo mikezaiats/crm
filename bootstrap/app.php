@@ -138,11 +138,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return match (true) {
                 $e instanceof \Illuminate\Database\Eloquent\ModelNotFoundException,
-                    $e instanceof \Symfony\Component\Routing\Exception\RouteNotFoundException => sendApiError(
+                $e instanceof \Symfony\Component\Routing\Exception\RouteNotFoundException => sendApiError(
                     code: \Illuminate\Http\Response::HTTP_NOT_FOUND
                 ),
                 $e instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException,
-                    $e instanceof \Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException => sendApiError(
+                $e instanceof \Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException => sendApiError(
                     message: 'Not Found',
                     code: \Illuminate\Http\Response::HTTP_NOT_FOUND
                 ),
