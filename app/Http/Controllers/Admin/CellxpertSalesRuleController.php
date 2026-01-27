@@ -40,7 +40,7 @@ class CellxpertSalesRuleController extends Controller
     public function store(Request $request)
     {
         $cellxpertRule = $request->validate([
-            'application_id' => 'numeric|exists:applications,id,deleted_at,NULL',
+            'application_id' => 'required|numeric|exists:applications,id,deleted_at,NULL',
             'affiliate_id' => 'required|numeric'
         ]);
 

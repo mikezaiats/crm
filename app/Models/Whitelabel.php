@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
+use Cviebrock\EloquentSluggable\Sluggable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,6 +16,7 @@ class Whitelabel extends Model
     use SoftDeletes;
     use TimezoneAware;
     use ActivityLog;
+    use Sluggable;
 
     protected $guarded = ['id'];
 

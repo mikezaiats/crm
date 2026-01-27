@@ -88,7 +88,7 @@
                             <div class="form-group row {{ $errors->has('link') ? ' has-error' : '' }}">
                                 <label class="col-md-3 label-control" for="link">{{__('content.youtube_link')}}</label>
                                 <div class="col-md-9">
-                                    <input {{ $readonly ?? '' }} type="text" id="link" name="link" value="{{ (old('link')) ?: $educational_material->link }}" class="form-control">
+                                    <input {{ $readonly ?? '' }} type="text" id="link" name="link" value="{{ old('link') ?: ($educational_material->link ? 'https://www.youtube.com/watch?v=' . $educational_material->link : '') }}" class="form-control">
                                     @if ($errors->has('link'))
                                         <span class="help-block">
                                             <strong>{{ $errors->first('link') }}</strong>
