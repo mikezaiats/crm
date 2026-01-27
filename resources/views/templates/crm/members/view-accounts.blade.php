@@ -43,7 +43,7 @@
                                     <i class="las la-plus"></i> {{ __('content.open_a_real_account') }}
                                 </a>
                             @endcan
-                            <div class="table-responsive min-height-200 mb-0">
+                            <div class="table-responsive min-height-200">
                                 <table class="table mb-0">
                                     <thead>
                                         <tr>
@@ -215,7 +215,7 @@
                         <a href="{{ route('demo-account') }}" class="font-weight-bold float-right mb-1 mt-2">
                             <i class="las la-plus"></i> {{ __('content.open_a_demo_account') }}
                         </a>
-                        <div class="table-responsive min-height-200 mb-0">
+                        <div class="table-responsive min-height-200">
                             <table class="table mb-0">
                                 <thead>
                                     <tr>

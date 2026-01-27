@@ -15,14 +15,12 @@ class ApproveBecomeWholesale extends Mailable
 
     public $source;
 
-    public $lang;
-
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct(public object $user, $lang = 'en')
+    public function __construct(public $user, public $lang = 'en')
     {
         $this->source = source_host($user->application->getLeadSource());
 

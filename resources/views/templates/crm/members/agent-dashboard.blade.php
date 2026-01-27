@@ -397,7 +397,7 @@
                     </div>
                     <div class="card-content">
                         <div class="card-body">
-                            <div class="table-responsive min-height-200 mb-0">
+                            <div class="table-responsive min-height-200">
                                 <table class="table mb-0">
                                     <thead>
                                         <tr>
@@ -445,7 +445,7 @@
                 </div>
                 <div class="card-content">
                     <div class="card-body">
-                        <div class="table-responsive min-height-200 mb-0">
+                        <div class="table-responsive min-height-200">
                             <table class="table mb-0">
                                 <thead>
                                     <tr>

@@ -36,7 +36,10 @@ class VerifyExternalUserController extends Controller
         try {
             $verify = RegistrationToken::query()
                 ->where('token', $token)
-                ->with(['user.language', 'user.application.affiliateWebsite'])
+                ->with([
+                    'user.language:id,abbreviation',
+                    'user.application.affiliateWebsite'
+                ])
                 ->firstOrFail();
 
             auth()->login($verify->user);

@@ -20,8 +20,8 @@
                     </div>
                     <div class="card-content">
                         <div class="card-body">
-                            <div class="table-responsive min-height-200 mb-0">
-                                <table class="table table-hover mb-0">
+                            <div class="table-responsive min-height-200">
+                                <table class="table table-hover">
                                     <thead>
                                         <tr>
                                             <th>#</th>
@@ -301,8 +301,8 @@
                         </div>
                         <div class="card-content">
                             <div class="card-body">
-                                <div class="table-responsive min-height-200 mb-0">
-                                    <table class="table table-hover mb-0">
+                                <div class="table-responsive min-height-200">
+                                    <table class="table table-hover">
                                         <thead>
                                             <tr>
                                                 <th>{{ __('content.app_id') }}</th>
@@ -365,8 +365,8 @@
                     </div>
                     <div class="card-content">
                         <div class="card-body">
-                            <div class="table-responsive min-height-200 mb-0">
-                                <table class="table table-hover mb-0">
+                            <div class="table-responsive min-height-200">
+                                <table class="table table-hover">
                                     <thead>
                                         <tr>
                                             <th>{{ __('content.app_id') }}</th>
@@ -439,8 +439,8 @@
                     </div>
                     <div class="card-content">
                         <div class="card-body">
-                            <div class="table-responsive min-height-200 mb-0">
-                                <table class="table table-hover mb-0">
+                            <div class="table-responsive min-height-200">
+                                <table class="table table-hover">
                                     <thead>
                                         <tr>
                                             <th>{{ __('content.app_id') }}</th>
@@ -508,8 +508,8 @@
                     </div>
                     <div class="card-content">
                         <div class="card-body">
-                            <div class="table-responsive min-height-200 mb-0">
-                                <table class="table table-hover mb-0">
+                            <div class="table-responsive min-height-200">
+                                <table class="table table-hover">
                                     <thead>
                                         <tr>
                                             <th>{{ __('content.app_id') }}</th>
@@ -579,8 +579,8 @@
                     </div>
                     <div class="card-content">
                         <div class="card-body">
-                            <div class="table-responsive min-height-200 mb-0">
-                                <table class="table table-hover mb-0">
+                            <div class="table-responsive min-height-200">
+                                <table class="table table-hover">
                                     <thead>
                                         <tr>
                                             <th>{{ __('content.app_id') }}</th>
@@ -844,8 +844,8 @@
                     </div>
                     <div class="card-content">
                         <div class="card-body">
-                            <div class="table-responsive min-height-200 mb-0">
-                                <table class="table table-hover mb-0">
+                            <div class="table-responsive min-height-200">
+                                <table class="table table-hover">
                                     <thead>
                                         <tr>
                                             <th>#</th>
