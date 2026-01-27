@@ -18,7 +18,7 @@ class RejectBecomeWholesale extends Mailable
      *
      * @return void
      */
-    public function __construct(public object $user, public string $comment)
+    public function __construct(public $user, public string $comment)
     {
     }
 
