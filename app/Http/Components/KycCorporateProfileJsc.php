@@ -598,8 +598,8 @@ class KycCorporateProfileJsc extends Component
                 $this->work_in_public_sector = '';
                 $this->public_sector_position = '';
                 $this->politically_exposed_confirm = '';
-                $this->new_holder_documents_container = '';
-                $this->new_holder_documents = '';
+                $this->new_holder_documents_container = [];
+                $this->new_holder_documents = [];
                 $this->provinces_ids = [];
                 $this->new_holder_trading_on_behalf = null;
                 $this->new_holder_politically_person = null;
@@ -622,8 +622,8 @@ class KycCorporateProfileJsc extends Component
                 $this->new_manager_identification = '';
                 $this->new_manager_issue_date = '';
                 $this->new_manager_expiry_date = '';
-                $this->new_manager_documents_container = '';
-                $this->new_manager_documents = '';
+                $this->new_manager_documents_container = [];
+                $this->new_manager_documents = [];
 
                 break;
 
@@ -638,8 +638,8 @@ class KycCorporateProfileJsc extends Component
                 $this->new_signatory_identification = '';
                 $this->new_signatory_issue_date = '';
                 $this->new_signatory_expiry_date = '';
-                $this->new_signatory_documents_container = '';
-                $this->new_signatory_documents = '';
+                $this->new_signatory_documents_container = [];
+                $this->new_signatory_documents = [];
 
                 break;
 
@@ -654,8 +654,8 @@ class KycCorporateProfileJsc extends Component
                 $this->new_individual_identification = '';
                 $this->new_individual_issue_date = '';
                 $this->new_individual_expiry_date = '';
-                $this->new_individual_documents_container = '';
-                $this->new_individual_documents = '';
+                $this->new_individual_documents_container = [];
+                $this->new_individual_documents = [];
 
                 break;
         }
