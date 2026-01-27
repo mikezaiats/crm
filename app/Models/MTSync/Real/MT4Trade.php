@@ -12,8 +12,6 @@ class MT4Trade extends Model
 {
     protected $connection = 'meta_trader_real';
 
-    protected const DB_CONNECTION = 'meta_trader_real';
-
     protected $table = 'mt4_trades';
 
     protected $primaryKey = 'ticket';
@@ -41,12 +39,13 @@ class MT4Trade extends Model
         $where_in_arr = $filter['where_in_arr'] ?? [];
 
         $query = self::query();
+        $conn = $query->getConnection()->getName();
 
         if ($select_arr) {
             $query = $query->select($select_arr);
         }
 
-        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
         $diffExpr = $pgsql
             ? "EXTRACT(EPOCH FROM (close_time - open_time)) / 60"
             : "TIME_TO_SEC(TIMEDIFF(close_time, open_time)) / 60";
@@ -188,11 +187,12 @@ class MT4Trade extends Model
             ['login', '=', $login],
         ];
 
-        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $query = self::query();
+        $conn = $query->getConnection()->getName();
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
         $zero = $pgsql ? '0::numeric' : '0';
 
-        $query = self::query()
-            ->addSelect(DB::raw("SUM(CASE WHEN profit > 0 AND comment NOT LIKE 'agent%' AND comment NOT LIKE 'rebate%' THEN profit ELSE {$zero} END) AS deposit"))
+        $query->addSelect(DB::raw("SUM(CASE WHEN profit > 0 AND comment NOT LIKE 'agent%' AND comment NOT LIKE 'rebate%' THEN profit ELSE {$zero} END) AS deposit"))
             ->addSelect(DB::raw("SUM(CASE WHEN profit < 0 THEN profit ELSE {$zero} END) AS withdrawal"));
 
         if (count($group_by_fn) > 1) {
@@ -227,11 +227,12 @@ class MT4Trade extends Model
             ['close_time', '<=', $filter['to_date']],
         ];
 
-        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $query = self::query();
+        $conn = $query->getConnection()->getName();
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
         $roundExpr = $pgsql ? "ROUND((SUM(volume))::numeric, 2)" : "ROUND(SUM(volume), 2)";
 
-        $query = self::query()
-            ->addSelect(DB::raw("{$roundExpr} AS lots"));
+        $query->addSelect(DB::raw("{$roundExpr} AS lots"));
 
         if (count($group_by_fn) > 1) {
             $parts = array_map(fn($p) => ($pgsql ? "EXTRACT(" . strtoupper($p) . " FROM open_time)::text" : strtoupper($p) . "(open_time)"), $group_by_fn);
@@ -259,10 +260,12 @@ class MT4Trade extends Model
             $logins = (array) $logins;
         }
 
-        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $query = self::query();
+        $conn = $query->getConnection()->getName();
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
         $volume = $pgsql ? 'volume::numeric' : 'volume';
 
-        return self::query()
+        return $query
             ->select('symbol')
             ->addSelect(DB::raw("SUM({$volume}) AS total"))
             ->addSelect(DB::raw("SUM(profit) AS profit"))
@@ -288,11 +291,12 @@ class MT4Trade extends Model
             ['login', '=', $login],
         ];
 
-        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $query = self::query();
+        $conn = $query->getConnection()->getName();
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
         $zero = $pgsql ? '0::numeric' : '0';
 
-        $query = self::query()
-            ->addSelect(DB::raw("SUM(CASE WHEN comment LIKE 'agent%' THEN profit ELSE {$zero} END) AS total_commission"))
+        $query->addSelect(DB::raw("SUM(CASE WHEN comment LIKE 'agent%' THEN profit ELSE {$zero} END) AS total_commission"))
             ->addSelect(DB::raw("SUM(CASE WHEN comment LIKE 'rebate%' THEN profit ELSE {$zero} END) AS total_rebates"));
 
         if (count($group_by_fn) > 1) {
@@ -316,10 +320,12 @@ class MT4Trade extends Model
             $logins = (array) $logins;
         }
 
-        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $query = self::query();
+        $conn = $query->getConnection()->getName();
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
         $volume = $pgsql ? 'volume::numeric' : 'volume';
 
-        return self::query()
+        return $query
             ->select('action as CMD')
             ->addSelect(DB::raw("SUM({$volume}) AS TOTAL"))
             ->whereIn('login', $logins)
@@ -525,10 +531,12 @@ class MT4Trade extends Model
             $q->userApplications();
         })->pluck('id');
 
-        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $query = MTRealAccount::query();
+        $conn = $query->getConnection()->getName();
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
         $volume = $pgsql ? 'position.volume::numeric' : 'position.volume';
 
-        return MTRealAccount::query()
+        return $query
             ->whereIn('mt_account_id', $mt_account_ids)
             ->join('mt4_trades as position', 'position.account_id', '=', 'accounts.id')
             ->where('trading_platform', '=', 'mt4')
@@ -548,10 +556,12 @@ class MT4Trade extends Model
 
     public static function getTotalVolumes($logins)
     {
-        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $query = self::query();
+        $conn = $query->getConnection()->getName();
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
         $volume = $pgsql ? 'volume::numeric' : 'volume';
 
-        return self::query()
+        return $query
             ->addSelect(DB::raw("SUM({$volume}) AS volumes"))
             ->whereIntegerInRaw('login', $logins)
             ->whereIn('action', ['0', '1'])

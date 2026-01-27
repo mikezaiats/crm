@@ -12,8 +12,6 @@ class MT5Deal extends Model
 {
     protected $connection = 'meta_trader_real';
 
-    protected const DB_CONNECTION = 'meta_trader_real';
-
     protected $table = 'mt5_deals';
 
     protected $primaryKey = 'deal';
@@ -38,7 +36,8 @@ class MT5Deal extends Model
      */
     protected static function mt5VolumeLotsSql(string $column, string $alias): \Illuminate\Database\Query\Expression
     {
-        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $conn = (new static())->getConnectionName();
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
         $volume = $pgsql ? "{$column}::numeric" : $column;
         $zero = $pgsql ? '0::numeric' : '0';
         $innerExpr = "SUM(CASE WHEN entry = 1 THEN {$volume} ELSE {$zero} END) + SUM(CASE WHEN entry = 3 THEN {$volume} ELSE {$zero} END)/2";
@@ -223,10 +222,11 @@ class MT5Deal extends Model
             ['login', '=', $login],
         ];
 
-        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $query = self::query();
+        $conn = $query->getConnection()->getName();
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
 
-        $query = self::query()
-            ->addSelect(DB::raw("SUM(profit) AS total_commission"));
+        $query->addSelect(DB::raw("SUM(profit) AS total_commission"));
 
         if (count($group_by_fn) > 1) {
             $parts = array_map(fn($p) => ($pgsql ? "EXTRACT(" . strtoupper($p) . " FROM time)::text" : strtoupper($p) . "(time)"), $group_by_fn);
@@ -258,11 +258,12 @@ class MT5Deal extends Model
             ['login', '=', $login],
         ];
 
-        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $query = self::query();
+        $conn = $query->getConnection()->getName();
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
         $zero = $pgsql ? '0::numeric' : '0';
 
-        $query = self::query()
-            ->addSelect(DB::raw("SUM(CASE WHEN profit > 0 THEN profit ELSE {$zero} END) AS deposit"))
+        $query->addSelect(DB::raw("SUM(CASE WHEN profit > 0 THEN profit ELSE {$zero} END) AS deposit"))
             ->addSelect(DB::raw("SUM(CASE WHEN profit < 0 THEN profit ELSE {$zero} END) AS withdrawal"));
 
         if (count($group_by_fn) > 1) {
@@ -297,9 +298,11 @@ class MT5Deal extends Model
             ['time', '<=', $filter['to_date']],
         ];
 
-        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
-        $query = self::query()
-            ->addSelect(self::mt5VolumeLotsSql('volume', 'lots'));
+        $query = self::query();
+        $conn = $query->getConnection()->getName();
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
+
+        $query->addSelect(self::mt5VolumeLotsSql('volume', 'lots'));
 
         if (count($group_by_fn) > 1) {
             $parts = array_map(fn($p) => ($pgsql ? "EXTRACT(" . strtoupper($p) . " FROM time)::text" : strtoupper($p) . "(time)"), $group_by_fn);

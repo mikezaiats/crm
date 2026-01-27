@@ -11,8 +11,6 @@ class MT5Position extends Model
 {
     protected $connection = 'meta_trader_real';
 
-    protected const DB_CONNECTION = 'meta_trader_real';
-
     protected $table = 'mt5_positions';
 
     protected $guarded = ['id'];
@@ -86,10 +84,12 @@ class MT5Position extends Model
             $q->userApplications();
         })->pluck('id');
 
-        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $query = MTRealAccount::query();
+        $conn = $query->getConnection()->getName();
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
         $volume = $pgsql ? 'position.volume::numeric' : 'position.volume';
 
-        return MTRealAccount::query()
+        return $query
             ->whereIn('mt_account_id', $mt_account_ids)
             ->join('mt5_positions as position', 'position.account_id', '=', 'accounts.id')
             ->where('trading_platform', 'mt5')
