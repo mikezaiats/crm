@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use Illuminate\Support\Str;
+
 class GetYoutubeVideoIdHelper
 {
     /**
@@ -24,7 +26,7 @@ class GetYoutubeVideoIdHelper
 
         $headers = get_headers("https://www.youtube.com/oembed?url=http://www.youtube.com/watch?v=$video_id");
 
-        return match(!empty($headers) && str_contains($headers[0], '200')) {
+        return match(!empty($headers) && Str::contains($headers[0], '200')) {
             true => $video_id,
             false => null
         };
