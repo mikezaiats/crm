@@ -2,7 +2,6 @@
 
 namespace App\Models\MTSync\Real;
 
-use App\Helpers\SqlExpressions;
 use App\Models\Comment;
 use App\Models\MtAccount;
 use Illuminate\Database\Eloquent\Model;
@@ -47,8 +46,10 @@ class MT4Trade extends Model
             $query = $query->select($select_arr);
         }
 
-        $conn = self::DB_CONNECTION;
-        $diffExpr = SqlExpressions::dateDiffMinutes('close_time', 'open_time', $conn);
+        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $diffExpr = $pgsql
+            ? "EXTRACT(EPOCH FROM (close_time - open_time)) / 60"
+            : "TIME_TO_SEC(TIMEDIFF(close_time, open_time)) / 60";
         $query = $query->whereRaw("{$diffExpr} <= ?", [$allowedTime]);
 
         if (!empty($where_arr)) {
@@ -187,15 +188,20 @@ class MT4Trade extends Model
             ['login', '=', $login],
         ];
 
-        $conn = self::DB_CONNECTION;
+        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $zero = $pgsql ? '0::numeric' : '0';
+
         $query = self::query()
-            ->addSelect(DB::raw(SqlExpressions::sumCase("profit > 0 AND comment NOT LIKE 'agent%' AND comment NOT LIKE 'rebate%'", 'profit', $conn) . ' AS deposit'))
-            ->addSelect(DB::raw(SqlExpressions::sumCase('profit < 0', 'profit', $conn) . ' AS withdrawal'));
+            ->addSelect(DB::raw("SUM(CASE WHEN profit > 0 AND comment NOT LIKE 'agent%' AND comment NOT LIKE 'rebate%' THEN profit ELSE {$zero} END) AS deposit"))
+            ->addSelect(DB::raw("SUM(CASE WHEN profit < 0 THEN profit ELSE {$zero} END) AS withdrawal"));
 
         if (count($group_by_fn) > 1) {
-            $query->addSelect(DB::raw(SqlExpressions::concatDateParts($group_by_fn, 'open_time', $conn) . ' AS date'));
+            $parts = array_map(fn($p) => ($pgsql ? "EXTRACT(" . strtoupper($p) . " FROM open_time)::text" : strtoupper($p) . "(open_time)"), $group_by_fn);
+            $query->addSelect(DB::raw("CONCAT(" . implode(", '-', ", $parts) . ") AS date"));
         } else {
-            $query->addSelect(DB::raw(SqlExpressions::extract($group_by_fn[0] ?? 'YEAR', 'open_time', $conn) . ' AS date'));
+            $part = strtoupper($group_by_fn[0] ?? 'YEAR');
+            $extractExpr = $pgsql ? "EXTRACT({$part} FROM open_time)" : "{$part}(open_time)";
+            $query->addSelect(DB::raw("{$extractExpr} AS date"));
         }
 
         return $query
@@ -221,14 +227,19 @@ class MT4Trade extends Model
             ['close_time', '<=', $filter['to_date']],
         ];
 
-        $conn = self::DB_CONNECTION;
+        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $roundExpr = $pgsql ? "ROUND((SUM(volume))::numeric, 2)" : "ROUND(SUM(volume), 2)";
+
         $query = self::query()
-            ->addSelect(DB::raw(SqlExpressions::round('SUM(volume)', 2, $conn) . ' AS lots'));
+            ->addSelect(DB::raw("{$roundExpr} AS lots"));
 
         if (count($group_by_fn) > 1) {
-            $query->addSelect(DB::raw(SqlExpressions::concatDateParts($group_by_fn, 'open_time', $conn) . ' AS date'));
+            $parts = array_map(fn($p) => ($pgsql ? "EXTRACT(" . strtoupper($p) . " FROM open_time)::text" : strtoupper($p) . "(open_time)"), $group_by_fn);
+            $query->addSelect(DB::raw("CONCAT(" . implode(", '-', ", $parts) . ") AS date"));
         } elseif (!empty($group_by_fn)) {
-            $query->addSelect(DB::raw(SqlExpressions::extract($group_by_fn[0], 'open_time', $conn) . ' AS date'));
+            $part = strtoupper($group_by_fn[0]);
+            $extractExpr = $pgsql ? "EXTRACT({$part} FROM open_time)" : "{$part}(open_time)";
+            $query->addSelect(DB::raw("{$extractExpr} AS date"));
         } else {
             $query->addSelect('open_time as date');
         }
@@ -248,12 +259,13 @@ class MT4Trade extends Model
             $logins = (array) $logins;
         }
 
-        $conn = self::DB_CONNECTION;
+        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $volume = $pgsql ? 'volume::numeric' : 'volume';
 
         return self::query()
             ->select('symbol')
-            ->addSelect(DB::raw(SqlExpressions::sum(SqlExpressions::toNumeric('volume', $conn), $conn) . ' AS total'))
-            ->addSelect(DB::raw(SqlExpressions::sum('profit', $conn) . ' AS profit'))
+            ->addSelect(DB::raw("SUM({$volume}) AS total"))
+            ->addSelect(DB::raw("SUM(profit) AS profit"))
             ->whereIn('login', $logins)
             ->whereIn('action', ['0', '1'])
             ->groupBy('symbol')
@@ -276,15 +288,20 @@ class MT4Trade extends Model
             ['login', '=', $login],
         ];
 
-        $conn = self::DB_CONNECTION;
+        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $zero = $pgsql ? '0::numeric' : '0';
+
         $query = self::query()
-            ->addSelect(DB::raw(SqlExpressions::sumCase("comment LIKE 'agent%'", 'profit', $conn) . ' AS total_commission'))
-            ->addSelect(DB::raw(SqlExpressions::sumCase("comment LIKE 'rebate%'", 'profit', $conn) . ' AS total_rebates'));
+            ->addSelect(DB::raw("SUM(CASE WHEN comment LIKE 'agent%' THEN profit ELSE {$zero} END) AS total_commission"))
+            ->addSelect(DB::raw("SUM(CASE WHEN comment LIKE 'rebate%' THEN profit ELSE {$zero} END) AS total_rebates"));
 
         if (count($group_by_fn) > 1) {
-            $query->addSelect(DB::raw(SqlExpressions::concatDateParts($group_by_fn, 'open_time', $conn) . ' AS date'));
+            $parts = array_map(fn($p) => ($pgsql ? "EXTRACT(" . strtoupper($p) . " FROM open_time)::text" : strtoupper($p) . "(open_time)"), $group_by_fn);
+            $query->addSelect(DB::raw("CONCAT(" . implode(", '-', ", $parts) . ") AS date"));
         } else {
-            $query->addSelect(DB::raw(SqlExpressions::extract($group_by_fn[0] ?? 'YEAR', 'open_time', $conn) . ' AS date'));
+            $part = strtoupper($group_by_fn[0] ?? 'YEAR');
+            $extractExpr = $pgsql ? "EXTRACT({$part} FROM open_time)" : "{$part}(open_time)";
+            $query->addSelect(DB::raw("{$extractExpr} AS date"));
         }
 
         return $query
@@ -299,11 +316,12 @@ class MT4Trade extends Model
             $logins = (array) $logins;
         }
 
-        $conn = self::DB_CONNECTION;
+        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $volume = $pgsql ? 'volume::numeric' : 'volume';
 
         return self::query()
             ->select('action as CMD')
-            ->addSelect(DB::raw(SqlExpressions::sum(SqlExpressions::toNumeric('volume', $conn), $conn) . ' AS TOTAL'))
+            ->addSelect(DB::raw("SUM({$volume}) AS TOTAL"))
             ->whereIn('login', $logins)
             ->whereIn('action', ['0', '1'])
             ->groupBy('action')
@@ -507,7 +525,8 @@ class MT4Trade extends Model
             $q->userApplications();
         })->pluck('id');
 
-        $conn = self::DB_CONNECTION;
+        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $volume = $pgsql ? 'position.volume::numeric' : 'position.volume';
 
         return MTRealAccount::query()
             ->whereIn('mt_account_id', $mt_account_ids)
@@ -523,16 +542,17 @@ class MT4Trade extends Model
                 'position.open_price as price',
                 'position.profit as profit'
             )
-            ->addSelect(DB::raw(SqlExpressions::toNumeric('position.volume', $conn) . ' / 100 AS volume'))
+            ->addSelect(DB::raw("{$volume} / 100 AS volume"))
             ->get();
     }
 
     public static function getTotalVolumes($logins)
     {
-        $conn = self::DB_CONNECTION;
+        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $volume = $pgsql ? 'volume::numeric' : 'volume';
 
         return self::query()
-            ->addSelect(DB::raw(SqlExpressions::sum(SqlExpressions::toNumeric('volume', $conn), $conn) . ' AS volumes'))
+            ->addSelect(DB::raw("SUM({$volume}) AS volumes"))
             ->whereIntegerInRaw('login', $logins)
             ->whereIn('action', ['0', '1'])
             ->value('volumes');

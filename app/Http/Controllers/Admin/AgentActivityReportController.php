@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Helpers\SqlExpressions;
 use Exception;
 use App\Models\AppType;
 use App\Models\MtGroup;
@@ -190,8 +189,8 @@ class AgentActivityReportController extends Controller
 
     public function getDate($platform, $mtAccounts)
     {
-        $conn = 'meta_trader_real';
-        $volume = SqlExpressions::toNumeric('volume', $conn);
+        $pgsql = config('database.connections.meta_trader_real.driver') === 'pgsql';
+        $volume = $pgsql ? 'volume::numeric' : 'volume';
 
         if ($platform == TradingPlatform::$MT4_PLATFORM) {
             $tradeData = MT4Trade::query()

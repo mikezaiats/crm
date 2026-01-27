@@ -2,7 +2,6 @@
 
 namespace App\Models\MTSync\Real;
 
-use App\Helpers\SqlExpressions;
 use App\Models\MtAccount;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -87,7 +86,8 @@ class MT5Position extends Model
             $q->userApplications();
         })->pluck('id');
 
-        $conn = self::DB_CONNECTION;
+        $pgsql = config('database.connections.' . self::DB_CONNECTION . '.driver') === 'pgsql';
+        $volume = $pgsql ? 'position.volume::numeric' : 'position.volume';
 
         return MTRealAccount::query()
             ->whereIn('mt_account_id', $mt_account_ids)
@@ -102,7 +102,7 @@ class MT5Position extends Model
                 'position.symbol as symbol',
                 'position.profit as profit'
             )
-            ->addSelect(DB::raw(SqlExpressions::toNumeric('position.volume', $conn) . ' / 10000 AS volume'))
+            ->addSelect(DB::raw("{$volume} / 10000 AS volume"))
             ->get();
     }
 }

@@ -3,7 +3,6 @@
 namespace App\Services\HedgingAutomation\Helpers;
 
 use App\Enums\MetaTrader5Enum;
-use App\Helpers\SqlExpressions;
 use App\Models\Application;
 use App\Models\MtAccount;
 use App\Models\MtGroup;
@@ -193,8 +192,8 @@ class QueryHelper
         $mt5MetaIds = $accounts->where('trading_platform', 'mt5')->pluck('id')->toArray();
 
         $totalVolume = 0;
-        $conn = self::MT_CONNECTION;
-        $volume = SqlExpressions::toNumeric('volume', $conn);
+        $pgsql = config('database.connections.' . self::MT_CONNECTION . '.driver') === 'pgsql';
+        $volume = $pgsql ? 'volume::numeric' : 'volume';
 
         if (!empty($mt5MetaIds)) {
             $totalVolume += MT5Deal::query()
@@ -381,8 +380,10 @@ class QueryHelper
      */
     public function getMT4FullyClosedScalpingCount(array $mt4MetaIds): int
     {
-        $conn = self::MT_CONNECTION;
-        $diffExpr = SqlExpressions::dateDiffMinutes('close_time', 'open_time', $conn);
+        $pgsql = config('database.connections.' . self::MT_CONNECTION . '.driver') === 'pgsql';
+        $diffExpr = $pgsql
+            ? "EXTRACT(EPOCH FROM (close_time - open_time)) / 60"
+            : "TIME_TO_SEC(TIMEDIFF(close_time, open_time)) / 60";
 
         return MT4Trade::query()
             ->whereIn('account_id', $mt4MetaIds)
@@ -455,9 +456,11 @@ class QueryHelper
     public function getMT4FullyClosedScalpingVolume(array $mt4MetaIds, int $days): float
     {
         $startDate = now()->subDays($days);
-        $conn = self::MT_CONNECTION;
-        $volume = SqlExpressions::toNumeric('volume', $conn);
-        $diffExpr = SqlExpressions::dateDiffMinutes('close_time', 'open_time', $conn);
+        $pgsql = config('database.connections.' . self::MT_CONNECTION . '.driver') === 'pgsql';
+        $volume = $pgsql ? 'volume::numeric' : 'volume';
+        $diffExpr = $pgsql
+            ? "EXTRACT(EPOCH FROM (close_time - open_time)) / 60"
+            : "TIME_TO_SEC(TIMEDIFF(close_time, open_time)) / 60";
 
         // Get fully closed trades (close_time != OPENED_TRADE_DATE means closed)
         // within the scalping time threshold
