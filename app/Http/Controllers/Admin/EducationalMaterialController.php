@@ -9,6 +9,8 @@ use App\Models\AffiliateWebsite;
 use App\Models\EducationalMaterial;
 use App\Http\Controllers\Controller;
 use App\Models\EducationalMaterialCategory;
+use App\Rules\YouTubeUrl;
+use App\Helpers\GetYoutubeVideoIdHelper;
 use Cviebrock\EloquentSluggable\Services\SlugService;
 use Exception;
 
@@ -59,14 +61,14 @@ class EducationalMaterialController extends Controller
             'educational_material_category_id' => 'required|exists:educational_material_categories,id,deleted_at,NULL',
             'title' => 'required|string|max:191',
             'description' => 'required|string|max:25000',
-            'link' => 'required|string|max:191',
+            'link' => ['required', 'url', 'max:191', new YouTubeUrl],
             'thumbnail' => 'required|file|image|mimes:jpeg,png,jpg,gif|max:1024',
             'websites' => 'nullable|array',
         ]);
 
-        $video_id = $this->getYoutubeVideoId($educational_materials['link']);
+        $video_id = GetYoutubeVideoIdHelper::getYoutubeVideoId($educational_materials['link']);
         if (!$video_id) {
-            return back()->withErrors(['link' => [trans('content.add_valid_embed_url')]]);
+            return back()->withErrors(['link' => [trans('content.add_valid_embed_url')]])->withInput();
         }
 
         $educational_materials['link'] = $video_id;
@@ -121,7 +123,7 @@ class EducationalMaterialController extends Controller
             'title' => 'required|string|max:191',
             'description' => 'required|string|max:25000',
             'thumbnail' => 'nullable|file|image|mimes:jpeg,png,jpg,gif|max:1024',
-            'link' => 'required|string|max:191',
+            'link' => ['required', 'url', 'max:191', new YouTubeUrl],
             'educational_material_category_id' => 'nullable|exists:educational_material_categories,id,deleted_at,NULL',
             'websites' => 'nullable|array',
         ];
@@ -133,9 +135,9 @@ class EducationalMaterialController extends Controller
 
         $this->validate(request(), $rules);
 
-        $video_id = $this->getYoutubeVideoId($request->link);
+        $video_id = GetYoutubeVideoIdHelper::getYoutubeVideoId($request->link);
         if (!$video_id) {
-            return back()->withErrors(['link' => [trans('content.add_valid_embed_url')]]);
+            return back()->withErrors(['link' => [trans('content.add_valid_embed_url')]])->withInput();
         }
 
         if ($request->hasFile('thumbnail')) {
@@ -194,26 +196,5 @@ class EducationalMaterialController extends Controller
         }
 
         return redirect()->back();
-    }
-
-    private function getYoutubeVideoId($video_id)
-    {
-        if (filter_var($video_id, FILTER_VALIDATE_URL) !== false) {
-            // http://www.youtube.com/v/abcxyz123
-            if (strpos($video_id, '/v/') !== false) {
-                [, $video_id] = explode('/v/', $video_id);
-            } else {
-                // http://www.youtube.com/watch?v=abcxyz123
-                $video_query = parse_url($video_id, PHP_URL_QUERY);
-                parse_str($video_query, $video_params);
-                $video_id = $video_params['v'];
-            }
-        }
-
-        $headers = get_headers("https://www.youtube.com/oembed?url=http://www.youtube.com/watch?v=$video_id");
-
-        if (strpos($headers[0], '200')) {
-            return $video_id;
-        }
     }
 }

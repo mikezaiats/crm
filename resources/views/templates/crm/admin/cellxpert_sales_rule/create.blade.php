@@ -17,7 +17,7 @@
                                 <select id="application_id" name="application_id" class="form-control selectpicker" data-live-search="true" data-live-search-placeholder="{{ __('content.application_types') }}"
                                 title="{{ __('content.manager') }}">
                                     @foreach($applications as $application)
-                                        <option value="{{ $application->id }}"  @if (old('application_id') && $application_id == old('application_id')) selected @endif>{{ $application->mainUser->fullname }}</option>
+                                        <option value="{{ $application->id }}"  @if (old('application_id') && $application->id == old('application_id')) selected @endif>{{ $application->mainUser->fullname }}</option>
                                     @endforeach
                                 </select>
                                 @if ($errors->has('application_id'))
