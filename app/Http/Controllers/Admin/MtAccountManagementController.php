@@ -724,10 +724,11 @@ class MtAccountManagementController extends Controller
             $account_info_obj->LAST_CREDIT_DAY = Carbon::parse($data['last_credit'])->diffInDays(now());
         }
 
+
         if ($account_info_obj->last_mt_access) {
             $lastAccess = Carbon::parse($account_info_obj->last_mt_access);
             $account_info_obj->last_mt_access = $lastAccess->toDateString();
-            $account_info_obj->last_mt_access_in_days = $lastAccess->diffInDays(now());
+            $account_info_obj->last_mt_access_in_days = round($lastAccess->diffInDays(now()));
         }
     }
 
