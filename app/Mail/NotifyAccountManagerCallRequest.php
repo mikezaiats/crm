@@ -32,6 +32,7 @@ class NotifyAccountManagerCallRequest extends Mailable
     public function __construct($userObject, $date, $lang = 'en')
     {
         $this->subject = trans('emails.call_request_subject', [], $lang);
+
         $this->lang = $lang;
 
         $this->source = source_host($userObject->application->getLeadSource());
@@ -41,9 +42,11 @@ class NotifyAccountManagerCallRequest extends Mailable
         ];
 
         $this->email_type = 'call_request';
+
         $this->userObject = $userObject;
 
         $this->date = Carbon::create($date)->format('Y-m-d');
+
         $this->time = Carbon::create($date)->format('H:i');
     }
 

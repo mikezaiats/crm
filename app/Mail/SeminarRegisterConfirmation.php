@@ -22,8 +22,6 @@ class SeminarRegisterConfirmation extends Mailable
 
     public $time;
 
-    public $lang;
-
     public $seminar;
 
     public $source;
@@ -33,13 +31,16 @@ class SeminarRegisterConfirmation extends Mailable
      *
      * @param object $seminar
      */
-    public function __construct(protected object $seminarObj, $lang = 'en')
+    public function __construct(public $seminarObj, public $lang = 'en')
     {
         $this->date = Carbon::create($seminarObj->start_time)->format('d/m/Y');
+
         $this->time = Carbon::create($seminarObj->start_time)->format('H:i');
 
         $this->seminar = $seminarObj->translationObject($seminarObj->language->abbreviation);
+
         $this->lang = $seminarObj->language_abbreviation ?? $lang;
+
         $this->subject = trans('emails.seminar_success_register', [], $lang);
 
         $source = $seminarObj->affiliate_website?->name;
