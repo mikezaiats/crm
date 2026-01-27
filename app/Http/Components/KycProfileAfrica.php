@@ -31,7 +31,6 @@ use App\Models\SourceOfFundQuestion;
 use Illuminate\Support\Facades\Mail;
 use App\Rules\EnglishAlphaNumberDash;
 use App\Traits\WithCustomFileUploads;
-use App\Models\UserSourceOfFundAnswer;
 use App\Rules\AcceptedRegulationCountry;
 use App\Models\PoliticallyPersonQuestion;
 use App\Traits\HandlesKycStepNavigation;
@@ -373,10 +372,10 @@ class KycProfileAfrica extends Component
             $this->source_of_fund_questions = [];
 
             $source_of_fund = SourceOfFundQuestion::getTranslatedContent(
-                SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), 
+                SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(),
                 session('locale')
             );
-            
+
             foreach ($source_of_fund as $question) {
                 $question->answers = $question->getTranslatedAnswers(session('locale'))->toArray();
                 $this->source_of_fund_questions[] = $question->toArray();
@@ -400,7 +399,7 @@ class KycProfileAfrica extends Component
                         if (!isset($this->source_of_fund_multi_answers[$question_id])) {
                             $this->source_of_fund_multi_answers[$question_id] = [];
                         }
-                        
+
                         foreach ($answers as $answer) {
                             $this->source_of_fund_multi_answers[$question_id][] = (string) $answer['source_of_fund_answer_id'];
                         }

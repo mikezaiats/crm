@@ -20,6 +20,7 @@ use App\Models\ManafActivityLog;
 use App\Models\ManafApplication;
 use App\Models\MtAccount;
 use Illuminate\Support\Fluent;
+use Illuminate\Support\Str;
 
 class Customers extends Manaf
 {
@@ -30,7 +31,6 @@ class Customers extends Manaf
     }
 
     // manaf id
-
     public function mt_update($mt_account)
     {
         $exist = $this->getCustomerByTradeNumber($mt_account->login);
@@ -311,11 +311,11 @@ class Customers extends Manaf
             return $response;
         }
 
-        if (str_contains(data_get($response, 'message'), 'Define Success with Error')) {
+        if (Str::contains(data_get($response, 'message'), 'Define Success with Error')) {
             return $response;
         }
 
-        if (str_contains(data_get($response, 'data.0'), 'AccountNumber is already exist')) {
+        if (Str::contains(data_get($response, 'data.0'), 'AccountNumber is already exist')) {
             $customer = $this->getByAccountNumber($applicationId);
             $id = data_get($customer, 'data.0.id');
             $kycId = $this->getManafIndividualKycIdWithNoApplication($id);

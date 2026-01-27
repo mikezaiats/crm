@@ -9,6 +9,7 @@ use App\Models\UserDocumentReview;
 use App\Models\WebhookLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Throwable;
 
 /*
@@ -80,7 +81,7 @@ class SumsubController extends Controller
         if ($externalUserId && $reviewStatus) {
             if ($reviewStatus == 'completed' && count((array) $reviewResult) > 0) {
                 $sumsubService = new Sumsub();
-                if (str_contains($externalUserId, $sumsubService->prefex)) {
+                if (Str::contains($externalUserId, $sumsubService->prefex)) {
                     $userId = $sumsubService->getUserId($externalUserId);
                     if ($userId) {
                         $userObj = User::find($userId);

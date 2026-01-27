@@ -213,7 +213,7 @@
                                         <td>{{ $t->subject_subject ?? $t->subject_id }}</td>
                                         <td>
                                             <a class="border-dashed" href="{{ route('manage-tickets.show', $t->id) }}">
-                                                {{ str_limit(strip_tags($t->description), 40) ?? '-' }}
+                                                {{ Str::limit(strip_tags($t->description), 40) ?? '-' }}
                                             </a>
                                         </td>
                                         <td>{{ $t->firstAgentTicketConversation ? $t->firstAgentTicketConversation->user->getUserHolderName() : '-' }}</td>

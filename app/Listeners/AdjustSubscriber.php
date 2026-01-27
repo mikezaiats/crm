@@ -2,27 +2,28 @@
 
 namespace App\Listeners;
 
-use App\Models\User;
-use App\Models\AdjustEvent;
-use Illuminate\Support\Fluent;
-use App\Events\KYC\KYCVerified;
-use App\Services\AdjustService;
-use App\Events\User\UserOTPSent;
-use App\Models\UserMobileDevice;
-use Illuminate\Events\Dispatcher;
-use App\Events\User\UserRegistered;
+use App\Events\IDWise\IDWiseJourneyCompleted;
 use App\Events\KYC\FullKYCCompleted;
-use App\Events\User\UserEmailVerified;
-use App\Events\User\UserPhoneVerified;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Queue\InteractsWithQueue;
+use App\Events\KYC\KYCVerified;
+use App\Events\PaymentGateway\UserPaymentGatewaySelected;
 use App\Events\Transaction\DepositApproved;
 use App\Events\Transaction\DepositRejected;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use App\Events\IDWise\IDWiseJourneyCompleted;
 use App\Events\Transaction\WithdrawalApproved;
 use App\Events\Transaction\WithdrawalRejected;
-use App\Events\PaymentGateway\UserPaymentGatewaySelected;
+use App\Events\User\UserEmailVerified;
+use App\Events\User\UserOTPSent;
+use App\Events\User\UserPhoneVerified;
+use App\Events\User\UserRegistered;
+use App\Models\AdjustEvent;
+use App\Models\User;
+use App\Models\UserMobileDevice;
+use App\Services\AdjustService;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Events\Dispatcher;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Fluent;
+use Illuminate\Support\Str;
 
 class AdjustSubscriber implements ShouldQueue
 {
@@ -88,7 +89,7 @@ class AdjustSubscriber implements ShouldQueue
     {
         $error = data_get($response, 'error', 'Unknown error');
 
-        if (str_contains($error, 'Ignoring event')) {
+        if (Str::contains($error, 'Ignoring event')) {
             $this->job->delete();
 
             return;
