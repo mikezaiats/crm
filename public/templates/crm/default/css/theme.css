@@ -1334,7 +1334,6 @@ span.a-day {
 
 .price-reviews {
     overflow: hidden;
-
     margin-bottom: 1rem;
 }
 
@@ -1465,6 +1464,14 @@ span.a-day {
     width: 100%;
     box-shadow: none;
     border: 1px solid var(--layout-dark);
+}
+
+.dark-layout .bg-muted {
+    background-color: rgba(17, 17, 17, 40%);
+}
+
+.dark-layout .bg-muted-2 {
+    background-color: rgba(17, 17, 17, 80%);
 }
 
 .flag-list li+li {
