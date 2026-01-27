@@ -333,7 +333,7 @@
                         <div class="tab-content" id="myTabContent">
                             <div class="tab-pane fade show active" id="orders" role="tabpanel"
                                 aria-labelledby="orders-tab">
-                                <div class="table-responsive min-height-200 mb-0">
+                                <div class="table-responsive min-height-200">
                                     <table class="table mb-0">
                                         <thead>
                                             <tr>
@@ -391,7 +391,7 @@
                             </div>
                             <div class="tab-pane fade" id="transactions" role="tabpanel"
                                 aria-labelledby="transactions-tab">
-                                <div class="table-responsive min-height-200 mb-0">
+                                <div class="table-responsive min-height-200">
                                     <table class="table mb-0">
                                         <thead>
                                             <tr>
@@ -511,7 +511,7 @@
                     <div class="card-body">
                         <div class="tab-content" id="myTabContent">
                             <div class="tab-pane fade show active" id="demo" role="tabpanel" aria-labelledby="demo-tab">
-                                <div class="table-responsive min-height-200 mb-0">
+                                <div class="table-responsive min-height-200">
                                     <table class="table mb-0">
                                         <thead>
                                             <tr>
@@ -555,7 +555,7 @@
 
                             @if ($can_open_real_account || ($live_accounts && count($live_accounts) > 0))
                                 <div class="tab-pane fade" id="real" role="tabpanel" aria-labelledby="real-tab">
-                                    <div class="table-responsive min-height-200 mb-0">
+                                    <div class="table-responsive min-height-200">
                                         <table class="table mb-0">
                                             <thead>
                                                 <tr>

@@ -54,7 +54,6 @@ mix.scripts([
 	'public/templates/pub/js/summernote-image-attributes.js',
 	'public/templates/pub/js/pace.js',
 	'public/templates/pub/js/datatable.js',
-	'public/templates/pub/js/alpine.js',
 	'public/templates/pub/js/bootstrap-table.min.js',
 	'public/templates/crm/partials/js/script.js'
 ], 'public/templates/crm/default/js/plugins.min.js');
@@ -84,7 +83,6 @@ mix.scripts([
 	'public/templates/pub/js/summernote.js',
 	'public/templates/pub/js/pace.js',
 	'public/templates/pub/js/datatable.js',
-	'public/templates/pub/js/alpine.js',
 	'public/templates/pub/js/bootstrap-table.min.js',
 	'public/templates/crm/partials/js/script.js'
 ], 'public/templates/crm/default/js/client-plugins.min.js');

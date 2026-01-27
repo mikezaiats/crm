@@ -192,7 +192,7 @@
 
                         <div class="form-group row {{ $errors->has('campaign_template_id') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="campaign_template_id">{{ __('content.template') }}</label>
-                            <div class="col-md-9 p-0">
+                            <div class="col-md-9">
                                     <select name="campaign_template_id" class="form-control selectpicker">
                                         <option value="">{{ __('content.template') }}</option>
                                         @foreach ($templates as $template)

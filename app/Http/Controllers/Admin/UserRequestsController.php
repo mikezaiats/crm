@@ -176,7 +176,8 @@ class UserRequestsController extends Controller
             $q->whereHas('tradingPlatform', function ($t) {
                 $t->where('name', 'mt4');
             })->whereIn('account_type', MtGroup::AGENT_ACCOUNT_TYPES);
-        })->get();
+        })
+        ->get();
 
         return view('templates.crm.members.request-open-mam-account', compact('accounts'));
     }
@@ -903,7 +904,8 @@ class UserRequestsController extends Controller
                 'order_type_id' => $orderType->id,
                 'application_id' => $mtAccount->application_id,
                 'status' => Order::STATUS_PENDING,
-            ])->exists();
+            ])
+            ->exists();
 
         if ($orderAlreadyExists) {
             return redirect()->back()->withInput()->withErrors([

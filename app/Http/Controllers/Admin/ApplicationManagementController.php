@@ -193,7 +193,7 @@ class ApplicationManagementController extends Controller
 
         $app_types_selected = $request->get('app_type');
         if (!empty($app_types_selected)) {
-            $applications->whereIn('app_type_id', $app_types_selected);
+            $applications->whereIn('app_type_id', (array) $app_types_selected);
         }
 
         if ($request->has('promotion_id')) {

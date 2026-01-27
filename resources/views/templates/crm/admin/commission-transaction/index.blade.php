@@ -37,7 +37,7 @@
         <div class="tab-content pt-1">
             <div role="tabpanel" class="tab-pane active" id="perGroup" aria-labelledby="active-tab32" aria-expanded="true">
                 <div class="table-responsive max-height-400">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover">
                         <thead>
                             <tr>
                                 <th class="custom-width-70">{{ __('content.name') }}</th>
@@ -58,7 +58,7 @@
 
             <div class="tab-pane" id="perAgent" role="tabpanel" aria-labelledby="monthly-tab" aria-expanded="false">
                 <div class="table-responsive max-height-400">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover">
                         <thead>
                             <tr>
                                 <th class="custom-width-70">{{ __('content.name') }}</th>
@@ -79,7 +79,7 @@
 
             <div class="tab-pane" id="perSymbol" role="tabpanel" aria-labelledby="per-symbol" aria-expanded="false">
                 <div class="table-responsive max-height-400">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover">
                         <thead>
                             <tr>
                                 <th class="custom-width-70">{{ __('content.name') }}</th>

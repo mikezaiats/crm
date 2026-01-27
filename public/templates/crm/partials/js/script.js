@@ -6069,7 +6069,7 @@ window?.addEventListener('closeDeleteModal', () => {
 });
 
 window?.addEventListener('scrollTo', (params) => {
-    const id = params.detail;
+    const id = params.detail.data;
     const $el = $(`#${id}`);
 
     if (!$el.length || !$el.offset()) {

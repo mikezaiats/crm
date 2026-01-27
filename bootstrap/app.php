@@ -43,15 +43,25 @@ return Application::configure(basePath: dirname(__DIR__))
         }
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Prepend session middleware to run before controller constructors
-        $middleware->prepend([
+        // Global middleware stack - order matters!
+        $middleware->use([
+            \Illuminate\Http\Middleware\HandleCors::class,
+            \App\Http\Middleware\PreventRequestsDuringMaintenance::class,
+            \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
+            \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
             \Illuminate\Session\Middleware\StartSession::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+            \App\Http\Middleware\ClientOriginalIpMiddleware::class,
+            \App\Http\Middleware\SetAppTimezoneMiddleware::class,
+            \App\Http\Middleware\MobileAppParamsMiddleware::class,
+            \App\Http\Middleware\GlobalConfigMiddleware::class,
+            \App\Http\Middleware\IngotbrokersMiddleware::class,
+            \App\Http\Middleware\StripEmptyParams::class,
         ]);
 
-        // Remove from web group to avoid running twice
+        // Remove session middleware from web group (already in global)
         $middleware->web(remove: [
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
@@ -59,17 +69,25 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
         ]);
 
-        // Append custom middleware to web group
+        // Web middleware group - add remaining middleware
         $middleware->web(append: [
-            \App\Http\Middleware\SetAppTimezoneMiddleware::class,
-            \App\Http\Middleware\MobileAppParamsMiddleware::class,
-            \App\Http\Middleware\IngotbrokersMiddleware::class,
+            \App\Http\Middleware\VerifyCsrfToken::class,
             \App\Http\Middleware\ImpersonationMiddleware::class,
         ]);
 
         // API group
         $middleware->api(prepend: [
             \App\Http\Middleware\EnforceJsonResponse::class,
+            'throttle:api',
+            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+        ]);
+
+        $middleware->priority([
+            \Illuminate\Session\Middleware\StartSession::class,
+            \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+            \App\Http\Middleware\Authenticate::class,
+            \Illuminate\Auth\Middleware\Authenticate::class,
+            \App\Http\Middleware\LogRequestMiddleware::class,
         ]);
 
         // Middleware aliases
@@ -120,11 +138,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return match (true) {
                 $e instanceof \Illuminate\Database\Eloquent\ModelNotFoundException,
-                    $e instanceof \Symfony\Component\Routing\Exception\RouteNotFoundException => sendApiError(
+                $e instanceof \Symfony\Component\Routing\Exception\RouteNotFoundException => sendApiError(
                     code: \Illuminate\Http\Response::HTTP_NOT_FOUND
                 ),
                 $e instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException,
-                    $e instanceof \Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException => sendApiError(
+                $e instanceof \Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException => sendApiError(
                     message: 'Not Found',
                     code: \Illuminate\Http\Response::HTTP_NOT_FOUND
                 ),
