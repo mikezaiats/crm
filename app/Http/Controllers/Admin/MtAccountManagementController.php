@@ -779,6 +779,7 @@ class MtAccountManagementController extends Controller
             case 'MT5':
                 $transactions = $metaTraderRelation?->mt5Deals()
                     ->select([
+                        'deal',
                         'deal as ticket',
                         'time',
                         'comment',
@@ -792,7 +793,7 @@ class MtAccountManagementController extends Controller
         }
 
         if ($export) {
-            return $transactions;
+            return $transactions->map(fn ($t) => (object) $t->toArray());
         }
 
         return view('templates.crm.admin.mt_account_management.transactions', compact('platform', 'login', 'request', 'account_type', 'mt_account', 'transactions'));
@@ -865,11 +866,13 @@ class MtAccountManagementController extends Controller
         if ($platform == 'mt5') {
             $positions = $metaTraderRelation?->mt5Positions()
                 ->select([
-                    'position_id as position',
+                    'position_id',
+                    'position_id as ticket',
                     'symbol',
                     'action',
                     'volume',
                     'reason',
+                    'swap as swaps',
                     'open_price',
                     'time_created',
                     'profit',
@@ -878,7 +881,7 @@ class MtAccountManagementController extends Controller
         } else {
             $positions = $metaTraderRelation?->mt4OpenPosition()
                 ->select([
-                    'ticket as position',
+                    'ticket',
                     'symbol',
                     'action',
                     'volume',
@@ -894,7 +897,7 @@ class MtAccountManagementController extends Controller
         if ($export) {
             return [
                 'platform' => $platform,
-                'data' => $positions,
+                'data' => $positions->map(fn ($p) => (object) $p->toArray()),
             ];
         }
 

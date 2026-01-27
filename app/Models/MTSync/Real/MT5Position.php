@@ -17,7 +17,7 @@ class MT5Position extends Model
 
     protected $perPage = 50;
 
-    protected $primaryKey = 'Position_ID';
+    protected $primaryKey = 'position_id';
 
     protected $casts = [
         'time_created' => 'datetime',
