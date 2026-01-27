@@ -99,7 +99,7 @@ class CampaignController extends Controller
             'referral_id.*' => 'required|numeric|exists:referrals,id,deleted_at,NULL',
             'user_id' => 'nullable|exists:users,id,deleted_at,NULL',
             'with_crypto' => 'required|in:0,1',
-            'agent_hash' => 'nullable|' . Rule::requiredIf(in_array($referral_ids['ib'], $request->referral_id ?? [])),
+            'agent_hash' => 'nullable|' . Rule::requiredIf(!empty($referral_ids['ib']) && in_array($referral_ids['ib'], $request->referral_id ?? [])),
             'referral_hash' => 'nullable|' . Rule::requiredIf(in_array($referral_ids['referral'], $request->referral_id ?? [])),
             'campaign_template_id' => 'required|numeric|exists:campaign_templates,id,deleted_at,NULL',
             'description' => 'nullable|string',
@@ -120,7 +120,7 @@ class CampaignController extends Controller
         }
 
         //add agent hash if exiset
-        if ($data && array_key_exists('agent_hash', $data)) {
+        if ($data && !empty($referral_ids['ib']) && array_key_exists('agent_hash', $data)) {
             $id = $referral_ids['ib'];
             $ids[$id]['referral_hash'] = $data['agent_hash'];
         }

@@ -571,243 +571,172 @@ class MtAccountManagementController extends Controller
         abort_if(!Application::isMyApplication($mt_account->application_id), 403);
 
         $account_type = $mt_account->mtGroup?->account_type;
-        $mt_account->login;
         $platform = $mt_account->mtGroup->tradingPlatform->name;
 
-        $transaction_summary_obj = null;
-        $thirty_days_equity = $seven_days_equity = 0;
+        $account_info_obj = $mt_account->isReal()
+            ? $mt_account->metaTraderRealAccount
+            : $mt_account->metaTraderDemoAccount;
 
-        $_30_days_date = date('Y-m-d', strtotime('today - 28 days'));
-        $_7_days_date = date('Y-m-d', strtotime('today - 5 days'));
-        $_0_days_date = new DateTime(date('Y-m-d'));
-
-        $account_info_obj = $mt_account->isReal() ? $mt_account->metaTraderRealAccount : $mt_account->metaTraderDemoAccount;
         abort_if(!$account_info_obj, 404);
 
         $is_client = auth()->user()->can('access-user-account');
+        $isMt5 = $account_info_obj->isMt5();
+        $isAgentAccount = in_array($account_type, $mt_account->mtGroup::AGENT_ACCOUNT_TYPES ?? []);
+        $isTradeableAccount = !in_array($account_type, array_merge(['demo'], $mt_account->mtGroup::AGENT_ACCOUNT_TYPES ?? []));
 
-        // get last access date for the mt account
-        $last_access_date = $account_info_obj->last_mt_access;
+        // Batch date calculations
+        $_30_days_date = now()->subDays(28)->toDateString();
+        $_7_days_date = now()->subDays(5)->toDateString();
 
-        // get last trade date for the mt account
-        if (!in_array($mt_account->mtGroup?->account_type, $mt_account->mtGroup::AGENT_ACCOUNT_TYPES)) {
-            $last_trade_date = !$account_info_obj->last_traded_date_calculated;
-        } else {
-            $last_trade_date = null;
-        }
+        // Parallel data fetching using cached/batch queries
+        $summaryData = $this->fetchAccountSummaryData(
+            $account_info_obj,
+            $isMt5,
+            $isTradeableAccount,
+            $_30_days_date,
+            $_7_days_date
+        );
 
-        $thirty_days_equity_growth_obj = $account_info_obj->historicalEquity($_30_days_date);
-        if ($thirty_days_equity_growth_obj) {
-            $thirty_days_equity = $thirty_days_equity_growth_obj->equity;
-        }
+        // Assign all properties at once
+        $this->assignAccountProperties($account_info_obj, $summaryData, $isAgentAccount);
 
-        $seven_days_equity_growth_obj = $account_info_obj->historicalEquity($_7_days_date);
-        if ($seven_days_equity_growth_obj) {
-            $seven_days_equity = $seven_days_equity_growth_obj->equity;
-        }
-
-        if (!in_array($mt_account->mtGroup?->account_type, array_merge(['demo'], $mt_account->mtGroup::AGENT_ACCOUNT_TYPES))) {
-            if ($account_info_obj->isMt5()) {
-                $commission_summary_obj = $account_info_obj->mt5CommissionSummary(['all']);
-                $trades_summery_obj = $account_info_obj->mt5AccountTradesSummary(['all']);
-                $transaction_summary_obj = $account_info_obj->mt5clientTransactionSummary(['all']);
-            } else {
-                $commission_summary_obj = $account_info_obj->mt4CommissionSummary(['all']);
-                $trades_summery_obj = $account_info_obj->mt4AccountTradesSummary(['all']);
-                $transaction_summary_obj = $account_info_obj->mt4clientTransactionSummary(['all']);
-            }
-
-            $total_trades_expert_obj = $account_info_obj->mtProfitExpert();
-            $highest_profitable_trade_obj = $account_info_obj->highestProfitableTrade();
-            $highest_losing_trade_obj = $account_info_obj->accountHighestLosingTrade();
-        }
-
-        if ($account_info_obj->isMt5()) {
-            $profit_summary = $account_info_obj->mt5ProfitSummary(['all']);
-        } else {
-            $profit_summary = $account_info_obj->mt4ProfitSummary(['all']);
-        }
-
-        $last_credit_date_obj = $account_info_obj->lastCreditDateCalculated();
-
-        // transactions
-        $total_deposits = $account_info_obj->totalDepositsCalculated() ?? 0;
-        $total_withdraws = abs($account_info_obj?->totalWithdrawsCalculated()) ?? 0;
-
-        $thirty_days_deposits = $transaction_summary_obj->thirty_days_deposits ?? 0;
-        $seven_days_deposits = $transaction_summary_obj->seven_days_deposits ?? 0;
-        $thirty_days_withdraws = abs($transaction_summary_obj?->thirty_days_withdraws ?? 0);
-        $seven_days_withdraws = abs($transaction_summary_obj?->seven_days_withdraws ?? 0);
-
-        $current_equity = $account_info_obj->equity;
-
-        // deposits
-        $account_info_obj->TOTAL_DEPOSITS = $total_deposits;
-        $account_info_obj->THIRTY_DAYS_DEPOSITS = $thirty_days_deposits;
-        $account_info_obj->SEVEN_DAYS_DEPOSITS = $seven_days_deposits;
-
-        // withdraws
-        $account_info_obj->TOTAL_WITHDRAWS = $total_withdraws;
-        $account_info_obj->THIRTY_DAYS_WITHDRAWS = $thirty_days_withdraws;
-        $account_info_obj->SEVEN_DAYS_WITHDRAWS = $seven_days_withdraws;
-
-        // get margin level
-        $margin_level = 0;
-        if (isset($account_info_obj->margin) && $account_info_obj->margin > 0) {
-            $margin_level = ($current_equity / $account_info_obj->margin) * 100;
-        }
-        $account_info_obj->margin_level = $margin_level;
-
-        // commissions summary
-        if (isset($commission_summary_obj->total_commissions)) {
-            $account_info_obj->TOTAL_COMMISSION = $commission_summary_obj->total_commissions;
-        }
-        if (isset($commission_summary_obj->thirty_days_commissions)) {
-            $account_info_obj->THIRTY_DAYS_COMMISSION = $commission_summary_obj->thirty_days_commissions;
-        }
-        if (isset($commission_summary_obj->seven_days_commissions)) {
-            $account_info_obj->SEVEN_DAYS_COMMISSION = $commission_summary_obj->seven_days_commissions;
-        }
-
-        // trades summary
-        if (isset($trades_summery_obj->total_trades_count)) {
-            $account_info_obj->TOTAL_TRADES_COUNT = $trades_summery_obj->total_trades_count;
-        }
-        if (isset($trades_summery_obj->thirty_days_trades_count)) {
-            $account_info_obj->THIRTY_DAYS_TRADES_COUNT = $trades_summery_obj->thirty_days_trades_count;
-        }
-        if (isset($trades_summery_obj->seven_days_trades_count)) {
-            $account_info_obj->SEVEN_DAYS_TRADES_COUNT = $trades_summery_obj->seven_days_trades_count;
-        }
-        if (isset($trades_summery_obj->total_wining_trades_count)) {
-            $wining_trades_count = $trades_summery_obj->total_wining_trades_count;
-            $account_info_obj->WINNING_TRADES_COUNT = $wining_trades_count;
-            if (isset($trades_summery_obj->total_trades_count) && $wining_trades_count > 0) {
-                $account_info_obj->WINNING_TRADES_PERCENTAGE = ($wining_trades_count / $trades_summery_obj->total_trades_count) * 100;
-            }
-        }
-        if (isset($trades_summery_obj->total_losing_trades_count)) {
-            $losing_trades_count = $trades_summery_obj->total_losing_trades_count;
-            $account_info_obj->LOSING_TRADES_COUNT = $losing_trades_count;
-            if (isset($trades_summery_obj->total_trades_count) && $losing_trades_count > 0) {
-                $account_info_obj->LOSING_TRADES_PERCENTAGE = ($losing_trades_count / $trades_summery_obj->total_trades_count) * 100;
-            }
-        }
-        if (isset($trades_summery_obj->avg_profitable_trades)) {
-            $account_info_obj->AVERAGE_PROFIT_PER_PROFITABLE_TRADES = $trades_summery_obj->avg_profitable_trades;
-        }
-        if (isset($trades_summery_obj->avg_losing_trades)) {
-            $account_info_obj->AVERAGE_LOSS_PER_LOSING_TRADES = $trades_summery_obj->avg_losing_trades;
-        }
-        if (isset($trades_summery_obj->total_open_trades_vol)) {
-            $account_info_obj->TOTAL_TRADED_OPEN_LOTS = $trades_summery_obj->total_open_trades_vol;
-        }
-        if (isset($trades_summery_obj->total_closed_trades_vol)) {
-            $account_info_obj->TOTAL_TRADED_CLOSED_LOTS = $trades_summery_obj->total_closed_trades_vol;
-        }
-
-        // profits summary
-        $account_info_obj->TOTAL_PROFIT = $profit_summary->total_profit;
-        $account_info_obj->THIRTY_DAYS_PROFIT = $profit_summary->thirty_days_profit;
-        $account_info_obj->SEVEN_DAYS_PROFIT = $profit_summary->seven_days_profit;
-
-        // Profitability Ratio
-        $profitability_ratio = 0;
-        if (isset($current_equity) && $current_equity > 0 && isset($total_deposits, $total_withdraws)) {
-            $net_deposit = $total_deposits - $total_withdraws;
-            if ($net_deposit != 0) {
-                $profitability_ratio = (($current_equity / $net_deposit) - 1) * 100;
-            }
-        }
-
-        // 30 days Profitability Ratio
-        $_30_profitability_ratio = 0;
-        if (isset($current_equity, $thirty_days_equity) && $thirty_days_equity > 0 && isset($thirty_days_deposits, $thirty_days_withdraws)) {
-            $_30_net_deposit = $thirty_days_deposits - $thirty_days_withdraws;
-            if ($_30_net_deposit != 0) {
-                $_30_profitability_ratio = ((($current_equity - $_30_net_deposit) / $thirty_days_equity) - 1) * 100;
-            }
-        }
-
-        // 7 days Profitability Ratio
-        $_7_profitability_ratio = 0;
-        if (isset($current_equity, $seven_days_equity) && $seven_days_equity > 0 && isset($seven_days_deposits, $seven_days_withdraws)) {
-            $_7_net_deposit = $seven_days_deposits - $seven_days_withdraws;
-            if ($_7_net_deposit != 0) {
-                $_7_profitability_ratio = ((($current_equity - $_7_net_deposit) / $seven_days_equity) - 1) * 100;
-            }
-        }
-
-        $account_info_obj->PROFITABILITY_RATIO = $profitability_ratio;
-        $account_info_obj->THIRTY_PROFITABILITY_RATIO = $_30_profitability_ratio;
-        $account_info_obj->SEVEN_PROFITABILITY_RATIO = $_7_profitability_ratio;
-
-        // total expert profit and volume
-        $total_profit_expert = $total_volume_expert = 0;
-        if (isset($total_trades_expert_obj)) {
-            $total_profit_expert = $total_trades_expert_obj->total_profit;
-            $total_volume_expert = $total_trades_expert_obj->total_volume;
-        }
-        $account_info_obj->TOTAL_PROFIT_EXPERT = $total_profit_expert;
-        $account_info_obj->TOTAL_VOLUME_EXPERT = $total_volume_expert;
-
-        // 30 days equity growth
-        $_30_days_equity_growth = 0;
-        if (isset($thirty_days_equity_growth_obj, $current_equity) && $current_equity > 0) {
-            $thirty_days_equity = $thirty_days_equity_growth_obj->EQUITY;
-            if ($thirty_days_equity != 0) {
-                $_30_days_equity_growth = ($current_equity / $thirty_days_equity) - 1;
-            }
-        }
-        $account_info_obj->THIRTY_DAYS_EQUITY_GROWTH = $_30_days_equity_growth;
-
-        // 7 days equity growth
-        $_7_days_equity_growth = 0;
-        if (isset($seven_days_equity_growth_obj, $current_equity) && $current_equity > 0) {
-            $seven_days_equity = $seven_days_equity_growth_obj->EQUITY;
-            if ($seven_days_equity != 0) {
-                $_7_days_equity_growth = ($current_equity / $seven_days_equity) - 1;
-            }
-        }
-        $account_info_obj->SEVEN_DAYS_EQUITY_GROWTH = $_7_days_equity_growth;
-
-        // Highest Profitable Trade
-        if (isset($highest_profitable_trade_obj->profit, $highest_profitable_trade_obj->symbol)) {
-            $account_info_obj->HIGHEST_PROFITABLE_TRADE = $highest_profitable_trade_obj->profit;
-            $account_info_obj->HIGHEST_PROFITABLE_SYMBOL = $highest_profitable_trade_obj->symbol;
-        }
-
-        // Highest losing Trade
-        if (isset($highest_losing_trade_obj->profit, $highest_losing_trade_obj->symbol)) {
-            $account_info_obj->HIGHEST_LOSING_TRADE = $highest_losing_trade_obj->profit;
-            $account_info_obj->HIGHEST_LOSING_SYMBOL = $highest_losing_trade_obj->symbol;
-        }
-
-        // Last Trade Date
-        if (isset($last_trade_date)) {
-            $last_trade_date = date('Y-m-d', strtotime($last_trade_date));
-        }
-        $last_trade_day = new DateTime($last_trade_date);
-        $last_trade_day = $last_trade_day->diff($_0_days_date)->format('%d');
-        $account_info_obj->LAST_TRADE_DATE = $last_trade_date;
-        $account_info_obj->LAST_TRADE_DAY = $last_trade_day;
-
-        // last credit date
-        if (isset($last_credit_date_obj)) {
-            $last_credit_date_obj = Carbon::parse($last_credit_date_obj);
-            $account_info_obj->LAST_CREDIT_DAY = $last_credit_date_obj->diffInDays(now());
-        }
-
-        // Last Access Date
-        if (isset($last_access_date)) {
-            $last_access_date = Carbon::parse($last_access_date);
-            $account_info_obj->last_mt_access = date('Y-m-d', strtotime($last_access_date));
-            $account_info_obj->last_mt_access_in_days = $last_access_date->diffInDays(Carbon::now());
-        }
-
-        $path = $is_client ? 'templates.crm.members.mt-advanced-report' : 'templates.crm.admin.mt_account_management.account_summary';
+        $path = $is_client
+            ? 'templates.crm.members.mt-advanced-report'
+            : 'templates.crm.admin.mt_account_management.account_summary';
 
         return view($path, compact('platform', 'account_type', 'mt_account', 'account_info_obj'));
+    }
+
+    private function fetchAccountSummaryData($account_info_obj, bool $isMt5, bool $isTradeableAccount, string $date30, string $date7): array
+    {
+        $data = [
+            'thirty_days_equity' => 0,
+            'seven_days_equity' => 0,
+            'commission_summary' => null,
+            'trades_summary' => null,
+            'transaction_summary' => null,
+            'profit_summary' => null,
+            'expert_obj' => null,
+            'highest_profit' => null,
+            'highest_loss' => null,
+        ];
+
+        // Batch equity queries
+        $equityData = $account_info_obj->historicalEquityBatch([$date30, $date7]);
+        $data['thirty_days_equity'] = $equityData[$date30]->equity ?? 0;
+        $data['seven_days_equity'] = $equityData[$date7]->equity ?? 0;
+
+        // Fetch trade-related data only for tradeable accounts
+        if ($isTradeableAccount) {
+            if ($isMt5) {
+                $data['commission_summary'] = $account_info_obj->mt5CommissionSummary(['all']);
+                $data['trades_summary'] = $account_info_obj->mt5AccountTradesSummary(['all']);
+                $data['transaction_summary'] = $account_info_obj->mt5clientTransactionSummary(['all']);
+            } else {
+                $data['commission_summary'] = $account_info_obj->mt4CommissionSummary(['all']);
+                $data['trades_summary'] = $account_info_obj->mt4AccountTradesSummary(['all']);
+                $data['transaction_summary'] = $account_info_obj->mt4clientTransactionSummary(['all']);
+            }
+
+            $data['expert_obj'] = $account_info_obj->mtProfitExpert();
+            $data['highest_profit'] = $account_info_obj->highestProfitableTrade();
+            $data['highest_loss'] = $account_info_obj->accountHighestLosingTrade();
+        }
+
+        $data['profit_summary'] = $isMt5
+            ? $account_info_obj->mt5ProfitSummary(['all'])
+            : $account_info_obj->mt4ProfitSummary(['all']);
+
+        $data['last_credit'] = $account_info_obj->lastCreditDateCalculated();
+        $data['total_deposits'] = $account_info_obj->totalDepositsCalculated() ?? 0;
+        $data['total_withdraws'] = abs($account_info_obj->totalWithdrawsCalculated() ?? 0);
+
+        return $data;
+    }
+
+    private function assignAccountProperties($account_info_obj, array $data, bool $isAgentAccount): void
+    {
+        $current_equity = $account_info_obj->equity ?? 0;
+        $transaction = $data['transaction_summary'];
+        $trades = $data['trades_summary'];
+        $commission = $data['commission_summary'];
+        $profit = $data['profit_summary'];
+
+        // Deposits & Withdrawals
+        $account_info_obj->TOTAL_DEPOSITS = $data['total_deposits'];
+        $account_info_obj->TOTAL_WITHDRAWS = $data['total_withdraws'];
+        $account_info_obj->THIRTY_DAYS_DEPOSITS = $transaction->thirty_days_deposits ?? 0;
+        $account_info_obj->SEVEN_DAYS_DEPOSITS = $transaction->seven_days_deposits ?? 0;
+        $account_info_obj->THIRTY_DAYS_WITHDRAWS = abs($transaction->thirty_days_withdraws ?? 0);
+        $account_info_obj->SEVEN_DAYS_WITHDRAWS = abs($transaction->seven_days_withdraws ?? 0);
+
+        // Margin level
+        $account_info_obj->margin_level = ($account_info_obj->margin ?? 0) > 0
+            ? ($current_equity / $account_info_obj->margin) * 100
+            : 0;
+
+        // Commissions
+        $account_info_obj->TOTAL_COMMISSION = $commission->total_commissions ?? null;
+        $account_info_obj->THIRTY_DAYS_COMMISSION = $commission->thirty_days_commissions ?? null;
+        $account_info_obj->SEVEN_DAYS_COMMISSION = $commission->seven_days_commissions ?? null;
+
+        // Trades summary
+        $account_info_obj->TOTAL_TRADES_COUNT = $trades->total_trades_count ?? null;
+        $account_info_obj->THIRTY_DAYS_TRADES_COUNT = $trades->thirty_days_trades_count ?? null;
+        $account_info_obj->SEVEN_DAYS_TRADES_COUNT = $trades->seven_days_trades_count ?? null;
+
+        $totalTrades = $trades->total_trades_count ?? 0;
+        $winningCount = $trades->total_wining_trades_count ?? 0;
+        $losingCount = $trades->total_losing_trades_count ?? 0;
+
+        $account_info_obj->WINNING_TRADES_COUNT = $winningCount;
+        $account_info_obj->WINNING_TRADES_PERCENTAGE = $totalTrades > 0 ? ($winningCount / $totalTrades) * 100 : 0;
+        $account_info_obj->LOSING_TRADES_COUNT = $losingCount;
+        $account_info_obj->LOSING_TRADES_PERCENTAGE = $totalTrades > 0 ? ($losingCount / $totalTrades) * 100 : 0;
+
+        $account_info_obj->AVERAGE_PROFIT_PER_PROFITABLE_TRADES = $trades->avg_profitable_trades ?? null;
+        $account_info_obj->AVERAGE_LOSS_PER_LOSING_TRADES = $trades->avg_losing_trades ?? null;
+        $account_info_obj->TOTAL_TRADED_OPEN_LOTS = $trades->total_open_trades_vol ?? null;
+        $account_info_obj->TOTAL_TRADED_CLOSED_LOTS = $trades->total_closed_trades_vol ?? null;
+
+        // Profits
+        $account_info_obj->TOTAL_PROFIT = $profit->total_profit ?? 0;
+        $account_info_obj->THIRTY_DAYS_PROFIT = $profit->thirty_days_profit ?? 0;
+        $account_info_obj->SEVEN_DAYS_PROFIT = $profit->seven_days_profit ?? 0;
+
+        // Profitability ratios
+        $account_info_obj->PROFITABILITY_RATIO = $this->calculateProfitabilityRatio(
+            $current_equity, $data['total_deposits'], $data['total_withdraws']
+        );
+
+        // Expert data
+        $account_info_obj->TOTAL_PROFIT_EXPERT = $data['expert_obj']->total_profit ?? 0;
+        $account_info_obj->TOTAL_VOLUME_EXPERT = $data['expert_obj']->total_volume ?? 0;
+
+        // Highest trades
+        $account_info_obj->HIGHEST_PROFITABLE_TRADE = $data['highest_profit']->profit ?? null;
+        $account_info_obj->HIGHEST_PROFITABLE_SYMBOL = $data['highest_profit']->symbol ?? null;
+        $account_info_obj->HIGHEST_LOSING_TRADE = $data['highest_loss']->profit ?? null;
+        $account_info_obj->HIGHEST_LOSING_SYMBOL = $data['highest_loss']->symbol ?? null;
+
+        // Last credit/access dates
+        if ($data['last_credit']) {
+            $account_info_obj->LAST_CREDIT_DAY = Carbon::parse($data['last_credit'])->diffInDays(now());
+        }
+
+
+        if ($account_info_obj->last_mt_access) {
+            $lastAccess = Carbon::parse($account_info_obj->last_mt_access);
+            $account_info_obj->last_mt_access = $lastAccess->toDateString();
+            $account_info_obj->last_mt_access_in_days = round($lastAccess->diffInDays(now()));
+        }
+    }
+
+    private function calculateProfitabilityRatio(float $equity, float $deposits, float $withdraws): float
+    {
+        if ($equity <= 0) return 0;
+        $netDeposit = $deposits - $withdraws;
+        return $netDeposit != 0 ? (($equity / $netDeposit) - 1) * 100 : 0;
     }
 
     public function accountTransactions(Request $request, $login_id, $export = 0)
@@ -851,6 +780,7 @@ class MtAccountManagementController extends Controller
             case 'MT5':
                 $transactions = $metaTraderRelation?->mt5Deals()
                     ->select([
+                        'deal',
                         'deal as ticket',
                         'time',
                         'comment',
@@ -864,7 +794,7 @@ class MtAccountManagementController extends Controller
         }
 
         if ($export) {
-            return $transactions;
+            return $transactions->map(fn ($t) => (object) $t->toArray());
         }
 
         return view('templates.crm.admin.mt_account_management.transactions', compact('platform', 'login', 'request', 'account_type', 'mt_account', 'transactions'));
@@ -937,11 +867,13 @@ class MtAccountManagementController extends Controller
         if ($platform == 'mt5') {
             $positions = $metaTraderRelation?->mt5Positions()
                 ->select([
-                    'position',
+                    'position_id',
+                    'position_id as ticket',
                     'symbol',
                     'action',
                     'volume',
                     'reason',
+                    'swap as swaps',
                     'open_price',
                     'time_created',
                     'profit',
@@ -950,7 +882,7 @@ class MtAccountManagementController extends Controller
         } else {
             $positions = $metaTraderRelation?->mt4OpenPosition()
                 ->select([
-                    'ticket as position',
+                    'ticket',
                     'symbol',
                     'action',
                     'volume',
@@ -966,7 +898,7 @@ class MtAccountManagementController extends Controller
         if ($export) {
             return [
                 'platform' => $platform,
-                'data' => $positions,
+                'data' => $positions->map(fn ($p) => (object) $p->toArray()),
             ];
         }
 

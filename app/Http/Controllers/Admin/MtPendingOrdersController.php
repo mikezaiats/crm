@@ -111,7 +111,7 @@ class MtPendingOrdersController extends Controller
                         'order as ticket',
                         'symbol',
                         'type as action',
-                        'order_price as price',
+                        'price_order as price',
                         'time_setup as time',
                         'reason',
                         'sl_price',

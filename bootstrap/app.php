@@ -61,7 +61,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\StripEmptyParams::class,
         ]);
 
-        // Remove session middleware from web group (already in global)
+        // Remove middleware from web group (already in global)
         $middleware->web(remove: [
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
@@ -71,8 +71,17 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Web middleware group - add remaining middleware
         $middleware->web(append: [
-            \App\Http\Middleware\VerifyCsrfToken::class,
             \App\Http\Middleware\ImpersonationMiddleware::class,
+        ]);
+
+        // CSRF token exceptions
+        $middleware->validateCsrfTokens(except: [
+            'webhooks/*',
+            'confirmation/*',
+            '*/portal/deposit-fund/callback/*',
+            '*/portal/deposit-fund/canceled/*',
+            '*/portal/deposit-fund/completed/*',
+            '*/telescope/*',
         ]);
 
         // API group

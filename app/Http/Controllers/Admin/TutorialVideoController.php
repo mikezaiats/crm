@@ -9,6 +9,7 @@ use App\Models\TutorialVideo;
 use App\Models\AffiliateWebsite;
 use App\Http\Controllers\Controller;
 use App\Helpers\GetYoutubeVideoIdHelper;
+use App\Rules\YouTubeUrl;
 use Exception;
 
 class TutorialVideoController extends Controller
@@ -48,7 +49,7 @@ class TutorialVideoController extends Controller
             'title' => 'required|string|max:191',
             'key' => 'required|string|max:191',
             'thumbnail' => 'required|file|image|mimes:jpeg,png,jpg,gif|max:1024',
-            'link' => 'required|string|max:191',
+            'link' => ['required', 'url', 'max:191', new YouTubeUrl],
             'websites' => 'nullable|array',
             'featured' => 'nullable',
         ]);
@@ -61,7 +62,7 @@ class TutorialVideoController extends Controller
         }
         $video_id = GetYoutubeVideoIdHelper::getYoutubeVideoId($tutorial_videos['link']);
         if (!$video_id) {
-            return back()->withErrors(['link' => [trans('content.add_valid_embed_url')]]);
+            return back()->withErrors(['link' => [trans('content.add_valid_embed_url')]])->withInput();
         }
         $tutorial_videos['link'] = $video_id;
         $tutorial_videos['featured'] = $request->boolean('featured');
@@ -104,7 +105,7 @@ class TutorialVideoController extends Controller
 
         $rules = [
             'title' => 'required|string|max:191',
-            'link' => 'required|string|max:191',
+            'link' => ['required', 'url', 'max:191', new YouTubeUrl],
             'thumbnail' => 'nullable|file|image|mimes:jpeg,png,jpg,gif|max:1024',
             'featured' => 'nullable',
         ];
@@ -118,6 +119,11 @@ class TutorialVideoController extends Controller
 
         $this->validate(request(), $rules);
 
+        $video_id = GetYoutubeVideoIdHelper::getYoutubeVideoId($request->link);
+        if (!$video_id) {
+            return back()->withErrors(['link' => [trans('content.add_valid_embed_url')]])->withInput();
+        }
+
         if ($request->hasFile('thumbnail')) {
             $file = $request->file('thumbnail');
             $file_name = file_upload('/storage/platform-tutorials/', $file);
@@ -130,11 +136,7 @@ class TutorialVideoController extends Controller
         $tutorial_video->featured = $request->boolean('featured');
         $tutorial_video->locale = $request->get('locale');
         $tutorial_video->websites = $request->get('websites') ?? [];
-        $video_id = GetYoutubeVideoIdHelper::getYoutubeVideoId($request->link);
         $tutorial_video->link = $video_id;
-        if (!$video_id) {
-            return back()->withErrors(['link' => [trans('content.add_valid_embed_url')]]);
-        }
 
         $tutorial_video->save();
 
