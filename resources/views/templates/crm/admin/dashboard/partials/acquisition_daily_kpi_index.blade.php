@@ -1,5 +1,5 @@
 <div class="table-responsive max-height-400">
-    <table class="table table-hover mb-0">
+    <table class="table table-hover">
         <thead>
             <tr>
                 <th>{{ __('content.user_name') }}</th>
