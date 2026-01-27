@@ -422,10 +422,15 @@ class MTRealAccount extends Model
 
     public function historicalEquityBatch(array $dates): array
     {
-        $dateColumn = $this->isMt5() ? 'time' : 'time';
+        $query = $this->equityHistory();
+        $conn = $query->getQuery()->getConnection()->getName();
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
 
-        return $this->equityHistory()
-            ->whereDateIn($dateColumn, $dates)
+        $dateColumn = 'time';
+        $dateExpr = $pgsql ? "{$dateColumn}::date" : "DATE({$dateColumn})";
+
+        return $query
+            ->whereRaw("{$dateExpr} IN (" . implode(',', array_fill(0, count($dates), '?')) . ")", $dates)
             ->get()
             ->keyBy(fn($item) => \Carbon\Carbon::parse($item->time)->toDateString())
             ->toArray();
