@@ -46,24 +46,17 @@
                         </div>
 
                         <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
-                            <select name="group[]" class="form-control selectpicker"
-                                 data-live-search="true" data-live-search-placeholder="{{ __('content.group') }}"
-                                title="{{ __('content.group') }}" multiple data-actions-box="true">
-                                @foreach ($mt_groups as $g_key => $g_name)
-                                    <option @if ($request->group && in_array($g_key, $request->group)) selected @endif value="{{ $g_key }}"
-                                        @if ($request->get('group') == $g_key) selected @endif>{{ $g_name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
-                            <input name="ib_code" class="form-control" value="{{ $request->ib_code }}" placeholder="{{ __('content.ib_code') }}" />
+                            <input name="name" class="form-control" value="{{ $request->name }}" placeholder="{{ __('content.name') }}" />
                         </div>
 
                         <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
                             <input name="display_name" class="form-control" value="{{ $request->display_name }}" placeholder="{{ __('content.display_name') }}" />
                         </div>
 
+                        <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
+                            <input name="ib_code" class="form-control" value="{{ $request->ib_code }}" placeholder="{{ __('content.ib_code') }}" />
+                        </div>
+                   
                         <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
                             <select name="internal_account_id" class="form-control selectpicker"
                                     data-live-search="true"

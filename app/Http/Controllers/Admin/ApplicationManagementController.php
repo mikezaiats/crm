@@ -382,7 +382,7 @@ class ApplicationManagementController extends Controller
             });
         }
 
-        if (!$request->hasAny(['application_id', 'email'])) {
+        if (!$request->hasAny(['email'])) {
             if ($request->has('application_status')) {
                 $status = $request->get('application_status');
                 if ($status == 'disabled') {
@@ -1886,6 +1886,7 @@ class ApplicationManagementController extends Controller
 
                 // update the profile strength
                 $user = User::query()->where('application_id', $company->application_id)->first();
+
                 Application::updateApplicationStrength('company_profile', $user);
 
                 break;

@@ -7,7 +7,7 @@
         $access_create_watch_list = auth()->user()->can('create-watch_list');
         $access_delete_manage_app = auth()->user()->can('delete-manage_application');
         $access_utm_data = auth()->user()->can('utm-data-manage_application');
-        $conversAccount = auth()->user()->application->conversAccount;
+        $convers_account = auth()->user()->application->conversAccount;
     @endphp
 
     <div class="card">
@@ -30,11 +30,6 @@
                                 placeholder="{{ __('content.app_ids') }} {{ __('content.comma_separated') }}" class="form-control" />
                         </div>
 
-                        <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
-                            <input type="text" value="{{ $request->application_id ?? '' }}" name="application_id"
-                                placeholder="{{ __('content.application_id') }}" class="form-control" />
-                        </div>
-                
                         @if (is_local_env() || auth()->user()->isAdmin())
                             <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
                                 <input type="text" value="{{ $request->client_id ?? '' }}" name="client_id"
@@ -1344,7 +1339,7 @@
                                             @endphp
 
                                             @if ($phone)
-                                                @if ($conversAccount)
+                                                @if ($convers_account)
                                                     <i class="la la-whatsapp text-success"></i>
                                                     <a class="border-dashed"  href="{{ generate_convrs_url($app->mainUser) }}" target="_blank" data-title="tooltip" data-original-title="{{ __('content.whatsapp_chat') }}" data-placement="top">
                                                         {{ $phone }}

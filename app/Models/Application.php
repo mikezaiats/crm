@@ -3315,24 +3315,27 @@ class Application extends Model implements RecipientInterface, CommentInterface
     {
         $user = $this->mainUser;
 
-        $createdAfterThreshold = $this->created_at >= '2025-02-28';
-        $isGlobalAffiliate = $this->affiliateWebsite?->iso === 'global';
-        $hasClientRole = in_array($user->role->name, Role::$client_roles);
+        $threshold = Carbon::create(2025, 2, 28)->startOfDay();
 
-        // client under global after the threshold date
-        if (!($createdAfterThreshold && $isGlobalAffiliate && $hasClientRole)) {
+        $isCreatedOnOrAfterThreshold = $this->created_at?->greaterThanOrEqualTo($threshold) ?? false;
+        $isGlobalAffiliate = $this->affiliateWebsite?->iso === 'global';
+        $hasClientRole = in_array($user?->role?->name, Role::$client_roles, true);
+
+        // Client under global affiliate created on/after the threshold date
+        if (!($isCreatedOnOrAfterThreshold && $isGlobalAffiliate && $hasClientRole)) {
             return false;
         }
 
-        // referred bu ingot AE or linked
-        if (in_array($this->referral?->ref_code, Referral::$ingot_ae_referrals)) {
+        // Referred by INGOT AE
+        if (in_array($this->referral?->ref_code, Referral::$ingot_ae_referrals, true)) {
             return true;
         }
 
-        // account manager or parent linked to AE
+        // Account manager or parent linked to AE
         return collect([
             $this->appRelation?->parentApplication?->mainUser?->role?->display_name,
-        ])->filter()->contains(fn ($name) => Str::contains($name, 'AE'));
+            $this->appRelation?->closerApplication?->mainUser?->role?->display_name,
+        ])->filter()->contains(fn (string $name) => Str::contains(Str::upper($name), 'AE'));
     }
 
     public function isEligibleForDubaiExpo()

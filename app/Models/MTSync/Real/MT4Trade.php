@@ -47,8 +47,8 @@ class MT4Trade extends Model
 
         $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
         $diffExpr = $pgsql
-            ? "EXTRACT(EPOCH FROM (close_time - open_time)) / 60"
-            : "TIME_TO_SEC(TIMEDIFF(close_time, open_time)) / 60";
+            ? 'EXTRACT(EPOCH FROM (close_time - open_time)) / 60'
+            : 'TIME_TO_SEC(TIMEDIFF(close_time, open_time)) / 60';
         $query = $query->whereRaw("{$diffExpr} <= ?", [$allowedTime]);
 
         if (!empty($where_arr)) {
@@ -196,8 +196,8 @@ class MT4Trade extends Model
             ->addSelect(DB::raw("SUM(CASE WHEN profit < 0 THEN profit ELSE {$zero} END) AS withdrawal"));
 
         if (count($group_by_fn) > 1) {
-            $parts = array_map(fn($p) => ($pgsql ? "EXTRACT(" . strtoupper($p) . " FROM open_time)::text" : strtoupper($p) . "(open_time)"), $group_by_fn);
-            $query->addSelect(DB::raw("CONCAT(" . implode(", '-', ", $parts) . ") AS date"));
+            $parts = array_map(fn ($p) => ($pgsql ? 'EXTRACT(' . strtoupper($p) . ' FROM open_time)::text' : strtoupper($p) . '(open_time)'), $group_by_fn);
+            $query->addSelect(DB::raw('CONCAT(' . implode(", '-', ", $parts) . ') AS date'));
         } else {
             $part = strtoupper($group_by_fn[0] ?? 'YEAR');
             $extractExpr = $pgsql ? "EXTRACT({$part} FROM open_time)" : "{$part}(open_time)";
@@ -230,13 +230,13 @@ class MT4Trade extends Model
         $query = self::query();
         $conn = $query->getConnection()->getName();
         $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
-        $roundExpr = $pgsql ? "ROUND((SUM(volume))::numeric, 2)" : "ROUND(SUM(volume), 2)";
+        $roundExpr = $pgsql ? 'ROUND((SUM(volume))::numeric, 2)' : 'ROUND(SUM(volume), 2)';
 
         $query->addSelect(DB::raw("{$roundExpr} AS lots"));
 
         if (count($group_by_fn) > 1) {
-            $parts = array_map(fn($p) => ($pgsql ? "EXTRACT(" . strtoupper($p) . " FROM open_time)::text" : strtoupper($p) . "(open_time)"), $group_by_fn);
-            $query->addSelect(DB::raw("CONCAT(" . implode(", '-', ", $parts) . ") AS date"));
+            $parts = array_map(fn ($p) => ($pgsql ? 'EXTRACT(' . strtoupper($p) . ' FROM open_time)::text' : strtoupper($p) . '(open_time)'), $group_by_fn);
+            $query->addSelect(DB::raw('CONCAT(' . implode(", '-', ", $parts) . ') AS date'));
         } elseif (!empty($group_by_fn)) {
             $part = strtoupper($group_by_fn[0]);
             $extractExpr = $pgsql ? "EXTRACT({$part} FROM open_time)" : "{$part}(open_time)";
@@ -268,7 +268,7 @@ class MT4Trade extends Model
         return $query
             ->select('symbol')
             ->addSelect(DB::raw("SUM({$volume}) AS total"))
-            ->addSelect(DB::raw("SUM(profit) AS profit"))
+            ->addSelect(DB::raw('SUM(profit) AS profit'))
             ->whereIn('login', $logins)
             ->whereIn('action', ['0', '1'])
             ->groupBy('symbol')
@@ -300,8 +300,8 @@ class MT4Trade extends Model
             ->addSelect(DB::raw("SUM(CASE WHEN comment LIKE 'rebate%' THEN profit ELSE {$zero} END) AS total_rebates"));
 
         if (count($group_by_fn) > 1) {
-            $parts = array_map(fn($p) => ($pgsql ? "EXTRACT(" . strtoupper($p) . " FROM open_time)::text" : strtoupper($p) . "(open_time)"), $group_by_fn);
-            $query->addSelect(DB::raw("CONCAT(" . implode(", '-', ", $parts) . ") AS date"));
+            $parts = array_map(fn ($p) => ($pgsql ? 'EXTRACT(' . strtoupper($p) . ' FROM open_time)::text' : strtoupper($p) . '(open_time)'), $group_by_fn);
+            $query->addSelect(DB::raw('CONCAT(' . implode(", '-', ", $parts) . ') AS date'));
         } else {
             $part = strtoupper($group_by_fn[0] ?? 'YEAR');
             $extractExpr = $pgsql ? "EXTRACT({$part} FROM open_time)" : "{$part}(open_time)";

@@ -14,6 +14,7 @@ use App\Models\Transaction;
 class QueryHelper
 {
     protected const MT_CONNECTION = 'meta_trader_real';
+
     /**
      * Get all referred client application IDs for an IB.
      */
@@ -382,8 +383,8 @@ class QueryHelper
     {
         $pgsql = config('database.connections.' . self::MT_CONNECTION . '.driver') === 'pgsql';
         $diffExpr = $pgsql
-            ? "EXTRACT(EPOCH FROM (close_time - open_time)) / 60"
-            : "TIME_TO_SEC(TIMEDIFF(close_time, open_time)) / 60";
+            ? 'EXTRACT(EPOCH FROM (close_time - open_time)) / 60'
+            : 'TIME_TO_SEC(TIMEDIFF(close_time, open_time)) / 60';
 
         return MT4Trade::query()
             ->whereIn('account_id', $mt4MetaIds)
@@ -459,8 +460,8 @@ class QueryHelper
         $pgsql = config('database.connections.' . self::MT_CONNECTION . '.driver') === 'pgsql';
         $volume = $pgsql ? 'volume::numeric' : 'volume';
         $diffExpr = $pgsql
-            ? "EXTRACT(EPOCH FROM (close_time - open_time)) / 60"
-            : "TIME_TO_SEC(TIMEDIFF(close_time, open_time)) / 60";
+            ? 'EXTRACT(EPOCH FROM (close_time - open_time)) / 60'
+            : 'TIME_TO_SEC(TIMEDIFF(close_time, open_time)) / 60';
 
         // Get fully closed trades (close_time != OPENED_TRADE_DATE means closed)
         // within the scalping time threshold

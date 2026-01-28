@@ -61,7 +61,7 @@ class EducationalMaterialController extends Controller
             'educational_material_category_id' => 'required|exists:educational_material_categories,id,deleted_at,NULL',
             'title' => 'required|string|max:191',
             'description' => 'required|string|max:25000',
-            'link' => ['required', 'url', 'max:191', new YouTubeUrl],
+            'link' => ['required', 'url', 'max:191', new YouTubeUrl()],
             'thumbnail' => 'required|file|image|mimes:jpeg,png,jpg,gif|max:1024',
             'websites' => 'nullable|array',
         ]);
@@ -123,7 +123,7 @@ class EducationalMaterialController extends Controller
             'title' => 'required|string|max:191',
             'description' => 'required|string|max:25000',
             'thumbnail' => 'nullable|file|image|mimes:jpeg,png,jpg,gif|max:1024',
-            'link' => ['required', 'url', 'max:191', new YouTubeUrl],
+            'link' => ['required', 'url', 'max:191', new YouTubeUrl()],
             'educational_material_category_id' => 'nullable|exists:educational_material_categories,id,deleted_at,NULL',
             'websites' => 'nullable|array',
         ];
