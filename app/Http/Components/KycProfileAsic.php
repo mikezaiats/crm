@@ -1847,17 +1847,13 @@ class KycProfileAsic extends Component
             ],
             'client_eligibility' => [
                 'user_eligibility_answers.*' => 'nullable|numeric|exists:asic_answers,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps),
+                'user_eligibility_text_answers.*' => 'nullable|string|max:191',
             ],
             'target_market_determination' => [
                 'user_eligibility_answers_new.*' => 'nullable|numeric|exists:asic_answers,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps),
             ],
             'questionnaire_for_client_risk' => [
                 'user_eligibility_answers_risk.*' => 'nullable|numeric|exists:asic_answers,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps),
-            ],
-            'user_eligibility_text_answers' => [
-                'user_eligibility_text_answers.*' => 'nullable|string|max:191',
-            ],
-            'user_eligibility_text_answers_risk' => [
                 'user_eligibility_text_answers_risk.*' => 'nullable|string|max:191',
             ],
             'employment_information' => [
@@ -1974,6 +1970,16 @@ class KycProfileAsic extends Component
             foreach ($this->user_eligibility as $id => $q) {
                 $rules['client_eligibility']["user_eligibility_answers.$id"] = 'nullable|numeric|exists:asic_answers,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps);
             }
+
+            foreach ($this->user_eligibility_answers as $questionId => $answerId) {
+                $rules['client_eligibility']["user_eligibility_text_answers.$questionId"] = [
+                    'string',
+                    'max:191',
+                    Rule::requiredIf(
+                        in_array((int) $answerId, $this->shouldBeTextAnswers)
+                    ),
+                ];
+            }
         }
 
         if ($this->form == 'target_market_determination' || !$this->multiSteps) {
@@ -1985,6 +1991,16 @@ class KycProfileAsic extends Component
         if ($this->form == 'questionnaire_for_client_risk' || !$this->multiSteps) {
             foreach ($this->user_eligibility_risk as $id => $q) {
                 $rules['questionnaire_for_client_risk']["user_eligibility_answers_risk.$id"] = 'nullable|numeric|exists:asic_answers,id,deleted_at,NULL|' . Rule::requiredIf($this->multiSteps);
+            }
+
+            foreach ($this->user_eligibility_answers_risk as $questionId => $answerId) {
+                $rules['questionnaire_for_client_risk']["user_eligibility_text_answers_risk.$questionId"] = [
+                    'string',
+                    'max:191',
+                    Rule::requiredIf(
+                        in_array((int) $answerId, $this->shouldBeTextAnswersRisk)
+                    ),
+                ];
             }
         }
 
