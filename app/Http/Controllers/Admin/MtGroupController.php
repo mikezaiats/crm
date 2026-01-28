@@ -121,7 +121,9 @@ class MtGroupController extends Controller
             $mtGroup->hasCashback($request->get('cashback'));
         }
 
-        $mtGroup = $mtGroup->firstFreeTrader($request->get('free_risk'));
+        if ($request->has('free_risk')) {
+            $mtGroup->firstFreeTrader($request->get('free_risk'));
+        }
 
         if ($request->has('enabled_for')) {
             $mtGroup->enabledFor($request->get('enabled_for'));
@@ -139,6 +141,10 @@ class MtGroupController extends Controller
             $mtGroup->displayName($request->get('display_name'));
         }
 
+        if ($request->has('name')) {
+            $mtGroup->name($request->get('name'));
+        }
+
         if ($request->has('stop_out_level')) {
             $mtGroup->stopOutLevel($request->get('stop_out_level'));
         }
@@ -153,7 +159,8 @@ class MtGroupController extends Controller
         if ($request->has('country')) {
             $country_id = $request->get('country');
             $mtGroup->whereHas('offerAccountType', function ($c) use ($country_id) {
-                $c->whereJsonContains('authorized_regions', ['all'])->orWhereJsonContains('authorized_regions', (string) $country_id);
+                $c->whereJsonContains('authorized_regions', ['all'])
+                    ->orWhereJsonContains('authorized_regions', (string) $country_id);
             });
         }
 
@@ -241,8 +248,6 @@ class MtGroupController extends Controller
 
         $mtGroup = $mtGroup->paginate();
 
-        $mt_groups = MtGroup::query()->pluck('name', 'id')->toArray();
-
         $account_names = OfferAccountType::query()->pluck('internal_account_name', 'id')->toArray();
 
         $allocation_names = MtGroupAllocation::query()->pluck('name', 'id')->toArray();
@@ -285,7 +290,6 @@ class MtGroupController extends Controller
 
         return view('templates.crm.admin.mt_group.index', compact(
             'mtGroup',
-            'mt_groups',
             'trading_platforms',
             'mt_agent_ids',
             'account_types',

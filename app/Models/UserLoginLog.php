@@ -27,6 +27,7 @@ class UserLoginLog extends Model
         '::1' => 'Localhost IPv6',
         '127.0.0.1' => 'Localhost IPv4',
         '10.101.10.130' => 'Staging IP',
+        '63.179.228.178' => 'ZTNA AWS (Gateway)',
         // Offices IPs
         '109.237.195.145' => 'Amman Office (VTEL)',
         '82.212.109.26' => 'Amman Office (DamaMax)',
