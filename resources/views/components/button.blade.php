@@ -51,6 +51,11 @@
     $classes .= ' c-btn-rounded-' . $rounded;
 
     $classes .= ' c-btn-' . $size;
+
+    if ($tag == 'button' && $attributes->has('wire:click') && !$attributes->has('type')) {
+        $attributes = $attributes->merge(['type' => 'button']);
+    }
+
 @endphp
 
 <{{ $tag }} {{ $attributes->merge(['class' => $classes]) }}>

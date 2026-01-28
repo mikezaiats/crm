@@ -622,13 +622,13 @@ class KycProfileJsc extends Component
     {
         $newNamesArray = [];
 
-        if ($this->source_of_fund_answers || !$this->multiSteps) {
+        if (($this->source_of_fund_answers || !$this->multiSteps) && is_array($this->source_of_fund_multi_answers)) {
             $this->source_of_fund_multi_answers = array_filter($this->source_of_fund_multi_answers);
             foreach ($this->source_of_fund_multi_answers as $question_id => $answer) {
-                $this->source_of_fund_multi_answers[$question_id] = array_filter($answer);
+                if (is_array($answer)) {
+                    $this->source_of_fund_multi_answers[$question_id] = array_filter($answer);
+                }
             }
-        }
-
         $previewNames = [
             'source_of_fund_multi_answers.1' => trans('content.source_of_the_funds'),
             'source_of_fund_multi_answers.5' => trans('content.purpose_of_investment'),
