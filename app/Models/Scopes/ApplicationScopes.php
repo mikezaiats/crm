@@ -16,7 +16,7 @@ use App\Models\Role;
 use App\Models\TemporaryAssignedLead;
 use App\Models\Transaction;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 trait ApplicationScopes
@@ -1067,7 +1067,7 @@ trait ApplicationScopes
     public function scopeSwitchedToAgent($query, $from = null, $to = null)
     {
         return $query->whereRelation('appType', 'name', AppType::AGENT)
-            ->where(function (EloquentBuilder $subQuery) use ($from, $to) {
+            ->where(function (Builder $subQuery) use ($from, $to) {
                 $activities = ActivityLog::query()
                     ->where('subject_type', static::class)
                     ->where('description', 'updated')
@@ -1084,22 +1084,6 @@ trait ApplicationScopes
                     ->pluck('subject_id');
 
                 $subQuery->whereIntegerInRaw('id', $activities);
-            });
-    }
-
-    public function scopeEligibleForAeSync($query)
-    {
-        return $query
-            // Must be a client under the global website, created on/after 2025-02-28
-            ->whereHas('user.role', fn ($q) => $q->whereIn('name', Role::$client_roles))
-            ->whereHas('affiliateWebsite', fn ($q) => $q->where('iso', 'global'))
-            ->whereDate('created_at', '>=', '2025-02-28')
-            // AND (referred by Ingot AE OR application linked to an AE)
-            ->where(function ($q) {
-                $q->whereHas('referral', fn ($r) => $r->whereIn('ref_code', Referral::$ingot_ae_referrals))
-                ->orWhereHas('appRelation.parentApplication.mainUser.role', function ($relation) {
-                    $relation->where('display_name', 'like', '%AE%');
-                });
             });
     }
 
@@ -1128,5 +1112,24 @@ trait ApplicationScopes
                 $q->whereRelation('opportunityOption', 'name', OpportunityOption::DO_NOT_CONTACT);
             }
         ]);
+    }
+
+    public function scopeEligibleForIngotAe($query)
+    {
+        return $query
+            // Must be a client under the global website, created on/after 2025-02-28
+            ->whereDate('created_at', '>=', '2025-02-28')
+            ->whereHas('user.role', fn ($q) => $q->whereIn('name', Role::$client_roles))
+            ->whereHas('affiliateWebsite', fn ($q) => $q->where('iso', 'global'))
+            // AND (referred by Ingot AE OR application linked to an AE)
+            ->where(function ($q) {
+                $q->whereHas('referral', fn ($r) => $r->whereIn('ref_code', Referral::$ingot_ae_referrals))
+                ->orWhereHas('appRelation.parentApplication.mainUser.role', function ($relation) {
+                    $relation->where('display_name', 'like', '%AE%');
+                })
+                ->orWhereHas('appRelation.closerApplication.mainUser.role', function ($relation) {
+                    $relation->where('display_name', 'like', '%AE%');
+                });
+            });
     }
 }

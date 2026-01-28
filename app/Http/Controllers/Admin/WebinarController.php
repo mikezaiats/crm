@@ -226,7 +226,7 @@ class WebinarController extends Controller
                 'end_time' => 'required|date|after:start_time',
                 'language_id' => 'required|exists:languages,id,deleted_at,NULL',
                 'url' => 'required|string|max:191',
-                'youtube_link' => ['nullable', 'url', 'max:191', new YouTubeUrl],
+                'youtube_link' => ['nullable', 'url', 'max:191', new YouTubeUrl()],
                 'limit' => 'nullable|numeric',
                 'actual_attendees' => 'nullable|numeric',
                 'status' => 'required|in:' . implode(',', array_keys($webinar::$statusses)),

@@ -49,7 +49,7 @@ class TutorialVideoController extends Controller
             'title' => 'required|string|max:191',
             'key' => 'required|string|max:191',
             'thumbnail' => 'required|file|image|mimes:jpeg,png,jpg,gif|max:1024',
-            'link' => ['required', 'url', 'max:191', new YouTubeUrl],
+            'link' => ['required', 'url', 'max:191', new YouTubeUrl()],
             'websites' => 'nullable|array',
             'featured' => 'nullable',
         ]);
@@ -105,7 +105,7 @@ class TutorialVideoController extends Controller
 
         $rules = [
             'title' => 'required|string|max:191',
-            'link' => ['required', 'url', 'max:191', new YouTubeUrl],
+            'link' => ['required', 'url', 'max:191', new YouTubeUrl()],
             'thumbnail' => 'nullable|file|image|mimes:jpeg,png,jpg,gif|max:1024',
             'featured' => 'nullable',
         ];

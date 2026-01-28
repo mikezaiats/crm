@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use DateTime;
 use Exception;
 use Throwable;
 use Carbon\Carbon;
@@ -706,7 +705,9 @@ class MtAccountManagementController extends Controller
 
         // Profitability ratios
         $account_info_obj->PROFITABILITY_RATIO = $this->calculateProfitabilityRatio(
-            $current_equity, $data['total_deposits'], $data['total_withdraws']
+            $current_equity,
+            $data['total_deposits'],
+            $data['total_withdraws']
         );
 
         // Expert data
@@ -724,7 +725,6 @@ class MtAccountManagementController extends Controller
             $account_info_obj->LAST_CREDIT_DAY = Carbon::parse($data['last_credit'])->diffInDays(now());
         }
 
-
         if ($account_info_obj->last_mt_access) {
             $lastAccess = Carbon::parse($account_info_obj->last_mt_access);
             $account_info_obj->last_mt_access = $lastAccess->toDateString();
@@ -734,8 +734,11 @@ class MtAccountManagementController extends Controller
 
     private function calculateProfitabilityRatio(float $equity, float $deposits, float $withdraws): float
     {
-        if ($equity <= 0) return 0;
+        if ($equity <= 0) {
+            return 0;
+        }
         $netDeposit = $deposits - $withdraws;
+
         return $netDeposit != 0 ? (($equity / $netDeposit) - 1) * 100 : 0;
     }
 

@@ -430,9 +430,9 @@ class MTRealAccount extends Model
         $dateExpr = $pgsql ? "{$dateColumn}::date" : "DATE({$dateColumn})";
 
         return $query
-            ->whereRaw("{$dateExpr} IN (" . implode(',', array_fill(0, count($dates), '?')) . ")", $dates)
+            ->whereRaw("{$dateExpr} IN (" . implode(',', array_fill(0, count($dates), '?')) . ')', $dates)
             ->get()
-            ->keyBy(fn($item) => \Carbon\Carbon::parse($item->time)->toDateString())
+            ->keyBy(fn ($item) => \Carbon\Carbon::parse($item->time)->toDateString())
             ->toArray();
     }
 
