@@ -1067,8 +1067,8 @@ class KycProfileAsic extends Component
                     $this->pass = true;
                 }
             }
-
-            if ($eligibility->asicQuestion->type == AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD) {
+  
+            if (in_array($eligibility->asicQuestion->type, [AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD, AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST_OLD])) {
                 $required_correct_answers = 4;
                 $correct_answers_count = 0;
                 foreach ($this->user_eligibility_answers as $question_id => $answer_id) {
@@ -1172,7 +1172,7 @@ class KycProfileAsic extends Component
                 }
             }
 
-            if ($eligibility->asicQuestion->type == AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST) {
+            if (in_array($eligibility->asicQuestion->type, [AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST, AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST])) {
                 $required_correct_answers = 8;
                 $correct_answers_count = 0;
 

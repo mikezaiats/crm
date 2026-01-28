@@ -259,7 +259,7 @@
                         </div>
                     </div>
                 @else
-                    @if ($passed_user_eligibility || !$is_user || $today_trials || $user_eligibility)
+                    @if ($passed_user_eligibility || !$is_user || $today_trials)
                         @if (!$pass && $is_user)
                             <div class="form-group row">
                                 <div class="col-md-9 offset-md-3">
