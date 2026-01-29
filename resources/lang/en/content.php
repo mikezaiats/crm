@@ -4173,7 +4173,7 @@ return [
     'metatrader_status' => 'Metatrader Account Status',
     'has_open_positions' => 'Has Open Positions',
     'reg_users_country' => 'Reg. Users Country',
-    'reg_users_citizen' => 'Registered Users Citizenship',
+    'reg_users_citizen' => 'Reg. Users Citizenship',
     'dependency_answer' => 'Dependency Answer',
     'dependency_question' => 'Dependency Question',
     'advanced_logic' => 'Advanced Logic',
@@ -4264,4 +4264,5 @@ return [
     'system' => 'System',
     'document_number_count' => '{0,1} :count document|[2,*] :count documents',
     'internal_events' => 'Internal Events',
+    'otp_type' => 'OTP Type',
 ];
