@@ -1263,7 +1263,14 @@ $("body").on('change', 'input[type=file].ajax', function () {
 });
 
 $(".btn-loading").on('click', function (e) {
-    let isFormValid = e.delegateTarget.form.checkValidity();
+    // Check if button is inside a form before validating
+    const form = e.delegateTarget?.form || $(this).closest('form')[0];
+    if (!form) {
+        $(this).addClass("disabled");
+        return;
+    }
+
+    let isFormValid = form.checkValidity();
 
     if (isFormValid) {
         $(this).addClass("disabled");
@@ -6012,75 +6019,86 @@ window?.addEventListener('DocumentReady', () => {
     $('.selectpicker').selectpicker('refresh');
 });
 
-window?.addEventListener('openModal', function (evt) {
-    switch (evt.detail.data) {
-        case 'holder':
-            $("#add_holder_form").modal('show');
-            break;
+// Livewire 3 event listeners for modals
+document.addEventListener('livewire:init', () => {
+    Livewire.on('openModal', (params) => {
+        const data = params?.data || params?.[0]?.data || 'holder';
+        switch (data) {
+            case 'holder':
+                $("#add_holder_form").modal('show');
+                break;
+            case 'manager':
+                $("#add_manager_form").modal('show');
+                break;
+            case 'signatory':
+                $("#add_signatory_form").modal('show');
+                break;
+            case 'individual':
+                $("#add_individual_form").modal('show');
+                break;
+        }
+    });
 
-        case 'manager':
-            $("#add_manager_form").modal('show');
-            break;
+    Livewire.on('closeModal', () => {
+        $("#add_holder_form").modal('hide');
+        $("#add_manager_form").modal('hide');
+        $("#add_signatory_form").modal('hide');
+        $("#add_individual_form").modal('hide');
+    });
 
-        case 'signatory':
-            $("#add_signatory_form").modal('show');
-            break;
+    Livewire.on('openDeleteModal', (params) => {
+        // Handle both with and without data parameter (ASIC doesn't send data)
+        const data = params?.data || params?.[0]?.data || 'holder';
+        switch (data) {
+            case 'holder':
+                $("#delete-holder-modal").modal('show');
+                break;
+            case 'manager':
+                $("#delete-manager-modal").modal('show');
+                break;
+            case 'signatory':
+                $("#delete-signatory-modal").modal('show');
+                break;
+            case 'individual':
+                $("#delete-individual-modal").modal('show');
+                break;
+        }
+    });
 
-        case 'individual':
-            $("#add_individual_form").modal('show');
-            break;
-    }
+    Livewire.on('closeDeleteModal', () => {
+        $("#delete-holder-modal").modal('hide');
+        $("#delete-manager-modal").modal('hide');
+        $("#delete-signatory-modal").modal('hide');
+        $("#delete-individual-modal").modal('hide');
+    });
+
+    // Re-initialize plugins after Livewire updates the DOM
+    Livewire.hook('morph.updated', ({ el, component }) => {
+        // Refresh selectpickers after morph
+        $(el).find('.selectpicker').selectpicker('refresh');
+        // Refresh tooltips
+        $(el).find("[data-title='tooltip']").tooltip();
+    });
 });
 
-window?.addEventListener('closeModal', (evt) => {
-    $("#add_holder_form").modal('hide');
-    $("#add_manager_form").modal('hide');
-    $("#add_signatory_form").modal('hide');
-    $("#add_individual_form").modal('hide');
-});
+// Livewire 3 scrollTo event
+document.addEventListener('livewire:init', () => {
+    Livewire.on('scrollTo', (params) => {
+        const id = params?.data || params?.[0]?.data;
+        if (!id) return;
 
-window?.addEventListener('openDeleteModal', function (evt) {
-    switch (evt.detail.data) {
-        case 'holder':
-            $("#delete-holder-modal").modal('show');
-            break;
+        const $el = $(`#${id}`);
 
-        case 'manager':
-            $("#delete-manager-modal").modal('show');
-            break;
+        if (!$el.length || !$el.offset()) {
+            return;
+        }
 
-        case 'signatory':
-            $("#delete-signatory-modal").modal('show');
-            break;
+        $el.addClass('is-ivaled');
 
-        case 'individual':
-            $("#delete-individual-modal").modal('show');
-            break;
-        default:
-            $("#add_holder_form").modal('show');
-    }
-});
-
-window?.addEventListener('closeDeleteModal', () => {
-    $("#delete-holder-modal").modal('hide');
-    $("#delete-manager-modal").modal('hide');
-    $("#delete-signatory-modal").modal('hide');
-    $("#delete-individual-modal").modal('hide');
-});
-
-window?.addEventListener('scrollTo', (params) => {
-    const id = params.detail.data;
-    const $el = $(`#${id}`);
-
-    if (!$el.length || !$el.offset()) {
-        return;
-    }
-
-    $el.addClass('is-ivaled');
-
-    $('html, body').animate({
-        scrollTop: $el.offset().top - 180
-    }, 1000);
+        $('html, body').animate({
+            scrollTop: $el.offset().top - 180
+        }, 1000);
+    });
 });
 
 document.addEventListener('DOMContentLoaded', function () {
