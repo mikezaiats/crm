@@ -329,7 +329,13 @@
                                                     class="form-control mt-1 @error('user_eligibility_text_answers.' . $q_id) is-invalid @enderror"
                                                     wire:model.blur="user_eligibility_text_answers.{{ $q_id }}"
                                                     placeholder="{{ __('content.enter_your_answer') }}"
-                                                    name="user_eligibility_text_answers[{{ $q_id }}]">
+                                                    name="user_eligibility_text_answers[{{ $q_id }}]"
+                                                    @if ($is_user && ($passed_user_eligibility || $user->can('approved-account'))) disabled @endif
+                                                    >
+
+                                                    @error('user_eligibility_text_answers.' . $q_id)
+                                                        <div class="help-block">{{ $message }}</div>
+                                                    @enderror
                                             @endif
                                     @endforeach
                                     @if ($errors->has('user_eligibility_answers.' . $q_id))
@@ -559,7 +565,13 @@
                                                     class="form-control mt-1 @error('user_eligibility_answers_risk.' . $q_id) is-invalid @enderror"
                                                     wire:model.blur="user_eligibility_text_answers_risk.{{ $q_id }}"
                                                     placeholder="{{ __('content.enter_your_answer') }}"
-                                                    name="user_eligibility_text_answers_risk[{{ $q_id }}]">
+                                                    name="user_eligibility_text_answers_risk[{{ $q_id }}]"
+                                                    @if ($is_user && ($passed_user_eligibility_risk || $user->can('approved-account'))) disabled @endif
+                                                    >
+
+                                                    @error('user_eligibility_text_answers_risk.' . $q_id)
+                                                        <div class="help-block">{{ $message }}</div>
+                                                    @enderror
                                             @endif
                                         @endforeach
                                         @if ($errors->has('user_eligibility_answers_risk.' . $q_id))
