@@ -28,6 +28,17 @@
                             <input type="text" value="{{ $request->get('region') ?? '' }}" name="region"
                                 placeholder="{{ __('content.region') }}" class="form-control" />
                         </div>
+
+                        <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
+                            <select name="otp_type" class="form-control selectpicker">
+                                <option value="">{{ __('content.otp_type') }}</option>
+                                @foreach($otpChannels as $channelKey => $channelValue)
+                                    <option value="{{ $channelKey }}" @if($request->otp_type == $channelKey) selected @endif>
+                                        {{ __('content.' . $channelKey) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
 
                     <div class="form-group row mb-1">
@@ -69,8 +80,9 @@
                     </a>
                 @endcan
                 @can('create-country')
-                    <a class="btn btn-success" href="{{ route('countries.create') }}"><i class="la la-plus"></i> <span
-                            class="d-lg-inline-block d-none">{{ __('content.create') }}</span></a>
+                    <a class="btn btn-success" href="{{ route('countries.create') }}"><i class="la la-plus"></i> 
+                        <span class="d-lg-inline-block d-none">{{ __('content.create') }}</span>
+                    </a>
                 @endcan
             </div>
         </div>
