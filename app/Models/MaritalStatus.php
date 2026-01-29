@@ -21,10 +21,8 @@ class MaritalStatus extends TranslationModel
 
     protected $translatable = ['status'];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($status) {
             $status->userExtras()->update(['marital_status_id' => null]);
         });

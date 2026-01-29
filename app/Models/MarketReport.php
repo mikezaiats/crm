@@ -34,10 +34,8 @@ class MarketReport extends TranslationModel
         'email_sent' => 'boolean',
     ];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($market_report) {
             $market_report->marketReportInstruments()->delete();
         });

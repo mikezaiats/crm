@@ -19,10 +19,8 @@ class TemporaryUserDocument extends Model
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::creating(function (self $document) {
             $document->document_type_id = DocumentType::key($document->type)->value('id');
         });

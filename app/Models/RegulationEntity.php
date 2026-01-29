@@ -31,10 +31,8 @@ class RegulationEntity extends TranslationModel
         'description',
     ];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($entity) {
             $entity->tradingPlatformNumbering()->delete();
             $entity->affiliateWebsite()->update(['regulation_entity_id' => null]);

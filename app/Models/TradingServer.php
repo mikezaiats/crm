@@ -34,10 +34,8 @@ class TradingServer extends Model
 
     protected $perPage = 50;
 
-    protected static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         parent::deleted(function (self $server) {
             $server->configs()->delete();
         });

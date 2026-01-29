@@ -176,10 +176,8 @@ class PaymentGateway extends TranslationModel
         ];
     }
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($payment_gateway) {
             $payment_gateway->paymentGatewayExceptions()->delete();
             $payment_gateway->paymentGatewayConfigs()->delete();

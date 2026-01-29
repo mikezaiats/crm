@@ -23,10 +23,8 @@ class DocumentType extends TranslationModel
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::creating(function (self $type) {
             $i = 1;
             do {

@@ -50,10 +50,8 @@ class Currency extends TranslationModel
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($currency) {
             $currency->mtGroups()->delete();
             $currency->appWallets()->delete();

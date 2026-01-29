@@ -20,10 +20,8 @@ class WatchList extends Model
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($watchList) {
             $watchList->WatchListApplications()->delete();
             $watchList->WatchListMtAccounts()->delete();

@@ -123,10 +123,8 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($application) {
             // delete user and their child relations
             foreach ($application->user()->get() as $user) {

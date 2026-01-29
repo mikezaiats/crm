@@ -39,10 +39,8 @@ class OfferAccountType extends TranslationModel
         'authorized_regions' => 'array',
     ];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($specs) {
             $specs->mtGroups()->update(['mt_group_spec_id' => null]);
             $specs->mtGroupSpecSwap()->update(['mt_group_spec_id' => null]);

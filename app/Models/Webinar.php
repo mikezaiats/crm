@@ -51,10 +51,8 @@ class Webinar extends TranslationModel
         'agenda',
     ];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($webinar) {
             $webinar->webinarUsers()->delete();
         });

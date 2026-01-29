@@ -66,10 +66,8 @@ class AsicQuestion extends TranslationModel
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($question) {
             $question->asicAnswer()->delete();
             $question->userEligibilities()->delete();

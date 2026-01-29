@@ -253,10 +253,8 @@ class Transaction extends Model implements CommentInterface
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::addGlobalScope('isNotSuspended', function ($query) {
             $query->when(in_array(auth()->user()?->role?->name, Role::$client_roles), function ($query) {
                 $query->whereNot('status', self::STATUS_SUSPENDED);

@@ -36,10 +36,8 @@ class ProductCategory extends TranslationModel
 
     protected $translatable = ['name', 'description', 'notes'];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($category) {
             // delete children's
             foreach ($category->instruments()->get() as $instrument) {

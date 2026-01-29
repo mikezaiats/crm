@@ -267,10 +267,8 @@ class Role extends TranslationModel
         'ip_addresses' => 'array',
     ];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($role) {
             $role->users()->delete();
         });

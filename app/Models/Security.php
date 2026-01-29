@@ -30,10 +30,8 @@ class Security extends Model
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($security_symbol_group) {
             $security_symbol_group->SecuritySymbolGroup()->delete();
         });

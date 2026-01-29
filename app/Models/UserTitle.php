@@ -21,10 +21,8 @@ class UserTitle extends TranslationModel
 
     protected $translatable = ['name'];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($title) {
             $title->userExtras()->update(['user_title_id' => null]);
         });

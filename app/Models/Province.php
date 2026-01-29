@@ -25,10 +25,8 @@ class Province extends TranslationModel
         'name',
     ];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($province) {
             $province->cities()->delete();
         });
