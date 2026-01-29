@@ -136,14 +136,14 @@ class DepositWithdrawalReportController extends Controller
             ->status(Transaction::STATUS_APPROVED)
             ->with([
                 'user.country:id,name',
-                'application.appRelation.followerApplication.mainUser.application.appType',
+                'application.appRelation.followerApplication.mainUser',
                 'application.appRelation.closerApplication.mainUser',
                 'application.appRelation.parentApplication.mainUser',
+                'recCurrency:id,code',
+                'transactionType:id,name',
+                'paymentGateway:id,name',
             ])
-        ->withAggregate('transactionType', 'name')
-        ->withAggregate('paymentGateway', 'name')
-        ->withAggregate('recCurrency', 'code')
-        ->latest('id');
+            ->latest('id');
 
         if ($export) {
             return $transactions->with([
