@@ -61,7 +61,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\StripEmptyParams::class,
         ]);
 
-        // Remove session middleware from web group (already in global)
+        // Remove middleware from web group (already in global)
         $middleware->web(remove: [
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
