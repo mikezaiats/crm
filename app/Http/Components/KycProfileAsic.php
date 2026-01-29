@@ -1695,12 +1695,27 @@ class KycProfileAsic extends Component
         if ($answer->is_text) {
             $this->shouldBeTextAnswersRisk[] = $answer->id;
         }
+
+        $selectedQuestionRiskId = AsicAnswer::query()
+            ->where('asic_question_id', $answer->asic_question_id)
+            ->whereNotNull('select_question_id')
+            ->value('select_question_id');
+
+        if ($selectedQuestionRiskId) {
+            $this->user_eligibility_answers_risk[$selectedQuestionRiskId] = null;
+            $this->disabledQuestions[$selectedQuestionRiskId] = false;
+        }
+
+        if ($answer->is_selected) {
+            $this->user_eligibility_answers_risk[$answer->select_question_id] = $answer->asic_answer;
+            $this->disabledQuestions[$answer->select_question_id] = true;
+        }
     }
 
     public function updatedUserEligibilityAnswers($value)
     {
         $answer = AsicAnswer::query()->where('id', $value)->first();
-
+     
         if (!$answer) {
             return;
         }
@@ -1717,31 +1732,47 @@ class KycProfileAsic extends Component
         if ($answer->is_text) {
             $this->shouldBeTextAnswers[] = $answer->id;
         }
+
+        $selectedQuestionId = AsicAnswer::query()
+            ->where('asic_question_id', $answer->asic_question_id)
+            ->whereNotNull('select_question_id')
+            ->value('select_question_id');
+
+        if ($selectedQuestionId) {
+            $this->user_eligibility_answers[$selectedQuestionId] = null;
+            $this->disabledQuestions[$selectedQuestionId] = false;
+        }
+
+        if ($answer->is_selected) {
+            $this->user_eligibility_answers[$answer->select_question_id] = $answer->asic_answer;
+            $this->disabledQuestions[$answer->select_question_id] = true;
+        }
     }
 
     public function updatedUserEligibilityAnswersNew($value)
     {
-        // new selected answer
         $answer = AsicAnswer::query()->where('id', $value)->first();
 
-        if ($answer) {
-            $selectedQuestionId = AsicAnswer::query()
-                ->where('asic_question_id', $answer->asic_question_id)
-                ->whereNotNull('select_question_id')
-                ->value('select_question_id');
+        if (!$answer) {
+            return;
+        }
 
-            // reset the selected question
-            if ($selectedQuestionId) {
-                $this->user_eligibility_answers_new[$selectedQuestionId] = null;
-                $this->disabledQuestions[$selectedQuestionId] = false;
-            }
+        $selectedQuestionTmdId = AsicAnswer::query()
+            ->where('asic_question_id', $answer->asic_question_id)
+            ->whereNotNull('select_question_id')
+            ->value('select_question_id');
 
-            if ($answer->is_selected) {
-                // select the answer for dependent question
-                $this->user_eligibility_answers_new[$answer->select_question_id] = $answer->asic_answer;
-                // disable the question
-                $this->disabledQuestions[$answer->select_question_id] = true;
-            }
+        // reset the selected question
+        if ($selectedQuestionTmdId) {
+            $this->user_eligibility_answers_new[$selectedQuestionTmdId] = null;
+            $this->disabledQuestions[$selectedQuestionTmdId] = false;
+        }
+
+        if ($answer->is_selected) {
+            // select the answer for dependent question
+            $this->user_eligibility_answers_new[$answer->select_question_id] = $answer->asic_answer;
+            // disable the question
+            $this->disabledQuestions[$answer->select_question_id] = true;
         }
     }
 
