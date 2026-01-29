@@ -221,6 +221,7 @@ class ProfileController extends Controller
                     'city' => $old_data->city,
                     'address' => $old_data->address,
                 ];
+
                 $new = [
                     'gender_id' => $validatedData['gender'],
                     'birthdate' => $validatedData['birthdate'],

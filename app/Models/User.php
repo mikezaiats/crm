@@ -61,10 +61,8 @@ class User extends Authenticatable
         'internal', 'uat'
     ];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($user) {
             foreach ($user->tickets()->get() as $ticket) {
                 $ticket->ticketConversations()->delete();

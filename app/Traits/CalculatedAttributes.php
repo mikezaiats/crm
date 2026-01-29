@@ -54,8 +54,8 @@ trait CalculatedAttributes
             ->where('comment', 'like', '%rebate%');
 
         $pgsql = config("database.connections.{$this->getConnectionName()}.driver") === 'pgsql';
-        $subDays30 = $pgsql ? "NOW() - INTERVAL '30 days'" : "DATE_SUB(NOW(), INTERVAL 30 DAY)";
-        $subDays7 = $pgsql ? "NOW() - INTERVAL '7 days'" : "DATE_SUB(NOW(), INTERVAL 7 DAY)";
+        $subDays30 = $pgsql ? "NOW() - INTERVAL '30 days'" : 'DATE_SUB(NOW(), INTERVAL 30 DAY)';
+        $subDays7 = $pgsql ? "NOW() - INTERVAL '7 days'" : 'DATE_SUB(NOW(), INTERVAL 7 DAY)';
         $query = [];
 
         if (array_intersect(['all', 'total_commissions'], $data)) {
@@ -76,8 +76,8 @@ trait CalculatedAttributes
         $model = $this->mt5Deals()->whereIn('action', array_keys(MetaTrader5Enum::AGENT_COMMISSION_DEAL_ACTION));
 
         $pgsql = config("database.connections.{$this->getConnectionName()}.driver") === 'pgsql';
-        $subDays30 = $pgsql ? "NOW() - INTERVAL '30 days'" : "DATE_SUB(NOW(), INTERVAL 30 DAY)";
-        $subDays7 = $pgsql ? "NOW() - INTERVAL '7 days'" : "DATE_SUB(NOW(), INTERVAL 7 DAY)";
+        $subDays30 = $pgsql ? "NOW() - INTERVAL '30 days'" : 'DATE_SUB(NOW(), INTERVAL 30 DAY)';
+        $subDays7 = $pgsql ? "NOW() - INTERVAL '7 days'" : 'DATE_SUB(NOW(), INTERVAL 7 DAY)';
         $query = [];
 
         if (array_intersect(['all', 'total_commissions'], $data)) {
@@ -97,8 +97,8 @@ trait CalculatedAttributes
     {
         $model = $this->mt4Trades();
         $pgsql = config("database.connections.{$this->getConnectionName()}.driver") === 'pgsql';
-        $subDays30 = $pgsql ? "NOW() - INTERVAL '30 days'" : "DATE_SUB(NOW(), INTERVAL 30 DAY)";
-        $subDays7 = $pgsql ? "NOW() - INTERVAL '7 days'" : "DATE_SUB(NOW(), INTERVAL 7 DAY)";
+        $subDays30 = $pgsql ? "NOW() - INTERVAL '30 days'" : 'DATE_SUB(NOW(), INTERVAL 30 DAY)';
+        $subDays7 = $pgsql ? "NOW() - INTERVAL '7 days'" : 'DATE_SUB(NOW(), INTERVAL 7 DAY)';
         $volume = $pgsql ? 'volume::numeric' : 'volume';
         $zero = $pgsql ? '0::numeric' : '0';
         $query = [];
@@ -139,8 +139,8 @@ trait CalculatedAttributes
     {
         $model = $this->mt5Deals();
         $pgsql = config("database.connections.{$this->getConnectionName()}.driver") === 'pgsql';
-        $subDays30 = $pgsql ? "NOW() - INTERVAL '30 days'" : "DATE_SUB(NOW(), INTERVAL 30 DAY)";
-        $subDays7 = $pgsql ? "NOW() - INTERVAL '7 days'" : "DATE_SUB(NOW(), INTERVAL 7 DAY)";
+        $subDays30 = $pgsql ? "NOW() - INTERVAL '30 days'" : 'DATE_SUB(NOW(), INTERVAL 30 DAY)';
+        $subDays7 = $pgsql ? "NOW() - INTERVAL '7 days'" : 'DATE_SUB(NOW(), INTERVAL 7 DAY)';
         $volume = $pgsql ? 'volume::numeric' : 'volume';
         $zero = $pgsql ? '0::numeric' : '0';
         $query = [];
@@ -228,8 +228,8 @@ trait CalculatedAttributes
     {
         $model = $this->mt4Trades();
         $pgsql = config("database.connections.{$this->getConnectionName()}.driver") === 'pgsql';
-        $subDays30 = $pgsql ? "NOW() - INTERVAL '30 days'" : "DATE_SUB(NOW(), INTERVAL 30 DAY)";
-        $subDays7 = $pgsql ? "NOW() - INTERVAL '7 days'" : "DATE_SUB(NOW(), INTERVAL 7 DAY)";
+        $subDays30 = $pgsql ? "NOW() - INTERVAL '30 days'" : 'DATE_SUB(NOW(), INTERVAL 30 DAY)';
+        $subDays7 = $pgsql ? "NOW() - INTERVAL '7 days'" : 'DATE_SUB(NOW(), INTERVAL 7 DAY)';
         $query = [];
 
         if (array_intersect(['all', 'total_deposits'], $data)) {
@@ -268,8 +268,8 @@ trait CalculatedAttributes
     {
         $model = $this->mt5Deals();
         $pgsql = config("database.connections.{$this->getConnectionName()}.driver") === 'pgsql';
-        $subDays30 = $pgsql ? "NOW() - INTERVAL '30 days'" : "DATE_SUB(NOW(), INTERVAL 30 DAY)";
-        $subDays7 = $pgsql ? "NOW() - INTERVAL '7 days'" : "DATE_SUB(NOW(), INTERVAL 7 DAY)";
+        $subDays30 = $pgsql ? "NOW() - INTERVAL '30 days'" : 'DATE_SUB(NOW(), INTERVAL 30 DAY)';
+        $subDays7 = $pgsql ? "NOW() - INTERVAL '7 days'" : 'DATE_SUB(NOW(), INTERVAL 7 DAY)';
         $query = [];
 
         if (array_intersect(['all', 'total_deposits'], $data)) {
@@ -307,8 +307,8 @@ trait CalculatedAttributes
     {
         $model = $this->mt4Trades();
         $pgsql = config("database.connections.{$this->getConnectionName()}.driver") === 'pgsql';
-        $subDays30 = $pgsql ? "NOW() - INTERVAL '30 days'" : "DATE_SUB(NOW(), INTERVAL 30 DAY)";
-        $subDays7 = $pgsql ? "NOW() - INTERVAL '7 days'" : "DATE_SUB(NOW(), INTERVAL 7 DAY)";
+        $subDays30 = $pgsql ? "NOW() - INTERVAL '30 days'" : 'DATE_SUB(NOW(), INTERVAL 30 DAY)';
+        $subDays7 = $pgsql ? "NOW() - INTERVAL '7 days'" : 'DATE_SUB(NOW(), INTERVAL 7 DAY)';
         $query = [];
 
         if (array_intersect(['all', 'total_profit'], $data)) {
@@ -332,8 +332,8 @@ trait CalculatedAttributes
     {
         $model = $this->mt5Deals();
         $pgsql = config("database.connections.{$this->getConnectionName()}.driver") === 'pgsql';
-        $subDays30 = $pgsql ? "NOW() - INTERVAL '30 days'" : "DATE_SUB(NOW(), INTERVAL 30 DAY)";
-        $subDays7 = $pgsql ? "NOW() - INTERVAL '7 days'" : "DATE_SUB(NOW(), INTERVAL 7 DAY)";
+        $subDays30 = $pgsql ? "NOW() - INTERVAL '30 days'" : 'DATE_SUB(NOW(), INTERVAL 30 DAY)';
+        $subDays7 = $pgsql ? "NOW() - INTERVAL '7 days'" : 'DATE_SUB(NOW(), INTERVAL 7 DAY)';
         $query = [];
 
         if (array_intersect(['all', 'total_profit'], $data)) {

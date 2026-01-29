@@ -46,10 +46,8 @@ class MarketReportType extends TranslationModel
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($type) {
             foreach ($type->marketReports()->get() as $market_report) {
                 $market_report->marketReportInstruments()->delete();

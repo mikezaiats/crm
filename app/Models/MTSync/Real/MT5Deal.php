@@ -226,11 +226,11 @@ class MT5Deal extends Model
         $conn = $query->getConnection()->getName();
         $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
 
-        $query->addSelect(DB::raw("SUM(profit) AS total_commission"));
+        $query->addSelect(DB::raw('SUM(profit) AS total_commission'));
 
         if (count($group_by_fn) > 1) {
-            $parts = array_map(fn($p) => ($pgsql ? "EXTRACT(" . strtoupper($p) . " FROM time)::text" : strtoupper($p) . "(time)"), $group_by_fn);
-            $query->addSelect(DB::raw("CONCAT(" . implode(", '-', ", $parts) . ") AS date"));
+            $parts = array_map(fn ($p) => ($pgsql ? 'EXTRACT(' . strtoupper($p) . ' FROM time)::text' : strtoupper($p) . '(time)'), $group_by_fn);
+            $query->addSelect(DB::raw('CONCAT(' . implode(", '-', ", $parts) . ') AS date'));
         } else {
             $part = strtoupper($group_by_fn[0] ?? 'YEAR');
             $extractExpr = $pgsql ? "EXTRACT({$part} FROM time)" : "{$part}(time)";
@@ -267,8 +267,8 @@ class MT5Deal extends Model
             ->addSelect(DB::raw("SUM(CASE WHEN profit < 0 THEN profit ELSE {$zero} END) AS withdrawal"));
 
         if (count($group_by_fn) > 1) {
-            $parts = array_map(fn($p) => ($pgsql ? "EXTRACT(" . strtoupper($p) . " FROM time)::text" : strtoupper($p) . "(time)"), $group_by_fn);
-            $query->addSelect(DB::raw("CONCAT(" . implode(", '-', ", $parts) . ") AS date"));
+            $parts = array_map(fn ($p) => ($pgsql ? 'EXTRACT(' . strtoupper($p) . ' FROM time)::text' : strtoupper($p) . '(time)'), $group_by_fn);
+            $query->addSelect(DB::raw('CONCAT(' . implode(", '-', ", $parts) . ') AS date'));
         } else {
             $part = strtoupper($group_by_fn[0] ?? 'YEAR');
             $extractExpr = $pgsql ? "EXTRACT({$part} FROM time)" : "{$part}(time)";
@@ -305,8 +305,8 @@ class MT5Deal extends Model
         $query->addSelect(self::mt5VolumeLotsSql('volume', 'lots'));
 
         if (count($group_by_fn) > 1) {
-            $parts = array_map(fn($p) => ($pgsql ? "EXTRACT(" . strtoupper($p) . " FROM time)::text" : strtoupper($p) . "(time)"), $group_by_fn);
-            $query->addSelect(DB::raw("CONCAT(" . implode(", '-', ", $parts) . ") AS date"));
+            $parts = array_map(fn ($p) => ($pgsql ? 'EXTRACT(' . strtoupper($p) . ' FROM time)::text' : strtoupper($p) . '(time)'), $group_by_fn);
+            $query->addSelect(DB::raw('CONCAT(' . implode(", '-', ", $parts) . ') AS date'));
         } elseif (!empty($group_by_fn)) {
             $part = strtoupper($group_by_fn[0]);
             $extractExpr = $pgsql ? "EXTRACT({$part} FROM time)" : "{$part}(time)";
@@ -335,7 +335,7 @@ class MT5Deal extends Model
         return self::query()
             ->select('symbol')
             ->addSelect(self::mt5VolumeLotsSql('volume', 'total'))
-            ->addSelect(DB::raw("SUM(profit) AS profit"))
+            ->addSelect(DB::raw('SUM(profit) AS profit'))
             ->whereIn('login', $logins)
             ->whereIn('action', ['0', '1'])
             ->whereIn('entry', [1, 3])

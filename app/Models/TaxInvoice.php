@@ -21,10 +21,8 @@ class TaxInvoice extends Model
         'status' => TaxInvoiceStatusesEnum::class,
     ];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::creating(function (self $invoice) {
             $invoice->uuid = Str::orderedUuid();
         });

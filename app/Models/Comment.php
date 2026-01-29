@@ -70,10 +70,8 @@ class Comment extends Model
         'mg-risk-management',
     ];
 
-    protected static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($comment) {
             $comment->commentLog()->delete();
         });

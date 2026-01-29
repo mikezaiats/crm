@@ -29,10 +29,8 @@ class PoliticallyPersonQuestion extends TranslationModel
 
     protected $translatable = ['name'];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($question) {
             $question->answers()->delete();
         });

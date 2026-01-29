@@ -32,10 +32,8 @@ class TradingPlatform extends Model
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($platform) {
             $platform->tradingPlatformConfigs()->delete();
             $platform->mtGroups()->delete();

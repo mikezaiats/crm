@@ -29,10 +29,8 @@ class OpportunityOption extends TranslationModel
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($option) {
             $option->appOpportunityOptions()->delete();
         });

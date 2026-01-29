@@ -21,10 +21,8 @@ class AsicAnswer extends TranslationModel
 
     protected $translatable = ['question_answer'];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($answer) {
             $answer->userEligibilities()->delete();
             $answer->dependencies()->delete();

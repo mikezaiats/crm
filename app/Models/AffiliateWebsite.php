@@ -36,10 +36,8 @@ class AffiliateWebsite extends Model
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($affiliate_website) {
             $affiliate_website->application()->update(['affiliate_website_id' => null]);
             $affiliate_website->redirectAffiliateWebsiteExceptions()->update(['redirect_affiliate_website_id' => null]);
@@ -98,7 +96,7 @@ class AffiliateWebsite extends Model
             case 'local':
                 return 'portal.ingotbrokers.com.local';
             case 'staging':
-                return 'bladeportal.ingotbrokers.com';
+                return 'portal-prod.ingotbrokers.com';
             default:
                 return 'portal.ingotbrokers.com';
         }

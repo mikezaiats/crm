@@ -36,10 +36,8 @@ class Promotion extends TranslationModel
         'filters' => 'array',
     ];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($model) {
             $model->userPromotions()->delete();
         });

@@ -82,12 +82,6 @@ return [
         'api_key' => env('SMTP2GO_API_KEY'),
     ],
 
-    'sumsub' => [
-        'uri_service' => env('SUMSUB_URI_SERVICE'),
-        'app_token' => env('SUMSUB_APP_TOKEN'),
-        'secret_key' => env('SUMSUB_SECRET_KEY'),
-    ],
-
     'maqsam' => [
         'api_url' => env('MAQSAM_API_URL'),
         'access_key_id' => env('MAQSAM_ACCESS_KEY_ID'),

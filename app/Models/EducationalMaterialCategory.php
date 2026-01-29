@@ -20,10 +20,8 @@ class EducationalMaterialCategory extends TranslationModel
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($category) {
             $category->educationalMaterials()->update(['educational_material_category_id' => null]);
         });

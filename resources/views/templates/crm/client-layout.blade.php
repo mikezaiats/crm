@@ -85,7 +85,7 @@
         @endif
         @yield('footer')
 
-        @if (site_config('sumsub', auth()?->user()?->application?->getLeadSource()) == 'true')
+        @if (affiliate_config_key('sumsub_enabled', auth()?->user()?->application?->affiliateWebsite?->iso))
             <script defer src="https://static.sumsub.com/idensic/static/sns-websdk-builder.js"></script>
         @elseif (affiliate_config_key('idwise_enabled', auth()?->user()?->application?->affiliateWebsite?->iso))
             <script defer src="https://releases.idwise.com/websdk/latest/idwise.min.js"></script>

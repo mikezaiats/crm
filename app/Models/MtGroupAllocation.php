@@ -20,10 +20,8 @@ class MtGroupAllocation extends Model
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($allocation) {
             $allocation->mtGroup()->update(['mt_group_allocation_id' => null]);
         });

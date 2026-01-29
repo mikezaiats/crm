@@ -23,10 +23,8 @@ class MtGroupShared extends Model
 
     protected $guarded = ['id'];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($shared) {
             // Determine the owner application ID either directly or via relationships.
             $ownerAppId = $shared->application_id ?: optional($shared->mtGroup->mtAccount)->application_id;

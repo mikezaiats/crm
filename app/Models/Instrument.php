@@ -44,10 +44,8 @@ class Instrument extends TranslationModel
 
     protected $translatable = ['name', 'description'];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($instrument) {
             $instrument->corporateEvent()->delete();
             $instrument->indexDividends()->delete();

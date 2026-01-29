@@ -60,10 +60,8 @@ class CompanyHoldersOwners extends Model
         return $this->morphMany(TemporaryUserDocument::class, 'documentable');
     }
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(static function ($companyHoldersOwner) {
             $companyHoldersOwner->companyHoldersOwnersExtra()?->delete();
             $companyHoldersOwner->userDocument()->delete();
