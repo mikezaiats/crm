@@ -47,7 +47,7 @@ class TwoFactorController extends Controller
                         ->orWhereJsonContains('nationalities_websites', (string) $affiliateWebsiteId);
                 });
             })
-            ->value('otp_verification_channels');
+            ->value('otp_verification_channels') ?? [];
 
         $availableMethods = [
             [
