@@ -1,7 +1,7 @@
 name: build image
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "test/add-some-metrics" ]
 jobs:
   build:
     runs-on: ubuntu-latest
