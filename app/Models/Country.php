@@ -48,10 +48,8 @@ class Country extends TranslationModel
         'otp_verification_channels' => 'array',
     ];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($country) {
             $country->userCountries()->update(['country_id' => null]);
             $country->userCitizenships()->update(['citizenship_id' => null]);

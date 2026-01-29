@@ -22,10 +22,8 @@ class OAuthClient extends Model
         'whitelisted_ips' => 'collection',
     ];
 
-    protected static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         self::deleted(function (self $model) {
             $model->configs()->detach();
             DB::table('oauth_access_tokens')->where('client_id', $model->id)->delete();

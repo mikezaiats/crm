@@ -17,10 +17,8 @@ class TrackEmail extends Model
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($track) {
             $track->trackEmailLinks()->delete();
         });

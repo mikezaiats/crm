@@ -293,10 +293,8 @@ class Professionalism extends TranslationModel
 
     protected $translatable = ['name'];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($prof) {
             $prof->userExtras()->update(['professionalism_id' => null]);
         });

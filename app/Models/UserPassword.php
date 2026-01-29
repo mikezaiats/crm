@@ -18,10 +18,8 @@ class UserPassword extends Model
         'created_at' => ConfidentialMaskCast::class,
     ];
 
-    protected static function boot(): void
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::created(function (UserPassword $userPassword) {
             $authUser = auth()->user();
             $passwordOwner = $userPassword->user;

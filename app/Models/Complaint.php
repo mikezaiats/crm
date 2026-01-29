@@ -91,10 +91,8 @@ class Complaint extends Model implements CommentInterface
 
     protected $casts = ['deleted_at' => 'datetime'];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($log) {
             $log->complaintConversations()->delete();
             $log->complaintLogs()->delete();
