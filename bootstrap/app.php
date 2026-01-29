@@ -43,16 +43,16 @@ return Application::configure(basePath: dirname(__DIR__))
         }
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Global middleware stack - order matters!
-        $middleware->use([
-            \Illuminate\Http\Middleware\HandleCors::class,
-            \App\Http\Middleware\PreventRequestsDuringMaintenance::class,
-            \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
-            \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
+        // Prepend session middleware to global stack so auth() works in controller constructors
+        $middleware->prepend([
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
             \Illuminate\Session\Middleware\StartSession::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        ]);
+
+        // Append custom global middleware
+        $middleware->append([
             \App\Http\Middleware\ClientOriginalIpMiddleware::class,
             \App\Http\Middleware\SetAppTimezoneMiddleware::class,
             \App\Http\Middleware\MobileAppParamsMiddleware::class,
@@ -61,7 +61,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\StripEmptyParams::class,
         ]);
 
-        // Remove middleware from web group (already in global)
+        // Remove session middleware from web group (already in global)
         $middleware->web(remove: [
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
