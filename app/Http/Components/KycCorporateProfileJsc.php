@@ -771,7 +771,10 @@ class KycCorporateProfileJsc extends Component
                 //update profile strength
                 Application::updateApplicationStrength('company_holders', $this->user);
 
-                $this->company_holders_owners[] = $user_holder;
+                // Reload company holders with relationships to avoid lazy loading issues
+                $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()
+                    ->with(['user', 'userDocument', 'temporaryDocuments', 'country'])
+                    ->get();
 
                 break;
 

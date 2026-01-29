@@ -25,17 +25,17 @@ class Sumsub
 
     public $prefex;
 
-    public function __construct()
+    public function __construct(?string $iso = null)
     {
         $this->user = auth()->user();
 
-        $services = config('services');
-        if (array_key_exists('sumsub', $services)) {
-            $credentials = $services['sumsub'];
-            $this->uriService = $credentials['uri_service'];
-            $this->appToken = $credentials['app_token'];
-            $this->secretKey = $credentials['secret_key'];
+        if (blank($iso)) {
+            $iso = $this->user?->application?->affiliateWebsite?->iso ?? 'au';
         }
+
+        $this->uriService = affiliate_config_key('sumsub_uri_service', $iso);
+        $this->appToken = affiliate_config_key('sumsub_app_token', $iso);
+        $this->secretKey = affiliate_config_key('sumsub_secret_key', $iso);
 
         $this->prefex = 'INGOT-';
     }
