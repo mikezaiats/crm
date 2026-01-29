@@ -302,10 +302,13 @@
 
                                     @foreach ($sorted_kyc_answers as $a_id => $answer)
                                         <div class="custom-control custom-radio text-justify">
-                                            <input @if ($is_user && ($passed_user_eligibility || $user->can('approved-account'))) disabled @endif
+                                            <input  @if (($is_user && ($passed_user_eligibility || $user->can('approved-account'))) ||
+                                                        (!empty($disabledQuestions[$q_id]) && $a_id != $user_eligibility_answers[$q_id])) 
+                                                        disabled 
+                                                    @endif
                                                 id="ans_{{ $a_id }}" value="{{ $a_id }}"
                                                 type="radio" class="custom-control-input"
-                                                wire:model.blur="user_eligibility_answers.{{ $q_id }}" />
+                                                wire:model.live="user_eligibility_answers.{{ $q_id }}" />
                                             <label class="custom-control-label" for="ans_{{ $a_id }}">
                                                 @if (is_scalar($answer))
                                                     {{ $answer }}
@@ -446,7 +449,7 @@
                                                         (!empty($disabledQuestions[$q_id]) && $a_id != $user_eligibility_answers_new[$q_id])) disabled @endif
                                                     id="ans_{{ $a_id }}" value="{{ $a_id }}"
                                                     type="radio" class="custom-control-input"
-                                                    wire:model.blur="user_eligibility_answers_new.{{ $q_id }}" />
+                                                    wire:model.live="user_eligibility_answers_new.{{ $q_id }}" />
                                                 <label class="custom-control-label" for="ans_{{ $a_id }}">
                                                     {{ $answer['question_answer'] }}
                                                     @if (isset($answer['correct']) && (auth()->user()->isAdmin() || is_local_env()))
@@ -549,7 +552,7 @@
                                                 <input @if ($is_user && ($passed_user_eligibility_risk || $user->can('approved-account'))) disabled @endif
                                                     id="ans_{{ $a_id }}" value="{{ $a_id }}"
                                                     type="radio" class="custom-control-input"
-                                                    wire:model.blur="user_eligibility_answers_risk.{{ $q_id }}" />
+                                                    wire:model.live="user_eligibility_answers_risk.{{ $q_id }}" />
                                                 <label class="custom-control-label"
                                                     for="ans_{{ $a_id }}">{{ $answer['question_answer'] }}</label>
 
