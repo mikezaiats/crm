@@ -32,6 +32,25 @@ FROM php-base AS app
 WORKDIR /var/www/html/
 RUN sed -i 's|^listen = .*|listen = /var/run/php/php-fpm.sock|' /usr/local/etc/php-fpm.d/docker.conf
 RUN echo 'listen.mode = 0666' >> /usr/local/etc/php-fpm.d/docker.conf
+
+###############
+RUN sed -i \
+  -e 's/^pm.max_children = .*/pm.max_children = 16/' \
+  -e 's/^pm.start_servers = .*/pm.start_servers = 4/' \
+  -e 's/^pm.min_spare_servers = .*/pm.min_spare_servers = 4/' \
+  -e 's/^pm.max_spare_servers = .*/pm.max_spare_servers = 8/' \
+  /usr/local/etc/php-fpm.d/www.conf
+
+
+  RUN grep -q '^pm.status_path' /usr/local/etc/php-fpm.d/www.conf \
+ || echo 'pm.status_path = /status' >> /usr/local/etc/php-fpm.d/www.conf
+
+RUN grep -q '^ping.path' /usr/local/etc/php-fpm.d/www.conf \
+ || echo 'ping.path = /ping' >> /usr/local/etc/php-fpm.d/www.conf
+
+##################
+
+
 # copy vendor from builder 1
 COPY --from=vendor-builder --chown=82:82 /var/www/html/vendor ./vendor
 # copy composer binary so we can dump autoload in final image
