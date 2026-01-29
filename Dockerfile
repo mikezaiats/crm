@@ -33,6 +33,11 @@ WORKDIR /var/www/html/
 RUN sed -i 's|^listen = .*|listen = /var/run/php/php-fpm.sock|' /usr/local/etc/php-fpm.d/docker.conf
 RUN echo 'listen.mode = 0666' >> /usr/local/etc/php-fpm.d/docker.conf
 
+RUN echo -e \
+  "upload_max_filesize=16M\npost_max_size=20M" \
+  > /usr/local/etc/php/conf.d/uploads.ini
+
+
 ###############
 RUN sed -i \
   -e 's/^pm.max_children = .*/pm.max_children = 16/' \
