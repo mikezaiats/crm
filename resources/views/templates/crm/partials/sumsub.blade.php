@@ -1,37 +1,54 @@
-<div id="sumsub-websdk-container"></div>
+<div id="sumsub-websdk-container"
+    x-data="{
+        initialized: false,
+        accessToken: '{{ $accessToken }}',
+        email: '{{ $email }}',
+        phone: '{{ $phone_number }}',
+        country: '{{ $user->country?->iso_country_code }}',
+        lang: '{{ app()->getLocale() }}',
+        theme: '{{ $user->getUserThemeMode() }}'
+    }"
+    x-init="
+        if (!initialized) {
+            initialized = true;
+            console.log('Sumsub Alpine init, accessToken:', accessToken ? 'SET' : 'EMPTY');
 
-<script>
-    $(function () {
-        function launchWebSdk(accessToken, applicantEmail, applicantPhone, applicantCountry) {
-            let snsWebSdkInstance = snsWebSdk
-                .init(accessToken, () => this.getNewAccessToken())
-                .withConf({
-                    lang: "{{app()->getLocale()}}",
-                    email: applicantEmail,
-                    phone: applicantPhone,
-                    country: applicantCountry,
-                    theme: "{{$user->getUserThemeMode()}}",
-                })
-                .withOptions({ addViewportTag: false, adaptIframeHeight: true })
-                .on("idCheck.onStepCompleted", (payload) => {
-                    console.log("onStepCompleted", payload);
-                })
-                .on("idCheck.onError", (error) => {
-                    console.log("onError", error);
-                })
-                .onMessage((type, payload) => {
-                    console.log("onMessage", type, payload);
-                })
-                .build();
-            snsWebSdkInstance.launch("#sumsub-websdk-container");
+            function launchSdk() {
+                if (typeof snsWebSdk === 'undefined') {
+                    console.log('Sumsub SDK not loaded, retrying...');
+                    setTimeout(launchSdk, 500);
+                    return;
+                }
+
+                if (!accessToken) {
+                    console.error('Access token is empty');
+                    return;
+                }
+
+                console.log('Launching Sumsub SDK...');
+
+                let instance = snsWebSdk
+                    .init(accessToken, () => Promise.resolve(accessToken))
+                    .withConf({
+                        lang: lang,
+                        email: email,
+                        phone: phone,
+                        country: country,
+                        theme: theme,
+                    })
+                    .withOptions({ addViewportTag: false, adaptIframeHeight: true })
+                    .on('idCheck.onStepCompleted', (payload) => console.log('onStepCompleted', payload))
+                    .on('idCheck.onError', (error) => console.log('onError', error))
+                    .onMessage((type, payload) => console.log('onMessage', type, payload))
+                    .build();
+
+                instance.launch('#sumsub-websdk-container');
+            }
+
+            launchSdk();
         }
-
-        // Requests a new access token from the backend side.
-        function getNewAccessToken() {
-            console.log('generate a new access token');
-            return 'generate a new key';
-        }
-
-        launchWebSdk("{{$accessToken}}", "{{ $email }}", "{{ $phone_number }}", "{{ $user->country?->iso_country_code }}");
-    });
-</script>
+    ">
+    @if(empty($accessToken))
+        <div class="alert alert-warning">Sumsub access token not available. Please try again.</div>
+    @endif
+</div>

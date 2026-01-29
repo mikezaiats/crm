@@ -542,7 +542,7 @@ class KycCorporateProfileAsic extends Component
 
         if ($this->form == 'documents' || (!$this->multiSteps && in_array('documents', $this->forms))) {
             if (!Application::isAppType('corporate', $this->user)) {
-                if (!is_local_env() && site_config('sumsub', $this->user->application->affiliateWebsite?->name) == 'true') {
+                if (!is_local_env() && affiliate_config_key('sumsub_enabled', $this->user->application->affiliateWebsite?->iso)) {
                     $sumsubService = new Sumsub();
                     // make an applicant request
                     $this->apiUrl = $sumsubService->uriService;

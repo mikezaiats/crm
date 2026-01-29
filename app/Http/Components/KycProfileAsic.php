@@ -739,7 +739,7 @@ class KycProfileAsic extends Component
         }
         $kyc_party = false;
 
-        if ($multiSteps && site_config('sumsub', $this->user->application->affiliateWebsite?->name) == 'true') {
+        if ($multiSteps && affiliate_config_key('sumsub_enabled', $this->user->application->affiliateWebsite?->iso)) {
             $this->forms[] = 'sumsub';
 
             $sumsubService = new Sumsub();
@@ -853,7 +853,7 @@ class KycProfileAsic extends Component
 
         $missing = $this->getMissingStrengthForms();
 
-        $sumsub_enabled = site_config('sumsub', $this->user->application->affiliateWebsite?->name) == 'true' ?? false;
+        $sumsub_enabled = affiliate_config_key('sumsub_enabled', $this->user->application->affiliateWebsite?->iso) ?? false;
 
         $this->currentStep = $this->resolveCurrentStep(
             $missing,
@@ -1067,7 +1067,7 @@ class KycProfileAsic extends Component
                     $this->pass = true;
                 }
             }
-  
+
             if (in_array($eligibility->asicQuestion->type, [AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD, AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST_OLD])) {
                 $required_correct_answers = 4;
                 $correct_answers_count = 0;
@@ -1715,7 +1715,7 @@ class KycProfileAsic extends Component
     public function updatedUserEligibilityAnswers($value)
     {
         $answer = AsicAnswer::query()->where('id', $value)->first();
-     
+
         if (!$answer) {
             return;
         }
