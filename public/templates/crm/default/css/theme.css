@@ -78,9 +78,8 @@ button.bg-primary:focus {
 }
 
 .bg-aurora.animate {
-    background-size: 300% 300%;
-    animation: gradient 50s ease infinite;
-    -webkit-animation: gradient 50s ease infinite;
+    animation: gradient 30s ease infinite;
+    -webkit-animation: gradient 30s ease infinite;
 }
 
 .bg-aurora {
@@ -256,6 +255,12 @@ footer.footer-dark,
 
 .table-responsive>.table-bordered {
     border: 1px solid #cccccc;
+}
+
+.b-table-sticky-header,
+.table-responsive,
+[class*=table-responsive-] {
+    margin-bottom: 0px !important;
 }
 
 .table .form-control {
@@ -702,11 +707,6 @@ form .form-section {
 .custom-file-input:focus~.custom-file-label {
     border-color: #34373a;
     box-shadow: 0 0 0 0rem rgba(0, 123, 255, 0.25);
-}
-
-.bootstrap-select .dropdown-toggle:focus,
-.bootstrap-select>select.mobile-device:focus+.dropdown-toggle {
-    outline: 0px auto -webkit-focus-ring-color !important;
 }
 
 .border-error {
@@ -2824,7 +2824,6 @@ body.vertical-layout.vertical-menu-modern.menu-collapsed .main-menu:not(.expande
 
 button.close:focus {
     outline: 1px dotted;
-    outline: 0px auto -webkit-focus-ring-color;
 }
 
 .dark-layout .list-group-item {
@@ -2939,6 +2938,10 @@ button.close:focus {
 }
 
 .close:hover {
+    color: #242426;
+}
+
+.dark-layout .close:hover {
     color: #ccc;
 }
 
@@ -4441,10 +4444,6 @@ html body .content {
 .max-w-content {
     max-width: 600px;
     white-space: unset !important;
-}
-
-.min-height-200 {
-    min-height: 235px;
 }
 
 .custom-slider.slider {
