@@ -45,8 +45,8 @@
                                         <td>{{ $item->time_setup }} </td>
                                         <td>{{ $types[$item->type] ?? '-' }}</td>
                                         <td>{{ $item->volume_initial ?? '-' }} </td>
-                                        <td>{{ $item->price_order }} </td>
-                                        <td>{{ $item->price_current }} </td>
+                                        <td>{{ $item->order_price }} </td>
+                                        <td>{{ $item->current_price }} </td>
                                         <td>{{ $states[$item->state] ?? '' }}</td>
                                     </tr>
                                 @endforeach
