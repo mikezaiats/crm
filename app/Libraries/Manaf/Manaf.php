@@ -71,7 +71,7 @@ class Manaf
 
         if (!$response->json('success')) {
             ErrorLog::query()->create([
-                'table_name' => 'Execute ' . $method ?? null,
+                'table_name' => 'Manaf',
                 'url' => $url ?? null,
                 'error' => $response->json('message') ?? null,
                 'debug' => json_encode($response->json('data')) ?? null,
