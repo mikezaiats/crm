@@ -90,6 +90,27 @@ class MadfooatcomController extends Controller
             ]);
         }
 
+        $countries = json_decode($this->paymentGateway->countries, true) ?: [];
+        $websites = json_decode($this->paymentGateway->websites, true) ?: [];
+
+        // Check if user's country is allowed
+        if (!in_array($mtAccount->application?->mainUser?->country_id, $countries)) {
+            return response()->json([
+                'status' => 0,
+                'customerName' => '',
+                'message' => 'User country not allowed',
+            ]);
+        }
+
+        // Check if affiliate website matches
+        if (in_array($mtAccount->application?->affiliate_website_id, $websites)) {
+            return response()->json([
+                'status' => 0,
+                'customerName' => '',
+                'message' => 'User affiliate website not allowed',
+            ]);
+        }
+
         return response()->json([
             'status' => 1,
             'customerName' => $mtAccount->application->mainUser->getUserHolderName(),
