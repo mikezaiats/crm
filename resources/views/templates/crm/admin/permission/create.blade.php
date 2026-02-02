@@ -8,7 +8,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('permissions.store') }}" method="POST">
-                    {{ csrf_field() }}
+                    @csrf
                     <div class="form-body">
                         <div class="form-group row {{ $errors->has('permission') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="permission">{{__('content.permission_name')}}</label>

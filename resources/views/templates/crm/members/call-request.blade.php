@@ -15,7 +15,7 @@
         <form id="user-request-call" class="form-horizontal" enctype="multipart/form-data"
             action="{{ route('store-call-request') }}" method="POST">
             <div class="form-body">
-                {{ csrf_field() }}
+                @csrf
                 <input type="hidden" id="user_timezone" name="text" value="{{ $time_zone_name ?? null }}" />
 
                 <div class="form-group row {{ $errors->has('date') ? ' has-error' : '' }} group request_date">

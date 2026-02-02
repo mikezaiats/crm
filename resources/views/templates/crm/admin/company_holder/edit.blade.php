@@ -12,8 +12,8 @@
                         <div class="card-body">
                             <form class="form-horizontal" enctype="multipart/form-data" action="{{ route('company-holders.update', $companyHolder->id) }}" method="POST">
                                 <div class="form-body">
-                                    {{ csrf_field() }}
-                                    {{ method_field('PUT') }}
+                                    @csrf
+                                    @method('PUT')
                                     <input type="hidden" name="referrer" value="{{ ($referrer ?? '') }}"/>
 
                                     <div class="form-group row {{ $errors->has('company_id') ? ' has-error' : '' }}">

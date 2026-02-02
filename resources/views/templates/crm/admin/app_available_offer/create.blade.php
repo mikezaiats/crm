@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form id="edit-mt-account" class="form-horizontal" action="{{ route('app-available-offers.store') }}" method="POST">
 
-                    {{ csrf_field() }}
+                    @csrf
 
                     <input type="hidden" id="application_id" name="application_id" value="{{$application_id}}">
 

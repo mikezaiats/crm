@@ -17,7 +17,7 @@
         @else
             <form class="form-horizontal" action="{{ route('store-ticket') }}" method="POST" enctype="multipart/form-data">
                 <div class="form-body">
-                    {{ csrf_field() }}
+                    @csrf
 
                     <div class="form-group row {{ $errors->has('subject_id') ? ' has-error' : '' }}">
                         <label class="col-md-3 label-control" for="subject_id">{{ __('content.subject') }}</label>

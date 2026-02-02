@@ -12,7 +12,7 @@
                         <div class="card-body">
                             <form class="form-horizontal" action="{{ route('payment-gateway-exceptions.store') }}" method="POST" enctype="multipart/form-data">
                                 <div class="form-body">
-                                    {{ csrf_field() }}
+                                    @csrf
 
                                     <div class="form-group row {{ $errors->has('payment_gateway_id') ? ' has-error' : '' }}">
                                         <label class="col-md-3 label-control" for="deposit_fees">{{ __('content.payment_gateway') }}</label>

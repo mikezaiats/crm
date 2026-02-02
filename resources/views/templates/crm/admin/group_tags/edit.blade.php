@@ -13,7 +13,7 @@
                 <form class="form-horizontal" action="{{ route('group-tags.update', $tag->id) }}" method="POST" enctype="multipart/form-data">
                     <div class="form-body">
                         @csrf
-                        {{ method_field('PUT') }}
+                        @method('PUT')
 
                         <input name="locale" type="hidden" value="{{ $locale }}">
 

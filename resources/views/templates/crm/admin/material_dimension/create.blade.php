@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form id="create-material-dimension" class="form-horizontal"
                     action="{{ route('material-dimensions.store') }}" method="POST">
-                    {{ csrf_field() }}
+                    @csrf
 
                     <div class="form-body">
 

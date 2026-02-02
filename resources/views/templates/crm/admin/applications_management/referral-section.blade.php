@@ -7,8 +7,8 @@
             <div class="card-content">
                 <div class="card-body">
                     <form id="edit-users" class="form-horizontal" action="{{ route('update-user-applications.update', ['param' => 'referral', 'param_id' => $application->id]) }}" method="POST">
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
                         <input type="hidden" name="application_id" value="{{$application->id}}" />
 
                         <div class="form-body">

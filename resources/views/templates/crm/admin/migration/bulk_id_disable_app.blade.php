@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('migrate-disabled-id-applications.store') }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row {{ $errors->has('app_ids') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="app_ids">

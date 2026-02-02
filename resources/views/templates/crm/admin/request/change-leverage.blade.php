@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('admin-store-change-leverage') }}" method="POST" enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row {{ $errors->has('login') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="login">{{ __('content.mt_login') }}</label>

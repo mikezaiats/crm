@@ -8,8 +8,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form id="mt-group-applications-form" class="form-horizontal" action="{{ route('mt-group-applications.update', $affiliate_app->id) }}" method="POST">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
 
                     <div class="form-group row">
                         <label class="col-md-3 label-control" for="application_id">{{__('content.username')}}</label>

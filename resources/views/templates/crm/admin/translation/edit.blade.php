@@ -11,8 +11,8 @@
                     <div class="card-content">
                         <div class="card-body">
                             <form class="form-horizontal" action="{{ route('translations.update', $translation->id) }}" method="POST" method="POST" enctype='multipart/form-data'>
-                                {{ csrf_field() }}
-                                {{ method_field('PUT') }}
+                                @csrf
+                                @method('PUT')
                                 <div class="form-body">
                                     <div class="form-group row {{ $errors->has('model_name') ? ' has-error' : '' }}">
                                         <label class="col-md-3 label-control" for="model_name">{{__('content.model_name')}}</label>

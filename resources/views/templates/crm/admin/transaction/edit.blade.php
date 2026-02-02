@@ -31,8 +31,8 @@
                             method="POST" enctype="multipart/form-data">
 
                             <div class="form-body">
-                                {{ csrf_field() }}
-                                {{ method_field('PUT') }}
+                                @csrf
+                                @method('PUT')
 
                                 <div class="form-group row">
                                     <div class="offset-md-3 col-md-9">

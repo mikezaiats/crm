@@ -99,12 +99,17 @@ class ZotapayController extends Controller
 
                     $tempFundsObj?->increment('attempts');
 
-                    if ($tempFundsObj && $tempFundsObj->attempts == 1) {
-                        if (in_array($status, $this->approvedStatues)) {
-                            TransactionHelper::approve($tempFundsObj);
-                        } elseif (in_array($status, $this->rejectedStatues)) {
-                            TransactionHelper::reject($tempFundsObj);
-                        }
+                    if ($tempFundsObj->attempts > 1) {
+                        return response()->json([
+                            'status' => 'error',
+                            'message' => 'Transaction already being processed',
+                        ]);
+                    }
+
+                    if (in_array($status, $this->approvedStatues)) {
+                        TransactionHelper::approve($tempFundsObj);
+                    } elseif (in_array($status, $this->rejectedStatues)) {
+                        TransactionHelper::reject($tempFundsObj);
                     }
                 }
             }

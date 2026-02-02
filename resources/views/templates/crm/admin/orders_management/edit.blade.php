@@ -23,8 +23,8 @@
                 <div class="card-content">
                     <div class="card-body">
                         <form id="manage-order" class="form-horizontal" action="{{ route('manage-orders.update', $order->id) }}" method="POST" enctype="multipart/form-data">
-                            {{ csrf_field() }}
-                            {{ method_field('PUT') }}
+                            @csrf
+                            @method('PUT')
 
 							<input name="pref_lang" type="hidden"
 								   value="{{ $order->user->language->abbreviation ?? 'en' }}">

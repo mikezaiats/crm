@@ -9,7 +9,7 @@
         <form id="internal-transfer-request" class="form-horizontal"
             action="{{ route('user-requests.save-internal-transfer') }}" method="POST">
             <div class="form-body">
-                {{ csrf_field() }}
+                @csrf
 
                 <div class="form-group row  {{ $errors->has('transfer_from') ? ' has-error' : '' }}">
                     <label for="transfer_from" class="col-md-3 label-control">{{ __('content.from') }}</label>

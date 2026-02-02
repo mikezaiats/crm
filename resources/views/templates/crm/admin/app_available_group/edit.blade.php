@@ -9,8 +9,8 @@
             <div class="card-body">
                 <form id="edit-mt-account" class="form-horizontal" action="{{ route('app-available-groups.update', $mt_av_group->id) }}" method="POST">
 
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
                     <input type="hidden" name="referrel" value="{{$referrel}}"/>
 
                     <div class="form-body">

@@ -14,8 +14,8 @@
                     <div class="card-body">
                         <form class="form-horizontal" action="{{ route('update-user-applications.update', ['param'=>'subscription', 'param_id'=> $user->id]) }}" method="POST" enctype="multipart/form-data">
                             <div class="form-body">
-                                {{ csrf_field() }}
-                                {{ method_field('PUT') }}
+                                @csrf
+                                @method('PUT')
 
                                 <div class="form-group row {{ $errors->has('reports') ? ' has-error' : '' }}">
                                     <label class="col-md-3 label-control">{{__('content.report')}}s</label>

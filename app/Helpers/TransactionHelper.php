@@ -2,29 +2,30 @@
 
 namespace App\Helpers;
 
-use Throwable;
-use App\Models\Role;
-use App\Models\User;
-use App\Models\Comment;
-use App\Models\Currency;
-use App\Mail\FirstDeposit;
-use App\Mail\FailedDeposit;
-use App\Models\Transaction;
-use App\Mail\ApproveDeposit;
-use App\Models\AppPaymentBank;
-use App\Models\PaymentGateway;
-use App\Models\TransactionType;
-use App\Traits\ManafIntegration;
-use App\Models\AppPaymentGateway;
-use App\Services\TransactionService;
-use Illuminate\Support\Facades\Mail;
-use App\Models\TransactionAttachement;
 use App\Events\Transaction\DepositApproved;
 use App\Events\Transaction\DepositRejected;
 use App\Jobs\EnableTradingAccountTradeRight;
 use App\Libraries\Manaf\TransferDepositions;
+use App\Mail\ApproveDeposit;
+use App\Mail\FailedDeposit;
+use App\Mail\FirstDeposit;
 use App\Mail\NotifyAccountManagerOnFailedDeposits;
+use App\Models\AppPaymentBank;
+use App\Models\AppPaymentGateway;
 use App\Models\Cellxpert\Transaction as CellxpertTransaction;
+use App\Models\Comment;
+use App\Models\Currency;
+use App\Models\PaymentGateway;
+use App\Models\Role;
+use App\Models\Transaction;
+use App\Models\TransactionAttachement;
+use App\Models\TransactionType;
+use App\Models\User;
+use App\Services\TransactionService;
+use App\Traits\ManafIntegration;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class TransactionHelper
 {
@@ -33,6 +34,11 @@ class TransactionHelper
     public static function approve($tempFundsObj, $extraComment = [])
     {
         if ($tempFundsObj) {
+            $lock = Cache::lock(('approve_transaction_temp_' . $tempFundsObj->id), 30);
+            if (!$lock->get()) {
+                return;
+            }
+
             $fee = $mt_ticket_no = $recCurrency = null;
             $exchangeRate = $tempFundsObj->exchange_rate ?? null;
             $recAmount = $tempFundsObj->rec_amount ?? null;
@@ -298,14 +304,22 @@ class TransactionHelper
 
                 $tempFundsObj->transaction_id = $transaction->id;
                 $tempFundsObj->save();
+
                 $tempFundsObj->delete();
             }
+
+            $lock->release();
         }
     }
 
     public static function reject($tempFundsObj)
     {
         if ($tempFundsObj) {
+            $lock = Cache::lock(('reject_transaction_temp_' . $tempFundsObj->id), 30);
+            if (!$lock->get()) {
+                return;
+            }
+
             $user = $tempFundsObj->user;
             $paymentGateway = $tempFundsObj->paymentGateway;
             $extraTransactionId = ($tempFundsObj->extra_transaction_id ?? $tempFundsObj->order_id) ?? null;
@@ -361,6 +375,10 @@ class TransactionHelper
                 $tempFundsObj->transaction_id = $transaction->id;
                 $tempFundsObj->save();
 
+                DepositRejected::dispatch($transaction);
+
+                $tempFundsObj->delete();
+
                 // send an emails
                 try {
                     $userLocale = $user->language->abbreviation ?? 'en';
@@ -381,11 +399,9 @@ class TransactionHelper
                     }
                 } catch (Throwable $e) {
                 }
-
-                DepositRejected::dispatch($transaction);
-
-                $tempFundsObj->delete();
             }
+
+            $lock->release();
         }
     }
 }

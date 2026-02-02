@@ -1,6 +1,6 @@
 <div>
     <form class="form-horizontal" id="otp" wire:submit.prevent="verifyOtpCode" autocomplete="off" autocomplete="chrome-off">
-        {{ csrf_field() }}
+        @csrf
 
         <h3 class="font-weight-bold mb-2">{{ __('content.verify_phone_number') }}</h3>
 

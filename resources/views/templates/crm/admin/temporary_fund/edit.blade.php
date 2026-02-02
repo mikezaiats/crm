@@ -8,8 +8,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="temp-funds form-horizontal" action="{{ route('temporary-funds.update', $temporaryFund->id) }}" method="POST">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
 
                     <div class="form-body">
                         <div class="form-group row">

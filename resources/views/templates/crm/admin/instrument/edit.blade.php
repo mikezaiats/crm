@@ -12,8 +12,8 @@
             <div class="card-body">
                 <form  class="form-horizontal" action="{{ route('instruments.update', $instrument->id) }}" method="POST" enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
                         <input name="locale" type="hidden" value="{{ $instrument->locale }}">
 
                         @if(in_array('product_category_id', $translatable_fields) || $instrument->locale == 'en')

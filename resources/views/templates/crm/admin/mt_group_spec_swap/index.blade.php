@@ -149,7 +149,7 @@
                         @if ($preview)
                             <form class="form-horizontal" action="{{ route('mt-group-spec-swaps.store') }}"
                                 method="POST">
-                                {{ csrf_field() }}
+                                @csrf
                                 <input type="hidden" name='file_name' value="{{ $file_name }}" />
                                 <input type="hidden" name='mt_group_spec_id' value="{{ $mt_group_spec_id }}" />
                                 <div class="form-actions">

@@ -20,8 +20,6 @@ class DeusXPayCryptoController extends Controller
 
         $paymentGateway = PaymentGateway::query()->where('slug', $slug)->first();
 
-        $isDeposit = $request->has('payment') && !$request->has('withdrawal');
-
         PaymentMethodWebhookLog::query()->create([
             'payment_gateway_id' => $paymentGateway?->id,
             'response' => [
@@ -31,6 +29,8 @@ class DeusXPayCryptoController extends Controller
                 'type' => 'webhook',
             ],
         ]);
+
+        $isDeposit = $request->has('payment') && !$request->has('withdrawal');
 
         $paymentConfig = PaymentGatewayConfig::getPaymentGatewayConfig(
             slug: $slug,
@@ -65,10 +65,10 @@ class DeusXPayCryptoController extends Controller
             return $this->handleDepositStatus($request, $paymentGateway, $paymentConfig);
         }
 
-        return $this->handleWithdrawStatus($request, $paymentGateway, $paymentConfig);
+        return $this->handleWithdrawStatus($request);
     }
 
-    protected function handleWithdrawStatus(Request $request, PaymentGateway $paymentGateway, array $paymentConfig)
+    protected function handleWithdrawStatus(Request $request)
     {
         $passthrough = $request->input('withdrawal.passthrough');
         $transactionId = $passthrough ? json_decode($passthrough, true)['transaction_id'] ?? null : null;
@@ -122,7 +122,8 @@ class DeusXPayCryptoController extends Controller
             ->where([
                 'fund_token' => $fundToken,
                 'payment_gateway_id' => $paymentGateway?->id,
-            ])->first();
+            ])
+            ->first();
 
         if (!$tempFundsObj) {
             return response()->json([
@@ -165,6 +166,15 @@ class DeusXPayCryptoController extends Controller
                 ]);
             }
 
+            $tempFundsObj?->increment('attempts');
+
+            if ($tempFundsObj->attempts > 1) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Transaction already being processed',
+                ]);
+            }
+
             $tempFundsObj->extra_transaction_id = $transactionTd;
 
             TransactionHelper::approve($tempFundsObj);
@@ -174,6 +184,8 @@ class DeusXPayCryptoController extends Controller
                 'message' => 'Transaction approved',
             ]);
         }
+
+        $tempFundsObj?->increment('attempts');
 
         TransactionHelper::reject($tempFundsObj);
 

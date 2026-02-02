@@ -11,7 +11,7 @@
                         <div class="card-body">
                             <form id="create-marketing-material" class="form-horizontal" enctype="multipart/form-data"
                                 action="{{ route('marketing-materials.store') }}" method="POST">
-                                {{ csrf_field() }}
+                                @csrf
 
                                 <div class="form-body">
 

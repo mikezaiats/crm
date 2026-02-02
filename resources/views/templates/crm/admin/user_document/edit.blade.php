@@ -8,8 +8,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form id="edit-user-document" class="form-horizontal" action="{{ route('user-documents.update', $user_document->id) }}" method="POST" enctype="multipart/form-data">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
 
                     <div class="form-body">
                         @include('templates.crm.admin.user_document.document_fields')

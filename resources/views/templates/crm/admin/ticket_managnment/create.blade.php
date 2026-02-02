@@ -8,7 +8,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('manage-tickets.store') }}" method="POST" enctype="multipart/form-data">
-                    {{ csrf_field() }}
+                    @csrf
 
                     <input type="hidden" name="referrer" value="{{ ($referrer ?? '') }}"/>
 

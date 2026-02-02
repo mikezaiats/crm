@@ -11,7 +11,7 @@
                     <div class="card-content">
                         <div class="card-body">
                             <form id="create-corporate-event" class="form-horizontal market-instrument" action="{{ route('corporate-events.store') }}" method="POST">
-                                {{ csrf_field() }}
+                                @csrf
                                 <div class="form-body">
 									<div class="form-group row {{ $errors->has('product_category_id') ? ' has-error' : '' }}">
                                         <label class="col-md-3 label-control" for="product_category_id">{{__('content.market')}}</label>

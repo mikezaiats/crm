@@ -13,7 +13,7 @@
                 <form  class="form-horizontal" action="{{ route('asic-questions.update', $asicQuestions->id) }}" method="POST">
                     <div class="form-body">
                         @csrf
-                        {{ method_field('PUT') }}
+                        @method('PUT')
                         <input name="locale" type="hidden" value="{{ $asicQuestions->locale }}">
 
                         @if(in_array('question', $translatable_fields) || $asicQuestions->locale == 'en')

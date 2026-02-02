@@ -2,7 +2,7 @@
     <form id="create-contact" class="form-horizontal" action="{{ route('contacts.store') }}" method="POST"
         enctype="multipart/form-data">
         <div class="form-body">
-            {{ csrf_field() }}
+            @csrf
             <input value="individual" type="hidden" id="contact_category_individual" name="contact_category">
 
             <div class="form-group row {{ $errors->has('file') ? ' has-error' : '' }}">

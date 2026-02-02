@@ -2,8 +2,8 @@
 @section('form-content')
 
     <form class="form-horizontal" enctype="multipart/form-data" action="{{ route('store-polipay-deposit') }}" method="POST">
-        {{ method_field('PUT') }}
-        {{ csrf_field() }}
+        @method('PUT')
+        @csrf
 
         <input type="hidden" name="slug" value="{{ $payment_gateway->slug }}">
         <input type="hidden" name="payment_gateway_id" value="{{ $payment_gateway->id }}">

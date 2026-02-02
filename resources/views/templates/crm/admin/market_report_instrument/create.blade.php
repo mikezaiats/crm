@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form id="create-report-instrument" class="market-instrument form-horizontal" action="{{ route('market-report-instruments.store') }}" method="POST" enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
                         <input type="hidden" name="report_type" value="{{ $report_type }}">
 
                         @if ($report_id)
