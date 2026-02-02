@@ -68,6 +68,7 @@
     width: 160px;
     height: 160px;
     object-fit: cover;
+    border: 1px solid #ebebeb;
 }
 
 .portfolio-avatar-placeholder {

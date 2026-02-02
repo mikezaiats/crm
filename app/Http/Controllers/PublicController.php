@@ -69,7 +69,7 @@ class PublicController extends Controller
                 return '';
             }
 
-            $p = ltrim($p, '+'); 
+            $p = ltrim($p, '+');
 
             return "https://wa.me/{$p}";
         };

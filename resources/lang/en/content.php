@@ -4266,6 +4266,7 @@ return [
     'internal_events' => 'Internal Events',
     'otp_type' => 'OTP Type',
     'portfolios' => 'Portfolios',
+    'portfolio' => 'Portfolio',
     'avatar' => 'Avatar',
     'affiliate_link' => 'Affiliate Link',
 ];
