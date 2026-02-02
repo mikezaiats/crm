@@ -188,7 +188,7 @@
                             <div class="custom-control custom-checkbox custom-control-inline">
                                 <input target='#container' id="user_as_holder"
                                     class="custom-control-input show_field" type="checkbox" name="user_as_holder"
-                                    value="1" wire:model.blur="user_as_holder" />
+                                    value="1" wire:model.live="user_as_holder" />
                                 <label class="custom-control-label" for="user_as_holder">
                                     {{ __('content.user_as_holder') }}</label>
                             </div>
