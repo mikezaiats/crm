@@ -29,8 +29,6 @@ class GateToPay
 
     private string $baseUrl;
 
-    private string $token;
-
     private string $cardExpiryDate;
 
     private string $referenceTransactionId;
@@ -106,11 +104,11 @@ class GateToPay
             [
                 'customerId' => $this->getCustomerId(),
                 'cardId' => $this->getCardId(),
-                'depositAmount' => request()->amount,
+                'depositAmount' => $this->getAmount(),
                 'currency' => $this->getCurrencyCode(),
                 'transactionId' => $this->getReferenceTransactionId(),
-                'cardExpiryDate' => request()->card_expiry_date,
-                'OTP' => request()->otp,
+                'cardExpiryDate' => $this->getCardExpiryDate(),
+                'OTP' => request()->otp ?? null,
             ]
         );
 
@@ -136,65 +134,6 @@ class GateToPay
         );
 
         return $this->isResponseOk($data);
-    }
-
-    /**
-     * @param $user
-     * @return mixed
-     */
-    public function createUserProfile($data, $country_code): array
-    {
-        $user = auth()->user();
-        $data = new Fluent($data);
-
-        $gender = Gender::query()->where('id', $data->gender)->value('name');
-        $phone = convert_to_e164_with_prefix($data->post_code . $data->phone_number);
-        $name_on_card = $data->first_name_on_card . ' ' . $data->last_name_on_card;
-
-        if ($country_code != 'JO') {
-            $address = $data->country . ', ' . $data->city . ', ' . $data->area . ', ' . $data->street . ', ' . $data->building;
-        } else {
-            $address = $data->country . ', ' . $data->city . ', ' . $data->area;
-        }
-
-        $body = [
-            'cardType' => 'Standard',
-            'customerId' => $this->getCustomerId($user) . (is_local_env() ? Str::random(5) : ''),
-            'gender' => $gender == 'Male' ? 'm' : 'f',
-            'firstName' => Str::upper($data->first_name),
-            'middleName' => Str::upper($data->middle_name),
-            'lastName' => Str::upper($data->last_name),
-            'nameOnCard' => Str::upper($name_on_card),
-            'birthDate' => $data->birthdate,
-            'nationalNumberOrPassport' => $data->id_number,
-            'nationality' => $data->nationality,
-            'address' => $address,
-            'phoneNumber' => $phone,
-            'email' => $data->email,
-        ];
-
-        $response = Http::withoutVerifying()
-            ->withHeaders([
-                'API-KEY' => $this->getAppId()
-            ])
-            ->asJson()
-            ->baseUrl($this->getBaseUrl())
-            ->post('api/Profile/CreateProfile', $body);
-
-        $responseBody = $response->json();
-
-        if (!array_key_exists('isSuccess', $responseBody) || !$responseBody['isSuccess']) {
-            return [
-                'success' => false,
-                'message' => $responseBody['message'] ?? null,
-            ];
-        }
-
-        return [
-            'success' => true,
-            'message' => $responseBody['message'] ?? null,
-            'data' => $body
-        ];
     }
 
     /**
@@ -257,6 +196,14 @@ class GateToPay
     }
 
     /**
+     * @return string
+     */
+    public function getCardId(): string
+    {
+        return $this->cardId;
+    }
+
+    /**
      * @param string $customerId
      * @return GateToPay
      */
@@ -280,19 +227,11 @@ class GateToPay
     }
 
     /**
-     * @return string
+     * @param string $baseUrl
      */
-    public function getCardId(): string
+    public function setBaseUrl(string $baseUrl): void
     {
-        return $this->cardId;
-    }
-
-    /**
-     * @return string
-     */
-    public function getCardExpiryDate(): string
-    {
-        return $this->cardExpiryDate;
+        $this->baseUrl = $baseUrl;
     }
 
     /**
@@ -306,14 +245,6 @@ class GateToPay
     /**
      * @param string $baseUrl
      */
-    public function setBaseUrl(string $baseUrl): void
-    {
-        $this->baseUrl = $baseUrl;
-    }
-
-    /**
-     * @param string $baseUrl
-     */
     public function setCardExpiryDate(string $cardExpiryDate): void
     {
         $this->cardExpiryDate = $cardExpiryDate;
@@ -322,49 +253,9 @@ class GateToPay
     /**
      * @return string
      */
-    public function getReferenceTransactionId(): string
+    public function getCardExpiryDate(): string
     {
-        return $this->referenceTransactionId;
-    }
-
-    /**
-     * @param string $referenceTransactionId
-     */
-    public function setReferenceTransactionId(string $referenceTransactionId): void
-    {
-        $this->referenceTransactionId = $referenceTransactionId;
-    }
-
-    /**
-     * @return array
-     */
-    public function getErrorsBag(): array
-    {
-        return $this->errorsBag;
-    }
-
-    /**
-     * @param array $errorsBag
-     */
-    public function setErrorsBag(array $errorsBag): void
-    {
-        $this->errorsBag = $errorsBag;
-    }
-
-    /**
-     * @return string
-     */
-    public function getCurrencyCode(): string
-    {
-        return $this->currencyCode;
-    }
-
-    /**
-     * @return string
-     */
-    public function getAmount(): string
-    {
-        return $this->amount;
+        return $this->cardExpiryDate;
     }
 
     /**
@@ -376,11 +267,59 @@ class GateToPay
     }
 
     /**
+     * @return string
+     */
+    public function getCurrencyCode(): string
+    {
+        return $this->currencyCode;
+    }
+
+    /**
      * @param string $amount
      */
     public function setAmount(string $amount): void
     {
         $this->amount = $amount;
+    }
+
+    /**
+     * @return string
+     */
+    public function getAmount(): string
+    {
+        return $this->amount;
+    }
+
+    /**
+     * @param string $referenceTransactionId
+     */
+    public function setReferenceTransactionId(string $referenceTransactionId): void
+    {
+        $this->referenceTransactionId = $referenceTransactionId;
+    }
+
+    /**
+     * @return string
+     */
+    public function getReferenceTransactionId(): string
+    {
+        return $this->referenceTransactionId;
+    }
+
+    /**
+     * @param array $errorsBag
+     */
+    public function setErrorsBag(array $errorsBag): void
+    {
+        $this->errorsBag = $errorsBag;
+    }
+
+    /**
+     * @return array
+     */
+    public function getErrorsBag(): array
+    {
+        return $this->errorsBag;
     }
 
     /**
@@ -440,34 +379,6 @@ class GateToPay
         }
 
         return false;
-    }
-
-    /**
-     * check the customer has cards
-     * @param $data
-     * @return bool
-     */
-    private function isCustomerHasCard($data): bool
-    {
-        return isset($data['allCards']);
-    }
-
-    /**
-     * @return string
-     */
-    private function getToken(): string
-    {
-        return $this->token;
-    }
-
-    /**
-     * @param mixed $token
-     */
-    private function setToken(string $token): self
-    {
-        $this->token = $token;
-
-        return $this;
     }
 
     public static function handleGateToPayPayment(Request $request, mixed $user, $transaction, $payment_gateway)
@@ -555,6 +466,65 @@ class GateToPay
             'status' => $status,
             'transactionId' => $transactionId,
             'message' => $message,
+        ];
+    }
+
+    /**
+     * @param $user
+     * @return mixed
+     */
+    public function createUserProfile($data, $country_code): array
+    {
+        $user = auth()->user();
+        $data = new Fluent($data);
+
+        $gender = Gender::query()->where('id', $data->gender)->value('name');
+        $phone = convert_to_e164_with_prefix($data->post_code . $data->phone_number);
+        $name_on_card = $data->first_name_on_card . ' ' . $data->last_name_on_card;
+
+        if ($country_code != 'JO') {
+            $address = $data->country . ', ' . $data->city . ', ' . $data->area . ', ' . $data->street . ', ' . $data->building;
+        } else {
+            $address = $data->country . ', ' . $data->city . ', ' . $data->area;
+        }
+
+        $body = [
+            'cardType' => 'Standard',
+            'customerId' => $this->getCustomerId($user) . (is_local_env() ? Str::random(5) : ''),
+            'gender' => $gender == 'Male' ? 'm' : 'f',
+            'firstName' => Str::upper($data->first_name),
+            'middleName' => Str::upper($data->middle_name),
+            'lastName' => Str::upper($data->last_name),
+            'nameOnCard' => Str::upper($name_on_card),
+            'birthDate' => $data->birthdate,
+            'nationalNumberOrPassport' => $data->id_number,
+            'nationality' => $data->nationality,
+            'address' => $address,
+            'phoneNumber' => $phone,
+            'email' => $data->email,
+        ];
+
+        $response = Http::withoutVerifying()
+            ->withHeaders([
+                'API-KEY' => $this->getAppId()
+            ])
+            ->asJson()
+            ->baseUrl($this->getBaseUrl())
+            ->post('api/Profile/CreateProfile', $body);
+
+        $responseBody = $response->json();
+
+        if (!array_key_exists('isSuccess', $responseBody) || !$responseBody['isSuccess']) {
+            return [
+                'success' => false,
+                'message' => $responseBody['message'] ?? null,
+            ];
+        }
+
+        return [
+            'success' => true,
+            'message' => $responseBody['message'] ?? null,
+            'data' => $body
         ];
     }
 }
