@@ -118,8 +118,8 @@
                 </div>
 
                 <form method="POST" action="{{ route('store-affiliate-link-keyword')}}">
-                    {{ method_field('PUT') }}
-                    {{ csrf_field() }}
+                    @method('PUT')
+                    @csrf
 
                     <div class="row {{ $errors->has('keyword') ? ' has-error' : '' }}">
                         <div class="col-xl-12 col-lg-12 col-md-12 mb-1">

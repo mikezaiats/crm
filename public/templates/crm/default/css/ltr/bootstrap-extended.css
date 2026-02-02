@@ -584,10 +584,6 @@ select.form-control {
     box-shadow: none !important;
 }
 
-.btn.btn-icon i {
-    font-size: 1.1rem;
-}
-
 .btn.btn-icon.btn-pure {
     background-color: transparent;
     border-color: transparent;

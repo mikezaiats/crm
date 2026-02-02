@@ -7,8 +7,8 @@
             <div class="card-content">
                 <div class="card-body">
                     <form class="form-horizontal" action="{{ route('update-user-applications.update', ['param'=>'company', 'param_id'=> ($company->id ?? '')]) }}" method="POST" enctype="multipart/form-data">
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
 
                         <div class="form-body">
                             <div class="form-group row {{ $errors->has('company_name') ? ' has-error' : '' }}">

@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('admin-store-request-instrument') }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row {{ $errors->has('user_id') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="user_id">{{__('content.user_name')}}</label>

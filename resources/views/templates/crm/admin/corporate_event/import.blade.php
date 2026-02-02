@@ -19,8 +19,8 @@
                     <div class="card-body">
                         <form id="edit-contacts" class="form-horizontal" action="{{ route('corporate-events.import') }}" method="POST" enctype="multipart/form-data">
                             <div class="form-body">
-                                {{ csrf_field() }}
-                                {{ method_field('PUT') }}
+                                @csrf
+                                @method('PUT')
 
                                 <div class="form-group row {{ $errors->has('account_manager') ? ' has-error' : '' }}">
                                     <label class="col-md-3 label-control" for="account_manager">{{__('content.file')}}</label>

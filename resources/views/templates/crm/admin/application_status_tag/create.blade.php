@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form id="create-app-relations" class="form-horizontal" action="{{ route('application-status-tags.store') }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row {{ $errors->has('type') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="type">{{__('content.type')}}</label>

@@ -8,8 +8,8 @@
 
         <form class="form-horizontal" action="{{ route('store-profile-information') }}" method="POST">
             <div class="form-body">
-                {{ method_field('PUT') }}
-                {{ csrf_field() }}
+                @method('PUT')
+                @csrf
 
                 <div class="form-group row {{ $errors->has('first_name') || $errors->has('last_name') ? ' has-error' : '' }}">
                     <label class="col-md-3 label-control" for="birthdate">{{ __('content.name') }}</label>

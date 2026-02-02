@@ -12,7 +12,7 @@
             <div class="card-body">
                 <form id="sub_branches" class="form-horizontal"
                       action="{{ route('sub-branches.update', $subBranch->id) }}" method="POST">
-                    {{ csrf_field() }}
+                    @csrf
                     {{ method_field("PUT") }}
                     <input name="locale" type="hidden" value="{{ $subBranch->locale }}">
                     <div class="form-body">

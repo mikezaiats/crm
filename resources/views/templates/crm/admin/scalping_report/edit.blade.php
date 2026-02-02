@@ -18,7 +18,7 @@
                             ])}}"
                               method="post"
                               enctype="multipart/form-data">
-                            {{ csrf_field() }}
+                            @csrf
 
                             @php
                             $resolved_status = 0;

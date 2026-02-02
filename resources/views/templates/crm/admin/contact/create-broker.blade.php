@@ -1,7 +1,7 @@
 <div class="tab-pane fade"  id="pills-broker" role="tabpanel" aria-labelledby="pills-broker-tab">
     <form id="create-contact-broker" class="form-horizontal" action="{{ route('contacts.store') }}" method="POST" enctype="multipart/form-data">
         <div class="form-body">
-            {{ csrf_field() }}
+            @csrf
             <input value="broker" type="hidden" id="contact_category_broker" name="contact_category">
 
             <div class="form-group row {{ $errors->has('file') ? ' has-error' : '' }}">

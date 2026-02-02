@@ -18,8 +18,8 @@
                             <form class="form-horizontal" action="{{ route('cities.update', $city->id) }}" method="POST"
                                   enctype="multipart/form-data">
                                 <div class="form-body">
-                                    {{ csrf_field() }}
-                                    {{ method_field('PUT') }}
+                                    @csrf
+                                    @method('PUT')
 
                                     <input name="id" type="hidden" value="{{ $city->id }}">
                                     <div class="form-group row {{ $errors->has('province_id') ? ' has-error' : '' }}">

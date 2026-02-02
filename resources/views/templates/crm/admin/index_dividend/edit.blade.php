@@ -11,8 +11,8 @@
                     <div class="card-content">
                         <div class="card-body">
                             <form id="edit-index-dividend" class="form-horizontal" action="{{ route('index-dividends.update', $index_dividend->id) }}" method="POST">
-                                {{ csrf_field() }}
-                                {{ method_field('PUT') }}
+                                @csrf
+                                @method('PUT')
                                 <div class="form-body">
                                     <div class="form-group row {{ $errors->has('instrument_id') ? ' has-error' : '' }}">
                                         <label class="col-md-3 label-control" for="instrument_id">{{__('content.category')}}</label>

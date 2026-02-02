@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('temporary-funds.store-generate-bill-number', $user->application_id) }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row">
                             <label class="col-md-3 label-control" for="username">{{ __('content.username') }}</label>

@@ -23,8 +23,8 @@
                     <form id="manage-transaction" class="form-horizontal"
                         action="{{ route('manage-transactions.update', $transaction->id) }}" method="POST"
                         enctype="multipart/form-data">
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
                         <input name="entity_id" id="entity_id" type="hidden" value="{{ $transaction->application->affiliateWebsite->id }}">
                         <input id="sub_type" name="sub_type" type="hidden" value="{{ $transaction->transactionType->key }}">
 

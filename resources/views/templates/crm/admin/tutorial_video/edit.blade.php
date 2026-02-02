@@ -11,8 +11,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" enctype="multipart/form-data" action="{{ route('tutorial-videos.update', $tutorial_video->id) }}" method="POST">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
 
                     <div class="form-body">
                         <input name="locale" type="hidden" value="{{ $tutorial_video->locale }}">

@@ -9,8 +9,8 @@
             <div class="card-body">
                 <form id="update-application-utm-data" class="form-horizontal" action="{{ route('application-utm-data.update', $utmData->id) }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
                         
                         <input type="hidden" name="referrer" value="{{ $referrer }}"/>
 

@@ -9,7 +9,7 @@
         <div class="card-body">
             <form id="dependency-question" class="form-horizontal" action="{{ route('question-dependencies.store') }}" method="POST" enctype="multipart/form-data">
                 <div class="form-body">
-                    {{ csrf_field() }}
+                    @csrf
 
                     <input type="hidden" name="referrer" value="{{ $referrer ?? '' }}">
 

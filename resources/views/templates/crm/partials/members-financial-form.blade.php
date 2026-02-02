@@ -1,6 +1,6 @@
 <form class="form-horizontal" enctype="multipart/form-data" action="{{ route('store-financial-information') }}"
     method="POST">
-    {{ csrf_field() }}
+    @csrf
     <input type="hidden" name="referar" value="{{ $referar }}" />
     <input type="hidden" class="slugname" name="slugname" value="">
 

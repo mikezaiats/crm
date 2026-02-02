@@ -16,7 +16,7 @@
                     <input name="locale" type="hidden" value="{{ $question->locale }}">
                     <div class="form-body">
                         @csrf
-                        {{ method_field('PUT') }}
+                        @method('PUT')
 
                         @if(in_array('name', $translatable_fields) || $question->locale == 'en')
                         <div class="form-group row @error('name') has-error @enderror">

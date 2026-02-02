@@ -8,8 +8,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form id="edit-convers-account" class="form-horizontal" action="{{ route('convers-accounts.update', $conversAccount->id) }}" method="POST">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
 
                     <div class="form-body">
                         <div class="form-group row {{ $errors->has('application_id') ? ' has-error' : '' }}">

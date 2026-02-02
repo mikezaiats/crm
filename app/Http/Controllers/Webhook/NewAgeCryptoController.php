@@ -20,13 +20,6 @@ class NewAgeCryptoController extends Controller
 
         $paymentGateway = PaymentGateway::query()->where('slug', $slug)->first();
 
-        if (!$paymentGateway) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Payment method not found',
-            ], 400);
-        }
-
         PaymentMethodWebhookLog::query()->create([
             'payment_gateway_id' => $paymentGateway?->id,
             'response' => [
@@ -36,6 +29,13 @@ class NewAgeCryptoController extends Controller
                 'type' => 'deposit webhook',
             ],
         ]);
+
+        if (!$paymentGateway) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Payment method not found',
+            ], 400);
+        }
 
         $paymentConfig = PaymentGatewayConfig::getPaymentGatewayConfig(
             slug: $slug,
@@ -110,9 +110,16 @@ class NewAgeCryptoController extends Controller
             $tempFundsObj->save();
         }
 
-        $tempFundsObj->increment('attempts');
-
         if ($status == 'Paid') {
+            $tempFundsObj?->increment('attempts');
+
+            if ($tempFundsObj->attempts > 1) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Transaction already being processed',
+                ]);
+            }
+
             $tempFundsObj->extra_transaction_id = $transactionTd;
 
             TransactionHelper::approve($tempFundsObj);
@@ -122,6 +129,8 @@ class NewAgeCryptoController extends Controller
                 'message' => 'Transaction approved',
             ]);
         }
+
+        $tempFundsObj?->increment('attempts');
 
         TransactionHelper::reject($tempFundsObj);
 
@@ -137,13 +146,6 @@ class NewAgeCryptoController extends Controller
 
         $paymentGateway = PaymentGateway::query()->where('slug', $slug)->first();
 
-        if (!$paymentGateway) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Payment method not found',
-            ], 400);
-        }
-
         PaymentMethodWebhookLog::query()->create([
             'payment_gateway_id' => $paymentGateway?->id,
             'response' => [
@@ -153,6 +155,13 @@ class NewAgeCryptoController extends Controller
                 'type' => 'withdrawal webhook',
             ],
         ]);
+
+        if (!$paymentGateway) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Payment method not found',
+            ], 400);
+        }
 
         $paymentConfig = PaymentGatewayConfig::getPaymentGatewayConfig(
             slug: $slug,

@@ -8,7 +8,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form id="create-wallet" class="form-horizontal" action="{{ route('app-wallets.store') }}" method="POST">
-                    {{ csrf_field() }}
+                    @csrf
 
                     <div class="form-body">
                         <div class="form-group row {{ $errors->has('application_id') ? ' has-error' : '' }}">

@@ -14,8 +14,8 @@
                 <form class="form-horizontal" action="{{ route('trading-servers.update', $tradingServer->id) }}"
                       method="POST" enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
 
                         <!-- Name -->
                         <div class="form-group row @error('name') has-error @enderror">

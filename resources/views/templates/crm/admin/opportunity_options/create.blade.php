@@ -8,7 +8,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('opportunity-options.store') }}" method="POST">
-                    {{ csrf_field() }}
+                    @csrf
                     <div class="form-group row {{ $errors->has('display_name') ? ' has-error' : '' }}">
                         <label class="col-md-3 label-control" for="display_name">{{__('content.display_name')}}</label>
                         <div class="col-md-9">

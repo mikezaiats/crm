@@ -8,7 +8,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form id="create-user-document" class="form-horizontal" action="{{ route('user-documents.store') }}" method="POST" enctype="multipart/form-data">
-                    {{ csrf_field() }}
+                    @csrf
                     <div class="form-body">
                         @include('templates.crm.admin.user_document.document_fields')
                     </div>

@@ -14,9 +14,9 @@
                     <div class="card-content">
                         <div class="card-body">
                             <form class="form-horizontal" action="{{ route('asic-answers.update', $asicAnswers->id) }}" method="POST" id="asic-answer-form">
-                                {{ csrf_field() }}
+                                @csrf
                                 <div class="form-body">
-                                   {{ method_field('PUT') }}
+                                   @method('PUT')
                                     <input name="locale" type="hidden" value="{{ $asicAnswers->locale }}">
 
                                     @if(in_array('asic_question_id', $translatable_fields) || $asicAnswers->locale == 'en')

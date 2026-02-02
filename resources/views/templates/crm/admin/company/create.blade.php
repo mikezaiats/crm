@@ -11,7 +11,7 @@
                     <div class="card-content">
                         <div class="card-body">
                             <form class="form-horizontal" action="{{ route('companies.store') }}" method="POST">
-                                {{ csrf_field() }}
+                                @csrf
                                 <input type="hidden" name="referrer" value="{{$referrer}}"/>
 
                                 <div class="form-body">

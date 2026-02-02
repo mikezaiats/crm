@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('mt-groups-shared.store') }}" method="POST" enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row {{ $errors->has('application_id') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="application_id">{{__('content.username')}}</label>

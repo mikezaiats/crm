@@ -8,7 +8,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form action="{{ route('client-validity-checks.store') }}" method="POST" class="form-horizontal">
-                    {{ csrf_field() }}
+                    @csrf
                     <div class="form-body">
                         <div class="form-group row">
                             <label for="email" class="label-control col-md-3">

@@ -12,8 +12,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form id="edit-app-type" class="form-horizontal" action="{{ route('university-colleges.update', $university_college->id) }}" method="POST">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
                     <input name="locale" type="hidden" value="{{ $university_college->locale }}">
 
                     <div class="form-body">

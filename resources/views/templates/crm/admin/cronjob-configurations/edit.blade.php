@@ -9,8 +9,8 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('cronjob-configurations.update', $cronjob->id) }}" method="POST" enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
 
                         <div class="form-group row {{ $errors->has('name') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="name">{{__('content.name')}}</label>

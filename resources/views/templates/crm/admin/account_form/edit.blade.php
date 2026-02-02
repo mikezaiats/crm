@@ -18,8 +18,8 @@
                       action="{{ route('account-forms.update', $accountForms->id) }}" method="POST"
                       enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ method_field('PUT') }}
-                        {{ csrf_field() }}
+                        @method('PUT')
+                        @csrf
                         <input name="locale" type="hidden" value="{{ $accountForms->locale }}">
 
                         @if(in_array('name', $translatable_fields) || $accountForms->locale == 'en')

@@ -14,7 +14,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form action="{{ route('app-offers.store') }}" method="POST" id="ib-offer-details" class="form-horizontal">
-                    {{ csrf_field() }}
+                    @csrf
 
                     <input type="text" name="app_offer_id" hidden value="{{ $app_offer->id }}">
                     <input type="text" name="application_id" hidden value="{{ $app_offer->application_id }}">

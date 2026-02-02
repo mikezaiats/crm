@@ -4,8 +4,8 @@
     <x-page-card title="{{ __('content.change_leverage') }}">
         <form class="form-horizontal" action="{{ route('store-change-leverage', $mt_account->id) }}" method="POST" enctype="multipart/form-data">
             <div class="form-body">
-                {{ method_field('PUT') }}
-                {{ csrf_field() }}
+                @method('PUT')
+                @csrf
 
                 <div class="form-group row">
                     <label class="col-md-3 label-control" for="login">{{ __('content.mt_login') }}</label>

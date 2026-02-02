@@ -3,7 +3,7 @@
 
     <form id="transfer-fund" class="form-horizontal" enctype="multipart/form-data" action="{{ route('exchange') }}" method="POST">
         <div class="form-body">
-            {{ csrf_field() }}
+            @csrf
 
             <div class="form-group row {{ !$errors->has('application_id') ?: ' has-error' }}">
                 <label class="col-md-3 label-control" for="application_id">{{__('content.exchanger')}}</label>

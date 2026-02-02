@@ -11,7 +11,7 @@
                     <div class="card-content">
                         <div class="card-body">
                             <form id="create-index-dividend" class="form-horizontal" action="{{ route('index-dividends.store') }}" method="POST">
-                                {{ csrf_field() }}
+                                @csrf
                                 <div class="form-body">
                                     <div class="form-group row {{ $errors->has('instrument_id') ? ' has-error' : '' }}">
                                         <label class="col-md-3 label-control" for="instrument_id">{{__('content.instrument')}}</label>

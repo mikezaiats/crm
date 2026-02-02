@@ -12,8 +12,8 @@
                         <div class="card-body">
                             <form class="form-horizontal" action="{{ route('payment-gateway-exceptions.update', $paymentGatewayException->id) }}" method="POST" enctype="multipart/form-data">
                                 <div class="form-body">
-                                    {{ csrf_field() }}
-                                    {{ method_field('PUT') }}
+                                    @csrf
+                                    @method('PUT')
 
                                     <div class="form-group row {{ $errors->has('payment_gateway_id') ? ' has-error' : '' }}">
                                         <label class="col-md-3 label-control" for="payment_gateway">{{ __('content.payment_gateway') }}</label>

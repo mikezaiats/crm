@@ -8,7 +8,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form id="create-mt-account" class="form-horizontal" action="{{ route('mt-accounts.store') }}" method="POST">
-                    {{ csrf_field() }}
+                    @csrf
                     <input type="hidden" name="referrer" value="{{$referrer}}"/>
                     <div class="form-body">
 

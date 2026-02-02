@@ -16,8 +16,8 @@
             <form id="open-demo-account" class="form-horizontal" enctype="multipart/form-data"
                 action="{{ route('store-demo-account') }}" method="POST">
                 <div class="form-body">
-                    {{ method_field('PUT') }}
-                    {{ csrf_field() }}
+                    @method('PUT')
+                    @csrf
                     <input type="hidden" name="account_type" value="demo" />
 
                     <div class="form-group row {{ $errors->has('trading_platform') ? ' has-error' : '' }} demo">

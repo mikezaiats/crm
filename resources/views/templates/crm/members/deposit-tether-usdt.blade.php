@@ -3,8 +3,8 @@
 
     <form id="crypto-deposit" class="form-horizontal" enctype="multipart/form-data" action="{{ route('store-tether-deposit') }}" method="POST">
         <div class="form-body">
-            {{ method_field('PUT') }}
-            {{ csrf_field() }}
+            @method('PUT')
+            @csrf
 
             <input type="hidden" name="slug" value="{{ $payment_gateway->slug }}">
             <input type="hidden" name="payment_gateway_id" value="{{ $payment_gateway->id }}">
