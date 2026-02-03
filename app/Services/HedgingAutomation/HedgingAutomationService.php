@@ -83,30 +83,35 @@ class HedgingAutomationService
      */
     private function handleViolation(Transaction $transaction, RuleViolation $violation, User $user): void
     {
-        $roleId = Role::query()
-            ->where('name', $violation->role)
-            ->value('id');
+        $roleId = Role::query()->where('name', $violation->role)->value('id');
 
         if (!$roleId) {
+            $comment = "Automation: No valid role found for assignment to {$violation->role}.";
+            $this->addComment($comment);
+
             return;
         }
 
         // Atomic update - only updates if status is still pending/processing.
         // PROCESSING transactions are reverted to PENDING when a violation is found,
         // as they require manual review by the assigned team.
-        $affectedRows = Transaction::query()
+        $affectedRow = Transaction::query()
             ->where('id', $transaction->id)
             ->whereIn('status', [Transaction::STATUS_PENDING, Transaction::STATUS_PROCESSING])
-            ->update([
-                'role_id' => $roleId,
-                'status' => Transaction::STATUS_PENDING,
-            ]);
+            ->first();
 
-        if (!$affectedRows) {
-            $comment = "Automation: Failed to assign to role {$violation->role} - transaction status changed before processing.";
+        if (!$affectedRow) {
+            $comment = 'Automation: transaction status changed before processing.';
             $this->addComment($comment);
 
             return;
+        }
+
+        $affectedRow->role_id = $roleId;
+        $affectedRow->status = Transaction::STATUS_PENDING;
+
+        if ($affectedRow->isDirty()) {
+            $affectedRow->save();
         }
 
         $comment = "Automation: {$violation->reason}.";
@@ -126,23 +131,30 @@ class HedgingAutomationService
         $roleId = Role::query()->where('name', $assigneeRole)->value('id');
 
         if (!$roleId) {
+            $comment = "Automation: No valid assignee role found for forwarding to {$assigneeRole}.";
+            $this->addComment($comment);
+
             return;
         }
 
         // Atomic update - only updates if status is still pending and role changed
-        $affectedRows = Transaction::query()
+        $affectedRow = Transaction::query()
             ->where('id', $transaction->id)
             ->where('status', Transaction::STATUS_PENDING)
             ->where('role_id', '!=', $roleId)
-            ->update([
-                'role_id' => $roleId,
-            ]);
+            ->first();
 
-        if (!$affectedRows) {
-            $comment = "Automation: Failed to assign to role {$assigneeRole} - transaction status changed before processing.";
+        if (!$affectedRow) {
+            $comment = 'Automation: transaction not pending or already assigned to another role.';
             $this->addComment($comment);
 
             return;
+        }
+
+        $affectedRow->role_id = $roleId;
+
+        if ($affectedRow->isDirty()) {
+            $affectedRow->save();
         }
 
         $comment = 'Automation: Transaction moved automatically to ' . $assigneeRole;
@@ -154,7 +166,7 @@ class HedgingAutomationService
      */
     private function convertAmountToUsd(int|string|null $currencyId, float|int|null $amount): ?float
     {
-        if (! $currencyId || !$amount) {
+        if (!$currencyId || !$amount) {
             return $amount;
         }
 

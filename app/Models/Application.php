@@ -1440,7 +1440,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
                 ->where('name', OpportunityOption::DO_NOT_CONTACT)
                 ->first();
 
-            if (! $dncOption) {
+            if (!$dncOption) {
                 return [];
             }
 

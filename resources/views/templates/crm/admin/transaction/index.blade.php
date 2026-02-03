@@ -307,17 +307,22 @@
                                 class="form-control" />
                         </div>
                     </div>
-               
-                    @can('export-transaction')
-                        <div class="form-group row mb-0">
-                            <div class="col-xl-6 col-lg-6 col-md-12 mb-1">
+
+                  <div class="form-group row mb-0">
+                        <div class="col-xl-4 col-lg-6 col-md-12 mb-1">
+                            @can('export-transaction')
                                 <div class="custom-control custom-checkbox">
                                     <input type="checkbox" value="1" id="include_comments" name="include_comments" class="custom-control-input" @if($request->include_comments) checked @endif>
                                     <label for="include_comments" class="custom-control-label text-capitalize">{{ __('content.include_comments') }}</label>
                                 </div>
+                            @endcan
+
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" value="1" id="retrieved_after_execution" name="retrieved_after_execution" class="custom-control-input" @if($request->retrieved_after_execution) checked @endif>
+                                <label for="retrieved_after_execution" class="custom-control-label text-capitalize">{{ __('content.retrieved_after_execution') }}</label>
                             </div>
                         </div>
-                    @endcan
+                    </div>
 
                     <div class="form-group row mb-0">
                         <div class="col-xl-12 col-lg-12 col-md-12">

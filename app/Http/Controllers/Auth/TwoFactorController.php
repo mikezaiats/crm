@@ -71,7 +71,8 @@ class TwoFactorController extends Controller
         // remove sms type
         $disableSmsOtp = $validPhone && !$user->can('access-employee-account');
         if ($disableSmsOtp) {
-            $availableMethods = array_values(array_filter($availableMethods,
+            $availableMethods = array_values(array_filter(
+                $availableMethods,
                 fn ($method) => $method['type'] !== 'sms'
             ));
         }

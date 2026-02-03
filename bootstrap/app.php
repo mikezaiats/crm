@@ -141,7 +141,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (\Throwable $e, Request $request) {
-            if (! $request->wantsJson() || $request->is('livewire/*')) {
+            if (!$request->wantsJson() || $request->is('livewire/*')) {
                 return;
             }
 
