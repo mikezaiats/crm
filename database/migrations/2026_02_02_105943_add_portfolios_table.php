@@ -12,7 +12,7 @@ return new class() extends Migration {
     {
         Schema::create('portfolios', function (Blueprint $table) {
             $table->id();
-            $table->string('slug')->unique();
+            $table->string('slug');
             $table->string('name');
             $table->string('title')->nullable();
             $table->text('avatar_path')->nullable();

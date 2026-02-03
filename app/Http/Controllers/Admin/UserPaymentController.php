@@ -1834,6 +1834,7 @@ class UserPaymentController extends Controller
         $order_id = $slug . time();
         $expiryDate = $validated['month'] . '/' . $validated['year'];
         $amount = $validated['amount'];
+        $otp = $validated['otp'] ?? null;
 
         $gateToPay = new GateToPay();
         $gateToPay->setCardId($validated['card_id']);
@@ -1844,6 +1845,7 @@ class UserPaymentController extends Controller
         $gateToPay->setCurrencyCode($currencyCode);
         $gateToPay->setCardExpiryDate($expiryDate);
         $gateToPay->setAmount($amount);
+        $gateToPay->setOtp($otp);
         $gateToPay->setReferenceTransactionId($fund_token);
         $isDeposited = $gateToPay->depositAPI();
 
@@ -1884,7 +1886,7 @@ class UserPaymentController extends Controller
         }
 
         // validate the payment if was created
-        $paymentResponse = $gateToPay->InquireTransaction($isDeposited['transactionId']);
+        $paymentResponse = $gateToPay->inquireTransaction($isDeposited['transactionId']);
 
         PaymentMethodWebhookLog::query()->create([
             'payment_gateway_id' => $validated['payment_gateway_id'],

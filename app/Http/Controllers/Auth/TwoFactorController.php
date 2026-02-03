@@ -35,19 +35,7 @@ class TwoFactorController extends Controller
 
         $devices = $user->twoFactorDevices()->get()->toArray();
 
-        $affiliateWebsiteId = $user->application?->affiliate_website_id ?? null;
-
         $validPhone = false;
-
-        $otpChannels = Country::query()
-            ->where('id', $user->country_id)
-            ->when(!empty($affiliateWebsiteId), function ($query) use ($affiliateWebsiteId) {
-                $query->where(function ($query) use ($affiliateWebsiteId) {
-                    $query->whereJsonContains('websites', (string) $affiliateWebsiteId)
-                        ->orWhereJsonContains('nationalities_websites', (string) $affiliateWebsiteId);
-                });
-            })
-            ->value('otp_verification_channels');
 
         $availableMethods = [
             [
@@ -71,10 +59,9 @@ class TwoFactorController extends Controller
         }
 
         // remove sms type
-        $disableSmsOtp = $validPhone && in_array('sms', $otpChannels, true) && !$user->can('access-employee-account');
+        $disableSmsOtp = $validPhone && !$user->can('access-employee-account');
         if ($disableSmsOtp) {
-            $availableMethods = array_values(array_filter(
-                $availableMethods,
+            $availableMethods = array_values(array_filter($availableMethods,
                 fn ($method) => $method['type'] !== 'sms'
             ));
         }

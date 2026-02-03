@@ -475,6 +475,7 @@
                                         <th>{{ __('content.extra_transaction_id') }}</th>
                                         <th>{{ __('content.transfer_to') }}</th>
                                         <th>{{ __('content.executed_by') }}</th>
+                                        <th>{{ __('content.ip_address') }}</th>
                                         <th>{{ __('content.status') }}</th>
                                         <th>{{ __('content.created_at') }}</th>
                                     </tr>
@@ -508,6 +509,7 @@
                                                 <td>{{ $log->extra_transaction_id ?? '-' }}</td>
                                                 <td>{{ $log->role?->display_name ?? '-' }}</td>
                                                 <td>{{ $log->executedBy->first_name ?? '' }} {{ $log->executedBy->last_name ?? '' }}</td>
+                                                <td>{{ $log->ip_address ?? '-' }}</td>
                                                 <td>
                                                     <div class="status badge
                                                         @if ($log::$statuses[$log->status] == 'pending')
@@ -532,7 +534,7 @@
                                         @endforeach
                                     @else
                                         <tr>
-                                            <td colspan="11">{{ __('content.there_are_no_transactions') }}</td>
+                                            <td colspan="12">{{ __('content.there_are_no_transactions') }}</td>
                                         </tr>
                                     @endif
                                 </tbody>
