@@ -13,7 +13,7 @@
 
                             <form id="edit-contacts" class="form-horizontal" action="{{ route('webinars.save-assign') }}" method="POST" enctype="multipart/form-data">
                                 <div class="form-body">
-                                    {{ csrf_field() }}
+                                    @csrf
                                     {{ method_field('POST') }}
 
                                     <input hidden name="id" value="{{$webinar_user->id}}">

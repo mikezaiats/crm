@@ -66,21 +66,23 @@
                                     </div>
                                 </div>
 
-                                <div class="form-group row">
-                                    <label class="col-md-3 display-6 label-control">{{ __('content.username') }}</label>
-                                    <div class="col">
-                                        <input type="text" id="first_name" name="first_name" class="form-control"
-                                            value="{{ isset($user) && !$user->isAnonymous() ? $user->first_name : '' }}"
-                                            placeholder="{{ __('content.first_name') }}">
-                                        <span class="help-block" for="first_name" style="display: none"></span>
-                                    </div>
+                                @if (auth()->user()->isAnonymous())
+                                    <div class="form-group row">
+                                        <label class="col-md-3 display-6 label-control">{{ __('content.username') }}</label>
+                                        <div class="col">
+                                            <input type="text" id="first_name" name="first_name" class="form-control"
+                                                value="{{ isset($user) && !$user->isAnonymous() ? $user->first_name : '' }}"
+                                                placeholder="{{ __('content.first_name') }}">
+                                            <span class="help-block" for="first_name" style="display: none"></span>
+                                        </div>
 
-                                    <div class="col">
-                                        <input type="text" id="last_name" name="last_name" class="form-control"
-                                            value="{{ $user->last_name ?? '' }}" placeholder="{{ __('content.last_name') }}">
-                                        <span class="help-block" for="last_name" style="display: none"></span>
+                                        <div class="col">
+                                            <input type="text" id="last_name" name="last_name" class="form-control"
+                                                value="{{ $user->last_name ?? '' }}" placeholder="{{ __('content.last_name') }}">
+                                            <span class="help-block" for="last_name" style="display: none"></span>
+                                        </div>
                                     </div>
-                                </div>
+                                @endif
 
                                 @if ($wallet_currencies)
                                     <div class="form-group row">
@@ -180,7 +182,7 @@
                         <div class="modal-body">
                             <form class="form-horizontal" action="{{ route('store-new-license-confirmation') }}"
                                 method="POST" id="store-new-license-confirmation">
-                                {{ csrf_field() }}
+                                @csrf
                                 <div class="modal-body">
                                     <div class="alert alert-success mb-0 small" style="display:none;">
                                         <span class="mb-0"></span>
@@ -224,7 +226,7 @@
                         <div class="modal-body">
                             <form class="form-horizontal" action="{{ route('store-account-form-acceptance') }}"
                                 method="POST" id="store-account-form-acceptance">
-                                {{ csrf_field() }}
+                                @csrf
 
                                 <input type="hidden" name="account_form_version_id" id="account-form-version-id">
 
@@ -278,6 +280,7 @@
                 </div>
             </div>
         @endcan
+        
         @can('approved-account')
             <div class="modal fade" id="disclaimer-modal" tabindex="-1" role="dialog" aria-labelledby="disclaimerLabel" aria-hidden="true">
                 <div class="modal-dialog" role="document">
@@ -571,7 +574,7 @@
                     <form class="ajax_form form-horizontal"
                         action="{{ route('manage-applications.save-contact-reminder') }}" method="POST"
                         id="contact-reminder-form">
-                        {{ csrf_field() }}
+                        @csrf
                         <input type="hidden" name="model" value="">
                         <input type="hidden" name="model_id" value="">
 
@@ -742,7 +745,7 @@
                 </div>
                 <form class="form-horizontal" action="{{ route('manage-applications.store-disable') }}"
                     method="POST" id="store-disable-app">
-                    {{ csrf_field() }}
+                    @csrf
                     <input type="hidden" name="app_id" id="app-id" value="">
 
                     <div class="modal-body">
@@ -807,7 +810,7 @@
 
                 <form class="form-horizontal" action="{{ route('manage-applications.store-archive') }}"
                     method="POST" id="store-archive-app">
-                    {{ csrf_field() }}
+                    @csrf
                     <div class="modal-body">
                         <div class="alert alert-success mb-0 small" style="display:none;">
                             <span class="mb-0"></span>

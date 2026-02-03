@@ -8,8 +8,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('affiliate-websites.update', $affiliateWebsite->id) }}" method="POST">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
 
                     <div class="form-group row {{ $errors->has('site_name') ? ' has-error' : '' }}">
                         <label class="col-md-3 label-control" for="site_name">{{__('content.site_url')}}</label>

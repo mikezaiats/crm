@@ -9,7 +9,7 @@
 			<div class="card-body">
 					<form class="form-horizontal" action="{{ route('dynamic-email-tags.store') }}" method="POST" enctype="multipart/form-data">
 						<div class="form-body">
-							{{ csrf_field() }}
+							@csrf
 
 							<div class="form-group row {{ $errors->has('title') ? ' has-error' : '' }}">
 									<label class="col-md-3 label-control" for="title">{{ __('content.title') }}</label>

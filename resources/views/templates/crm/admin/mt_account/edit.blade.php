@@ -8,8 +8,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form id="edit-mt-account" class="form-horizontal" action="{{ route('mt-accounts.update', $mt_account->id) }}" method="POST">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
                     <input type="hidden" name="referrer" value="{{$referrer}}"/>
 
                     <div class="form-body">

@@ -9,8 +9,8 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('expo-campaigns.update', $expoCampaign->id) }}" method="POST" enctype="multipart/form-data" id="expo_form">
                     <div class="form-body">
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
                         <input type="hidden" name="date_now" value="{{ \Carbon\Carbon::now()->format('Y-m-d H:i:s') }}">
 
                         <div class="form-group row {{ $errors->has('name') ? ' has-error' : '' }}">

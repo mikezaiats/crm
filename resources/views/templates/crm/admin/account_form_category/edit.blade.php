@@ -15,8 +15,8 @@
                         <div class="card-body">
                             <form class="form form-horizontal" action="{{ route('account-form-categories.update', $accountFormCategory->id) }}" method="POST">
                                 <div class="form-body">
-                                    {{ csrf_field() }}
-                                    {{ method_field('PUT') }}
+                                    @csrf
+                                    @method('PUT')
                                     <input name="locale" type="hidden" value="{{ $accountFormCategory->locale }}">
 
                                     @if(in_array('name', $translatable_fields) || $accountFormCategory->locale == 'en')

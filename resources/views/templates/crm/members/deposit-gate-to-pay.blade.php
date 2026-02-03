@@ -130,11 +130,10 @@
                         </div>
                     </div>
 
-                    <div class="form-group row @error('card_expiry_date') has-error @enderror">
-                        <label class="col-md-3 label-control"
-                            for="card_expiry_date">{{ __('content.card_expiry_date') }}</label>
+                    <div class="form-group row {{ $errors->hasAny(['month', 'year']) ? ' has-error' : '' }}">
+                        <label class="col-md-3 label-control" for="month">{{ __('content.card_expiry_date') }}</label>
                         <div class="col-md-4 col-6  @error('month') has-error @enderror">
-                            <input type="text" class="form-control" name="month"
+                            <input type="text" class="form-control" name="month" id="month"
                                 placeholder="{{ __('content.month') . ' ' . '01' }}" value="{{ old('month') }}">
 
                             @error('month')
@@ -145,8 +144,8 @@
                         </div>
 
                         <div class="col-md-5 col-6 @error('year') has-error @enderror">
-                            <input type="text" class="form-control" name="year"
-                                placeholder="{{ __('content.year') . ' ' . '25' }}" value="{{ old('year') }}">
+                            <input type="text" class="form-control" name="year" id="year"
+                                placeholder="{{ __('content.year') . ' ' . '29' }}" value="{{ old('year') }}">
 
                             @error('year')
                                 <span class="help-block">
@@ -234,39 +233,26 @@
                 @endif
 
                 <div class="row">
-                    @if (session()->has('show_otp') && session()->get('show_otp'))
-                        <div class="offset-md-3 col-md-9">
-                            <div class="justify-content-between">
-                                <input id="step" type="hidden" name="step" value="1">
-                                <x-button color="danger" type="submit" onclick="changeStep()">
+                    <div class="offset-md-3 col-md-9">
+                        <div class="justify-content-between">
+                            @if (session()->has('show_otp') && session()->get('show_otp'))
+                                <x-button color="secondary" href="{{ route('reset-gate-to-pay-deposit') }}" type="button">
                                     {{ __('content.back') }}
                                 </x-button>
+                            @endif
 
-                                <x-button type="submit">
-                                    @if (session()->has('show_otp') && session()->get('show_otp'))
-                                        {{ __('content.confirm') }}
-                                    @else
-                                        {{ __('content.request_otp') }}
-                                    @endif
-                                </x-button>
-                            </div>
-                        </div>
-                    @else
-                        <div class="offset-md-3 col-md-9">
                             <x-button type="submit">
-                                {{ __('content.request_otp') }}
+                                @if (session()->has('show_otp') && session()->get('show_otp'))
+                                    {{ __('content.confirm') }}
+                                @else
+                                    {{ __('content.request_otp') }}
+                                @endif
                             </x-button>
                         </div>
-                    @endif
+                    </div>
                 </div>
             @endif
         </div>
     </form>
 
-    <script>
-        function changeStep() {
-            document.getElementById('step').value = 0;
-            $("#g2p-deposit").submit();
-        }
-    </script>
 @endsection

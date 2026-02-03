@@ -10,7 +10,7 @@
                 <form class="form-horizontal" action="{{ route('agent-categories.store') }}" method="POST" enctype="multipart/form-data">
                     <div class="form-body">
 
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row {{ $errors->has('name') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="name">{{ __('content.name') }}</label>

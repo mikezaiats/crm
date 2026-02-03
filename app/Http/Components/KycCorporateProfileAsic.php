@@ -426,7 +426,21 @@ class KycCorporateProfileAsic extends Component
             $this->new_holder_country_id = $this->holder->country_id;
             $this->new_holder_address = $this->holder->address;
             $this->new_holder_percentage_shareholding = $this->holder->percentage_shareholding;
-            $this->new_holder_documents_container = $this->holder->userDocument->pluck('path', 'type')->toArray();
+
+            $this->new_holder_documents_container = $this->holder->userDocument->pluck('path', 'type')
+                ->map(fn ($value, $key) => [
+                    'path' => asset('/storage/user-documents/'.$value),
+                    'file_name' => $value,
+                ])->toArray();
+
+            if (blank($this->new_holder_documents_container)) {
+                $this->new_holder_documents_container = $this->holder->temporaryDocuments()->pluck('path', 'type')
+                    ->map(fn ($value, $key) => [
+                        'path' => asset('/storage/temp-user-documents/'.$value),
+                        'file_name' => $value,
+                    ])->toArray();
+            }
+
             $this->dispatch('openModal', data: 'holder');
         }
     }

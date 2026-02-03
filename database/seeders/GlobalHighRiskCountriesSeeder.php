@@ -64,7 +64,7 @@ class GlobalHighRiskCountriesSeeder extends Seeder
             ->whereIso(self::GLOBAL_AFFILIATE_ISO)
             ->first();
 
-        if (! $affiliate) {
+        if (!$affiliate) {
             $this->command->error('Global affiliate website (iso=global) not found.');
 
             return;

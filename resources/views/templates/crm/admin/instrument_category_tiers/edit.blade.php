@@ -9,8 +9,8 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('instrument-category-tiers.update', $instrumentCategoryTier->id) }}" method="POST" enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
                         <div class="form-group row @error('instrument_category_id') is-invalid @enderror">
                             <label class="col-md-3 label-control"
                                    for="instrument_category_id">{{__('content.instrument_category')}}</label>

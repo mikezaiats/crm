@@ -9,8 +9,8 @@
             <div class="card-body">
                 <form id="edit-app-relations" class="form-horizontal" action="{{ route('app-relations.update', $app_relation->id) }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
                         <input type="hidden" name="referrer" value="{{ $referrer }}"/>
 
                         <div class="form-group row {{ $errors->has('child_app_id') ? ' has-error' : '' }}">

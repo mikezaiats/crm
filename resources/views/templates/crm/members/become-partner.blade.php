@@ -170,7 +170,7 @@
                             <p class="mb-2 h5"> {{ __('content.grow_your_profit')}}</p>
 
                             <form class="form-horizontal" action="{{ route('store-affiliate-program') }}" method="POST">
-                                {{ csrf_field() }}
+                                @csrf
 
                                 <div class="form-group row {{ $errors->has('confirm') ? ' has-error' : '' }}">
                                     <div class="col-md-12">

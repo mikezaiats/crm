@@ -8,7 +8,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('market-reports.store') }}" method="POST" enctype="multipart/form-data">
-                    {{ csrf_field() }}
+                    @csrf
 
                     <div class="form-body">
                         <div class="form-group row {{ $errors->has('report_date') ? ' has-error' : '' }}">

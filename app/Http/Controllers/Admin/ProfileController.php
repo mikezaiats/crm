@@ -76,6 +76,7 @@ class ProfileController extends Controller
         $genders = Gender::getGenders();
 
         $isEmployeeOrAdmin = $this->user->canAny(['access-employee-account', 'access-admin-account']);
+        $hasMultiplePhoneNumbers = $this->user->can(['access-account-manager-account']);
 
         $userPhones = collect($user->phones)->keyBy('regulation_entity_id')->toArray();
 
@@ -88,7 +89,8 @@ class ProfileController extends Controller
             'countries',
             'nationalities',
             'genders',
-            'isEmployeeOrAdmin'
+            'isEmployeeOrAdmin',
+            'hasMultiplePhoneNumbers'
         ));
     }
 
@@ -99,6 +101,7 @@ class ProfileController extends Controller
         $old_data = clone $user;
 
         $isEmployeeOrAdmin = $this->user->canAny(['access-employee-account', 'access-admin-account']);
+        $hasMultiplePhoneNumbers = $this->user->can(['access-account-manager-account']);
 
         $rules = [
             'first_name' => 'required|string|alpha_spaces|max:50',
@@ -128,7 +131,7 @@ class ProfileController extends Controller
             'job_title' => 'nullable|string',
         ];
 
-        if ($isEmployeeOrAdmin) {
+        if ($hasMultiplePhoneNumbers) {
             $rules += [
                 'phones' => 'required|array',
                 'phones.*.post_code' => 'required_with:phones.*.phone_number|string|max:5',
@@ -165,7 +168,7 @@ class ProfileController extends Controller
         $validatedData = $this->validate($request, $rules);
 
         $user_phone = $user->phone;
-        if (isset($validatedData['phones']) && $isEmployeeOrAdmin) {
+        if (isset($validatedData['phones']) && $hasMultiplePhoneNumbers) {
             foreach ($validatedData['phones'] as $entity_id => $phone) {
                 if (isset($phone['post_code'], $phone['phone_number'])) {
                     $user_phone = $phone['post_code'] . '-' . $phone['phone_number'];
@@ -723,9 +726,27 @@ class ProfileController extends Controller
             ])
             ->findOrFail(auth()->user()->id);
 
+            $isAnonymous = $user->isAnonymous();
+
             $rules = [
-                'first_name' => 'required|string|alpha_spaces|max:50',
-                'last_name' => 'required|string|alpha_spaces|max:50',
+                'first_name' => [
+                    'nullable',
+                    'string',
+                    'alpha_spaces',
+                    'max:50',
+                    Rule::requiredIf(function () use ($isAnonymous) {
+                        return $isAnonymous;
+                    }),
+                ],
+                'last_name' => [
+                    'nullable',
+                    'string',
+                    'alpha_spaces',
+                    'max:50',
+                    Rule::requiredIf(function () use ($isAnonymous) {
+                        return $isAnonymous;
+                    }),
+                ],
                 'wallet_currency' => [
                     'nullable',
                     'exists:currencies,id,deleted_at,NULL',
@@ -757,8 +778,10 @@ class ProfileController extends Controller
                 ], Response::HTTP_UNPROCESSABLE_ENTITY);
             }
 
-            $user->first_name = $request->first_name ?? null;
-            $user->last_name = $request->last_name ?? null;
+            if ($isAnonymous) {
+                $user->first_name = $request->first_name ?? null;
+                $user->last_name = $request->last_name ?? null;
+            }
 
             if ($user->save()) {
                 $app_wallet = $user?->application?->mainAppWallet;

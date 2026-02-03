@@ -13,8 +13,8 @@
                 <form id="roles-form"  class="form-horizontal" action="{{ route('roles.update', $role->id) }}"method="POST">
                     <div class="row">
                         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                            {{ csrf_field() }}
-                            {{ method_field('PUT') }}
+                            @csrf
+                            @method('PUT')
                             <input name="locale" type="hidden" value="{{ $role->locale }}">
 
                             @if(in_array('name', $translatable_fields) || $role->locale == 'en')

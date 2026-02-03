@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('ib-offers.store') }}" method="POST" enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
                         <input type="hidden" name="referrer" value="{{ ($referrer ?? '') }}"/>
 
                         <div class="form-group row {{ $errors->has('application_id') ? ' has-error' : '' }}">

@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('migrate-hide-id-accounts.store') }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row {{ $errors->has('mt_ids') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="mt_ids">

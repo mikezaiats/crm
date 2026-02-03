@@ -15,8 +15,8 @@
                 <div class="card-content">
                     <div class="card-body">
                         <form id="mt-groups-form"  class="form-horizontal" action="{{ route('mt-groups.update', $mtGroup->id) }}" method="POST">
-                            {{ csrf_field() }}
-                            {{ method_field('PUT') }}
+                            @csrf
+                            @method('PUT')
 
                             <div class="form-group row">
                                 <div class="offset-md-3 col-md-9">

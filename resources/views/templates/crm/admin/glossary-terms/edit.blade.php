@@ -20,8 +20,8 @@
                             <form class="form form-horizontal"
                                   action="{{ route('glossary-terms.update', $glossaryTerm->id) }}" method="POST">
                                 <div class="form-body">
-                                    {{ csrf_field() }}
-                                    {{ method_field('PUT') }}
+                                    @csrf
+                                    @method('PUT')
                                     <input name="locale" type="hidden" value="{{ $glossaryTerm->locale }}">
 
                                     @if(in_array('term', $translatable_fields) || $glossaryTerm->locale == 'en')

@@ -13,8 +13,8 @@
                 <form class="form-horizontal" action="{{ route('contracts.update', $contract->id) }}" method="POST">
                     <div class="form-body">
 
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
 
                         <input name="locale" type="hidden" value="{{ $contract->locale }}">
 

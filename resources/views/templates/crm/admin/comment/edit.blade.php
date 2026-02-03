@@ -10,7 +10,7 @@
 
                 <form class="form-horizontal" action="{{ route('comments.update', $comment->id) }}" method="POST" enctype="multipart/form-data">
                     @csrf
-                    {{ method_field('PUT') }}
+                    @method('PUT')
                     <input {{ $readonly ? 'disabled' : '' }} type="hidden" name="referrer" value="{{ ($referrer ?? '') }}" />
 
                     <div class="form-group row {{ $errors->has('comment') ? ' has-error' : '' }}">

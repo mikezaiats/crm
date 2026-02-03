@@ -17,8 +17,8 @@
                         <div class="card-body">
                             <form class="form-horizontal" action="{{ route('provinces.update', $state->id) }}" method="POST" enctype="multipart/form-data">
                                 <div class="form-body">
-                                    {{ csrf_field() }}
-                                    {{ method_field('PUT') }}
+                                    @csrf
+                                    @method('PUT')
                                 <input name="locale" type="hidden" value="{{ $state->locale }}">
                                     <div class="form-group row {{ $errors->has('country_id') ? ' has-error' : '' }}">
                                         <label class="col-md-3 label-control" for="deposit_fees">{{ __('content.country') }}</label>

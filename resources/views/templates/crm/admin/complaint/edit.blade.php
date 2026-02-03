@@ -173,8 +173,8 @@
 							<hr />
 							<fieldset class="mb-0">
 								<form class="form-horizontal" action="{{ route('complaints.update', $complaint->id) }}" method="POST" enctype="multipart/form-data">
-									{{ csrf_field() }}
-									{{ method_field('PUT') }}
+									@csrf
+									@method('PUT')
 									<div class="form-body">
 										<div class="form-group row {{ $errors->has('description') ? ' has-error' : '' }}">
 											<label class="label-control col-md-2"> {{ __('content.comment') }} </label>

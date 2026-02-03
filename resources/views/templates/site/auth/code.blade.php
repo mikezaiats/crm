@@ -14,7 +14,7 @@
             <div class='form-transparent'>
                 <div>
                     <form class="form-horizontal" autocomplete="off" autocomplete="chrome-off" action="{{ route('submit.verify-otp') }}" method="POST">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <input type="hidden" name="is_sms_failed" value="{{ $is_sms_failed }}">
                         <input type="hidden" name="method" value="{{ $current_device }}">

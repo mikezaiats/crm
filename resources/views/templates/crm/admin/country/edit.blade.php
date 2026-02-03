@@ -18,8 +18,8 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('countries.update', $country->id) }}"
                     method="POST">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
                     <input name="locale" type="hidden" value="{{ $country->locale }}">
 
                     <div class="form-body">

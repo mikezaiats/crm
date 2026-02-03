@@ -19,8 +19,8 @@
             <div class="card-body">
                 <form class="form-horizontal" enctype="multipart/form-data"
                     action="{{ route('internal-notifications.update', $notification->id) }}" method="POST">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
 
                     <div class="form-body">
                         <input name="locale" type="hidden" value="{{ $notification->locale }}">

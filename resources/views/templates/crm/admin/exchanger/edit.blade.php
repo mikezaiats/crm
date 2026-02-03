@@ -8,8 +8,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('exchanger.update', $exchanger->id) }}" method="POST">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
 
                     <div class="form-group row {{ $errors->has('application_id') ? ' has-error' : '' }}">
                         <label class="col-md-3 label-control" for="application_id">{{__('content.agent') }}  </label>

@@ -55,6 +55,7 @@ RUN grep -q '^ping.path' /usr/local/etc/php-fpm.d/www.conf \
  || echo 'ping.path = /ping' >> /usr/local/etc/php-fpm.d/www.conf
 
 ##################
+RUN echo 'opcache.validate_timestamps=0' >>   /usr/local/etc/php/conf.d/99-opcache.ini
 
 
 # copy vendor from builder 1

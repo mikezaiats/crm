@@ -104,7 +104,7 @@
                         <div class="form-group row {{ $errors->has('new_holder_citizenship_id') ? ' has-error' : '' }}">
                             <label for="new_holder_citizenship_id"
                                 class="col-md-3 label-control">{{ __('content.citizenship') }}</label>
-                            <div class="col-md-9">
+                            <div class="col-md-9" wire:ignore>
                                 <select class="form-control selectpicker" wire:model.blur="new_holder_citizenship_id"
                                     name="new_holder_citizenship_id" data-live-search="true"
                                     data-live-search-placeholder="{{ __('content.citizenship') }}"
@@ -125,7 +125,7 @@
                         <div class="form-group row {{ $errors->has('new_holder_country_id') ? ' has-error' : '' }}">
                             <label for="new_holder_country_id"
                                 class="col-md-3 label-control">{{ __('content.country') }}</label>
-                            <div class="col-md-9">
+                            <div class="col-md-9" wire:ignore>
                                 <select class="form-control selectpicker" wire:model.blur="new_holder_country_id"
                                     name="new_holder_country_id" data-live-search="true"
                                     data-live-search-placeholder="{{ __('content.country') }}"

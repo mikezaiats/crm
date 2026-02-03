@@ -164,7 +164,7 @@
 
             <form id="expo-onboarding" class="form-horizontal" enctype="multipart/form-data" action="{{ route('expo-onboarding.store') }}" method="POST">
                 {{ method_field('POST') }}
-                {{ csrf_field() }}
+                @csrf
 
                 <input type="hidden" id="application_id" name="application_id" value="{{ $user->application_id }}">
 

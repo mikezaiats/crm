@@ -134,7 +134,7 @@ class UserArchivedChatsController extends Controller
                 ->where('thread_id', '!=', $threadId)
                 ->exists();
 
-            if (! $hasRemainingThreads) {
+            if (!$hasRemainingThreads) {
                 $chat->delete();
             }
         });

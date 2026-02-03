@@ -8,8 +8,8 @@
                 <div class="card-content">
                     <div class="card-body">
                         <form class="form-horizontal" enctype="multipart/form-data" action="{{ route('user-eligibilities.update', $id) }}" method="POST">
-                            {{ method_field('PUT') }}
-                            {{ csrf_field() }}
+                            @method('PUT')
+                            @csrf
                             <input type = "hidden" name="referral" value="{{ ($referral ?? '') }}" />
                             <div class="form-body">
                                 @for ($q = 0; $q < count($user_eligibility); $q++)

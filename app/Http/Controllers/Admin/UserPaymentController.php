@@ -1789,30 +1789,21 @@ class UserPaymentController extends Controller
         }
     }
 
+    public function resetGatetopayDeposit()
+    {
+        Session::forget('g2p_deposit_order');
+
+        Session::forget('show_otp');
+
+        return redirect()->route('deposit-fund', 'gate-to-pay');
+    }
+
     public function storeGatetopayDeposit(UserPaymentRequest $request)
     {
         $user = $this->user;
 
-        if (Session::has('g2p_deposit_order')) {
-            $request->merge([
-                'amount' => Session::get('g2p_deposit_order.amount'),
-                'currency' => Session::get('g2p_deposit_order.currency'),
-                'card_id' => Session::get('g2p_deposit_order.card_id'),
-                'card_expiry_date' => Session::get('g2p_deposit_order.card_expiry_date'),
-                'month' => Session::get('g2p_deposit_order.month'),
-                'year' => Session::get('g2p_deposit_order.year'),
-            ]);
-        }
-
         if (!$user->can('auth-deposit')) {
             return view('templates.crm.members.restricted-agent-page');
-        }
-
-        if ($request->has('step') && $request->get('step') == '0') {
-            Session::forget('g2p_deposit_order');
-            Session::forget('show_otp');
-
-            return redirect()->back()->withInput();
         }
 
         $doReturnBack = function ($message = null, $state = 'fail') use ($request) {
@@ -1823,7 +1814,6 @@ class UserPaymentController extends Controller
 
         $validated = $request->validated();
         $slug = $validated['slug'];
-        $card_expiry_date = $validated['month'] . '/' . $validated['year'];
 
         $paymentConfig = PaymentGatewayConfig::getPaymentGatewayConfig($slug, affiliateName: $user->application->getLeadSource());
         $rec_mt_account_id = $validated['mt_account'] ?? null;
@@ -1835,8 +1825,6 @@ class UserPaymentController extends Controller
             return $doReturnBack();
         }
 
-        $gateToPay = new GateToPay();
-
         $currencyCode = Currency::query()->where('id', $validated['currency'])->value('code');
         if (!$currencyCode) {
             return $doReturnBack(__('content.cannot_complete_process_invalid_currency'));
@@ -1844,21 +1832,22 @@ class UserPaymentController extends Controller
 
         $fund_token = generate_unique_token();
         $order_id = $slug . time();
+        $expiryDate = $validated['month'] . '/' . $validated['year'];
+        $amount = $validated['amount'];
+        $otp = $validated['otp'] ?? null;
 
+        $gateToPay = new GateToPay();
         $gateToPay->setCardId($validated['card_id']);
-        // when user register a new account  ingot will create a new account for this user with the same
-        // id in gate to pay ... so we will set the customer id = user id
-
         $gateToPay->setCustomerId($user->application_id);
         $gateToPay->setAppId($paymentConfig['APP_ID']);
         $gateToPay->setBaseUrl($paymentConfig['BASE_URL']);
         $gateToPay->setPublicKey($paymentConfig['PUBLIC_KEY']);
         $gateToPay->setCurrencyCode($currencyCode);
+        $gateToPay->setCardExpiryDate($expiryDate);
+        $gateToPay->setAmount($amount);
+        $gateToPay->setOtp($otp);
         $gateToPay->setReferenceTransactionId($fund_token);
-
         $isDeposited = $gateToPay->depositAPI();
-
-        $tempFund = null;
 
         // handle any error from api`s
         if (!empty($gateToPay->getErrorsBag())) {
@@ -1883,8 +1872,6 @@ class UserPaymentController extends Controller
                 'amount' => $validated['amount'],
                 'currency' => $validated['currency'],
                 'card_id' => $validated['card_id'],
-                'card_expiry_date' => $card_expiry_date,
-                'otp' => $validated['otp'],
                 'month' => $validated['month'],
                 'year' => $validated['year'],
             ]);
@@ -1899,7 +1886,7 @@ class UserPaymentController extends Controller
         }
 
         // validate the payment if was created
-        $paymentResponse = $gateToPay->InquireTransaction($isDeposited['transactionId']);
+        $paymentResponse = $gateToPay->inquireTransaction($isDeposited['transactionId']);
 
         PaymentMethodWebhookLog::query()->create([
             'payment_gateway_id' => $validated['payment_gateway_id'],
@@ -1932,6 +1919,8 @@ class UserPaymentController extends Controller
         }
 
         TransactionHelper::reject($tempFund);
+
+        Session::forget('g2p_deposit_order');
 
         return redirect()->route('view-failed-deposit');
     }

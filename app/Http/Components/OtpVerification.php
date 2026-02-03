@@ -91,9 +91,7 @@ class OtpVerification extends Component
             }
 
             // Email verified - update session
-            $userData = session()->get('user_register_step');
-            $userData['verifications'] = 'email';
-            session()->put('user_register_step', $userData);
+            $this->updateVerificationsInSession();
 
             // For "both" channels flow, attempt SMS after email verification
             if ($this->otp_channels === 'both') {
@@ -125,14 +123,23 @@ class OtpVerification extends Component
         $verificationResult = $twilioService->verifyVerificationCode($validate['otp'], $this->phone_number);
 
         if ($verificationResult) {
-            $userData = session()->get('user_register_step');
-            $userData['verifications'] = 'sms';
-            session()->put('user_register_step', $userData);
+            $this->updateVerificationsInSession();
 
             $this->register();
         } else {
             $this->addError('otp', trans('validation.invalid_otp'));
         }
+    }
+
+    private function updateVerificationsInSession(): void
+    {
+        $userData = session()->get('user_register_step');
+        $userData['verifications'] = match ($this->otp_channels) {
+            'both' => ['email', 'sms'],
+            'email' => ['email'],
+            default => ['sms'],
+        };
+        session()->put('user_register_step', $userData);
     }
 
     private function register()

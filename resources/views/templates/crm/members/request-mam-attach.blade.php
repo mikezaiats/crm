@@ -3,7 +3,7 @@
     <x-page-card title="{{ __('content.Request MAM Attach') }}">
         <form class="form-horizontal" action="{{ route('store-request-attach') }}" method="POST" enctype="multipart/form-data">
             <div class="form-body">
-                {{ csrf_field() }}
+                @csrf
 
                 <div class="form-group row {{ $errors->has('login') ? ' has-error' : '' }}">
                     <label class="col-md-3 label-control" for="login">{{ __('content.login') }}</label>

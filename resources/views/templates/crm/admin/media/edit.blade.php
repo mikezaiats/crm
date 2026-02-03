@@ -10,8 +10,8 @@
             <div class="card-body">
                 <form id="edit-app-type" class="form-horizontal"
                       action="{{ route('media.update', $file->id) }}" method="POST" enctype="multipart/form-data">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
                     <div class="form-body">
 
                         <div class="form-group row {{ $errors->has('name') ? ' has-error' : '' }}">

@@ -25,11 +25,19 @@ class InternalTransferCashAccountJob implements ShouldQueue
 
     protected $transaction;
 
+    /**
+     * The role_id at job creation time, used to detect manual reassignments.
+     * If the role has changed since job creation, we skip the automation
+     * to avoid overriding manual team assignments (e.g., forwarding to CX).
+     */
+    protected ?int $initialRoleId;
+
     public $tries = 1;
 
     public function __construct(Transaction $transaction)
     {
         $this->transaction = $transaction;
+        $this->initialRoleId = $transaction->role_id;
 
         $this->onQueue(config('queue.queues_names.web.transaction'));
     }
@@ -44,22 +52,36 @@ class InternalTransferCashAccountJob implements ShouldQueue
 
         $transaction->refresh();
 
-        Log::channel('metatrader')->info('start internal transfer cash account job', [
+        Log::channel('tx_automation')->info('start internal transfer cash account job', [
             'ID' => $transaction->id,
             'Sender' => $transaction->senderMtAccount?->login,
             'Receiver' => $transaction->recMtAccount?->login,
             'Amount' => $transaction->req_amount,
         ]);
 
-        if ($transaction->status != '0') {
-            Log::channel('metatrader')->notice("Transaction {$transaction->id}: status is not 0");
+        if ($transaction->status !== Transaction::STATUS_PENDING) {
+            Log::channel('tx_automation')->notice("Transaction {$transaction->id}: skipping, status is {$transaction->status}");
 
             return;
         }
 
-        // change transaction status to processing
-        $transaction->status = Transaction::STATUS_PROCESSING;
-        $transaction->save();
+        if ($transaction->role_id !== $this->initialRoleId) {
+            Log::channel('tx_automation')->notice("Transaction {$transaction->id}: skipping, role was manually changed from {$this->initialRoleId} to {$transaction->role_id}");
+
+            return;
+        }
+
+        // Atomic update to processing - prevents race condition with admin actions
+        $updated = Transaction::query()
+            ->where('id', $transaction->id)
+            ->where('status', Transaction::STATUS_PENDING)
+            ->update(['status' => Transaction::STATUS_PROCESSING]);
+
+        if (!$updated) {
+            Log::channel('tx_automation')->notice("Transaction {$transaction->id}: skipping, status changed before processing");
+
+            return;
+        }
 
         $reqAmount = $transaction->req_amount;
         $senderMtAccount = $transaction->senderMtAccount;
@@ -85,7 +107,7 @@ class InternalTransferCashAccountJob implements ShouldQueue
 
             $recAmount = $exchangeRate['data']['net_amount'];
 
-            Log::channel('metatrader')->info("Transaction {$transaction->id}: Exchange rate for {$reqCurrencyCode} to {$recCurrencyCode} is {$exchangeRate['data']['exchange_rate']}");
+            Log::channel('tx_automation')->info("Transaction {$transaction->id}: Exchange rate for {$reqCurrencyCode} to {$recCurrencyCode} is {$exchangeRate['data']['exchange_rate']}");
         } else {
             $recAmount = $reqAmount;
         }
@@ -93,7 +115,7 @@ class InternalTransferCashAccountJob implements ShouldQueue
         $shouldBePending = false;
 
         try {
-            // Instantiate the checker and processor for hedging automation
+            // Instantiate the checker and processor for the automation
             $shouldBePending = resolve(HedgingAutomationService::class)->evaluate(
                 transaction: $this->transaction,
                 amount: $recAmount,
@@ -109,7 +131,8 @@ class InternalTransferCashAccountJob implements ShouldQueue
                 'request' => json_encode($this->transaction->toArray(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             ]);
 
-            $this->failTransaction('Hedging automation evaluation failed.');
+            $this->failTransaction('Automation evaluation failed.');
+
             return;
         }
 
@@ -124,7 +147,7 @@ class InternalTransferCashAccountJob implements ShouldQueue
         $fromComment = 'To '.$recMtAccount->login.' #'.$receiverPlatformName;
         $conductFreeMargin = $senderMtAccount->mtGroup->account_type === 'cash';
 
-        Log::channel('metatrader')->info("Transaction {$transaction->id}: Withdraw from {$senderMtAccount->login} Amount: $reqAmount");
+        Log::channel('tx_automation')->info("Transaction {$transaction->id}: Withdraw from {$senderMtAccount->login} Amount: $reqAmount");
         $withdrawResponse = TransactionService::mtWithdraw($this->transaction->sender_mt_account_id, $reqAmount, $fromComment, $conductFreeMargin);
 
         if ($withdrawResponse['status'] !== 'success') {
@@ -136,20 +159,20 @@ class InternalTransferCashAccountJob implements ShouldQueue
         $withdrawTicketNumber = $withdrawResponse['ticket'];
         $toComment = 'From '.$senderMtAccount->login.' #'.$senderPlatformName.' #'.$withdrawTicketNumber;
 
-        Log::channel('metatrader')->info("Transaction {$transaction->id}: Deposit to {$recMtAccount->login} Amount: $recAmount");
+        Log::channel('tx_automation')->info("Transaction {$transaction->id}: Deposit to {$recMtAccount->login} Amount: $recAmount");
         $depositResponse = TransactionService::mtDeposit($this->transaction->rec_mt_account_id, $recAmount, $toComment);
 
         if ($depositResponse['status'] !== 'success') {
             $this->failTransaction($depositResponse['message']);
             $refundComment = 'Refund #'.$senderPlatformName.' #'.$withdrawTicketNumber;
 
-            Log::channel('metatrader')->warning("Transaction {$transaction->id}: Refund to {$senderMtAccount->login} Amount: {$reqAmount}");
+            Log::channel('tx_automation')->warning("Transaction {$transaction->id}: Refund to {$senderMtAccount->login} Amount: {$reqAmount}");
 
             $refundResponse = TransactionService::mtDeposit($this->transaction->sender_mt_account_id, $reqAmount, $refundComment);
             if ($refundResponse['status'] !== 'success') {
-                Log::channel('metatrader')->error("Transaction {$transaction->id}: Refund failed: {$refundResponse['message']}");
+                Log::channel('tx_automation')->error("Transaction {$transaction->id}: Refund failed: {$refundResponse['message']}");
             } else {
-                Log::channel('metatrader')->info("Transaction {$transaction->id}: Refund success");
+                Log::channel('tx_automation')->info("Transaction {$transaction->id}: Refund success");
             }
 
             return;
@@ -162,7 +185,7 @@ class InternalTransferCashAccountJob implements ShouldQueue
 
         $this->addComment('Execution is progressing automatically without manual intervention.');
 
-        Log::channel('metatrader')->info("Transaction {$transaction->id}: Internal transfer cash account job completed");
+        Log::channel('tx_automation')->info("Transaction {$transaction->id}: Internal transfer cash account job completed");
     }
 
     private function failTransaction(string $comment): void
@@ -180,7 +203,7 @@ class InternalTransferCashAccountJob implements ShouldQueue
 
     private function addComment(string $comment): void
     {
-        Log::channel('metatrader')->notice("Transaction {$this->transaction->id} failed: $comment");
+        Log::channel('tx_automation')->notice("Transaction {$this->transaction->id} failed: $comment");
 
         Comment::query()->create([
             'comment' => $comment,

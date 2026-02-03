@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form id="create-application-utm-data" class="form-horizontal" action="{{ route('application-utm-data.store') }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
                         <input type="hidden" name="referrer" value="{{ $referrer }}"/>
                         <input type="hidden" name="application_id" value="{{ $user->application_id }}"/>
 

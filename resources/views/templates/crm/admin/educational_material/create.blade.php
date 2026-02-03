@@ -8,7 +8,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('educational-materials.store') }}" method="POST" method="POST" enctype='multipart/form-data'>
-                    {{ csrf_field() }}
+                    @csrf
 
                     <div class="form-body">
                         <div class="form-group row {{ $errors->has('educational_material_category_id') ? ' has-error' : '' }}">

@@ -216,8 +216,8 @@
                                     action="{{ route('manage-tickets.update', $ticket->id) }}" method="POST"
                                     enctype="multipart/form-data">
                                     <div class="form-body">
-                                        {{ csrf_field() }}
-                                        {{ method_field('PUT') }}
+                                        @csrf
+                                        @method('PUT')
                                         <input name="pref_lang" type="hidden" value="{{ $ticket->user->language->abbreviation ?? 'en' }}">
                                         <input name="entity_id" id="entity_id"  type="hidden" value="{{ $ticket->user->application->affiliateWebsite->id }}">
                                         <input name="sub_type" type="hidden" value="{{ $ticket->subject->subject }}">

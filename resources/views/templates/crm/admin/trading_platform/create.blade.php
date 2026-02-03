@@ -12,7 +12,7 @@
                         <div class="card-body">
                             <form id="create-trading-platform" class="form-horizontal"
                                 action="{{ route('trading-platforms.store') }}" method="POST">
-                                {{ csrf_field() }}
+                                @csrf
 
                                 <div class="form-group row {{ $errors->has('name') ? ' has-error' : '' }}">
                                     <label class="col-md-3 label-control" for="name">{{__('content.name')}}</label>

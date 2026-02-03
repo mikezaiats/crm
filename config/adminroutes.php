@@ -3680,6 +3680,14 @@ $models_config = [
             ],
         ],
     ],
+    245 => [
+        'permission' => 'portfolio',
+        'table' => 'portfolios',
+        'controller' => 'Portfolio',
+        'url' => 'portfolios',
+        'description' => 'Employee portfolios for NFC scan page',
+        'has_crud' => true,
+    ],
     ####################
 
     ####################
@@ -4230,6 +4238,7 @@ return [
         ],
         'data_management' => [
             'list' => [
+                'portfolios' => $models_config[245],
                 # questions
                 'source_of_funds_questions' => $models_config[129],
                 'eligibility_questions' => $models_config[7],

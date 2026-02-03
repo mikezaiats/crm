@@ -8,7 +8,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('expo-campaigns.store') }}" method="POST" id="expo_form">
-                    {{ csrf_field() }}
+                    @csrf
                     <div class="form-body">
                         <input type="hidden" name="date_now" value="{{ \Carbon\Carbon::now()->format('Y-m-d H:i:s') }}">
 

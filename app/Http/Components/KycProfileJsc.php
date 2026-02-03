@@ -625,19 +625,20 @@ class KycProfileJsc extends Component
         if (($this->source_of_fund_answers || !$this->multiSteps) && is_array($this->source_of_fund_multi_answers)) {
             $this->source_of_fund_multi_answers = array_filter(
                 $this->source_of_fund_multi_answers,
-                function($value) {
+                function ($value) {
                     if (is_array($value)) {
                         return true;
                     }
+
                     return $value !== '' && $value !== null;
                 }
             );
-            
+
             foreach ($this->source_of_fund_multi_answers as $question_id => $answer) {
                 if (is_array($answer)) {
                     $this->source_of_fund_multi_answers[$question_id] = array_filter(
                         $answer,
-                        function($value) {
+                        function ($value) {
                             return $value !== '' && $value !== null;
                         }
                     );

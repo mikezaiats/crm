@@ -70,7 +70,7 @@
             @if (auth()->user()->can('join-cpa-program'))
                 <div class="pt-2">
                     <form class="form-horizontal" action="{{ route('store-affiliate-program') }}" method="POST">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row {{ $errors->has('confirm') ? ' has-error' : '' }}">
                             <div class="col-md-12">
