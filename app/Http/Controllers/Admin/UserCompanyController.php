@@ -168,14 +168,14 @@ class UserCompanyController extends Controller
         }
 
         if (!empty($new)) {
-            $role_id = Role::roleAffiliateBasedWorkflow('order', 'update_profile_documents', $user->application->affiliate_website_id);
+            $role = Role::assigneeBasedWorkflow('order', 'update_profile_documents', $user->application->affiliate_website_id);
 
             $order = Order::query()->updateOrCreate([
                 'user_id' => $user->id,
                 'application_id' => $user->application_id,
                 'order_type_id' => OrderType::query()->where('key', 'update_profile_documents')->value('id'),
                 'status' => Order::STATUS_PENDING,
-                'role_id' => $role_id->id,
+                'role_id' => $role->id,
                 'executed_by' => auth()->user()?->id,
             ], ['ip_address' => $request->ip()]);
 
@@ -286,14 +286,14 @@ class UserCompanyController extends Controller
         }
 
         if (!empty($new)) {
-            $role_id = Role::roleAffiliateBasedWorkflow('order', 'update_profile_documents', $this->user->application->affiliate_website_id);
+            $role = Role::assigneeBasedWorkflow('order', 'update_profile_documents', $this->user->application->affiliate_website_id);
 
             $order = Order::query()->updateOrCreate([
                 'user_id' => $this->user->id,
                 'application_id' => $this->user->application_id,
                 'order_type_id' => OrderType::query()->where('key', 'update_profile_documents')->value('id'),
                 'status' => Order::STATUS_PENDING,
-                'role_id' => $role_id->id,
+                'role_id' => $role->id,
                 'executed_by' => auth()->user()?->id,
             ], ['ip_address' => $request->ip()]);
 
