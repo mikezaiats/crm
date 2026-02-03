@@ -9,8 +9,8 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('error-logs.update', $error->id) }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
 
                         @if ($error->user_id)
                             <div class="form-group row {{ $errors->has('user_id') ? ' has-error' : '' }}">

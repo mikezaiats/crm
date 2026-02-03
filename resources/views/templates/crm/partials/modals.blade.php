@@ -180,7 +180,7 @@
                         <div class="modal-body">
                             <form class="form-horizontal" action="{{ route('store-new-license-confirmation') }}"
                                 method="POST" id="store-new-license-confirmation">
-                                {{ csrf_field() }}
+                                @csrf
                                 <div class="modal-body">
                                     <div class="alert alert-success mb-0 small" style="display:none;">
                                         <span class="mb-0"></span>
@@ -224,7 +224,7 @@
                         <div class="modal-body">
                             <form class="form-horizontal" action="{{ route('store-account-form-acceptance') }}"
                                 method="POST" id="store-account-form-acceptance">
-                                {{ csrf_field() }}
+                                @csrf
 
                                 <input type="hidden" name="account_form_version_id" id="account-form-version-id">
 
@@ -571,7 +571,7 @@
                     <form class="ajax_form form-horizontal"
                         action="{{ route('manage-applications.save-contact-reminder') }}" method="POST"
                         id="contact-reminder-form">
-                        {{ csrf_field() }}
+                        @csrf
                         <input type="hidden" name="model" value="">
                         <input type="hidden" name="model_id" value="">
 
@@ -742,7 +742,7 @@
                 </div>
                 <form class="form-horizontal" action="{{ route('manage-applications.store-disable') }}"
                     method="POST" id="store-disable-app">
-                    {{ csrf_field() }}
+                    @csrf
                     <input type="hidden" name="app_id" id="app-id" value="">
 
                     <div class="modal-body">
@@ -807,7 +807,7 @@
 
                 <form class="form-horizontal" action="{{ route('manage-applications.store-archive') }}"
                     method="POST" id="store-archive-app">
-                    {{ csrf_field() }}
+                    @csrf
                     <div class="modal-body">
                         <div class="alert alert-success mb-0 small" style="display:none;">
                             <span class="mb-0"></span>

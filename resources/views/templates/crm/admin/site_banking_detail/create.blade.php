@@ -8,7 +8,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal site-banking-details" action="{{ route('site-banking-details.store') }}" method="POST" enctype='multipart/form-data'>
-                    {{ csrf_field() }}
+                    @csrf
 
                     <div class="form-body">
                         <div class="form-group row {{ $errors->has('type') ? ' has-error' : '' }}">

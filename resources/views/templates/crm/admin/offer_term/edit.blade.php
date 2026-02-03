@@ -12,8 +12,8 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('offer-terms.update', $offer_term->id) }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
                         <input name="locale" type="hidden" value="{{ $offer_term->locale }}">
 
                         @if(in_array('key', $translatable_fields) || $offer_term->locale == 'en')

@@ -30,7 +30,7 @@
                 <form class="form-horizontal mail-template-content" action="{{ route('dynamic-email-contents.store') }}" method="POST"
                     enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row {{ $errors->has('subject') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="subject">{{ __('content.subject') }}</label>

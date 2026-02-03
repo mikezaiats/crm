@@ -9,8 +9,8 @@
             <div class="card-body">
 
                 <form id="edit-wallet" class="form-horizontal" action="{{ route('app-wallets.update', $app_wallet->id) }}" method="POST">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
 
                     <div class="form-body">
                         <div class="form-group row">

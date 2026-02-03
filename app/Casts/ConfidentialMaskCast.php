@@ -38,7 +38,7 @@ class ConfidentialMaskCast implements CastsAttributes
 
     public function get(Model $model, string $key, mixed $value, array $attributes): mixed
     {
-        if (! $this->shouldMask($model, $key)) {
+        if (!$this->shouldMask($model, $key)) {
             return $value;
         }
 

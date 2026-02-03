@@ -15,8 +15,8 @@
                     <div class="card-content">
                         <div class="card-body">
                             <form enctype='multipart/form-data' id="product-category"  class="form-horizontal" action="{{ route('product-categories.update', $product_category->id) }}" method="POST">
-                                {{ csrf_field() }}
-                                {{ method_field('PUT') }}
+                                @csrf
+                                @method('PUT')
 
                                 <div class="form-body">
                                     <input name="locale" type="hidden" value="{{ $product_category->locale }}">

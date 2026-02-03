@@ -8,7 +8,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('mt-group-specs.store') }}" method="POST">
-                    {{ csrf_field() }}
+                    @csrf
 
                     <div class="form-group row {{ $errors->has('account_name') ? ' has-error' : '' }}">
                         <label class="col-md-3 label-control" for="account_name">{{__('content.account_name')}}</label>

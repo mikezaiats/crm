@@ -12,8 +12,8 @@
                         <div class="card-body">
                             <form id="edit-contacts" class="form-horizontal" action="{{ route('contacts.save-assign', $contact->id) }}" method="POST" enctype="multipart/form-data">
                                 <div class="form-body">
-                                    {{ csrf_field() }}
-                                    {{ method_field('PUT') }}
+                                    @csrf
+                                    @method('PUT')
 
                                     <div class="form-group row {{ $errors->has('assigned_user_id') ? ' has-error' : '' }}">
                                         <label class="col-md-3 label-control" for="assigned_user_id">{{__('content.account_manager')}}</label>

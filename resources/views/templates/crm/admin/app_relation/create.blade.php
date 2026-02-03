@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form id="create-app-relations" class="form-horizontal" action="{{ route('app-relations.store') }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
                         <input type="hidden" name="referrer" value="{{ $referrer }}"/>
 
                         <div class="form-group row {{ $errors->has('child_app_id') ? ' has-error' : '' }}">

@@ -150,7 +150,7 @@
 
 				@if ($preview)
 					<form class="form-horizontal" action="{{ route('swaps.store') }}" method="POST">
-						{{ csrf_field() }}
+						@csrf
 						<input type="hidden" name='file_name' value="{{ $file_name }}" />
 						<input type="hidden" name='swap_category_id' value="{{ $swap_category_id }}" />
 						<input type="hidden" name='websites' value="{{ $websites }}" />

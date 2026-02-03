@@ -14,8 +14,8 @@
     <x-page-card title="{{ __('content.financial_information') }}">
         <form class="form-horizontal edit-financial" enctype="multipart/form-data" method="POST">
             <div class="form-body">
-                {{ method_field('PUT') }}
-                {{ csrf_field() }}
+                @method('PUT')
+                @csrf
 
                 <input type="hidden" name="slugname" class="slugname" value="{{ $app_payment_gateways->PaymentGateway->slug }}">
                 <input type="hidden" name="id" value="{{ $app_payment_gateways->id }}">

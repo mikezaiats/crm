@@ -15,8 +15,8 @@
                         <div class="card-body">
                             <form  class="form-horizontal" action="{{ route('contact-request-subjects.update', $contactRequest->id) }}" method="POST">
                                 <div class="form-body">
-                                    {{ csrf_field() }}
-                                    {{ method_field('PUT') }}
+                                    @csrf
+                                    @method('PUT')
                                     <input name="locale" type="hidden" value="{{ $contactRequest->locale }}">
 
                                     @if(in_array('subject', $translatable_fields) || $contactRequest->locale == 'en')

@@ -12,8 +12,8 @@
                         <div class="card-body">
                             <form class="form-horizontal" action="{{ route('time-zones.update', $time_zone->id) }}"
                                   method="POST">
-                                {{ csrf_field() }}
-                                {{ method_field('PUT') }}
+                                @csrf
+                                @method('PUT')
                                 <input name="locale" type="hidden" value="{{ $time_zone->locale }}">
 
                                 <div class="form-body">

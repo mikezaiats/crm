@@ -93,7 +93,7 @@ class AuthLogin extends Component
                 return back()->with('status', trans('auth.action_not_allowed'));
             }
 
-            if ($user->twoFactorDevices()->confirmed(true)->exists()) {
+            if ($user->twoFactorDevices()->confirmed(true)->isPrimary(true)->exists()) {
                 return $this->sendOtpAndRedirect($user);
             }
         }
@@ -145,7 +145,7 @@ class AuthLogin extends Component
     private function sendOtpAndRedirect(User $user)
     {
         // check if user has confirmed devices
-        $user_confirmed_devices = $user->twoFactorDevices()->confirmed(true)->get()->count() > 0;
+        $user_confirmed_devices = $user->twoFactorDevices()->confirmed(true)->count();
         if ($user_confirmed_devices) {
             // temporary store auth user object in session
 

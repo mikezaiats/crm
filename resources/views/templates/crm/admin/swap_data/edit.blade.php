@@ -9,8 +9,8 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('swaps.update', $swapData->id) }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
 
                         <div class="form-group row {{ $errors->has('swap_category_id') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="swap_category_id">{{__('content.category')}}</label>

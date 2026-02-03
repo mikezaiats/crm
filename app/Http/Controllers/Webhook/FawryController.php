@@ -56,16 +56,22 @@ class FawryController extends Controller
     {
         $merchantRefNumber = $request['merchantRefNumber'] ?? null;
 
-        $tempFund = TemporaryFund::query()->where('extra_transaction_id', $merchantRefNumber)->first();
-        if (!$tempFund) {
+        $tempFundsObj = TemporaryFund::query()->where('extra_transaction_id', $merchantRefNumber)->first();
+        if (!$tempFundsObj) {
             return response()->json([
                 'message' => 'Order not found',
             ], 400);
         }
 
-        $tempFund?->increment('attempts');
+        $tempFundsObj?->increment('attempts');
 
-        TransactionHelper::approve($tempFund);
+        if ($tempFundsObj->attempts > 1) {
+            return response()->json([
+                'message' => 'Transaction already being processed',
+            ]);
+        }
+
+        TransactionHelper::approve($tempFundsObj);
 
         return response()->json([
             'message' => 'Success approved',
@@ -76,18 +82,24 @@ class FawryController extends Controller
     {
         $merchantRefNumber = $request['merchantRefNumber'] ?? null;
 
-        $tempFund = TemporaryFund::query()->where('extra_transaction_id', $merchantRefNumber)->first();
-        if (!$tempFund) {
+        $tempFundsObj = TemporaryFund::query()->where('extra_transaction_id', $merchantRefNumber)->first();
+        if (!$tempFundsObj) {
             return response()->json([
                 'message' => 'Order not found',
             ], 400);
         }
 
-        $tempFund?->increment('attempts');
+        $tempFundsObj?->increment('attempts');
 
-        $tempFund->extra_transaction_id = $request['fawryRefNumber'] ?? null;
+        if ($tempFundsObj->attempts > 1) {
+            return response()->json([
+                'message' => 'Transaction already being processed',
+            ]);
+        }
 
-        TransactionHelper::reject($tempFund);
+        $tempFundsObj->extra_transaction_id = $request['fawryRefNumber'] ?? null;
+
+        TransactionHelper::reject($tempFundsObj);
 
         return response()->json([
             'message' => 'Success rejected',

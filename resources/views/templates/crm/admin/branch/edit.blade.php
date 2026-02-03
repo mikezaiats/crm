@@ -12,7 +12,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form id="create-api_keys" class="form-horizontal" action="{{ route('branches.update', $branch->id) }}" method="POST">
-                    {{ csrf_field() }}
+                    @csrf
                     {{method_field("PUT")}}
 
                     <input name="locale" type="hidden" value="{{ $branch->locale }}">

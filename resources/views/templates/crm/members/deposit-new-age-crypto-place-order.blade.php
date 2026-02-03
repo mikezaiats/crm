@@ -52,7 +52,7 @@
 
             <form id="crypto-deposit" class="form-horizontal" action="{{ route('store-place-order-new-age-crypto-deposit') }}" method="POST">
                 <div class="form-body mx-auto">
-                    {{ csrf_field() }}
+                    @csrf
 
                     <div class="form-group row">
                         <div class="offset-md-2 col-md-8 text-center">

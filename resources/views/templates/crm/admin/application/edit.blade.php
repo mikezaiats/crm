@@ -12,8 +12,8 @@
                         <div class="card-body">
                             <form id="update-app" class="form-horizontal" action="{{ route('applications.update', $application->id) }}" method="POST" enctype="multipart/form-data">
                                 <div class="form-body">
-                                    {{ csrf_field() }}
-                                    {{ method_field('PUT') }}
+                                    @csrf
+                                    @method('PUT')
 
                                     <div class="form-group row {{ $errors->has('app_type_id') ? ' has-error' : '' }}">
                                         <label class="col-md-3 label-control" for="app_type_id">{{__('content.type')}}</label>

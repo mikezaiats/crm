@@ -10,7 +10,7 @@
             <div class="card-body">
                 <form action="{{ route('app-offers.store-agent-category') }}" method="POST" id="ib-offer-details" class="form-horizontal">
 
-                    {{ csrf_field() }}
+                    @csrf
 
                     <input type="text" hidden name="app_offer_id" value="{{ $app_offer->id }}">
 

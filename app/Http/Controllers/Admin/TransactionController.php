@@ -192,6 +192,10 @@ class TransactionController extends Controller
             $transactions->status($request->get('status'));
         }
 
+        if ($request->has('retrieved_after_execution')) {
+            $transactions->retrievedAfterExecution($request->get('retrieved_after_execution'));
+        }
+
         if ($request->has('department')) {
             $transactions->department($request->get('department'));
         }

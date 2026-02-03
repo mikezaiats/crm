@@ -15,8 +15,8 @@
                             <form class="form-horizontal" action="{{ route('popular-instruments.update', $popular_instrument->instrument_id) }}" method="POST"
                                   enctype="multipart/form-data">
                                 <div class="form-body">
-                                    {{ csrf_field() }}
-                                    {{ method_field('PUT') }}
+                                    @csrf
+                                    @method('PUT')
 
                                     <input name="id" type="hidden" value="{{ $popular_instrument->instrument_id }}">
                                     <div class="form-group row {{ $errors->has('instrument_id') ? ' has-error' : '' }}">

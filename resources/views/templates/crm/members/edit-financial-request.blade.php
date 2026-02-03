@@ -21,7 +21,7 @@
     <x-page-card title="{{ __('content.financial_information') }}">
         <form class="form-horizontal" enctype="multipart/form-data" method="POST" action="{{ route('store-financial-information-changes', $order->id) }}">
             <div class="form-body">
-                {{ csrf_field() }}
+                @csrf
                 @method('PUT')
 
                 <div class="form-group row">

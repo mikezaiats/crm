@@ -9,8 +9,8 @@
             action="{{ route('store-transfer-fund') }}" method="POST">
             <div class="form-body">
 
-                {{ method_field('PUT') }}
-                {{ csrf_field() }}
+                @method('PUT')
+                @csrf
 
                 <div class="form-group row  {{ $errors->has('transfer_from') ? ' has-error' : '' }}">
                     <label for="transfer_from" class="col-md-3 label-control">{{ __('content.from') }}</label>

@@ -27,6 +27,13 @@ Route::get('/track/{action}/{param}', 'TrackEmailController@track')->name('track
 Route::withoutMiddleware(['localeSessionRedirect', 'localizationRedirectIfNotEnabled', 'localeViewPath'])->group(function () {
     Route::get('/media-assets', 'MediaAssetsController@publicAssets')->name('media-assets.show');
     Route::get('/media-resources', 'MediaAssetsController@privateAssets')->name('media-resources.show');
+
+    Route::group([
+        'prefix' => 'portfolio',
+    ], function () {
+        Route::get('/{slug}', 'PublicController@portfolio')->name('portfolio.index');
+        Route::get('/{portfolio}/vcard', 'PublicController@vcard')->name('portfolio.vcard');
+    });
 });
 
 Route::group([

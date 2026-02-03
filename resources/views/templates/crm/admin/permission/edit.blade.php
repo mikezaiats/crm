@@ -8,8 +8,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('permissions.update', $permission->id) }}" method="POST">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
 
                     <div class="form-body">
                         <div class="form-group row {{ $errors->has('permission') ? ' has-error' : '' }}">

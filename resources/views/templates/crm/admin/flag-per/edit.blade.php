@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('flag-per.update', $flag_per->id) }}" method="POST" enctype="multipart/form-data">
                     @csrf
-                    {{ method_field('PUT') }}
+                    @method('PUT')
 
                     <div class="form-group row {{ $errors->has('entity_id') ? ' has-error' : '' }}">
                         <label class="col-md-3 label-control" for="entity_id">{{__('content.entity')}}</label>

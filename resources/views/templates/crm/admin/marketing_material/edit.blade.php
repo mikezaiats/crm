@@ -16,8 +16,8 @@
                             <form id="edit-app-type" class="form-horizontal"
                                 action="{{ route('marketing-materials.update', $data->id) }}" method="POST"
                                 enctype="multipart/form-data">
-                                {{ csrf_field() }}
-                                {{ method_field('PUT') }}
+                                @csrf
+                                @method('PUT')
                                 <input name="locale" type="hidden" value="{{ $data->locale }}">
 
                                 <div class="form-body">

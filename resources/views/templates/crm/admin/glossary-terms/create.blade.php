@@ -12,7 +12,7 @@
                     <div class="card-content">
                         <div class="card-body">
                             <form class="form-horizontal" action="{{ route('glossary-terms.store') }}" method="POST">
-                                {{ csrf_field() }}
+                                @csrf
                                 <div class="form-body">
                                     <div class="form-group row {{ $errors->has('term') ? ' has-error' : '' }}">
                                         <label class="col-md-3 label-control" for="term">{{__('content.term')}}</label>

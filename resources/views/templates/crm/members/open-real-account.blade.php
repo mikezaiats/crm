@@ -9,8 +9,8 @@
         <x-page-card class="card" title="{{ __('content.open_a_real_account') }}">
             <form id="open-real-account" class="form-horizontal" enctype="multipart/form-data" action="{{ route('store-real-account') }}" method="POST">
                 <div class="form-body">
-                    {{ method_field('PUT') }}
-                    {{ csrf_field() }}
+                    @method('PUT')
+                    @csrf
                     <input type="hidden" name="account_type" value="real" />
 
                     @if (!empty($currencies))

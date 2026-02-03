@@ -311,7 +311,6 @@ Route::group(['middleware' => 'auth'], function () {
     // 2FA Device Management
     Route::post('/update-2fa-device', [TwoFactorController::class, 'updateUser2FADevice'])->name('update-2fa-device');
     Route::post('/remove-2fa-device', [TwoFactorController::class, 'removeUser2FADevice'])->name('remove-2fa-device');
-    // currentUser2FADevices
     Route::get('/current-2fa-devices', [TwoFactorController::class, 'currentUser2FADevices'])->name('current-2fa-devices');
     Route::middleware(['throttle:3,1'])->group(function () {
         Route::get('/resend-verify-otp-code', [TwoFactorController::class, 'resendOtpCode'])->name('resend-verify-otp-code');

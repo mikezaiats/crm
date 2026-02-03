@@ -10,7 +10,7 @@
             <div class="card-body">
                 <form id="roles-form" class="form-horizontal" action="{{ route('roles.store') }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row {{ $errors->has('name') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="name">{{__('content.name')}}</label>

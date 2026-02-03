@@ -8,8 +8,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('manaf-bank-accounts.update', $manaf_bank_accounts->id) }}" method="POST">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
 
                     <div class="form-group row {{ $errors->has('manaf_bank_account_id') ? ' has-error' : '' }}">
                         <label class="col-md-3 label-control" for="manaf_bank_account_id">{{__('content.manaf_bank_account_id')}}</label>

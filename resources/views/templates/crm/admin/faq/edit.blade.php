@@ -12,8 +12,8 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('faqs.update', $faq->id) }}" method="POST" enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
                         <input name="locale" type="hidden" value="{{ $faq->locale }}">
 
                         @if (count($faq_categories) > 0)

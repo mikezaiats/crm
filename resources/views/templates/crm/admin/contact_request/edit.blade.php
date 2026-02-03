@@ -10,8 +10,8 @@
                 <div class="card-content">
                     <div class="card-body">
                         <form class="form-horizontal" action="{{ route('contact-requests.update', $contact_request->id) }}" method="POST">
-                            {{ csrf_field() }}
-                            {{ method_field('PUT') }}
+                            @csrf
+                            @method('PUT')
 
                             <div class="form-body">
                                 <div class="form-group row">

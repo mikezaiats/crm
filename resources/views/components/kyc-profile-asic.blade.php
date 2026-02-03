@@ -6,7 +6,7 @@
             ])
         @endif
         <div class="form-body">
-            {{ csrf_field() }}
+            @csrf
 
             @if ($form == 'profile_information' || !$multiSteps)
                 <div id='profile_information'>

@@ -11,8 +11,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('mt-group-specs.update',$mt_group_spec->id) }}" method="POST">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
                     <input name="locale" type="hidden" value="{{ $mt_group_spec->locale }}">
 
                     @if(in_array('account_name', $translatable_fields) || $mt_group_spec->locale == 'en')

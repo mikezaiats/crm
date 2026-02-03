@@ -17,7 +17,7 @@ class WithdrawalEqualsFreeMarginRule extends BaseHedgingRule
             ->where('mt_account_id', $transaction->sender_mt_account_id)
             ->first();
 
-        if (! $senderAccount) {
+        if (!$senderAccount) {
             return false;
         }
 

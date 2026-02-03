@@ -12,7 +12,7 @@
                         <div class="card-body">
                             <form id="create-affiliate-website-config-keys" class="form-horizontal"
                                   action="{{ route('affiliate-website-config-keys.store') }}" method="POST">
-                                {{ csrf_field() }}
+                                @csrf
 
                                 <div class="form-body">
                                     <div class="form-group row {{ $errors->has('name') ? ' has-error' : '' }}">

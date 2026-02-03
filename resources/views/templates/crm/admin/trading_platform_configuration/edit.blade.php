@@ -12,8 +12,8 @@
                         <div class="card-body">
                             <form  class="form-horizontal" action="{{ route('trading-platform-configurations.update', $platform_config->id) }}" method="POST">
                                 <div class="form-body">
-                                    {{ csrf_field() }}
-                                    {{ method_field('PUT') }}
+                                    @csrf
+                                    @method('PUT')
 
                                     <div class="form-group row {{ $errors->has('trading_platform_id') ? ' has-error' : '' }}">
                                         <label class="col-md-3 label-control" for="trading_platform_id">{{__('content.platform')}}</label>
