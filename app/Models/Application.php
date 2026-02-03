@@ -1179,19 +1179,24 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
         // check if $appData has verifications
         if (!empty($appData['verifications'])) {
-            $verificationType = $appData['verifications'];
+            $verificationsData = [];
 
-            $verificationsData = match ($verificationType) {
-                'sms' => ['phone_verified_at' => now()],
-                default => ['email_verified_at' => now()],
-            };
+            foreach ($appData['verifications'] as $verificationType) {
+                $verificationsData = array_merge($verificationsData, match ($verificationType) {
+                    'sms' => ['phone_verified_at' => now()],
+                    'email' => ['email_verified_at' => now()],
+                    default => [],
+                });
+            }
 
-            UserVerification::query()->updateOrCreate(
-                ['user_id' => $userObj->id],
-                $verificationsData
-            );
+            if (!empty($verificationsData)) {
+                UserVerification::query()->updateOrCreate(
+                    ['user_id' => $userObj->id],
+                    $verificationsData
+                );
+            }
 
-            if ($verificationType == 'sms') {
+            if (in_array('sms', $appData['verifications'])) {
                 UserPhoneVerified::dispatch($userObj);
             }
         }
