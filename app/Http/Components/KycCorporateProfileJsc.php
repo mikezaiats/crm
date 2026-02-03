@@ -661,6 +661,7 @@ class KycCorporateProfileJsc extends Component
         }
 
         $this->dispatch('openModal', data: $type);
+        $this->dispatch('closeModal');
     }
 
     public function deleteToggle($id, $type)
