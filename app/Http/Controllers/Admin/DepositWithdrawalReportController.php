@@ -166,6 +166,10 @@ class DepositWithdrawalReportController extends Controller
         ));
     }
 
+    public function show(Request $request){
+        abort(404);
+    }
+
     public function export(Request $request)
     {
         try {
