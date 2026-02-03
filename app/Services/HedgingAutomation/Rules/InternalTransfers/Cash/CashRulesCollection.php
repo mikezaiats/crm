@@ -8,7 +8,6 @@ class CashRulesCollection
     {
         return [
             new WithdrawalEqualsFreeMarginRule(),
-            new HighWithdrawalRule(),
         ];
     }
 }
