@@ -66,21 +66,23 @@
                                     </div>
                                 </div>
 
-                                <div class="form-group row">
-                                    <label class="col-md-3 display-6 label-control">{{ __('content.username') }}</label>
-                                    <div class="col">
-                                        <input type="text" id="first_name" name="first_name" class="form-control"
-                                            value="{{ isset($user) && !$user->isAnonymous() ? $user->first_name : '' }}"
-                                            placeholder="{{ __('content.first_name') }}">
-                                        <span class="help-block" for="first_name" style="display: none"></span>
-                                    </div>
+                                @if (auth()->user()->isAnonymous())
+                                    <div class="form-group row">
+                                        <label class="col-md-3 display-6 label-control">{{ __('content.username') }}</label>
+                                        <div class="col">
+                                            <input type="text" id="first_name" name="first_name" class="form-control"
+                                                value="{{ isset($user) && !$user->isAnonymous() ? $user->first_name : '' }}"
+                                                placeholder="{{ __('content.first_name') }}">
+                                            <span class="help-block" for="first_name" style="display: none"></span>
+                                        </div>
 
-                                    <div class="col">
-                                        <input type="text" id="last_name" name="last_name" class="form-control"
-                                            value="{{ $user->last_name ?? '' }}" placeholder="{{ __('content.last_name') }}">
-                                        <span class="help-block" for="last_name" style="display: none"></span>
+                                        <div class="col">
+                                            <input type="text" id="last_name" name="last_name" class="form-control"
+                                                value="{{ $user->last_name ?? '' }}" placeholder="{{ __('content.last_name') }}">
+                                            <span class="help-block" for="last_name" style="display: none"></span>
+                                        </div>
                                     </div>
-                                </div>
+                                @endif
 
                                 @if ($wallet_currencies)
                                     <div class="form-group row">
@@ -278,6 +280,7 @@
                 </div>
             </div>
         @endcan
+        
         @can('approved-account')
             <div class="modal fade" id="disclaimer-modal" tabindex="-1" role="dialog" aria-labelledby="disclaimerLabel" aria-hidden="true">
                 <div class="modal-dialog" role="document">
