@@ -726,9 +726,27 @@ class ProfileController extends Controller
             ])
             ->findOrFail(auth()->user()->id);
 
+            $isAnonymous = $user->isAnonymous();
+
             $rules = [
-                'first_name' => 'required|string|alpha_spaces|max:50',
-                'last_name' => 'required|string|alpha_spaces|max:50',
+                'first_name' => [
+                    'nullable',
+                    'string',
+                    'alpha_spaces',
+                    'max:50',
+                    Rule::requiredIf(function () use ($isAnonymous) {
+                        return $isAnonymous;
+                    }),
+                ],
+                'last_name' => [
+                    'nullable',
+                    'string',
+                    'alpha_spaces',
+                    'max:50',
+                    Rule::requiredIf(function () use ($isAnonymous) {
+                        return $isAnonymous;
+                    }),
+                ],
                 'wallet_currency' => [
                     'nullable',
                     'exists:currencies,id,deleted_at,NULL',
@@ -760,8 +778,10 @@ class ProfileController extends Controller
                 ], Response::HTTP_UNPROCESSABLE_ENTITY);
             }
 
-            $user->first_name = $request->first_name ?? null;
-            $user->last_name = $request->last_name ?? null;
+            if ($isAnonymous) {
+                $user->first_name = $request->first_name ?? null;
+                $user->last_name = $request->last_name ?? null;
+            }
 
             if ($user->save()) {
                 $app_wallet = $user?->application?->mainAppWallet;

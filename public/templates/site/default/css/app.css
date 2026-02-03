@@ -780,6 +780,36 @@ html[dir="ltr"] .lang-nav.show>.dropdown-menu {
     background-color: #babfc7;
 }
 
+
+#password::-ms-reveal {
+    display: none;
+}
+
+.is-password::-ms-reveal {
+    display: none;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    top: 0;
+    height: 4rem;
+    display: flex;
+    align-items: center;
+    inset-inline-end: 0.5rem;
+    padding: 0 0.5rem;
+    text-decoration: none !important;
+}
+
+.password-toggle-btn:hover {
+    text-decoration: none !important;
+}
+
+.password-toggle-btn .las.la-eye,
+.password-toggle-btn .las.la-eye-slash {
+    font-size: 1.4rem !important;
+    color: #6b6f82;
+}
+
 @media (min-width: 992px) {
     .justify-md-center {
         justify-content: center;
