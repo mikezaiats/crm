@@ -132,7 +132,6 @@ class InternalTransferCashAccountJob implements ShouldQueue
             ]);
 
             $this->failTransaction('Automation evaluation failed.');
-
             return;
         }
 

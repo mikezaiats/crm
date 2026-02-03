@@ -12,7 +12,7 @@ use App\Services\HedgingAutomation\Rules\BaseHedgingRule;
 
 class ExcessiveScalpingRule extends BaseHedgingRule
 {
-    private const ASSIGNEE_ROLE = 'partnership-product';
+    private const ASSIGNEE_ROLE = 'hedging';
 
     private const SCALPING_TIME_THRESHOLD_MINUTES = 2;
 
