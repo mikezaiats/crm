@@ -46,7 +46,7 @@
                     </div>
                 </div>
 
-                @if ($isEmployeeOrAdmin)
+                @if ($hasMultiplePhoneNumbers)
                     <div class="form-group row">
                         <div class="col-md-3"></div>
                         <div class="col-md-6 col-12 fw-bold">{{ __('content.phone_numbers') }}</div>

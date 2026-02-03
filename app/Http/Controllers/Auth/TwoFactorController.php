@@ -35,8 +35,6 @@ class TwoFactorController extends Controller
 
         $devices = $user->twoFactorDevices()->get()->toArray();
 
-        $affiliateWebsiteId = $user->application?->affiliate_website_id ?? null;
-
         $validPhone = false;
 
         $otpChannels = Country::query()
@@ -71,10 +69,9 @@ class TwoFactorController extends Controller
         }
 
         // remove sms type
-        $disableSmsOtp = $validPhone && in_array('sms', $otpChannels, true) && !$user->can('access-employee-account');
+        $disableSmsOtp = $validPhone && !$user->can('access-employee-account');
         if ($disableSmsOtp) {
-            $availableMethods = array_values(array_filter(
-                $availableMethods,
+            $availableMethods = array_values(array_filter($availableMethods,
                 fn ($method) => $method['type'] !== 'sms'
             ));
         }

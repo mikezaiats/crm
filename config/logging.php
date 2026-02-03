@@ -150,9 +150,9 @@ return [
             'permission' => '0755',
         ],
 
-        'mt_automation' => [
+        'tx_automation' => [
             'driver' => 'daily',
-            'path' => storage_path('logs/mt_automation/log.log'),
+            'path' => storage_path('logs/tx_automation/log.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => 7,
             'permission' => '0755',

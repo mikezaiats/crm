@@ -37,6 +37,8 @@ class GateToPay
 
     private string $amount;
 
+    private $otp;
+
     private array $errorsBag = [];
 
     /**
@@ -108,7 +110,8 @@ class GateToPay
                 'currency' => $this->getCurrencyCode(),
                 'transactionId' => $this->getReferenceTransactionId(),
                 'cardExpiryDate' => $this->getCardExpiryDate(),
-                'OTP' => request()->otp ?? null,
+                // First Request Without OTP, Second Request Without OTP
+                'OTP' => $this->getOtp(),
             ]
         );
 
@@ -139,11 +142,28 @@ class GateToPay
     /**
      * @param mixed $transactionId
      */
-    public function InquireTransaction(mixed $transactionId)
+    public function inquireTransaction(mixed $transactionId)
     {
         $data = $this->call('api/inquire/inquiretransaction?transactionId=' . $transactionId);
 
         return $this->isResponseOk($data);
+    }
+
+    /**
+     * @param $otp
+     * @return void
+     */
+    public function setOtp($otp = null): void
+    {
+        $this->otp = $otp;
+    }
+
+    /**
+     * @return string|null
+     */
+    public function getOtp(): ?string
+    {
+        return $this->otp ?? null;
     }
 
     /**
@@ -381,6 +401,13 @@ class GateToPay
         return false;
     }
 
+    /**
+     * @param Request $request
+     * @param mixed $user
+     * @param $transaction
+     * @param $payment_gateway
+     * @return array
+     */
     public static function handleGateToPayPayment(Request $request, mixed $user, $transaction, $payment_gateway)
     {
         $slug = $payment_gateway->slug;
@@ -437,7 +464,7 @@ class GateToPay
                     'debug' => $message,
                 ]);
             } elseif (is_array($isWithdrawn) && isset($isWithdrawn['transactionId'])) {
-                $isCreatedAndAccepted = $gateToPay->InquireTransaction($isWithdrawn['transactionId']);
+                $isCreatedAndAccepted = $gateToPay->inquireTransaction($isWithdrawn['transactionId']);
                 if ($isCreatedAndAccepted
                     && is_array($isCreatedAndAccepted)
                     && array_key_exists('transactionSuccess', $isCreatedAndAccepted)
