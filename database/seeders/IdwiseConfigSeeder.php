@@ -18,6 +18,7 @@ class IdwiseConfigSeeder extends Seeder
         'idwise_store_documents' => 'true',
         'idwise_corporate_enabled' => 'false',
     ];
+
     private const SHARED_CONFIGS = [
         'global' => [
             'idwise_username' => 'e1c68eb1-c3d9-4f53-ba3d-2328c62b2db4',
@@ -52,6 +53,7 @@ class IdwiseConfigSeeder extends Seeder
             'idwise_employee_upload_journey' => null,
         ],
     ];
+
     /**
      * Entity-specific IDWise configurations.
      * Key is the affiliate website iso.
@@ -78,6 +80,7 @@ class IdwiseConfigSeeder extends Seeder
             'idwise_client_key' => null,
         ],
     ];
+
     private const PRODUCTION_ENTITY_CONFIGS = [
         'global' => [
             'idwise_password' => 'SaKeN26U6MZGh1lRiborYHQoBP7TgmIdzW3Fn4kv',

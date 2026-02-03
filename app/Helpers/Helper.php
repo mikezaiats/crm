@@ -885,33 +885,72 @@ if (!function_exists('remote_ip_address')) {
     }
 }
 
-if (! function_exists('ip_address')) {
-    function ip_address(): ?string
+if (!function_exists('ip_address')) {
+    function ip_address(bool $allowPrivate = true): ?string
     {
         $request = request();
+        $ip = null;
 
-        $ip = $request->header('CF-Connecting-IP');
+        // Validation flags
+        $flags = FILTER_FLAG_IPV4 | FILTER_FLAG_IPV6;
+        if (!$allowPrivate) {
+            $flags |= FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE;
+        }
 
-        if (!$ip) {
+        // Small normalizer (inline)
+        $normalize = function (?string $value): ?string {
+            if (!$value) {
+                return null;
+            }
+            $value = trim($value);
+            if (str_starts_with($value, '::ffff:')) {
+                $value = substr($value, 7);
+            }
+
+            return $value ?: null;
+        };
+
+        // Cloudflare
+        $cfIp = $normalize($request->header('CF-Connecting-IP'));
+        if ($cfIp && filter_var($cfIp, FILTER_VALIDATE_IP, $flags)) {
+            return $cfIp;
+        }
+
+        // X-Forwarded-For (only if trusted proxy)
+        if ($request->isFromTrustedProxy()) {
             $xff = $request->header('X-Forwarded-For');
             if ($xff) {
                 foreach (explode(',', $xff) as $candidate) {
-                    $candidate = trim($candidate);
-
-                    if (filter_var($candidate, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-                        $ip = $candidate;
-
-                        break;
+                    $candidate = $normalize($candidate);
+                    if ($candidate && filter_var($candidate, FILTER_VALIDATE_IP, $flags)) {
+                        return $candidate;
                     }
                 }
             }
         }
 
-        if (!$ip) {
-            $ip = $request->ip();
+        // Laravel resolved
+        $ip = $normalize($request->ip());
+        if ($ip && filter_var($ip, FILTER_VALIDATE_IP, $flags)) {
+            // If it's not localhost, it's a valid client IP
+            if (!in_array($ip, ['127.0.0.1', '::1'], true)) {
+                return $ip;
+            }
         }
 
-        return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : null;
+        // Try server interface address from PHP server vars
+        $serverIp = $normalize($_SERVER['SERVER_ADDR'] ?? $_SERVER['LOCAL_ADDR'] ?? null);
+        if ($serverIp && filter_var($serverIp, FILTER_VALIDATE_IP, $flags)) {
+            return $serverIp;
+        }
+
+        // Last fallback: resolve hostname
+        $hostIp = $normalize(gethostbyname(gethostname()));
+        if ($hostIp && filter_var($hostIp, FILTER_VALIDATE_IP, $flags)) {
+            return $hostIp;
+        }
+
+        return null;
     }
 }
 

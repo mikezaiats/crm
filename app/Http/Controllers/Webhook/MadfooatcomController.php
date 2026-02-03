@@ -78,7 +78,6 @@ class MadfooatcomController extends Controller
         $countries = json_decode($this->paymentGateway->countries, true) ?: [];
         $websites = json_decode($this->paymentGateway->websites, true) ?: [];
 
-
         $mtAccount = MtAccount::query()->activeAccount()->realAccounts()
             ->whereHas('application', function ($app) use ($birthYear, $websites, $countries) {
                 $app->whereHas('mainUser', function ($user) use ($birthYear, $countries) {

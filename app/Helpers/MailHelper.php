@@ -357,7 +357,7 @@ class MailHelper
     {
         // Start with the account manager assigned to the user's application
         $currentManager = User::getAccountManager($user?->application_id);
-        if (! $currentManager) {
+        if (!$currentManager) {
             return;
         }
 
@@ -367,7 +367,7 @@ class MailHelper
         // Traverse up the hierarchy (up to the defined levels)
         for ($level = 1; $level < $levels; $level++) {
             $currentManager = User::getAccountManager($currentManager?->application_id);
-            if (! $currentManager) {
+            if (!$currentManager) {
                 break;
             }
 

@@ -238,6 +238,15 @@ class TransactionHelper
                         TransactionService::transferDepositToFirstRealAccount($transaction);
                     } else {
                         $extraComment[] = 'Failed to deposit the amount into wallet';
+
+                        // retrieve the role for manual approval
+                        $assignedRole = Role::assigneeBasedWorkflow(
+                            category: 'transaction',
+                            type: $transactionType,
+                            affiliate_website_id: $application->affiliate_website_id,
+                        );
+                        $transaction->role_id = $assignedRole->id;
+                        $transaction->save();
                     }
                 }
 
