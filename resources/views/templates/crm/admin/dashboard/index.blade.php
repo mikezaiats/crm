@@ -306,7 +306,7 @@
                                         <thead>
                                             <tr>
                                                 <th>{{ __('content.app_id') }}</th>
-                                                <th>{{ __('content.name') }}</th>
+                                                <th>{{ __('content.user_name') }}</th>
                                                 <th>{{ __('content.account_type') }}</th>
                                                 <th>{{ __('content.country') }}</th>
                                                 <th>{{ __('content.created_at') }}</th>
@@ -316,13 +316,12 @@
                                         <tbody>
                                             @if (count($last_users_arr) > 0)
                                                 @foreach ($last_users_arr as $last_user)
-                                                    @php $last_user_name = $last_user->mainUser; @endphp
                                                     <tr class="pointer"
                                                         onclick="redirect('{{ route('manage-applications.show', $last_user->id) }}')">
                                                         <td>{{ $last_user->appIdentifierId() ?? '' }}</td>
-                                                        <td>{{ $last_user_name->full_name ?? '-' }}</td>
+                                                        <td>{{ $last_user->mainUser->full_name ?? '-' }}</td>
                                                         <td>{{ $last_user->appType->display_name ?? '-' }}</td>
-                                                        <td>{{ $last_user_name->country->name ?? '-' }}</td>
+                                                        <td>{{ $last_user->mainUser->country->name ?? '-' }}</td>
                                                         <td>{{ $last_user->created_at ?? '-' }}</td>
                                                         <td>
                                                             <span class="status badge app-status {{ $last_user->getStatusBadge() }}">
@@ -371,7 +370,7 @@
                                         <tr>
                                             <th>{{ __('content.app_id') }}</th>
                                             <th>{{ __('content.reference_id') }}</th>
-                                            <th>{{ __('content.name') }}</th>
+                                            <th>{{ __('content.user_name') }}</th>
                                             <th>{{ __('content.transaction') }}</th>
                                             <th>{{ __('content.amount') }}</th>
                                             <th>{{ __('content.created_at') }}</th>
@@ -585,7 +584,7 @@
                                         <tr>
                                             <th>{{ __('content.app_id') }}</th>
                                             <th>{{ __('content.reference_id') }}</th>
-                                            <th>{{ __('content.name') }}</th>
+                                            <th>{{ __('content.user_name') }}</th>
                                             <th>{{ __('content.order') }}</th>
                                             <th>{{ __('content.created_at') }}</th>
                                             <th>{{ __('content.status') }}</th>
