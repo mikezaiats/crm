@@ -44,7 +44,7 @@ function otpRegistrationData(Country $country): array
 | Helper to submit OTP registration form
 |--------------------------------------------------------------------------
 */
-function submitOtpRegistration(array $data): \Livewire\Features\SupportTesting\Testable
+function submitOtpRegistration(array $data, AffiliateWebsite $affiliate): \Livewire\Features\SupportTesting\Testable
 {
     $component = Livewire::test(AuthRegisterIndividual::class)
         ->set('first_name', $data['first_name'])
@@ -56,7 +56,7 @@ function submitOtpRegistration(array $data): \Livewire\Features\SupportTesting\T
         ->set('phone', $data['phone'])
         ->set('password', $data['password']);
 
-    if ($component->get('is_africa_entity')) {
+    if ($affiliate->iso === 'africa') {
         $component->set('unclaimed_assets_policy', true);
     }
 
@@ -125,7 +125,7 @@ describe('OTP Flow', function () {
 
         $data = otpRegistrationData($this->country);
 
-        submitOtpRegistration($data)
+        submitOtpRegistration($data, $affiliate)
             ->assertHasNoErrors()
             ->assertRedirect(route('otp-verify-register'));
     });
@@ -135,7 +135,7 @@ describe('OTP Flow', function () {
 
         $data = otpRegistrationData($this->country);
 
-        submitOtpRegistration($data)->assertHasNoErrors();
+        submitOtpRegistration($data, $affiliate)->assertHasNoErrors();
 
         $sessionData = session('user_register_step');
 
@@ -149,7 +149,7 @@ describe('OTP Flow', function () {
 
         $data = otpRegistrationData($this->country);
 
-        submitOtpRegistration($data)->assertHasNoErrors();
+        submitOtpRegistration($data, $affiliate)->assertHasNoErrors();
 
         expect(User::whereEmail($data['email'])->exists())->toBeFalse();
     });
@@ -159,7 +159,7 @@ describe('OTP Flow', function () {
 
         $data = otpRegistrationData($this->country);
 
-        submitOtpRegistration($data)->assertHasNoErrors();
+        submitOtpRegistration($data, $affiliate)->assertHasNoErrors();
 
         expect(auth()->check())->toBeFalse();
     });
@@ -194,7 +194,7 @@ describe('OTP Flow', function () {
 
         $data = otpRegistrationData($this->country);
 
-        expect(fn () => submitOtpRegistration($data))->toThrow(TypeError::class);
+        expect(fn () => submitOtpRegistration($data, $affiliate))->toThrow(TypeError::class);
     });
 
     // OTP Disabled
@@ -218,7 +218,7 @@ describe('OTP Flow', function () {
 
         $data = otpRegistrationData($this->country);
 
-        submitOtpRegistration($data)
+        submitOtpRegistration($data, $affiliate)
             ->assertHasNoErrors()
             ->assertRedirect(route('dashboard', ['type' => 'individual']));
 
