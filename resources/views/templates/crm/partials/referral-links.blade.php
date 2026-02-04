@@ -274,8 +274,8 @@
             </div>
 
             <form method="POST" action = "{{ route('store-affiliate-link-keyword') }}">
-                {{ method_field('PUT') }}
-                {{ csrf_field() }}
+                @method('PUT')
+                @csrf
                 <div class="row mb-2 {{ $errors->has('keyword') ? ' has-error' : '' }}">
                     <div class="col-xl-5 col-lg-12 col-md-12 pr-lg-1">
                         <select name="group_id" class="form-control selectpicker" data-live-search="true"

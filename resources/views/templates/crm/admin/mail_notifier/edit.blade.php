@@ -11,8 +11,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('mail-notifiers.update', $mail_notifier->id) }}" method="POST" enctype="multipart/form-data">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
 
                     <div class="form-group row">
                         <div class="offset-md-3 col-md-9">

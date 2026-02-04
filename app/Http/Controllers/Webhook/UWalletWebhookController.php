@@ -73,6 +73,15 @@ class UWalletWebhookController extends Controller
             ]);
         }
 
+        $tempFundsObj?->increment('attempts');
+
+        if ($tempFundsObj->attempts > 1) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Transaction already being processed',
+            ]);
+        }
+
         if ($errorCode != UWallet::SUCCESS || $statusCode != UWallet::SUCCESS) {
             $message = UWallet::getMessagespurchase($statusCode);
             $tempFundsObj->comment = $message;

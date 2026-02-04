@@ -10,7 +10,7 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('bank-trans-specs.store') }}" method="POST" enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row {{ $errors->has('country_id') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="country_id">{{ __('content.country') }}</label>

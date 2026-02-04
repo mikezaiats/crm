@@ -10,7 +10,7 @@
                 <form name='questions' class="form-horizontal" action="{{ route('source-of-funds.store') }}" method="POST"
                     enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row {{ $errors->has('affiliate_website_id') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="affiliate_website_id">{{__('content.affiliate_website')}}</label>

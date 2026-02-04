@@ -75,11 +75,19 @@ class MadfooatcomController extends Controller
         $birthYear = substr($data['billingNumber'], 0, 4);
         $loginNumber = substr($data['billingNumber'], 4);
 
+        $countries = json_decode($this->paymentGateway->countries, true) ?: [];
+        $websites = json_decode($this->paymentGateway->websites, true) ?: [];
+
         $mtAccount = MtAccount::query()->activeAccount()->realAccounts()
-            ->whereHas('application.mainUser', function ($query) use ($birthYear) {
-                $query->whereYear('birthdate', $birthYear);
+            ->whereHas('application', function ($app) use ($birthYear, $websites, $countries) {
+                $app->whereHas('mainUser', function ($user) use ($birthYear, $countries) {
+                    $user->whereYear('birthdate', $birthYear)->whereIn('country_id', $countries);
+                })->whereIn('affiliate_website_id', $websites);
             })
             ->where('login', $loginNumber)
+            ->with([
+                'application.mainUser',
+            ])
             ->first();
 
         if (!$mtAccount) {

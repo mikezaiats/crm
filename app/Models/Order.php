@@ -101,10 +101,8 @@ class Order extends Model implements CommentInterface
 
     protected $casts = ['extra_data' => 'array'];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($order) {
             $order->orderLog()->delete();
             $order->comments()->delete();

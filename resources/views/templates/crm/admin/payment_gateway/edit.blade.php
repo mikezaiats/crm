@@ -17,8 +17,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('payment-gateways.update', $paymentGateway->id) }}" method="POST" enctype="multipart/form-data">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
                     <input name="locale" type="hidden" value="{{ $paymentGateway->locale }}" />
 
                     <div class="form-body">

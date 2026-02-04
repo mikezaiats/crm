@@ -5,7 +5,7 @@
         <form class="form-horizontal" action="{{ route('store-request-open-mam-account') }}" method="POST"
             enctype="multipart/form-data">
             <div class="form-body">
-                {{ csrf_field() }}
+                @csrf
 
                 <div class="form-group row {{ $errors->has('login_number') ? ' has-error' : '' }}">
                     <label class="col-md-3 label-control" for="login_number">{{ __('content.login') }}</label>

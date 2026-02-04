@@ -8,7 +8,7 @@
 	<div class="card-content">
 		<div class="card-body">
 			<form id="create-university-college" class="form-horizontal" action="{{ route('university-colleges.store') }}" method="POST">
-				{{ csrf_field() }}
+				@csrf
 
 				<div class="form-body">
 					<div class="form-group row {{ $errors->has('name') ? ' has-error' : '' }}">

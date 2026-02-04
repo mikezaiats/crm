@@ -34,10 +34,6 @@ class SmtpApiTransport extends AbstractTransport
         // Fetch configuration based on the source
         $config = $this->getConfigBySource($source);
 
-        if (empty($config)) {
-            return;
-        }
-
         try {
             $payload = [
                 'custom_headers' => [

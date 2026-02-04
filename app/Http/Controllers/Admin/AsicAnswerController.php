@@ -150,6 +150,13 @@ class AsicAnswerController extends Controller
 
         $this->validate(request(), $rules);
 
+        if ($request->get('is_selected') != '1') {
+            $request->merge([
+                'select_question_id' => null,
+                'asic_answer' => null,
+            ]);
+        }
+
         $asicAnswers->asic_question_id = $request->get('asic_question_id');
         $asicAnswers->question_answer = $request->get('question_answer');
         $asicAnswers->correct = $request->get('correct');

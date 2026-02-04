@@ -3,8 +3,7 @@
         <div class="modal-content map-w-100">
             <div class="modal-header">
                 <div class="modal-title">
-                    <h5 class="mb-0">{{ __('content.add') }} {{ __('content.shareholders_and_directors') }}
-                    </h5>
+                    <h5 class="mb-0">{{ __('content.add') }}</h5>
                 </div>
                 <x-button type="button" class="close" wire:click="toggle" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -104,7 +103,7 @@
                         <div class="form-group row {{ $errors->has('new_holder_citizenship_id') ? ' has-error' : '' }}">
                             <label for="new_holder_citizenship_id"
                                 class="col-md-3 label-control">{{ __('content.citizenship') }}</label>
-                            <div class="col-md-9">
+                            <div class="col-md-9" wire:ignore>
                                 <select class="form-control selectpicker" wire:model.blur="new_holder_citizenship_id"
                                     name="new_holder_citizenship_id" data-live-search="true"
                                     data-live-search-placeholder="{{ __('content.citizenship') }}"
@@ -125,7 +124,7 @@
                         <div class="form-group row {{ $errors->has('new_holder_country_id') ? ' has-error' : '' }}">
                             <label for="new_holder_country_id"
                                 class="col-md-3 label-control">{{ __('content.country') }}</label>
-                            <div class="col-md-9">
+                            <div class="col-md-9" wire:ignore>
                                 <select class="form-control selectpicker" wire:model.blur="new_holder_country_id"
                                     name="new_holder_country_id" data-live-search="true"
                                     data-live-search-placeholder="{{ __('content.country') }}"
@@ -817,8 +816,7 @@
                 @enderror
 
                 <a wire:click="toggle" class="font-weight-bold float-lg-right mb-1">
-                    <i class="las la-plus"></i>{{ __('content.add') }}
-                    {{ __('content.shareholders_and_directors') }}
+                    <i class="las la-plus"></i> {{ __('content.add') }}
                 </a>
 
                 <div class="table-responsive">
@@ -875,7 +873,6 @@
                         </tbody>
                     </table>
                 </div>
-
             </div>
         </div>
     </div>

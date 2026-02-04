@@ -7,7 +7,7 @@
 
     <div id="call-form">
         <form id="click-to-call-pad" class="form form-horizontal ajax_form" action="{{ route('voip.click-to-call') }}" method="POST">
-            {{ csrf_field() }}
+            @csrf
 
             <div class="form-group row">
                 <div class="col-md-12">

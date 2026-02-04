@@ -31,10 +31,8 @@ class FaqCategory extends TranslationModel
         ];
     }
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($cat) {
             $cat->faqs()->delete();
         });

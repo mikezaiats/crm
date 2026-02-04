@@ -13,8 +13,8 @@
                         <div class="card-body">
                             <form id="edit-app-type" class="form-horizontal"
                                   action="{{ route('oauth-client-config-keys.update', $key->id) }}" method="POST">
-                                {{ csrf_field() }}
-                                {{ method_field('PUT') }}
+                                @csrf
+                                @method('PUT')
 
                                 <div class="form-body">
                                     <div class="form-group row {{ $errors->has('name') ? ' has-error' : '' }}">

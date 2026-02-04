@@ -19,8 +19,8 @@
                 <form class="form-horizontal" enctype="multipart/form-data" action="{{ route('store-personal-documents') }}"
                     method="POST">
                     <div class="form-body mx-auto">
-                        {{ method_field('PUT') }}
-                        {{ csrf_field() }}
+                        @method('PUT')
+                        @csrf
 
                         <div class="form-group row">
                             <div class="col-xl-12 col-lg-12 col-md-12">

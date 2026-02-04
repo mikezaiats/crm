@@ -382,7 +382,7 @@ class ApplicationManagementController extends Controller
             });
         }
 
-        if (!$request->hasAny(['application_id', 'email'])) {
+        if (!$request->hasAny(['email'])) {
             if ($request->has('application_status')) {
                 $status = $request->get('application_status');
                 if ($status == 'disabled') {
@@ -1424,9 +1424,13 @@ class ApplicationManagementController extends Controller
                     $mt_accounts = $parent_app->mtAccount()->pluck('id');
                     $view_data['agent_groups'] = true;
                     $view_data['available_groups'] = MtGroupShared::query()->whereIn('mt_account_id', $mt_accounts)->get();
-                    $view_data['agent_mt_accounts'] = $parent_app->mtAccount()->activeAccount()->whereHas('mtGroup', function ($query) {
+                    $view_data['agent_mt_accounts'] = $parent_app->mtAccount()->activeAccount()
+                    ->whereHas('mtGroup', function ($query) {
                         $query->where('account_type', 'agent');
-                    })->get();
+                    })->with([
+                        'mtGroup.tradingPlatform:id,name',
+                        'mtGroup.currency:id,code',
+                    ])->get();
                 }
 
                 break;
@@ -1886,6 +1890,7 @@ class ApplicationManagementController extends Controller
 
                 // update the profile strength
                 $user = User::query()->where('application_id', $company->application_id)->first();
+
                 Application::updateApplicationStrength('company_profile', $user);
 
                 break;

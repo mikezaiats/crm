@@ -11,7 +11,7 @@
                     <div class="card-content">
                         <div class="card-body">
                             <form class="form-horizontal" action="{{ route('faqs.store') }}" method="POST" enctype="multipart/form-data">
-                                {{ csrf_field() }}
+                                @csrf
                                 <div class="form-body">
                                     @if (count($faq_categories) > 0)
                                         <div class="form-group row {{ $errors->has('faq_category_id') ? ' has-error' : '' }}">

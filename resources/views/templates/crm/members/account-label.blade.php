@@ -4,8 +4,8 @@
     <x-page-card title="{{ __('content.account_label') }}">
         <form class="form-horizontal" action="{{ route('store-account-label') }}" method="POST" enctype="multipart/form-data" >
             <div class="form-body">
-                {{ method_field('PUT') }}
-                {{ csrf_field() }}
+                @method('PUT')
+                @csrf
 
                 <div class="form-group row {{ $errors->has('login') ? ' has-error' : '' }}">
                     <label class="col-md-3 label-control" for="login">{{ __('content.mt_login') }}</label>

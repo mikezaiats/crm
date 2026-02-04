@@ -3,7 +3,7 @@
 
     <form id="u-wallet-deposit" class="form-horizontal" enctype="multipart/form-data" action="{{ route('store-u-wallet-deposit') }}" method="POST">
         <div class="form-body">
-            {{ csrf_field() }}
+            @csrf
 
             <input type="hidden" name="slug" value="{{ $payment_gateway->slug }}">
             <input type="hidden" name="payment_gateway_id" value="{{ $payment_gateway->id }}">

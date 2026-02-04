@@ -12,8 +12,8 @@
             <div class="card-body">
                 <form id="edit-report-instrument" class="market-instrument form-horizontal" action="{{ route('market-report-instruments.update', $report_instrument->id) }}" method="POST" enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
 
                         <input name="locale" type="hidden" value="{{ $report_instrument->locale }}">
                         <input type="hidden" name="report_type" value="{{ $report_type }}">

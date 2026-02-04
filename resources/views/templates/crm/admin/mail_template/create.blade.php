@@ -8,7 +8,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('mail-templates.store') }}" method="POST" enctype="multipart/form-data">
-                    {{ csrf_field() }}
+                    @csrf
                     <div class="form-body">
                         <div class="form-group row {{ $errors->has('title') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="title">{{ __('content.title') }}</label>

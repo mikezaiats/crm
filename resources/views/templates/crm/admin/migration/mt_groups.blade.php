@@ -10,7 +10,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('migrate-mt-groups.store') }}" method="POST" enctype="multipart/form-data">
-                    {{ csrf_field() }}
+                    @csrf
                     <div class="form-body">
                         <div class="form-group row">
                             <div class="offset-md-3 col-md-9">

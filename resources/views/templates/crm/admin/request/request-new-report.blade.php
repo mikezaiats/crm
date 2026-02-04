@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('store-admin-request-report') }}" method="POST" enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div id="custom-field">
 

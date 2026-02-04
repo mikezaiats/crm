@@ -11,7 +11,7 @@
                     <div class="card-content">
                         <div class="card-body">
                             <form class="form-horizontal" action="{{ route('asic-answers.store') }}" method="POST" id="asic-answer-form">
-                                {{ csrf_field() }}
+                                @csrf
                                 <div class="form-body">
 
                                     <div class="form-group row {{ $errors->has('asic_question_id') ? ' has-error' : '' }}">

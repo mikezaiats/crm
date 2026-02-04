@@ -9,7 +9,7 @@
                 <form class="form-horizontal" action="{{ route('offer-scenario-details.store') }}" method="POST" id="offer-scenario-details">
                     <div class="form-body">
 
-                        {{ csrf_field() }}
+                        @csrf
 
                         <input type="hidden" name="offer_scenario_id" value="{{$offer_scenario->id}}">
 

@@ -228,8 +228,8 @@
                                     enctype="multipart/form-data">
                                     <div class="form-body">
 
-                                        {{ csrf_field() }}
-                                        {{ method_field('PUT') }}
+                                        @csrf
+                                        @method('PUT')
                                         <input name="pref_lang" type="hidden"
                                             value="{{ $complaint->user->language->abbreviation ?? 'en' }}">
 

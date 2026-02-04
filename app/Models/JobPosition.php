@@ -21,10 +21,8 @@ class JobPosition extends TranslationModel
 
     protected $translatable = ['name'];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($position) {
             $position->userExtras()->update(['job_position_id' => null]);
         });

@@ -278,6 +278,7 @@ Route::group([
     Route::put('/store-payments-withdraw', 'UserTransactionController@storePaymentsWithdraw')->name('store-payments-withdraw');
     Route::put('/store-payments-withdraw-chq', 'UserTransactionController@storeChequeWithdrawal')->name('store-jordan-chq-withdraw');
     Route::put('/store-gate-to-pay-withdraw', 'UserTransactionController@storeGateToPayWithdraw')->name('store-gate-to-pay-withdraw');
+    Route::get('/reset-gate-to-pay-deposit', 'UserPaymentController@resetGatetopayDeposit')->name('reset-gate-to-pay-deposit');
     Route::put('/store-bank-withdraw', 'UserTransactionController@storeBankWithdraw')->name('store-bank-withdraw');
     Route::put('/store-zain-cash-iraq-withdraw', 'UserTransactionController@storeZainCashIraqWithdraw')->name('store-zain-iraq-withdraw');
     Route::put('/store-transfer-fund', 'UserTransactionController@storeTransferFund')->name('store-transfer-fund');

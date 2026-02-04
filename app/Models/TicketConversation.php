@@ -19,9 +19,8 @@ class TicketConversation extends Model
 
     protected $casts = ['deleted_at' => 'datetime'];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
     }
 
     public function user()

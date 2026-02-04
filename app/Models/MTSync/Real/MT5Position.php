@@ -4,8 +4,8 @@ namespace App\Models\MTSync\Real;
 
 use App\Models\MtAccount;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MT5Position extends Model
 {
@@ -17,7 +17,7 @@ class MT5Position extends Model
 
     protected $perPage = 50;
 
-    protected $primaryKey = 'Position_ID';
+    protected $primaryKey = 'position_id';
 
     protected $casts = [
         'time_created' => 'datetime',
@@ -84,7 +84,12 @@ class MT5Position extends Model
             $q->userApplications();
         })->pluck('id');
 
-        return MTRealAccount::query()
+        $query = MTRealAccount::query();
+        $conn = $query->getConnection()->getName();
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
+        $volume = $pgsql ? 'position.volume::numeric' : 'position.volume';
+
+        return $query
             ->whereIn('mt_account_id', $mt_account_ids)
             ->join('mt5_positions as position', 'position.account_id', '=', 'accounts.id')
             ->where('trading_platform', 'mt5')
@@ -92,12 +97,12 @@ class MT5Position extends Model
             ->whereIn('position.action', [0, 1])
             ->select(
                 'position.login as login',
-                DB::raw('position.volume/10000 as volume'),
                 'position.time_created as time',
                 'position.open_price as price',
                 'position.symbol as symbol',
                 'position.profit as profit'
             )
+            ->addSelect(DB::raw("{$volume} / 10000 AS volume"))
             ->get();
     }
 }

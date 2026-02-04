@@ -236,9 +236,9 @@
                                                 </a>
                                             @endif
                                         </td>
-                                        <td>{{ $transaction->transaction_type_name ?? '-' }}</td>
-                                        <td>{{ $transaction->payment_gateway_name ?? '-' }}</td>
-                                        <td>{{ $transaction->rec_amount . ' ' . $transaction->rec_currency_code  ?? '-' }}</td>
+                                        <td>{{ $transaction->transactionType->name ?? '-' }}</td>
+                                        <td>{{ $transaction->paymentGateway->name ?? '-' }}</td>
+                                        <td>{{ $transaction->rec_amount . ' ' . $transaction->recCurrency->code  ?? '-' }}</td>
                                         <td>{{ $transaction->usd_amount ? $transaction->usd_amount . ' USD' : '-' }}</td>
                                         <td>{{ $transaction->application->getAppAcquisitionManagerName() ?? '-' }}</td>
                                         <td>{{ $transaction->application->getAppRetentionManagerName() ?? '-' }}</td>

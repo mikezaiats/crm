@@ -12,8 +12,8 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('transaction-types.update', $transaction_type->id) }}" method="POST" enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ method_field('PUT') }}
-                        {{ csrf_field() }}
+                        @method('PUT')
+                        @csrf
                         <input name="locale" type="hidden" value="{{ $transaction_type->locale }}">
 
                         @if(in_array('key', $translatable_fields) || $transaction_type->locale == 'en')

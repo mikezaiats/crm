@@ -123,10 +123,8 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($application) {
             // delete user and their child relations
             foreach ($application->user()->get() as $user) {
@@ -1181,19 +1179,24 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
         // check if $appData has verifications
         if (!empty($appData['verifications'])) {
-            $verificationType = $appData['verifications'];
+            $verificationsData = [];
 
-            $verificationsData = match ($verificationType) {
-                'sms' => ['phone_verified_at' => now()],
-                default => ['email_verified_at' => now()],
-            };
+            foreach ($appData['verifications'] as $verificationType) {
+                $verificationsData = array_merge($verificationsData, match ($verificationType) {
+                    'sms' => ['phone_verified_at' => now()],
+                    'email' => ['email_verified_at' => now()],
+                    default => [],
+                });
+            }
 
-            UserVerification::query()->updateOrCreate(
-                ['user_id' => $userObj->id],
-                $verificationsData
-            );
+            if (!empty($verificationsData)) {
+                UserVerification::query()->updateOrCreate(
+                    ['user_id' => $userObj->id],
+                    $verificationsData
+                );
+            }
 
-            if ($verificationType == 'sms') {
+            if (in_array('sms', $appData['verifications'])) {
                 UserPhoneVerified::dispatch($userObj);
             }
         }
@@ -1442,7 +1445,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
                 ->where('name', OpportunityOption::DO_NOT_CONTACT)
                 ->first();
 
-            if (! $dncOption) {
+            if (!$dncOption) {
                 return [];
             }
 
@@ -3315,24 +3318,27 @@ class Application extends Model implements RecipientInterface, CommentInterface
     {
         $user = $this->mainUser;
 
-        $createdAfterThreshold = $this->created_at >= '2025-02-28';
-        $isGlobalAffiliate = $this->affiliateWebsite?->iso === 'global';
-        $hasClientRole = in_array($user->role->name, Role::$client_roles);
+        $threshold = Carbon::create(2025, 2, 28)->startOfDay();
 
-        // client under global after the threshold date
-        if (!($createdAfterThreshold && $isGlobalAffiliate && $hasClientRole)) {
+        $isCreatedOnOrAfterThreshold = $this->created_at?->greaterThanOrEqualTo($threshold) ?? false;
+        $isGlobalAffiliate = $this->affiliateWebsite?->iso === 'global';
+        $hasClientRole = in_array($user?->role?->name, Role::$client_roles, true);
+
+        // Client under global affiliate created on/after the threshold date
+        if (!($isCreatedOnOrAfterThreshold && $isGlobalAffiliate && $hasClientRole)) {
             return false;
         }
 
-        // referred bu ingot AE or linked
-        if (in_array($this->referral?->ref_code, Referral::$ingot_ae_referrals)) {
+        // Referred by INGOT AE
+        if (in_array($this->referral?->ref_code, Referral::$ingot_ae_referrals, true)) {
             return true;
         }
 
-        // account manager or parent linked to AE
+        // Account manager or parent linked to AE
         return collect([
             $this->appRelation?->parentApplication?->mainUser?->role?->display_name,
-        ])->filter()->contains(fn ($name) => Str::contains($name, 'AE'));
+            $this->appRelation?->closerApplication?->mainUser?->role?->display_name,
+        ])->filter()->contains(fn (string $name) => Str::contains(Str::upper($name), 'AE'));
     }
 
     public function isEligibleForDubaiExpo()

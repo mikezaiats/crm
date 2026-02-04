@@ -18,4 +18,9 @@ trait CountryScopes
     {
         return $query->where('region', 'like', '%' . $region . '%');
     }
+
+    public function scopeOtpType($query, $otp_type)
+    {
+        return $query->whereJsonContains('otp_verification_channels', $otp_type);
+    }
 }

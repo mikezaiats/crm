@@ -50,14 +50,14 @@ class InactiveAccountRule extends BaseHedgingRule
                 ->exists();
         }
 
-        if (! $hasRecentTrades && ! empty($mt4MetaIds)) {
+        if (!$hasRecentTrades && ! empty($mt4MetaIds)) {
             $hasRecentTrades = MT4Trade::query()
                 ->whereIn('account_id', $mt4MetaIds)
                 ->where('open_time', '>=', now()->subDays(self::INACTIVE_DAYS_THRESHOLD))
                 ->exists();
         }
 
-        if (! $hasRecentTrades) {
+        if (!$hasRecentTrades) {
             return $this->fail(self::ASSIGNEE_ROLE, 'Account inactive (no trades) for more than 60 days');
         }
 

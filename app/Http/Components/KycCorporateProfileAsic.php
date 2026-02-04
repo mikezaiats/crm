@@ -397,7 +397,11 @@ class KycCorporateProfileAsic extends Component
         //update profile strength
         Application::updateApplicationStrength('company_holders', $this->user);
 
-        $this->company_holders_owners[] = $user_holder;
+        // Reload company holders with relationships to avoid lazy loading issues
+        $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()
+            ->with(['user', 'userDocument', 'country'])
+            ->get();
+
         $this->dispatch('closeModal');
     }
 
@@ -422,7 +426,21 @@ class KycCorporateProfileAsic extends Component
             $this->new_holder_country_id = $this->holder->country_id;
             $this->new_holder_address = $this->holder->address;
             $this->new_holder_percentage_shareholding = $this->holder->percentage_shareholding;
-            $this->new_holder_documents_container = $this->holder->userDocument->pluck('path', 'type')->toArray();
+
+            $this->new_holder_documents_container = $this->holder->userDocument->pluck('path', 'type')
+                ->map(fn ($value, $key) => [
+                    'path' => asset('/storage/user-documents/'.$value),
+                    'file_name' => $value,
+                ])->toArray();
+
+            if (blank($this->new_holder_documents_container)) {
+                $this->new_holder_documents_container = $this->holder->temporaryDocuments()->pluck('path', 'type')
+                    ->map(fn ($value, $key) => [
+                        'path' => asset('/storage/temp-user-documents/'.$value),
+                        'file_name' => $value,
+                    ])->toArray();
+            }
+
             $this->dispatch('openModal', data: 'holder');
         }
     }
@@ -538,7 +556,7 @@ class KycCorporateProfileAsic extends Component
 
         if ($this->form == 'documents' || (!$this->multiSteps && in_array('documents', $this->forms))) {
             if (!Application::isAppType('corporate', $this->user)) {
-                if (!is_local_env() && site_config('sumsub', $this->user->application->affiliateWebsite?->name) == 'true') {
+                if (!is_local_env() && affiliate_config_key('sumsub_enabled', $this->user->application->affiliateWebsite?->iso)) {
                     $sumsubService = new Sumsub();
                     // make an applicant request
                     $this->apiUrl = $sumsubService->uriService;

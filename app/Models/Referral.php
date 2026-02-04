@@ -60,10 +60,8 @@ class Referral extends TranslationModel
         'mobile-app'
     ];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($referral) {
             $referral->applications()->delete();
             $referral->campaignLead()->update(['referral_id' => null]);

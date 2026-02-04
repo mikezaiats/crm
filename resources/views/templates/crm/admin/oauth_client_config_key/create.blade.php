@@ -12,7 +12,7 @@
                         <div class="card-body">
                             <form id="create-oauth-client-config-key" class="form-horizontal"
                                   action="{{ route('oauth-client-config-keys.store') }}" method="POST">
-                                {{ csrf_field() }}
+                                @csrf
 
                                 <div class="form-body">
                                     <div class="form-group row {{ $errors->has('name') ? ' has-error' : '' }}">

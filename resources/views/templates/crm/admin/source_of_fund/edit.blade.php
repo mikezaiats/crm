@@ -15,8 +15,8 @@
                     enctype="multipart/form-data">
                     <input name="locale" type="hidden" value="{{ $question->locale }}">
                     <div class="form-body">
-                        {{ csrf_field() }}
-                        {{ method_field('PUT') }}
+                        @csrf
+                        @method('PUT')
 
                         <div class="form-group row @error('name') has-error @enderror">
                             <label class="col-md-3 label-control" for="name">{{ __('content.name') }}</label>

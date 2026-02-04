@@ -2,6 +2,8 @@
 
 namespace App\Models\Scopes;
 
+use App\Models\Transaction;
+
 trait TransactionScopes
 {
     public function scopeHasFlagged($query)
@@ -123,5 +125,18 @@ trait TransactionScopes
         return $query->where(function ($q) use ($amount) {
             $q->where('rec_amount', $amount)->orWhere('req_amount', $amount);
         });
+    }
+
+    public function scopeRetrievedAfterExecution($query, $value = true)
+    {
+        if (!$value) {
+            return $query;
+        }
+
+        return $query
+            ->where('status', Transaction::STATUS_PENDING)
+            ->whereHas('transactionLogs', function ($q) {
+                $q->whereIn('status', [Transaction::STATUS_APPROVED, Transaction::STATUS_REJECTED]);
+            });
     }
 }

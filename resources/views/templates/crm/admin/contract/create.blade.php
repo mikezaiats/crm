@@ -8,7 +8,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('contracts.store') }}" method="POST">
-                    {{ csrf_field() }}
+                    @csrf
                     <div class="form-body">
 
                         <div class="form-group row {{ $errors->has('instrument_id') ? ' has-error' : '' }}">

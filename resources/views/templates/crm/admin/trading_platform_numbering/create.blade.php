@@ -8,7 +8,7 @@
         <div class="card-content">
             <div class="card-body">
                 <form id="create-platform-numberings" class="form-horizontal" action="{{ route('trading-platform-numberings.store') }}" method="POST">
-                    {{ csrf_field() }}
+                    @csrf
 
                     <div class="form-group row {{ $errors->has('regulation_entity_id') ? ' has-error' : '' }}">
                         <label class="col-md-3 label-control" for="regulation_entity_id">{{__('content.entity')}}</label>

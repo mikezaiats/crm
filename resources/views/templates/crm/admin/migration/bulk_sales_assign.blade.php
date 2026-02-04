@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form id="create-sales-bulk-assign" class="form-horizontal" action="{{ route('migrate-sales-applications.store') }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row {{ $errors->has('parent_app_id') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="parent_app_id">

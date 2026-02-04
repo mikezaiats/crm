@@ -13,6 +13,8 @@ use App\Models\Transaction;
 
 class QueryHelper
 {
+    protected const MT_CONNECTION = 'meta_trader_real';
+
     /**
      * Get all referred client application IDs for an IB.
      */
@@ -191,13 +193,16 @@ class QueryHelper
         $mt5MetaIds = $accounts->where('trading_platform', 'mt5')->pluck('id')->toArray();
 
         $totalVolume = 0;
+        $pgsql = config('database.connections.' . self::MT_CONNECTION . '.driver') === 'pgsql';
+        $volume = $pgsql ? 'volume::numeric' : 'volume';
 
         if (!empty($mt5MetaIds)) {
             $totalVolume += MT5Deal::query()
                 ->whereIn('account_id', $mt5MetaIds)
                 ->whereIn('action', [0, 1])
                 ->whereBetween('time', [$startDate, $endDate])
-                ->sum('volume');
+                ->selectRaw("SUM({$volume}) as total")
+                ->value('total') ?? 0;
         }
 
         if (!empty($mt4MetaIds)) {
@@ -205,7 +210,8 @@ class QueryHelper
                 ->whereIn('account_id', $mt4MetaIds)
                 ->whereIn('action', [0, 1])
                 ->whereBetween('open_time', [$startDate, $endDate])
-                ->sum('volume');
+                ->selectRaw("SUM({$volume}) as total")
+                ->value('total') ?? 0;
         }
 
         return $totalVolume;
@@ -375,12 +381,17 @@ class QueryHelper
      */
     public function getMT4FullyClosedScalpingCount(array $mt4MetaIds): int
     {
+        $pgsql = config('database.connections.' . self::MT_CONNECTION . '.driver') === 'pgsql';
+        $diffExpr = $pgsql
+            ? 'EXTRACT(EPOCH FROM (close_time - open_time)) / 60'
+            : 'TIME_TO_SEC(TIMEDIFF(close_time, open_time)) / 60';
+
         return MT4Trade::query()
             ->whereIn('account_id', $mt4MetaIds)
             ->whereIn('action', [0, 1]) // buy or sell
             ->where('close_time', '!=', MT4Trade::OPENED_TRADE_DATE)
-            ->whereRaw('TIME_TO_SEC(TIMEDIFF(close_time, open_time)) / 60 <= ?', [2])
-            ->whereRaw('TIME_TO_SEC(TIMEDIFF(close_time, open_time)) >= 0')
+            ->whereRaw("{$diffExpr} <= ?", [2])
+            ->whereRaw("{$diffExpr} >= ?", [0])
             ->count();
     }
 
@@ -446,6 +457,11 @@ class QueryHelper
     public function getMT4FullyClosedScalpingVolume(array $mt4MetaIds, int $days): float
     {
         $startDate = now()->subDays($days);
+        $pgsql = config('database.connections.' . self::MT_CONNECTION . '.driver') === 'pgsql';
+        $volume = $pgsql ? 'volume::numeric' : 'volume';
+        $diffExpr = $pgsql
+            ? 'EXTRACT(EPOCH FROM (close_time - open_time)) / 60'
+            : 'TIME_TO_SEC(TIMEDIFF(close_time, open_time)) / 60';
 
         // Get fully closed trades (close_time != OPENED_TRADE_DATE means closed)
         // within the scalping time threshold
@@ -454,8 +470,9 @@ class QueryHelper
             ->whereIn('action', [0, 1]) // buy or sell
             ->where('close_time', '!=', MT4Trade::OPENED_TRADE_DATE)
             ->where('open_time', '>=', $startDate)
-            ->whereRaw('TIME_TO_SEC(TIMEDIFF(close_time, open_time)) / 60 <= ?', [2])
-            ->whereRaw('TIME_TO_SEC(TIMEDIFF(close_time, open_time)) >= 0')
-            ->sum('volume');
+            ->whereRaw("{$diffExpr} <= ?", [2])
+            ->whereRaw("{$diffExpr} >= ?", [0])
+            ->selectRaw("SUM({$volume}) as total")
+            ->value('total') ?? 0;
     }
 }

@@ -3,7 +3,7 @@
     <x-page-card title="{{ __('content.Request New Report') }}">
         <form class="form-horizontal" action="{{ route('store-request-report') }}" method="POST" enctype="multipart/form-data">
             <div class="form-body">
-                {{ csrf_field() }}
+                @csrf
 
                 <div id="custom-field">
                     <div class="form-group row {{ $errors->has('trading_platform') ? ' has-error' : '' }}">

@@ -12,7 +12,7 @@
                         <div class="card-body">
                             <form enctype='multipart/form-data' id="product-category" class="form-horizontal"
                                   action="{{ route('product-categories.store') }}" method="POST">
-                                {{ csrf_field() }}
+                                @csrf
                                 <div class="form-body">
 
                                     <div class="form-group row">

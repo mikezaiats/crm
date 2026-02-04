@@ -195,7 +195,7 @@
                                 <span class="mb-0"></span>
                             </div>
 
-                            {{ csrf_field() }}
+                            @csrf
                             {{ method_field('POST') }}
 
                             <div class="form-group row">

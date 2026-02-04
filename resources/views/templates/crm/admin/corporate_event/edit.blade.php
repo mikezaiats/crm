@@ -14,8 +14,8 @@
                     <div class="card-content">
                         <div class="card-body">
                             <form id="edit-app-type" class="form-horizontal market-instrument" action="{{ route('corporate-events.update', $corporate_event->id) }}" method="POST">
-                                {{ csrf_field() }}
-                                {{ method_field('PUT') }}
+                                @csrf
+                                @method('PUT')
                                 <input name="locale" type="hidden" value="{{ $corporate_event->locale }}">
                                 <div class="form-body">
 

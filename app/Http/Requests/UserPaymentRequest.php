@@ -3,16 +3,17 @@
 namespace App\Http\Requests;
 
 use App\Models\Currency;
-use App\Models\User;
 use App\Models\MtAccount;
-use App\Rules\MaxDepositCap;
 use App\Models\PaymentGateway;
+use App\Models\User;
 use App\Payments\Help2Pay;
 use App\Payments\PayFawry;
 use App\Rules\EnglishAlphaNumberDash;
-use Illuminate\Validation\Rule;
-use Illuminate\Http\Request;
+use App\Rules\MaxDepositCap;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Validation\Rule;
 
 class UserPaymentRequest extends FormRequest
 {
@@ -22,6 +23,19 @@ class UserPaymentRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    public function prepareForValidation()
+    {
+        if (Session::has('g2p_deposit_order')) {
+            $this->merge([
+                'amount' => Session::get('g2p_deposit_order.amount'),
+                'currency' => Session::get('g2p_deposit_order.currency'),
+                'card_id' => Session::get('g2p_deposit_order.card_id'),
+                'month' => Session::get('g2p_deposit_order.month'),
+                'year' => Session::get('g2p_deposit_order.year'),
+            ]);
+        }
     }
 
     /**
@@ -241,7 +255,6 @@ class UserPaymentRequest extends FormRequest
                     'month' => 'required|max:12|min:1|digits:2',
                     'year' => 'required|numeric|min:' . $currentYear . '|max:' . $currentYear + 10 . '|digits:2',
                     'otp' => 'nullable',
-                    'card_expiry_date' => 'sometimes|nullable',
                 ];
 
                 break;
@@ -421,6 +434,8 @@ class UserPaymentRequest extends FormRequest
 
         if ($slug === 'gate-to-pay' && session()->has('show_otp') && session()->get('show_otp') == true) {
             $rules['otp'] .= '|required';
+            $rules['confirmation'] = 'required|accepted';
+            $rules['deposit_confirmation'] = 'required|accepted';
         }
 
         if (in_array($slug, ['new-age-crypto', 'deus-x-pay'])) {

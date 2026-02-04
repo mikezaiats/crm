@@ -658,11 +658,6 @@ form .form-section {
     box-shadow: 0 0 0 0rem rgba(0, 123, 255, 0.25);
 }
 
-.bootstrap-select .dropdown-toggle:focus,
-.bootstrap-select>select.mobile-device:focus+.dropdown-toggle {
-    outline: 0px auto -webkit-focus-ring-color !important;
-}
-
 .border-error {
     border-color: var(--red) !important;
 }
@@ -2757,7 +2752,6 @@ body.vertical-layout.vertical-menu-modern.menu-collapsed .main-menu:not(.expande
 
 button.close:focus {
     outline: 1px dotted;
-    outline: 0px auto -webkit-focus-ring-color;
 }
 
 .dark-layout .list-group-item {
@@ -2881,6 +2875,10 @@ button.close:focus {
 }
 
 .close:hover {
+    color: #242426;
+}
+
+.dark-layout .close:hover {
     color: #ccc;
 }
 

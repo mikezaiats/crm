@@ -892,6 +892,7 @@ enum OrderEnum
                         'sr-customer-service',
                         'mg-customer-service',
                         'hedging',
+                        'partnership-product',
                     ],
                     'approval_role' => [
                         'jr-customer-service',
@@ -2645,6 +2646,7 @@ enum OrderEnum
                     'assign_to_role' => 'jr-payment-analyst',
                     'departments' => [
                         'bo-operations',
+                        'jr-payment-analyst'
                     ],
                     'approval_role' => [
                         'bo-operations',

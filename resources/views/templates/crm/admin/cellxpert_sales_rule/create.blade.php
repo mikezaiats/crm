@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form id="create-cellxpert-sales-rules" class="form-horizontal" action="{{ route('cellxpert-sales-rules.store') }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row {{ $errors->has('application_id') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="application_id">{{ __('content.manager') }}</label>

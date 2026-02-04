@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form id="create-bank" class="form-horizontal" action="{{ route('app-payment-banks.store') }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <input type="hidden" name="slugname" class="slugname" value="">
                         <input type="hidden" name="referrer" value="{{ $referrer }}" />

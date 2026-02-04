@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('flag-types.update', $flag_type->id) }}" method="POST" enctype="multipart/form-data">
                     @csrf
-                    {{ method_field('PUT') }}
+                    @method('PUT')
                     <input {{ $readonly ? 'disabled' : '' }} type="hidden" name="referrer" value="{{ ($referrer ?? '') }}" />
 
                     <div class="form-group row {{ $errors->has('title') ? ' has-error' : '' }}">

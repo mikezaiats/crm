@@ -11,8 +11,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form class="form-horizontal" enctype="multipart/form-data" action="{{ route('promotion-sliders.update', $slider->id) }}" method="POST">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
 
                     <div class="form-body">
                         <input name="locale" type="hidden" value="{{ $slider->locale }}">

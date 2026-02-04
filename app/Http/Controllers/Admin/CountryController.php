@@ -41,6 +41,10 @@ class CountryController extends Controller
             $countries->doesntHave('provinces');
         }
 
+        if ($request->has('otp_type')) {
+            $countries->otpType($request->get('otp_type'));
+        }
+
         if ($export) {
             return $countries;
         }
@@ -55,7 +59,9 @@ class CountryController extends Controller
 
         $affiliateWebsiteArr = AffiliateWebsite::getActiveAffiliateWebsites();
 
-        return view('templates.crm.admin.country.index', compact('countries', 'request', 'affiliateWebsiteArr'));
+        $otpChannels = Country::$otpChannels;
+
+        return view('templates.crm.admin.country.index', compact('countries', 'request', 'affiliateWebsiteArr', 'otpChannels'));
     }
 
     public function create()
@@ -68,7 +74,12 @@ class CountryController extends Controller
 
         $all_channels = Country::$otpChannels;
 
-        return view('templates.crm.admin.country.create', compact('regions', 'all_websites', 'time_zones', 'all_channels'));
+        return view('templates.crm.admin.country.create', compact(
+            'regions',
+            'all_websites',
+            'time_zones',
+            'all_channels'
+        ));
     }
 
     public function store(Request $request)
@@ -128,7 +139,15 @@ class CountryController extends Controller
 
         $all_channels = Country::$otpChannels;
 
-        return view('templates.crm.admin.country.edit', compact('country', 'translatable_fields', 'regions', 'readonly', 'all_websites', 'time_zones', 'all_channels'));
+        return view('templates.crm.admin.country.edit', compact(
+            'country',
+            'translatable_fields',
+            'regions',
+            'readonly',
+            'all_websites',
+            'time_zones',
+            'all_channels'
+        ));
     }
 
     public function update(Request $request, $id)

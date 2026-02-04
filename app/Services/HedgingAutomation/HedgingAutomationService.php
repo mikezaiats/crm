@@ -14,16 +14,24 @@ use App\Services\HedgingAutomation\Rules\IB\IBRulesCollection;
 use App\Services\HedgingAutomation\Rules\Individual\IndividualRulesCollection;
 use App\Services\HedgingAutomation\Rules\InternalTransfers\Cash\CashRulesCollection;
 use App\Services\HedgingAutomation\Rules\InternalTransfers\Trading\TradingRulesCollection;
+use Illuminate\Support\Facades\Log;
 
 class HedgingAutomationService
 {
-    public function evaluate(Transaction $transaction, float|int|null $amount, int|string $currencyId = null): bool
+    private $transaction;
+
+    public function evaluate(Transaction $transaction, float|int|null $amount, $currencyId = null): bool
     {
+        $this->transaction = $transaction;
+
         $user = $transaction->user;
         $amountInUsd = $this->convertAmountToUsd($currencyId, $amount);
         $rules = $this->rulesFor($transaction, $user);
 
         if (empty($rules) || !$amountInUsd) {
+            $comment = 'No applicable hedging rules or failed to convert amount to USD.';
+            $this->addComment($comment);
+
             return false;
         }
 
@@ -32,6 +40,7 @@ class HedgingAutomationService
 
         foreach ($rules as $rule) {
             if ($rule->matches($user, $amountInUsd, $transactionType, $transaction)) {
+                // if a rule matches, get the violation details and break
                 $violation = $rule->violation();
 
                 break;
@@ -74,24 +83,39 @@ class HedgingAutomationService
      */
     private function handleViolation(Transaction $transaction, RuleViolation $violation, User $user): void
     {
-        $comment = "Hedging Automation: {$violation->reason}.";
+        $roleId = Role::query()->where('name', $violation->role)->value('id');
 
-        $roleId = Role::query()
-            ->where('name', $violation->role)
-            ->value('id');
+        if (!$roleId) {
+            $comment = "Automation: No valid role found for assignment to {$violation->role}.";
+            $this->addComment($comment);
 
-        $transaction->update([
-            'role_id' => $roleId,
-            'status' => Transaction::STATUS_PENDING,
-        ]);
+            return;
+        }
 
-        Comment::query()->create([
-            'comment' => $comment,
-            'model_id' => $transaction->id,
-            'model_type' => Transaction::class,
-            'admin_user_id' => $user->id,
-            'action_type' => Comment::ACTION_TYPE_COMMENT,
-        ]);
+        // Atomic update - only updates if status is still pending/processing.
+        // PROCESSING transactions are reverted to PENDING when a violation is found,
+        // as they require manual review by the assigned team.
+        $affectedRow = Transaction::query()
+            ->where('id', $transaction->id)
+            ->whereIn('status', [Transaction::STATUS_PENDING, Transaction::STATUS_PROCESSING])
+            ->first();
+
+        if (!$affectedRow) {
+            $comment = 'Automation: transaction status changed before processing.';
+            $this->addComment($comment);
+
+            return;
+        }
+
+        $affectedRow->role_id = $roleId;
+        $affectedRow->status = Transaction::STATUS_PENDING;
+
+        if ($affectedRow->isDirty()) {
+            $affectedRow->save();
+        }
+
+        $comment = "Automation: {$violation->reason}.";
+        $this->addComment($comment);
     }
 
     /**
@@ -106,24 +130,35 @@ class HedgingAutomationService
 
         $roleId = Role::query()->where('name', $assigneeRole)->value('id');
 
-        if ($transaction->role_id === $roleId) {
-            // it will not change anything, so skip
+        if (!$roleId) {
+            $comment = "Automation: No valid assignee role found for forwarding to {$assigneeRole}.";
+            $this->addComment($comment);
+
             return;
         }
 
-        $transaction->update([
-            'role_id' => $roleId,
-        ]);
+        // Atomic update - only updates if status is still pending and role changed
+        $affectedRow = Transaction::query()
+            ->where('id', $transaction->id)
+            ->where('status', Transaction::STATUS_PENDING)
+            ->where('role_id', '!=', $roleId)
+            ->first();
 
-        $comment = 'Hedging Automation: Transaction moved automatically to ' . $assigneeRole;
+        if (!$affectedRow) {
+            $comment = 'Automation: transaction not pending or already assigned to another role.';
+            $this->addComment($comment);
 
-        Comment::query()->create([
-            'comment' => $comment,
-            'model_id' => $transaction->id,
-            'model_type' => Transaction::class,
-            'admin_user_id' => $user->id,
-            'action_type' => Comment::ACTION_TYPE_COMMENT,
-        ]);
+            return;
+        }
+
+        $affectedRow->role_id = $roleId;
+
+        if ($affectedRow->isDirty()) {
+            $affectedRow->save();
+        }
+
+        $comment = 'Automation: Transaction moved automatically to ' . $assigneeRole;
+        $this->addComment($comment);
     }
 
     /**
@@ -131,7 +166,7 @@ class HedgingAutomationService
      */
     private function convertAmountToUsd(int|string|null $currencyId, float|int|null $amount): ?float
     {
-        if (! $currencyId || !$amount) {
+        if (!$currencyId || !$amount) {
             return $amount;
         }
 
@@ -150,5 +185,18 @@ class HedgingAutomationService
         }
 
         return $exchangeRateResult['data']['net_amount'];
+    }
+
+    private function addComment(string $comment): void
+    {
+        Log::channel('tx_automation')->notice("Transaction {$this->transaction->id} failed: $comment");
+
+        Comment::query()->create([
+            'comment' => $comment,
+            'model_id' => $this->transaction->id,
+            'model_type' => Transaction::class,
+            'admin_user_id' => $this->transaction->user_id,
+            'action_type' => Comment::ACTION_TYPE_COMMENT,
+        ]);
     }
 }

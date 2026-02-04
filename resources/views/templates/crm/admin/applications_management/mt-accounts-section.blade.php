@@ -22,7 +22,7 @@
                     <h6 class="font-weight-bold text-uppercase text-secondary">{{ __('content.active_accounts') }}</h5>
                 @endif
                 <div class="table-responsive">
-                    <table class="table table-hover max-height-400-block">
+                    <table class="table table-hover">
                         <thead>
                             <tr>
                                 <th>#</th>
@@ -224,7 +224,7 @@
                 @if ($trashed_mt_accounts && count($trashed_mt_accounts) > 0)
                     <h6 class="font-weight-bold text-uppercase text-secondary">{{ __('content.archived_accounts') }}</h5>
                     <div class="table-responsive mt-3 mb-0">
-                        <table class="table table-hover max-height-400-block">
+                        <table class="table table-hover">
                             <thead>
                                 <tr>
                                     <th>#</th>

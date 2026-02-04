@@ -12,7 +12,7 @@
                         <div class="card-body">
                             <form id="create-user-eligibility" class="form-horizontal"
                                 action="{{ route('user-eligibilities.store') }}" method="POST">
-                                {{ csrf_field() }}
+                                @csrf
 
                                 <div class="form-body">
                                     <div class="form-group row {{ $errors->has('user_id') ? ' has-error' : '' }}">

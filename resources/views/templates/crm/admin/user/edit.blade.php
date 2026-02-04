@@ -8,8 +8,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form id="edit-users" class="form-horizontal" action="{{ route('users.update', $user->id) }}" method="POST" enctype="multipart/form-data">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
 
                     <div class="form-body">
                         @include('templates.crm.admin.user.user_fields', ['readonly' => $readonly])

@@ -39,7 +39,7 @@
                             @if ($positions->count())
                                 @foreach ($positions as $position)
                                     <tr>
-                                        <td>{{ $position->position }} </td>
+                                        <td>{{ $position->ticket }} </td>
                                         <td>{{ $position->symbol }}</td>
                                         <td>{{ $actions[$position->action] }}</td>
                                         <td>{{ $position->volume }}</td>

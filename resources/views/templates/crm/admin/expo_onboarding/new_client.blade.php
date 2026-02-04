@@ -1,7 +1,7 @@
 <form id="expo-onboarding" class="form-horizontal" enctype="multipart/form-data" action="{{ route('expo-onboarding.store') }}" method="POST">
     <div class="form-body">
         {{ method_field('POST') }}
-        {{ csrf_field() }}
+        @csrf
 
         <div class="form-group row">
             <label for="first_name" class="label-control col-md-3">

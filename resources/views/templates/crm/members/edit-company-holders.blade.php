@@ -5,8 +5,8 @@
         <form class="form-horizontal" enctype="multipart/form-data" action="{{ route('store-company-holders') }}"
             method="POST">
             <div class="form-body">
-                {{ method_field('PUT') }}
-                {{ csrf_field() }}
+                @method('PUT')
+                @csrf
                 <input type="hidden" name="holder_id" value="{{ $holder->id }}" />
 
                 <div class="form-group row">

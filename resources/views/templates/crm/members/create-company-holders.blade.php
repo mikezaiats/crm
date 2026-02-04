@@ -1,11 +1,11 @@
 @extends('templates.crm.client-layout')
 @section('content')
-    <x-page-card title="{{ __('content.add') }} {{ __('content.shareholders_and_directors') }}">
+    <x-page-card title="{{ __('content.add') }}">
         <form class="form-horizontal tab_style" enctype="multipart/form-data" action="{{ route('store-company-holders') }}"
             method="POST">
             <div class="form-body">
-                {{ method_field('PUT') }}
-                {{ csrf_field() }}
+                @method('PUT')
+                @csrf
 
                 <div class="form-group row">
                     <div class="offset-md-3 col-md-9">

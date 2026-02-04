@@ -20,10 +20,8 @@ class Company extends Model
 
     protected $perPage = 50;
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($company) {
             $company->companyHoldersOwners()->delete();
         });

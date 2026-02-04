@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form id="internal-transfer-request" class="form-horizontal" enctype="multipart/form-data" action="{{ route('whitelabel.send-internal-transfer-request') }}" method="POST">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row @error('trading_platform_id') has-error @enderror" id="transaction_type_id">
                             <label class="col-md-3 label-control" for="trading_platform_id">{{__('content.trading_platform')}}</label>

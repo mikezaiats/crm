@@ -9,7 +9,7 @@
             <div class="card-body">
                 <form class="form-horizontal" action="{{ route('question-categories.store') }}" method="POST" enctype="multipart/form-data">
                     <div class="form-body">
-                        {{ csrf_field() }}
+                        @csrf
 
                         <div class="form-group row @error('name') has-error @enderror">
                             <label class="col-md-3 label-control" for="name">{{__('content.name')}}</label>

@@ -8,8 +8,8 @@
         <div class="card-content">
             <div class="card-body">
                 <form enctype="multipart/form-data" id="edit-gateway" class="form-horizontal" action="{{ route('app-payment-gateways.update', $app_payment_gateway->id) }}" method="POST">
-                    {{ csrf_field() }}
-                    {{ method_field('PUT') }}
+                    @csrf
+                    @method('PUT')
                     <input type="hidden" name="referrer" value="{{$referrer}}"/>
 
                         <div class="form-body">

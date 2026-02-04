@@ -22,10 +22,8 @@ class AccountType extends Model
 
     protected $guarded = ['id'];
 
-    protected static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         self::deleting(function (self $accountType) {
             $accountType->contracts()->delete();
         });

@@ -6,7 +6,7 @@
             ])
         @endif
         <div class="form-body">
-            {{ csrf_field() }}
+            @csrf
 
             @if ($form == 'profile_information' || !$multiSteps)
                 <div id='profile_information'>
@@ -259,7 +259,7 @@
                         </div>
                     </div>
                 @else
-                    @if ($passed_user_eligibility || !$is_user || $today_trials || $user_eligibility)
+                    @if ($passed_user_eligibility || !$is_user || $today_trials)
                         @if (!$pass && $is_user)
                             <div class="form-group row">
                                 <div class="col-md-9 offset-md-3">
@@ -302,10 +302,13 @@
 
                                     @foreach ($sorted_kyc_answers as $a_id => $answer)
                                         <div class="custom-control custom-radio text-justify">
-                                            <input @if ($is_user && ($passed_user_eligibility || $user->can('approved-account'))) disabled @endif
+                                            <input  @if (($is_user && ($passed_user_eligibility || $user->can('approved-account'))) ||
+                                                        (!empty($disabledQuestions[$q_id]) && $a_id != $user_eligibility_answers[$q_id])) 
+                                                        disabled 
+                                                    @endif
                                                 id="ans_{{ $a_id }}" value="{{ $a_id }}"
                                                 type="radio" class="custom-control-input"
-                                                wire:model.blur="user_eligibility_answers.{{ $q_id }}" />
+                                                wire:model.live="user_eligibility_answers.{{ $q_id }}" />
                                             <label class="custom-control-label" for="ans_{{ $a_id }}">
                                                 @if (is_scalar($answer))
                                                     {{ $answer }}
@@ -329,7 +332,13 @@
                                                     class="form-control mt-1 @error('user_eligibility_text_answers.' . $q_id) is-invalid @enderror"
                                                     wire:model.blur="user_eligibility_text_answers.{{ $q_id }}"
                                                     placeholder="{{ __('content.enter_your_answer') }}"
-                                                    name="user_eligibility_text_answers[{{ $q_id }}]">
+                                                    name="user_eligibility_text_answers[{{ $q_id }}]"
+                                                    @if ($is_user && ($passed_user_eligibility || $user->can('approved-account'))) disabled @endif
+                                                    >
+
+                                                    @error('user_eligibility_text_answers.' . $q_id)
+                                                        <div class="help-block">{{ $message }}</div>
+                                                    @enderror
                                             @endif
                                     @endforeach
                                     @if ($errors->has('user_eligibility_answers.' . $q_id))
@@ -446,7 +455,7 @@
                                                         (!empty($disabledQuestions[$q_id]) && $a_id != $user_eligibility_answers_new[$q_id])) disabled @endif
                                                     id="ans_{{ $a_id }}" value="{{ $a_id }}"
                                                     type="radio" class="custom-control-input"
-                                                    wire:model.blur="user_eligibility_answers_new.{{ $q_id }}" />
+                                                    wire:model.live="user_eligibility_answers_new.{{ $q_id }}" />
                                                 <label class="custom-control-label" for="ans_{{ $a_id }}">
                                                     {{ $answer['question_answer'] }}
                                                     @if (isset($answer['correct']) && (auth()->user()->isAdmin() || is_local_env()))
@@ -549,7 +558,7 @@
                                                 <input @if ($is_user && ($passed_user_eligibility_risk || $user->can('approved-account'))) disabled @endif
                                                     id="ans_{{ $a_id }}" value="{{ $a_id }}"
                                                     type="radio" class="custom-control-input"
-                                                    wire:model.blur="user_eligibility_answers_risk.{{ $q_id }}" />
+                                                    wire:model.live="user_eligibility_answers_risk.{{ $q_id }}" />
                                                 <label class="custom-control-label"
                                                     for="ans_{{ $a_id }}">{{ $answer['question_answer'] }}</label>
 
@@ -559,7 +568,13 @@
                                                     class="form-control mt-1 @error('user_eligibility_answers_risk.' . $q_id) is-invalid @enderror"
                                                     wire:model.blur="user_eligibility_text_answers_risk.{{ $q_id }}"
                                                     placeholder="{{ __('content.enter_your_answer') }}"
-                                                    name="user_eligibility_text_answers_risk[{{ $q_id }}]">
+                                                    name="user_eligibility_text_answers_risk[{{ $q_id }}]"
+                                                    @if ($is_user && ($passed_user_eligibility_risk || $user->can('approved-account'))) disabled @endif
+                                                    >
+
+                                                    @error('user_eligibility_text_answers_risk.' . $q_id)
+                                                        <div class="help-block">{{ $message }}</div>
+                                                    @enderror
                                             @endif
                                         @endforeach
                                         @if ($errors->has('user_eligibility_answers_risk.' . $q_id))

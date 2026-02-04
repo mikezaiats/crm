@@ -14,8 +14,8 @@
                     <div class="card-content">
                         <div class="card-body">
                             <form class="form-horizontal" action="{{ route('seos.update', $seo->id) }}"  method="POST" enctype="multipart/form-data">
-                                {{ csrf_field() }}
-                                {{ method_field('PUT') }}
+                                @csrf
+                                @method('PUT')
                                 <input name="locale" type="hidden" value="{{ $seo->locale }}">
                                 <div class="form-body">
 

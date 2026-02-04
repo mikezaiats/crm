@@ -22,10 +22,8 @@ class ComplaintTag extends TranslationModel
 
     public $translatable = ['name'];
 
-    public static function boot()
+    protected static function booted(): void
     {
-        parent::boot();
-
         static::deleting(function ($tag) {
             $tag->userComplaintTags()->delete();
         });

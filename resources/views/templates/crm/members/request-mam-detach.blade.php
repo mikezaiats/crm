@@ -3,7 +3,7 @@
     <x-page-card title="{{ __('content.Request MAM Detach') }}">
         <form class="form-horizontal" id="mam-detach" action="{{ route('store-request-detach') }}" method="POST">
             <div class="form-body">
-                {{ csrf_field() }}
+                @csrf
 
                 <div class="form-group row {{ $errors->has('login') ? ' has-error' : '' }}">
                     <label class="col-md-3 label-control" for="login">{{ __('content.login') }}</label>

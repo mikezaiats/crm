@@ -4265,4 +4265,10 @@ return [
     'system' => 'System',
     'document_number_count' => '{0,1} :count document|[2,*] :count documents',
     'internal_events' => 'Internal Events',
+    'otp_type' => 'OTP Type',
+    'portfolios' => 'Portfolios',
+    'portfolio' => 'Portfolio',
+    'avatar' => 'Avatar',
+    'affiliate_link' => 'Affiliate Link',
+    'retrieved_after_execution' => 'Retrieved After Execution',
 ];

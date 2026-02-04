@@ -11,7 +11,7 @@
                     <div class="card-content">
                         <div class="card-body">
                             <form class="form-horizontal" action="{{ route('user-restrictions.store') }}" method="POST">
-                                {{ csrf_field() }}
+                                @csrf
 
                                 <div class="form-group row {{ $errors->has('email') ? ' has-error' : '' }}">
                                     <label class="col-md-3 label-control" for="email">{{__('content.email')}}</label>
