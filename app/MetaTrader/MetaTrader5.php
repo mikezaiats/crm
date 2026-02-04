@@ -10,6 +10,7 @@ use App\Libraries\Mt5Api\MTWebApi;
 use App\Models\MtGroup;
 use App\Models\TradingServer;
 use Exception;
+use Throwable;
 
 class MetaTrader5
 {
@@ -54,7 +55,14 @@ class MetaTrader5
 
         $this->init($server_id, $group?->affiliateWebsite?->name);
 
-        $user = $this->conn?->UserCreate();
+        $user = $this->conn?->UserCreate() ?? null;
+
+        if (!$user) {
+            $result['status'] = 'failed';
+            $result['message'] = 'Unable to create user object';
+
+            return json_encode($result);
+        }
 
         if (array_key_exists('application_id', $array_data) && !is_null($array_data['application_id'])) {
             $user->ID = $array_data['application_id'];
@@ -160,7 +168,14 @@ class MetaTrader5
         $group->loadMissing('affiliateWebsite');
         $this->init($server_id, $group?->affiliateWebsite?->name);
 
-        $user = $this->conn?->UserCreate();
+        $user = $this->conn?->UserCreate() ?? null;
+
+        if (!$user) {
+            $result['status'] = 'failed';
+            $result['message'] = 'Unable to create user object';
+
+            return json_encode($result);
+        }
 
         if (array_key_exists('application_id', $array_data) && !is_null($array_data['application_id'])) {
             $user->ID = $array_data['application_id'];
@@ -1051,18 +1066,25 @@ class MetaTrader5
             $mt5ConnectionTimeout = 5000;
         }
 
-        // prepare socket connection
-        $conn = new MTWebApi();
-        $socket_connect = $conn->Connect($mt5RealServerIp, $mt5RealServerPort, $mt5ConnectionTimeout, $mt5WebLogin, $mt5WebPassword);
+        try {
+            // prepare socket connection
+            $conn = new MTWebApi();
 
-        if ($socket_connect != MTRetCode::MT_RET_OK) {
-            $result['status'] = 'failed';
-            $result['message'] = MTRetCode::GetError($socket_connect);
+            $socket_connect = $conn->Connect($mt5RealServerIp, $mt5RealServerPort, $mt5ConnectionTimeout, $mt5WebLogin, $mt5WebPassword);
+            if ($socket_connect != MTRetCode::MT_RET_OK) {
+                return [
+                    'status' => 'failed',
+                    'message' => MTRetCode::GetError($socket_connect),
+                ];
+            }
 
-            return;
+            $this->conn = $conn;
+        } catch (Throwable $e) {
+            return [
+                'status' => 'failed',
+                'message' => $e->getMessage(),
+            ];
         }
-
-        $this->conn = $conn;
     }
 
     public function isAccountHasRights($user, $rights)

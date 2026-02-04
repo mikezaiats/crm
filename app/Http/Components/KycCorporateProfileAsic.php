@@ -440,7 +440,7 @@ class KycCorporateProfileAsic extends Component
                         'file_name' => $value,
                     ])->toArray();
             }
-            
+
             $this->dispatch('openModal', data: 'holder');
         }
     }
