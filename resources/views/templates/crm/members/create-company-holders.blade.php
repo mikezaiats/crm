@@ -1,6 +1,6 @@
 @extends('templates.crm.client-layout')
 @section('content')
-    <x-page-card title="{{ __('content.add') }} {{ __('content.shareholders_and_directors') }}">
+    <x-page-card title="{{ __('content.add') }}">
         <form class="form-horizontal tab_style" enctype="multipart/form-data" action="{{ route('store-company-holders') }}"
             method="POST">
             <div class="form-body">

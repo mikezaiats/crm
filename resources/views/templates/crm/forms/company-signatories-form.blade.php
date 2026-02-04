@@ -581,7 +581,7 @@
                 @enderror
 
                 <a wire:click="toggle('signatory')" class="font-weight-bold float-lg-right mb-1">
-                    <i class="las la-plus"></i>{{ __('content.add') }}
+                    <i class="las la-plus"></i> {{ __('content.add') }}
                 </a>
 
                 <div class="table-responsive">
@@ -635,7 +635,6 @@
                         </tbody>
                     </table>
                 </div>
-
             </div>
         </div>
     </div>
