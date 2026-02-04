@@ -37,3 +37,6 @@ qodana.yaml
 .vscode
 .junie
 .vite/deps_temp_c46cada6/package.json
+.env.testing
+.env.testing.example
+.phpunit.cache
