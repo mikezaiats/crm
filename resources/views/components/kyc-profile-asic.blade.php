@@ -274,14 +274,7 @@
                             </div>
                         @endif
 
-                        @php
-                            $sorted_questions = $user_eligibility;
-                            uasort($sorted_questions, function($a, $b) {
-                                return ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0);
-                            });
-                        @endphp
-
-                        @foreach ($sorted_questions as $q_id => $question)
+                        @foreach ($user_eligibility as $q_id => $question)
                             <div
                                 class="form-group row {{ $errors->has('user_eligibility_answers.' . $q_id) ? ' has-error' : '' }}">
                                 <label class="col-md-3 label-control"
