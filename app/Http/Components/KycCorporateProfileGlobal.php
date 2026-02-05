@@ -287,6 +287,7 @@ class KycCorporateProfileGlobal extends Component
 
         $this->dispatch('reset-upload');
         $this->dispatch('openModal', data: 'holder');
+        $this->dispatch('closeModal');
     }
 
     public function deleteToggle($id)

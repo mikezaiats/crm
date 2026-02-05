@@ -32,9 +32,13 @@
                             $class = $type == 'checkbox' ? 'col-4 custom-control-inline' : 'custom-control';
                         @endphp
                             <div class="custom-control {{$class}} custom-{{ $question['type'] }} ">
-                                <input  id="source_of_fund_{{ $answer['id'] }}"
-                                        class="custom-control-input @error("source_of_fund_answers.source_of_fund_answer_id-$question[id]") is-invalid @enderror"
-                                        type="{{ $question['type'] }}" @if ($question['type'] == 'radio') wire:model.blur="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}" @else wire:model.blur="source_of_fund_multi_answers.{{ $question['id'] }}" @endif value="{{ $answer['id'] }}" />
+                                <input id="source_of_fund_{{ $answer['id'] }}"
+                                       class="custom-control-input @error("source_of_fund_answers.source_of_fund_answer_id-$question[id]") is-invalid @enderror"
+                                       type="{{ $question['type'] }}" 
+                                       @if ($question['type'] == 'radio') wire:model.live="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}" 
+                                       @else wire:model.blur="source_of_fund_multi_answers.{{ $question['id'] }}" 
+                                       @endif 
+                                       value="{{ $answer['id'] }}" />
                                 <label class="custom-control-label" for="source_of_fund_{{ $answer['id'] }}">
                                     {{ $answer['name'] }}
                                 </label>

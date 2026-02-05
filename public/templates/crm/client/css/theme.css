@@ -6838,13 +6838,10 @@ tr.no-hover:hover {
     cursor: pointer;
 }
 
-/* Add line between items using item::after */
 .stepper-item:not(:last-child)::after {
     content: "";
     position: absolute;
     top: 18px;
-    left: calc(50% + 22px);
-    right: calc(-50% + 22px);
     height: 2px;
     background-color: #e9ecef;
     z-index: 1;
@@ -6924,7 +6921,7 @@ tr.no-hover:hover {
 
 .stepper-label {
     margin-top: 8px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
     color: #6c757d;
     text-align: center;
@@ -6938,7 +6935,6 @@ tr.no-hover:hover {
 
 .stepper-item.active .stepper-label {
     color: #bd1c80;
-    font-weight: 600;
 }
 
 .dark-layout .stepper-item:not(:last-child)::after {
@@ -7003,7 +6999,6 @@ tr.no-hover:hover {
         width: 100%;
         flex-direction: row;
         align-items: flex-start;
-        margin-bottom: 0;
     }
 
     .stepper-item>.link {
@@ -7016,18 +7011,15 @@ tr.no-hover:hover {
         margin-bottom: 10px;
     }
 
-    /* Reposition line vertically on mobile */
     .stepper-item:not(:last-child)::after {
-        top: 32px;
-        left: 16px;
-        right: auto;
+        top: 25px;
         width: 2px;
         height: 50px;
         background-color: #e9ecef;
     }
 
-    .dark-layout .stepper-item:not(:last-child)::after {
-        background-color: #898989;
+    .stepper-item.completed .stepper-circle::before {
+        font-size: 16px;
     }
 
     .stepper-circle {
@@ -7039,20 +7031,6 @@ tr.no-hover:hover {
 
     .stepper-circle::before {
         font-size: 12px;
-    }
-
-    .stepper-item.completed .stepper-circle::before {
-        font-size: 16px;
-    }
-
-    .stepper-label {
-        margin-top: 0;
-        margin-left: 12px;
-        margin-right: 0;
-        font-size: 14px;
-        text-align: left;
-        max-width: none;
-        padding-top: 6px;
     }
 }
 

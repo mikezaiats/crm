@@ -26,7 +26,7 @@
                 </div>
             </div>
         @else
-            @if ($passed_user_eligibility || !$is_user || $today_trials)
+            @if ($user_eligibility_risk || !$is_user)
                 @if (!$pass && $is_user)
                     <div class="form-group row">
                         <div class="col-md-9 offset-md-3">
@@ -68,7 +68,7 @@
                                     <input @if($is_user && ($passed_user_eligibility_risk || $user->can('approved-account'))) disabled @endif 
                                     id="ans_{{ $a_id }}" value="{{ $a_id }}" type="radio"
                                     class="custom-control-input"
-                                    wire:model.blur="user_eligibility_answers_risk.{{ $q_id }}" />
+                                    wire:model.live="user_eligibility_answers_risk.{{ $q_id }}" />
                                     <label class="custom-control-label" for="ans_{{ $a_id }}">{{ $answer['question_answer'] }}</label>
 
                                 </div>

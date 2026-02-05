@@ -137,7 +137,7 @@
         <div class="mb-2">
             <div class="@error('trading_platform') is-invalid @enderror">
                 <div class="form-floating" wire:ignore>
-                    <select wire:model.blur="trading_platform" wire:key="item-trading_platform"
+                    <select wire:model.live="trading_platform" wire:key="item-trading_platform"
                         class="form-select" id="platform-picker">
                         <option value="" selected>{{ __('content.select') }}</option>
                         @foreach ($platforms as $trading_platform)
@@ -157,7 +157,7 @@
             <div class="mb-2">
                 <div class="@error('group') is-invalid @enderror">
                     <div class="form-floating">
-                        <select wire:model.blur="group" wire:key="item-group" class="form-select"
+                        <select wire:model.live="group" wire:key="item-group" class="form-select"
                             id="group-picker">
                             <option value="" selected>{{ __('content.select') }}</option>
                             @foreach ($groups as $gKey => $gName)

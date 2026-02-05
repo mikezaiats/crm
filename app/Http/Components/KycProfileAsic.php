@@ -381,7 +381,9 @@ class KycProfileAsic extends Component
                         $subQuery->orderBy('sort_order');
                     }]);
                 }])
+                ->withAggregate('asicQuestion', 'type')
                 ->withAggregate('asicQuestion', 'sort_order')
+                ->orderByRaw("FIELD(asic_question_type, '" . AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST . "', '" . AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST . "')")
                 ->orderBy('asic_question_sort_order')
                 ->get();
 
@@ -983,6 +985,7 @@ class KycProfileAsic extends Component
                         ->where('type', AsicQuestion::KYC)
                         ->inRandomOrder()
                         ->take(5)
+                        ->orderBy('sort_order')
                         ->pluck('id')
                         ->toArray();
 
@@ -1086,6 +1089,7 @@ class KycProfileAsic extends Component
                         ->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST_OLD)
                         ->inRandomOrder()
                         ->take(6)
+                        ->orderBy('sort_order')
                         ->pluck('id')
                         ->toArray();
 
@@ -1192,15 +1196,16 @@ class KycProfileAsic extends Component
                         ->inRandomOrder()
                         ->whereNotIn('id', $this->eligibility_question->pluck('asic_question_id')->toArray())
                         ->take(8)
-                        ->select('id')
+                        ->select('id', 'sort_order', 'type')
                         ->union(
                             AsicQuestion::query()
                                 ->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST)
                                 ->inRandomOrder()
                                 ->take(2)
-                                ->select('id')
+                                ->select('id', 'sort_order', 'type')
                         )
-                        ->inRandomOrder()
+                        ->orderByRaw("FIELD(type, '" . AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST . "', '" . AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST . "')")  // Type order
+                        ->orderBy('sort_order')
                         ->pluck('id')
                         ->toArray();
 

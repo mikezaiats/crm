@@ -3,10 +3,9 @@
         <div class="modal-content map-w-100">
             <div class="modal-header">
                 <div class="modal-title">
-                    <h5 class="mb-0">{{ __('content.add') }} {{ __('content.shareholders_and_directors') }}
-                    </h5>
+                    <h5 class="mb-0">{{ __('content.add') }}</h5>
                 </div>
-                <x-button type="button" class="close" wire:click="toggle" aria-label="Close">
+                <x-button type="button" wire:click="toggle" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </x-button>
             </div>
@@ -817,8 +816,7 @@
                 @enderror
 
                 <a wire:click="toggle" class="font-weight-bold float-lg-right mb-1">
-                    <i class="las la-plus"></i>{{ __('content.add') }}
-                    {{ __('content.shareholders_and_directors') }}
+                    <i class="las la-plus"></i> {{ __('content.add') }}
                 </a>
 
                 <div class="table-responsive">
@@ -875,7 +873,6 @@
                         </tbody>
                     </table>
                 </div>
-
             </div>
         </div>
     </div>

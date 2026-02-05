@@ -423,6 +423,16 @@ nav.navbar.navbar-expand-md.profile-nav {
     border-right: 1px solid;
 }
 
+.stepper-item:not(:last-child)::after {
+    left: calc(50% + 22px);
+    right: calc(-50% + 22px);
+}
+
+.stepper-label {
+    margin-left: 12px;
+    margin-right: 0px;
+}
+
 @media (max-width: 1199px) {
     .cover .cover-dark .profile-nav li+li {
         border-left: 0px solid #e2e9e6;
@@ -482,6 +492,11 @@ nav.navbar.navbar-expand-md.profile-nav {
 
     .header-navbar .nav-item+.nav-item {
         margin-left: 0.5rem;
+    }
+
+    .stepper-item:not(:last-child)::after {
+        left: 16px;
+        right: auto;
     }
 }
 

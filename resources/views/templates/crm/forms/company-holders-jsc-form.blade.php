@@ -3,8 +3,7 @@
         <div class="modal-content map-w-100">
             <div class="modal-header">
                 <div class="modal-title">
-                    <h5 class="mb-0">{{ __('content.add') }} {{ __('content.shareholders_and_directors') }}
-                    </h5>
+                    <h5 class="mb-0">{{ __('content.add') }}</h5>
                 </div>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -888,7 +887,7 @@
                 @enderror
 
                 <a wire:click="toggle('holder')" class="font-weight-bold float-lg-right mb-1">
-                    <i class="las la-plus"></i>{{ __('content.add') }}
+                    <i class="las la-plus"></i> {{ __('content.add') }}
                 </a>
 
                 <div class="table-responsive">

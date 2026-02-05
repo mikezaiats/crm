@@ -33,18 +33,21 @@ class DeleteTempUserDocumentsListener implements ShouldQueueAfterCommit
                     $tempDocuments = $tempDocuments->merge($manager->temporaryDocuments);
                 }
             }
+
             $companyHoldersOwners = $company->companyHoldersOwners;
             if ($companyHoldersOwners) {
                 foreach ($companyHoldersOwners as $holderOwner) {
                     $tempDocuments = $tempDocuments->merge($holderOwner->temporaryDocuments);
                 }
             }
+
             $companyAuthorizedIndividuals = $company->companyIndividuals;
             if ($companyAuthorizedIndividuals) {
                 foreach ($companyAuthorizedIndividuals as $individual) {
                     $tempDocuments = $tempDocuments->merge($individual->temporaryDocuments);
                 }
             }
+
             $companyAuthorizedSignatories = $company->companySignatories;
             if ($companyAuthorizedSignatories) {
                 foreach ($companyAuthorizedSignatories as $signatory) {

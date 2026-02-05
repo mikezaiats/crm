@@ -1212,19 +1212,26 @@ class ApplicationManagementController extends Controller
         foreach (range(0, 3) as $i) {
             if (!empty($valid_request['email_' . $i])) {
                 $password = $valid_request['password_' . $i];
+                $hashedPassword = Hash::make($password);
+
                 $user_obj = [
                     'email' => $valid_request['email_' . $i],
                     'first_name' => $valid_request['first_name_' . $i],
                     'last_name' => $valid_request['last_name_' . $i],
-                    'password' => Hash::make($password),
+                    'password' => $hashedPassword,
                     'application_id' => $application_id,
                     'country_id' => $valid_request['country_' . $i],
                     'phone' => $valid_request['post_code_' . $i] . '-' . $valid_request['phone_' . $i],
                     'role_id' => $role_id,
                     'verified' => '1',
                 ];
+
                 $lang = 'en';
                 $user = User::query()->create($user_obj);
+
+                $user->passwords()->create([
+                    'password' => $hashedPassword,
+                ]);
 
                 // send email to user
                 if ($request['send_mail']) {
@@ -1295,7 +1302,8 @@ class ApplicationManagementController extends Controller
             'suspendedApplication',
             'cellxpertApplication',
             'appType',
-        ])->withDoNotContactFlag()
+        ])
+        ->withDoNotContactFlag()
             ->findOrFail($id);
 
         PageView::createView($application);
@@ -1424,9 +1432,13 @@ class ApplicationManagementController extends Controller
                     $mt_accounts = $parent_app->mtAccount()->pluck('id');
                     $view_data['agent_groups'] = true;
                     $view_data['available_groups'] = MtGroupShared::query()->whereIn('mt_account_id', $mt_accounts)->get();
-                    $view_data['agent_mt_accounts'] = $parent_app->mtAccount()->activeAccount()->whereHas('mtGroup', function ($query) {
+                    $view_data['agent_mt_accounts'] = $parent_app->mtAccount()->activeAccount()
+                    ->whereHas('mtGroup', function ($query) {
                         $query->where('account_type', 'agent');
-                    })->get();
+                    })->with([
+                        'mtGroup.tradingPlatform:id,name',
+                        'mtGroup.currency:id,code',
+                    ])->get();
                 }
 
                 break;
@@ -1791,6 +1803,7 @@ class ApplicationManagementController extends Controller
                     'back_id' => 'file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
                     'residence' => 'file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
                 ];
+
                 $this->validate($request, $rules);
 
                 if (trim($request->get('password')) != '') {
@@ -2403,7 +2416,11 @@ class ApplicationManagementController extends Controller
             $source_of_fund_questions[] = $question->toArray();
         }
 
-        $user_answers = UserSourceOfFundAnswer::with(['sourceOfFundQuestion'])->where('user_id', $application->mainUser->id)->get()->groupBy('source_of_fund_question_id');
+        $user_answers = UserSourceOfFundAnswer::with(['sourceOfFundQuestion'])
+            ->where('user_id', $application->mainUser->id)
+            ->get()
+            ->groupBy('source_of_fund_question_id');
+
         if ($user_answers) {
             foreach ($user_answers as $question_id => $answers) {
                 if (count($answers) == 1 && $answers[0]->sourceOfFundQuestion?->type != 'checkbox') {

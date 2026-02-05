@@ -191,7 +191,7 @@ class AppServiceProvider extends ServiceProvider
         if ($user?->can('access-user-account')) {
             $lang = locale();
 
-            $siteId = site_current()->id ?? null;
+            $siteId = ($user->application->affiliate_website_id ?? site_current()->id) ?? null;
 
             if ($siteId) {
                 $countryId = $user?->country_id ?? null;
