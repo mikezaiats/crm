@@ -478,8 +478,8 @@ body.vertical-layout.vertical-menu-modern.menu-collapsed .main-menu .navigation>
 }
 
 .stepper-item:not(:last-child)::after {
-    right: calc(50% + 22px);
-    left: calc(-50% + 22px);
+    right: calc(50% + 22px) !important;
+    left: calc(-50% + 22px) !important;
 }
 
 @media (max-width: 1199px) {
