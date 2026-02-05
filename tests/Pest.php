@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+uses(
+    Tests\DuskTestCase::class,
+    Illuminate\Foundation\Testing\DatabaseTruncation::class,
+)->in('Browser');
+
 use App\Models\AffiliateWebsite;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;

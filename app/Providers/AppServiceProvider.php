@@ -4,14 +4,22 @@ namespace App\Providers;
 
 use App\Exports\PDF\PDF;
 use App\Exports\PDF\PDFFactory;
+use App\Helpers\ArrayPaginationHelper;
+use App\Helpers\ArrayStufZerosHelper;
 use App\Helpers\CacheHelper;
 use App\Helpers\CustomUrlGenerator;
+use App\Helpers\ExchangeRateHelper;
+use App\Helpers\IngotHelper;
+use App\Helpers\LocationHelper;
+use App\Helpers\PlatformConfigurationsHelper;
+use App\Helpers\SiteLicenseHelper;
 use App\Mail\SmtpApiTransport;
 use App\Models\AccountForm;
 use App\Models\AffiliateWebsite;
 use App\Models\RegulationEntity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\AliasLoader;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
@@ -111,21 +119,15 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(120)->by($request->user()?->id ?: ip_address());
         });
 
-        // register class aliases using AliasLoader (safe for multiple boots)
-        $loader = \Illuminate\Foundation\AliasLoader::getInstance();
-        $loader->alias('LaravelLocalization', \Mcamara\LaravelLocalization\Facades\LaravelLocalization::class);
-        $loader->alias('Socialite', \Laravel\Socialite\Facades\Socialite::class);
-        $loader->alias('IngotHelper', \App\Helpers\IngotHelper::class);
-        $loader->alias('ExchangeRateHelper', \App\Helpers\ExchangeRateHelper::class);
-        $loader->alias('PlatformConfigHelper', \App\Helpers\PlatformConfigurationsHelper::class);
-        $loader->alias('SiteLicenseHelper', \App\Helpers\SiteLicenseHelper::class);
-        $loader->alias('ArrayStufZerosHelper', \App\Helpers\ArrayStufZerosHelper::class);
-        $loader->alias('ArrayPaginationHelper', \App\Helpers\ArrayPaginationHelper::class);
-        $loader->alias('LocationHelper', \App\Helpers\LocationHelper::class);
-        $loader->alias('DomPDF', \Barryvdh\DomPDF\Facade\Pdf::class);
-        $loader->alias('Image', \Intervention\Image\Laravel\Facades\Image::class);
-        $loader->alias('Captcha', \Mews\Captcha\Facades\Captcha::class);
-        $loader->alias('Excel', \Maatwebsite\Excel\Facades\Excel::class);
+        // register class aliases for app helpers (packages auto-discover their own aliases)
+        $loader = AliasLoader::getInstance();
+        $loader->alias('IngotHelper', IngotHelper::class);
+        $loader->alias('ExchangeRateHelper', ExchangeRateHelper::class);
+        $loader->alias('PlatformConfigHelper', PlatformConfigurationsHelper::class);
+        $loader->alias('SiteLicenseHelper', SiteLicenseHelper::class);
+        $loader->alias('ArrayStufZerosHelper', ArrayStufZerosHelper::class);
+        $loader->alias('ArrayPaginationHelper', ArrayPaginationHelper::class);
+        $loader->alias('LocationHelper', LocationHelper::class);
     }
 
     public function getEntities()

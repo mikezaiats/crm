@@ -32,7 +32,7 @@ class AffiliateWebsiteSeeder extends Seeder
                 'name' => 'betaportal-dev.ingotbrokers.com',
                 'crm_name' => 'betaportal-dev.ingotbrokers.com',
                 'site_name' => 'betaportal-dev.ingotbrokers.com',
-                'aliases' => [],
+                'aliases' => ['ingotbrokers.local'],
                 'iso' => 'global',
                 'regulation_entity_id' => null,
             ],

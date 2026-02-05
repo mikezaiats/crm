@@ -125,6 +125,9 @@ class CountrySeeder extends Seeder
         ];
 
         foreach ($countries as $data) {
+            $data['websites'] = ['all'];
+            $data['nationalities_websites'] = ['all'];
+
             Country::query()->updateOrCreate(
                 ['country_code' => $data['country_code']],
                 $data
