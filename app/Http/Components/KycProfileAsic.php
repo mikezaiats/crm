@@ -1202,7 +1202,7 @@ class KycProfileAsic extends Component
                                 ->where('type', AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST)
                                 ->inRandomOrder()
                                 ->take(2)
-                                ->select('id', 'sort_order', 'type') 
+                                ->select('id', 'sort_order', 'type')
                         )
                         ->orderByRaw("FIELD(type, '" . AsicQuestion::ELIGIBILITY_ASSESSMENT_TEST . "', '" . AsicQuestion::ELIGIBILITY_ASSESSMENT_CALC_TEST . "')")  // Type order
                         ->orderBy('sort_order')

@@ -473,13 +473,13 @@ body.vertical-layout.vertical-menu-modern.menu-collapsed .main-menu .navigation>
 }
 
 .stepper-label {
-     margin-left: 0;
-     margin-right: 12px;
+    margin-left: 0;
+    margin-right: 12px;
 }
 
 .stepper-item:not(:last-child)::after {
-    right: calc(50% + 22px) !important;
-    left: calc(-50% + 22px) !important;
+    left: calc(-50% + 22px);
+    right: calc(50% + 22px);
 }
 
 @media (max-width: 1199px) {
@@ -544,10 +544,9 @@ body.vertical-layout.vertical-menu-modern.menu-collapsed .main-menu .navigation>
     }
 
     .stepper-item:not(:last-child)::after {
-    left: auto;
-    right: 16px;
-}
-
+        left: auto;
+        right: 16px;
+    }
 }
 
 .main-menu.menu-light .navigation>li.hover>a {

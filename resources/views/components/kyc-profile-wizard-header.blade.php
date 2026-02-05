@@ -1,6 +1,6 @@
 <div class="row">
     <div class="col-md-9 offset-md-3">
-        <div class="stepper-wrapper mb-5">
+        <div class="stepper-wrapper mb-md-5 mb-3">
             @foreach ($stepsStatus as $index => $step)
                 @php
                     $labelKey = preg_replace('/^(seych|africa)-/', '', $step['key']);
