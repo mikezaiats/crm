@@ -5,7 +5,7 @@
                 <div class="modal-title">
                     <h5 class="mb-0">{{ __('content.add') }}</h5>
                 </div>
-                <x-button type="button" class="close" wire:click="toggle" aria-label="Close">
+                <x-button type="button" wire:click="toggle" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </x-button>
             </div>

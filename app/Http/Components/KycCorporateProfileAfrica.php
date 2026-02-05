@@ -236,6 +236,7 @@ class KycCorporateProfileAfrica extends Component
         $this->new_holder_documents = [];
 
         $this->dispatch('openModal', data: 'holder');
+        $this->dispatch('closeModal');
     }
 
     public function deleteToggle($id)

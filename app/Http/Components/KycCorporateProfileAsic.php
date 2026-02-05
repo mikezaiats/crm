@@ -341,6 +341,7 @@ class KycCorporateProfileAsic extends Component
         $this->new_holder_documents = [];
 
         $this->dispatch('openModal', data: 'holder');
+        $this->dispatch('closeModal');
     }
 
     public function deleteToggle($id)
@@ -481,7 +482,7 @@ class KycCorporateProfileAsic extends Component
                 ->update(['path' => $path]);
         }
 
-        $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with('user', 'userDocument')->get();
+        $this->company_holders_owners = $this->user->application->company->companyHoldersOwners()->with('user', 'userDocument', 'country')->get();
         $this->dispatch('closeModal');
     }
 
