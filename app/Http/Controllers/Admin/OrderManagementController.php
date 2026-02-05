@@ -1665,6 +1665,10 @@ class OrderManagementController extends Controller
                                 $value = '0';
                             }
 
+                            if ($value === '' || $value === null) {
+                                $value = null;
+                            }
+
                             if (array_key_exists($key, $userAttributes)) {
                                 $user->{$key} = $value;
                             } else {
