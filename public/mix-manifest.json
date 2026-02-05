@@ -16,8 +16,8 @@
     "/templates/site/default/css/app.min.css": "/templates/site/default/css/app.min.css?id=c602692a2628256d8d7cd62dd0bb59b5",
     "/templates/site/default/js/auth-script.min.js": "/templates/site/default/js/auth-script.min.js?id=45c06b1744b918ef6e6b5b01de993c42",
     "/templates/site/default/js/external-script.min.js": "/templates/site/default/js/external-script.min.js?id=8684c90b38da724bb79d473d1fc2892b",
-    "/templates/crm/client/css/ltr/theme.min.css": "/templates/crm/client/css/ltr/theme.min.css?id=beb82fc28796c9fd58d69f0f0caa63c6",
-    "/templates/crm/client/css/rtl/theme.min.css": "/templates/crm/client/css/rtl/theme.min.css?id=b9ca8f7b8095ac051e0641a6a0be46aa",
-    "/templates/crm/client/css/theme.min.css": "/templates/crm/client/css/theme.min.css?id=245dad1299d61d922ce7348255d7fe4b",
+    "/templates/crm/client/css/ltr/theme.min.css": "/templates/crm/client/css/ltr/theme.min.css?id=a8c367d07bdeabd9ce1f81a8596b7710",
+    "/templates/crm/client/css/rtl/theme.min.css": "/templates/crm/client/css/rtl/theme.min.css?id=cb5d55cf34d78bce9831a30e21df8ea1",
+    "/templates/crm/client/css/theme.min.css": "/templates/crm/client/css/theme.min.css?id=568890008db56d12fceee947643d282f",
     "/templates/crm/client/css/mobile.min.css": "/templates/crm/client/css/mobile.min.css?id=c21d65a083e79df45a8bcd7d64c29eda"
 }
