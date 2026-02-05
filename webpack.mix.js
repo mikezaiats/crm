@@ -1,5 +1,17 @@
 const mix = require('laravel-mix');
 
+/* common auth and Client bootstrap components */
+mix.styles([
+	'public/templates/crm/default/css/ltr/bootstrap.css',
+	'public/templates/crm/default/css/ltr/bootstrap-extended.css',
+	'public/templates/crm/default/css/ltr/components.css',
+], 'public/templates/crm/default/css/ltr/bootstrap.min.css');
+mix.styles([
+	'public/templates/crm/default/css/rtl/bootstrap.css',
+	'public/templates/crm/default/css/rtl/bootstrap-extended.css',
+	'public/templates/crm/default/css/rtl/components.css',
+], 'public/templates/crm/default/css/rtl/bootstrap.min.css');
+
 /* ADMIN THEME */
 mix.styles([
 	'public/templates/crm/default/css/ltr/bootstrap.css',
@@ -87,18 +99,6 @@ mix.scripts([
 	'public/templates/crm/partials/js/script.js'
 ], 'public/templates/crm/default/js/client-plugins.min.js');
 
-/* common auth and Client bootstrap components */
-mix.styles([
-	'public/templates/crm/default/css/ltr/bootstrap.css',
-	'public/templates/crm/default/css/ltr/bootstrap-extended.css',
-	'public/templates/crm/default/css/ltr/components.css',
-], 'public/templates/crm/default/css/ltr/bootstrap.min.css');
-mix.styles([
-	'public/templates/crm/default/css/rtl/bootstrap.css',
-	'public/templates/crm/default/css/rtl/bootstrap-extended.css',
-	'public/templates/crm/default/css/rtl/components.css',
-], 'public/templates/crm/default/css/rtl/bootstrap.min.css');
-
 /* SITE TEMPLATE */
 mix.styles([
 	'public/templates/pub/css/line-awesome.css',
@@ -145,5 +145,7 @@ mix.options({
 		remove: false
 	}
 });
+
+mix.sourceMaps(false, 'source-map');
 
 mix.version();

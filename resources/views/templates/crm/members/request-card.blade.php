@@ -7,7 +7,6 @@
             <div class="form-body">
                 @csrf
 
-
                 <div class="form-group row {{ $errors->hasAny(['first_name', 'middle_name', 'last_name'])  ? 'has-error' : '' }}">
                     <label class="col-md-3 label-control {{ $errors->hasAny(['first_name', 'middle_name', 'last_name']) ? ' has-error' : '' }}" for="name">{{ __('content.name') }}</label>
                     <div class="col-md-6 col-12">

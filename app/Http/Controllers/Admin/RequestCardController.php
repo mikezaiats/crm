@@ -99,7 +99,11 @@ class RequestCardController extends Controller
             'first_name_on_card' => ['required', 'string', 'max:191', new EnglishAlpha()],
             'last_name_on_card' => ['required', 'string', 'max:191', new EnglishAlpha()],
             'birthdate' => ['required', 'date', 'date_format:Y-m-d', new ValidBirthdate()],
-            'id_number' => ['required', 'max:191', 'regex:/^(?:\d{10}|[A-Z0-9]{8,9})$/i'],
+            'id_number' => [
+                'required',
+                'max:191',
+                'regex:/^(?:\d{10}|[A-Z0-9]{8,9})$/i'
+            ],
             'nationality' => 'required|string|exists:countries,nationality_code,deleted_at,NULL',
             'email' => 'required|string|max:191|email:rfc,spoof,filter',
             'phone_number' => ['required', 'numeric', 'regex:/^[1-9][0-9]*$/'],
