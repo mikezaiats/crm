@@ -277,8 +277,6 @@ class AuthRegisterDemo extends CountrySelect2Component
             : $this->currencies->where('code', '=', 'USD')->first()?->id;
         }
 
-        $this->updatedTradingPlatform($this->platforms->last()?->id);
-
         $this->hasOtp = site_config('has_onboarding_otp') == 'true' && !$this->token;
     }
 
