@@ -22,7 +22,7 @@ jobs:
   set-command:
     runs-on: wh-dev-runner
     steps:
-      - name: select command
+      - name: select-command
         id: cmd
         run: |
           if [ "${{ inputs.artisan_command }}" = "migrate" ]; then
@@ -42,7 +42,7 @@ jobs:
           commit_message: "set artisan-task command to ${{ steps.artisan.outputs.cmd }} for portal ${{ github.event.inputs.environment }}"
 
   sync:
-    needs: update-version
+    needs: set-command
     runs-on: ${{ inputs.environment == 'prod' && 'prod-arc-runner-set' || 'wh-dev-runner' }}
     steps:
       - name: Choose secret
