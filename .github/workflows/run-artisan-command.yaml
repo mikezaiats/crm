@@ -22,12 +22,23 @@ jobs:
   set-command:
     runs-on: wh-dev-runner
     steps: 
+      - name: convert action to number
+        id: mode
+        run: |
+          if [ "${{ github.event.inputs.artisan_command }}" = "migrate" ]; then
+            echo "mode=1" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.inputs.artisan_command }}" = "migrate-and-seed" ]; then
+            echo "mode=2" >> $GITHUB_OUTPUT
+          else
+            echo "Unknown artisan_command"
+            exit 1
+          fi
       - name: change command
         uses: ti/github-actions-update-helm-values@v1.0.0
         with:
           repository: IngotWholesale/wh-helm
           github_token: ${{ secrets.WH_GITBOT_TOKEN }}
-          version: ${{ github.event.inputs.artisan_command }}
+          version: ${{ steps.mode.outputs.mode }}
           branch: main
           values_file: portal/artisan-tasks/${{ github.event.inputs.environment }}/values.yaml
           version_key: artisan.mode
