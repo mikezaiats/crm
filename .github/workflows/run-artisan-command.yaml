@@ -38,7 +38,8 @@ jobs:
         with:
           repository: IngotWholesale/wh-helm
           github_token: ${{ secrets.WH_GITBOT_TOKEN }}
-          version: ${{ steps.mode.outputs.mode }}
+          #version: ${{ steps.mode.outputs.mode }}
+          version: ${{ github.event.inputs.artisan_command }}
           branch: main
           values_file: portal/artisan-tasks/${{ github.event.inputs.environment }}/values.yaml
           version_key: artisan.mode
