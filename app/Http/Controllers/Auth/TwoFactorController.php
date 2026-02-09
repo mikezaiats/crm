@@ -37,15 +37,7 @@ class TwoFactorController extends Controller
 
         $validPhone = false;
 
-        $otpChannels = Country::query()
-            ->where('id', $user->country_id)
-            ->when(!empty($affiliateWebsiteId), function ($query) use ($affiliateWebsiteId) {
-                $query->where(function ($query) use ($affiliateWebsiteId) {
-                    $query->whereJsonContains('websites', (string) $affiliateWebsiteId)
-                        ->orWhereJsonContains('nationalities_websites', (string) $affiliateWebsiteId);
-                });
-            })
-            ->value('otp_verification_channels') ?? [];
+       
 
         $availableMethods = [
             [
