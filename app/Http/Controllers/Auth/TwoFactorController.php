@@ -37,8 +37,6 @@ class TwoFactorController extends Controller
 
         $validPhone = false;
 
-       
-
         $availableMethods = [
             [
                 'type' => 'email',
