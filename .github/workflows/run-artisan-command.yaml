@@ -37,8 +37,8 @@ jobs:
           github_token: ${{ secrets.WH_GITBOT_TOKEN }}
           version: ${{ steps.artisan.outputs.cmd }}
           branch: main
-          values_file: portal/artisan-task/${{ github.event.inputs.environment }}/values.yaml
-          version_key: image.tags
+          values_file: portal/artisan-tasks/${{ github.event.inputs.environment }}/values.yaml
+          version_key: command
           commit_message: "set artisan-task command to ${{ steps.artisan.outputs.cmd }} for portal ${{ github.event.inputs.environment }}"
 
   sync:
