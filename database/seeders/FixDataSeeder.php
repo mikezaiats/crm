@@ -7,8 +7,10 @@ use App\Models\Application;
 use App\Models\AppRelation;
 use App\Models\AppType;
 use App\Models\AppWallet;
+use App\Models\Comment;
 use App\Models\Complaint;
 use App\Models\InternalEvent;
+use App\Models\MtAccount;
 use App\Models\Referral;
 use App\Models\Ticket;
 use App\Models\Transaction;
@@ -20,6 +22,58 @@ class FixDataSeeder extends Seeder
 {
     public function run(): void
     {
+        // comments
+        try {
+            $comments = Comment::query()
+                ->select(
+                    'comment',
+                    'model_type',
+                    'model_id',
+                    'admin_user_id',
+                    DB::raw("DATE_FORMAT(created_at, '%Y-%m-%d %H:%i') as created_minute"),
+                    DB::raw('COUNT(*) as duplicate_count')
+                )
+                ->groupBy(
+                    'comment',
+                    'model_type',
+                    'model_id',
+                    'admin_user_id',
+                    DB::raw("DATE_FORMAT(created_at, '%Y-%m-%d %H:%i')")
+                )
+                ->having('duplicate_count', '>', 1)
+                ->get();
+
+            if ($comments->isEmpty()) {
+                $this->command->warn('No duplicated comments found.');
+            }
+
+            foreach ($comments as $comment) {
+                $commentsInGroup = Comment::query()
+                    ->where('comment', $comment->comment)
+                    ->where('model_type', $comment->model_type)
+                    ->where('model_id', $comment->model_id)
+                    ->where('admin_user_id', $comment->admin_user_id)
+                    ->whereRaw("DATE_FORMAT(created_at, '%Y-%m-%d %H:%i') = ?", [$comment->created_minute])
+                    ->orderBy('created_at')
+                    ->get();
+
+                if ($commentsInGroup->count() <= 1) {
+                    $this->command->info("No duplicates found for Comment ID: {$comment->id} on Model Type: {$comment->model_type} with Model ID: {$comment->model_id}");
+
+                    continue;
+                }
+
+                $commentsToDelete = $commentsInGroup->slice(1);
+
+                foreach ($commentsToDelete as $comment) {
+                    $comment->forceDelete();
+                    $this->command->info("Force deleted duplicated Comment ID: {$comment->id} on Model Type: {$comment->model_type} with Model ID: {$comment->model_id}");
+                }
+            }
+        } catch (Throwable $e) {
+            $this->command->error('Error occurred: ' . $e->getMessage());
+        }
+
         // tickets
         try {
             $tickets = Ticket::query()
@@ -30,13 +84,15 @@ class FixDataSeeder extends Seeder
                 'status',
                 DB::raw("DATE_FORMAT(created_at, '%Y-%m-%d %H:%i') as created_minute"),
                 DB::raw('COUNT(*) as duplicate_count')
-            )->groupBy(
+            )
+            ->groupBy(
                 'user_id',
                 'subject_id',
                 'description',
                 'status',
                 DB::raw("DATE_FORMAT(created_at, '%Y-%m-%d %H:%i')")
-            )->having('duplicate_count', '>', 1)
+            )
+            ->having('duplicate_count', '>', 1)
             ->get();
 
             if ($tickets->isEmpty()) {
@@ -79,13 +135,15 @@ class FixDataSeeder extends Seeder
                 'status',
                 DB::raw("DATE_FORMAT(created_at, '%Y-%m-%d %H:%i') as created_minute"),
                 DB::raw('COUNT(*) as duplicate_count')
-            )->groupBy(
+            )
+            ->groupBy(
                 'user_id',
                 'subject_id',
                 'description',
                 'status',
                 DB::raw("DATE_FORMAT(created_at, '%Y-%m-%d %H:%i')")
-            )->having('duplicate_count', '>', 1)
+            )
+            ->having('duplicate_count', '>', 1)
             ->get();
 
             if ($complaints->isEmpty()) {
@@ -126,10 +184,12 @@ class FixDataSeeder extends Seeder
                 'application_id',
                 'mt_group_id',
                 DB::raw('COUNT(*) as duplicate_count')
-            )->groupBy(
+            )
+            ->groupBy(
                 'application_id',
                 'mt_group_id'
-            )->having('duplicate_count', '>', 1)
+            )
+            ->having('duplicate_count', '>', 1)
             ->get();
 
             if ($app_available_groups->isEmpty()) {
@@ -186,7 +246,7 @@ class FixDataSeeder extends Seeder
             $this->command->error('Error occurred: ' . $e->getMessage());
         }
 
-        // debug duplicate app wallets
+        // app wallets
         try {
             $app_wallets = AppWallet::query()
             ->select(
@@ -196,7 +256,8 @@ class FixDataSeeder extends Seeder
             ->whereDoesntHave('transactions')
             ->groupBy(
                 'application_id',
-            )->having('duplicate_count', '>', 1)
+            )
+            ->having('duplicate_count', '>', 1)
             ->get();
 
             if (!$app_wallets->count()) {
@@ -227,7 +288,8 @@ class FixDataSeeder extends Seeder
                 'application_id',
                 'event_name',
                 DB::raw('COUNT(*) as duplicate_count')
-            )->groupBy(
+            )
+            ->groupBy(
                 'application_id',
                 'event_name'
             )
@@ -284,7 +346,7 @@ class FixDataSeeder extends Seeder
                 ->get();
 
             if (!$under_parent->count()) {
-                $this->command->warn('No duplicated app wallets found.');
+                $this->command->warn('No issues with parent assignments found.');
             }
 
             foreach ($under_parent as $app) {
@@ -313,6 +375,56 @@ class FixDataSeeder extends Seeder
                 $assign->save();
 
                 $this->command->info("Assigned parent Application ID: {$parent_app->id} to Application ID: {$app->id}");
+            }
+        } catch (Throwable $e) {
+            $this->command->error('Error occurred: ' . $e->getMessage());
+        }
+
+        // mt accounts
+        try {
+            $duplicate_mt_accounts = MtAccount::query()
+                ->select(
+                    'login',
+                    'application_id',
+                    'mt_group_id',
+                    DB::raw('COUNT(*) as duplicate_count')
+                )
+                ->groupBy(
+                    'login',
+                    'application_id',
+                    'mt_group_id'
+                )
+                ->where('created_at', '>=', '2026-01-01 00:00:00')
+                ->having('duplicate_count', '>', 1)
+                ->withTrashed()
+                ->get();
+
+                if (!$duplicate_mt_accounts->count()) {
+                    $this->command->warn('No duplicated MT accounts found.');
+                }
+
+                foreach ($duplicate_mt_accounts as $account) {
+                    $accountsInGroup = MtAccount::query()
+                        ->where('login', $account->login)
+                        ->where('application_id', $account->application_id)
+                        ->where('mt_group_id', $account->mt_group_id)
+                        ->orderBy('created_at')
+                        ->get();
+
+                    if ($accountsInGroup->count() <= 1) {
+                        $this->command->info("No duplicates found for MT Account Login: {$account->login} with Application ID: {$account->application_id} and MT Group ID: {$account->mt_group_id}");
+
+                        continue;
+                    }
+
+                    // TO DO: take the account connected
+                    // migrate transactions if needed before deleting the duplicates
+                    // migrate groups if needed
+                    // migrate the ib offers if needed
+                }
+
+            if ($duplicate_mt_accounts->isEmpty()) {
+                $this->command->warn('No duplicated MT accounts found.');
             }
         } catch (Throwable $e) {
             $this->command->error('Error occurred: ' . $e->getMessage());
