@@ -399,7 +399,8 @@ class UserPaymentController extends Controller
                 'extra_data' => [
                     'nonce' => $deposit_response['nonce'],
                     'timestamp' => $deposit_response['timestamp'],
-                    'account_number' => $deposit_response['order_address']
+                    'account_number' => $deposit_response['order_address'],
+                    'disclaimer_name' => $request->has('disclaimer_name'),
                 ]
             ]);
 
