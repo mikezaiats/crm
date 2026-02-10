@@ -762,6 +762,10 @@ class ProfileController extends Controller
                 $rules['confirm2'] = 'required|accepted';
             }
 
+            if ($user->can('access-asic-regulation')) {
+                $rules['confirm3'] = 'required|accepted';
+            }
+
             if ($user->can('access-jsc-regulation')) {
                 $rules['confirm3'] = 'required|accepted';
                 $rules['confirm4'] = 'required|accepted';
