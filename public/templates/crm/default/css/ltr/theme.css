@@ -434,6 +434,21 @@ nav.navbar.navbar-expand-md.profile-nav {
     margin-right: 0.5rem !important;
 }
 
+iframe#launcher,
+.zEWidget-launcher,
+[data-testid="launcher"] {
+    right: 15px !important;
+    left: auto !important;
+}
+
+iframe#webWidget,
+.zEWidget-webWidget,
+iframe[title*="Zendesk"],
+iframe[title*="Messaging"] {
+    right: 15px !important;
+    left: auto !important;
+}
+
 @media (max-width: 1199px) {
     .cover .cover-dark .profile-nav li+li {
         border-left: 0px solid #e2e9e6;
