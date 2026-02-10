@@ -6,7 +6,6 @@ use Throwable;
 use App\Models\User;
 use App\Mail\OTPMail;
 use Livewire\Component;
-
 use App\Services\OtpService;
 use App\Services\TwilioService;
 use Illuminate\Http\Request;
@@ -20,37 +19,45 @@ class AuthLogin extends Component
     use AuthenticatesUsers;
     use ThrottlesLogins;
 
-    public $email;
+    public string $email = '';
 
-    public $password;
+    public string $password = '';
 
-    public $remember = false;
+    public bool $remember = false;
 
     /**
      * The maximum number of attempts to allow.
-     *
-     * @return int
      */
-    protected $maxAttempts = 3;
+    protected int $maxAttempts = 3;
 
     /**
      * The number of minutes to throttle for.
-     *
-     * @return int
      */
-    protected $decayMinutes = 1;
+    protected int $decayMinutes = 1;
 
-    public function rules()
+    public function rules(): array
     {
         return [
             'email' => 'required|email|max:191',
             'password' => 'required|string',
+            'remember' => 'boolean',
         ];
+    }
+
+    /**
+     * Required by ThrottlesLogins / AuthenticatesUsers.
+     */
+    public function username(): string
+    {
+        return 'email';
     }
 
     public function submit(Request $request)
     {
         $this->validate();
+
+        // Ensure the request contains what throttling expects
+        $request->merge([$this->username() => $this->email]);
 
         if (method_exists($this, 'hasTooManyLoginAttempts') && $this->hasTooManyLoginAttempts($request)) {
             $this->fireLockoutEvent($request);
@@ -61,7 +68,7 @@ class AuthLogin extends Component
 
         $credentials = $this->credentials();
 
-        // 1) If credentials are invalid -> log ONCE and return
+        // If credentials are invalid -> log ONCE and return
         if (!auth()->validate($credentials)) {
             $this->incrementLoginAttempts($request);
             $this->logFailedLoginAttempt($request, 'Invalid credentials');
@@ -70,6 +77,7 @@ class AuthLogin extends Component
         }
 
         // Now we know password is correct; safely retrieve user and do extra checks
+        /** @var User|null $user */
         $user = app('auth')->getProvider()->retrieveByCredentials($credentials);
 
         if ($user) {
@@ -93,16 +101,20 @@ class AuthLogin extends Component
                 return back()->with('status', trans('auth.action_not_allowed'));
             }
 
+            // If user has a confirmed primary 2FA device -> go OTP flow before logging in
             if ($user->twoFactorDevices()->confirmed(true)->isPrimary(true)->exists()) {
                 return $this->sendOtpAndRedirect($user);
             }
         }
 
-        // 2) Attempt login (should normally succeed since validate() passed, but keep it for guard/session edge cases)
+        // Attempt login (should normally succeed since validate() passed, but keep it for guard/session edge cases)
         if ($this->attemptLogin($request)) {
             $this->clearLoginAttempts($request);
 
-            $this->handlePostLoginActions(auth()->user());
+            $postLoginResponse = $this->handlePostLoginActions(auth()->user());
+            if ($postLoginResponse) {
+                return $postLoginResponse;
+            }
 
             return $this->sendLoginResponse($request);
         }
@@ -117,8 +129,9 @@ class AuthLogin extends Component
 
     /**
      * Custom method to log failed login attempts.
+     * SECURITY: never log plaintext passwords or the full Request object.
      */
-    private function logFailedLoginAttempt(Request $request, $message)
+    private function logFailedLoginAttempt(Request $request, string $message): void
     {
         try {
             $user = User::query()->where('email', $this->email)->first();
@@ -127,11 +140,10 @@ class AuthLogin extends Component
                 ->causedBy($user ?? new User())
                 ->performedOn($user)
                 ->withProperties([
-                    'email' => $this->email ?? null,
-                    'password' => $this->password ?? null,
-                    'user_id' => $user->id ?? null,
-                    'request' => $request ?? [],
-                    'user_agent' => $request->userAgent()
+                    'email' => $this->email ?: null,
+                    'user_id' => $user?->id,
+                    'ip' => $request->ip(),
+                    'user_agent' => $request->userAgent(),
                 ])
                 ->useLog('AuthLogin')
                 ->log($message);
@@ -144,50 +156,36 @@ class AuthLogin extends Component
      */
     private function sendOtpAndRedirect(User $user)
     {
-        // check if user has confirmed devices
-        $user_confirmed_devices = $user->twoFactorDevices()->confirmed(true)->count();
-        if ($user_confirmed_devices) {
-            // temporary store auth user object in session
+        // must have confirmed devices
+        $hasConfirmedDevices = $user->twoFactorDevices()->confirmed(true)->exists();
+        if (!$hasConfirmedDevices) {
+            // no confirmed device: proceed with normal login path (submit will continue)
+            return;
+        }
 
-            // send the otp
-            $default_method = $user->twoFactorDevices()->isPrimary(true)->first()?->type;
-            $user->is_sms_failed = false;
+        // Choose default method from confirmed+primary
+        $default_method = $user->twoFactorDevices()
+            ->confirmed(true)
+            ->isPrimary(true)
+            ->value('type');
 
-            if (in_array($default_method, ['sms', 'email'])) {
-                $otpService = new OtpService();
-                $otp = $otpService->generateOtp($user->id);
+        // Fallback
+        if (!in_array($default_method, ['sms', 'email'], true)) {
+            $default_method = 'email';
+        }
 
-                try {
-                    if ($default_method == 'sms') {
-                        $twilio_service = new TwilioService();
-                        $smsResponse = $twilio_service->sendVerificationCode($user->phone);
-                        if (!$smsResponse['status']) {
-                            $user->is_sms_failed = true;
-                            $default_method = 'email';
-                            $emailResponse = $this->sendOtpByEmail($user, $otp);
+        $user->is_sms_failed = false;
 
-                            if (!$emailResponse['status']) {
-                                return back()->with('status', $emailResponse['message']);
-                            }
-                        }
-                    } else {
-                        $emailResponse = $this->sendOtpByEmail($user, $otp);
-                        if (!$emailResponse['status']) {
-                            return back()->with('status', $emailResponse['message']);
-                        }
-                    }
-                } catch (Throwable $e) {
-                    report_error([
-                        'error' => $e->getMessage(),
-                        'user_id' => $user->id,
-                        'application_id' => $user->application_id,
-                        'table_name' => 'AuthLogin > sendOtpAndRedirect',
-                        'request' => [
-                            'default_method' => $default_method,
-                            'otp' => $otp,
-                        ]
-                    ]);
+        $otpService = new OtpService();
+        $otp = $otpService->generateOtp($user->id);
 
+        try {
+            if ($default_method === 'sms') {
+                $twilio_service = new TwilioService();
+                $smsResponse = $twilio_service->sendVerificationCode($user->phone);
+
+                if (empty($smsResponse['status'])) {
+                    // SMS failed -> fallback to email
                     $user->is_sms_failed = true;
                     $default_method = 'email';
 
@@ -196,42 +194,72 @@ class AuthLogin extends Component
                         return back()->with('status', $emailResponse['message']);
                     }
                 }
+            } else {
+                $emailResponse = $this->sendOtpByEmail($user, $otp);
+                if (!$emailResponse['status']) {
+                    return back()->with('status', $emailResponse['message']);
+                }
             }
-
-            session()->put('user_login_step', $user);
-
-            return redirect()->route('otp-verify-login', [
-                'method' => $default_method,
+        } catch (Throwable $e) {
+            report_error([
+                'error' => $e->getMessage(),
+                'user_id' => $user->id,
+                'application_id' => $user->application_id,
+                'table_name' => 'AuthLogin > sendOtpAndRedirect',
+                'request' => [
+                    'default_method' => $default_method,
+                ],
             ]);
+
+            // Fail-safe: fallback to email
+            $user->is_sms_failed = true;
+            $default_method = 'email';
+
+            $emailResponse = $this->sendOtpByEmail($user, $otp);
+            if (!$emailResponse['status']) {
+                return back()->with('status', $emailResponse['message']);
+            }
         }
+
+        session()->put('user_login_step', $user);
+
+        return redirect()->route('otp-verify-login', [
+            'method' => $default_method,
+        ]);
     }
 
-    private function sendOtpByEmail($user, $otp): array
+    private function sendOtpByEmail(User $user, string $otp): array
     {
-        $status = true;
-        $message = null;
-
-        // cache the number to make sure it doesn't exceed 3 times per 10 minutes and between each resend 60 seconds
         $cacheKey = generate_string_key($user->email, 'email');
-        $cache = cache($cacheKey);
-        if ($cache) {
-            $cache = json_decode($cache, true);
+        $cached = cache($cacheKey);
 
-            if ($cache['count'] >= 3) {
-                $status = false;
-                $message = trans('content.failed_to_send_otp', [], locale());
-            }
+        $data = $cached ? json_decode($cached, true) : null;
+        if (!is_array($data)) {
+            $data = ['count' => 0, 'last_sent' => 0];
+        }
 
-            if (time() - $cache['last_sent'] < 60) {
-                $status = false;
-                $message = trans('content.failed_to_resend_otp', [
-                    'seconds' => 60
-                ], locale());
-            }
+        // 3 times per 10 minutes
+        if (($data['count'] ?? 0) >= 3) {
+            return [
+                'status' => false,
+                'message' => trans('content.failed_to_send_otp', [], locale()),
+            ];
+        }
+
+        // Between each resend 60 seconds
+        if (time() - (int) ($data['last_sent'] ?? 0) < 60) {
+            return [
+                'status' => false,
+                'message' => trans('content.failed_to_resend_otp', [
+                    'seconds' => 60,
+                ], locale()),
+            ];
         }
 
         try {
-            Mail::to($user->email)->locale($user->language->abbreviation ?? 'en')->send(new OTPMail($otp, $user));
+            Mail::to($user->email)
+                ->locale($user->language->abbreviation ?? 'en')
+                ->send(new OTPMail($otp, $user));
         } catch (Throwable $e) {
             return [
                 'status' => false,
@@ -239,20 +267,36 @@ class AuthLogin extends Component
             ];
         }
 
+        // update cache window (10 minutes)
+        $data['count'] = ((int) ($data['count'] ?? 0)) + 1;
+        $data['last_sent'] = time();
+        cache()->put($cacheKey, json_encode($data), now()->addMinutes(10));
+
         return [
-            'status' => $status,
-            'message' => $message,
+            'status' => true,
+            'message' => null,
         ];
     }
 
     /**
      * Handle post-login actions such as session cleanup and password expiration checks.
+     * Return a response if we need to interrupt normal flow.
      */
     private function handlePostLoginActions(User $user)
     {
         if ($user->isPasswordExpired()) {
-            return redirect()->route('password.change')->with('status', __('content.your_password_has_expired'));
+            // Safer to logout and force change
+            Auth::logout();
+
+            request()->session()->invalidate();
+            request()->session()->regenerateToken();
+
+            return redirect()
+                ->route('password.change')
+                ->with('status', __('content.your_password_has_expired'));
         }
+
+        return;
     }
 
     public function render()
@@ -260,17 +304,17 @@ class AuthLogin extends Component
         return view('components.auth-login');
     }
 
-    public function redirectPath()
+    public function redirectPath(): string
     {
         return route('dashboard');
     }
 
-    protected function attemptLogin(Request $request)
+    protected function attemptLogin(Request $request): bool
     {
-        return $this->guard()->attempt($this->credentials(), $request->remember);
+        return $this->guard()->attempt($this->credentials(), (bool) $this->remember);
     }
 
-    private function credentials()
+    private function credentials(): array
     {
         return [
             'email' => $this->email,

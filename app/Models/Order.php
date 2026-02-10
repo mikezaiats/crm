@@ -107,6 +107,7 @@ class Order extends Model implements CommentInterface
             $order->orderLog()->delete();
             $order->comments()->delete();
             $order->viewers()->delete();
+            $order->temporaryData()->delete();
         });
     }
 

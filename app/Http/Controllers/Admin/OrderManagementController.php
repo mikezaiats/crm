@@ -2256,6 +2256,20 @@ class OrderManagementController extends Controller
 
                     break;
                 case 'update_profile_information':
+                    $tableNames = [
+                        'profile_information',
+                        'user_documents',
+                        'source_of_income',
+                        'politically_person'
+                    ];
+
+                    TemporaryData::query()
+                        ->where('order_id', $order->id)
+                        ->where('user_id', $order->user_id)
+                        ->where('application_id', $order->application_id)
+                        ->whereIn('table_name', $tableNames)
+                        ->delete();
+
                     try {
                         if ($request['send_mail']) {
                             Mail::to($user_order->email)
