@@ -8,7 +8,11 @@
         <script>
             window.zESettings = {
                 webWidget: {
-                    locale: @json($appLocale)
+                    locale: @json($appLocale),
+                    position: {
+                        horizontal: "{{ $appLocale === 'ar' ? 'left' : 'right' }}",
+                        vertical: 'bottom'
+                    },
                 }
             };
         </script>
