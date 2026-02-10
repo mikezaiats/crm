@@ -49,6 +49,13 @@
                 </a>
             @endisset
 
+            @isset($ingot_forms['annex-no-5-prohibited-activities-and-practices'])
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['annex-no-5-prohibited-activities-and-practices']['path'] }}">
+                    {{ $ingot_forms['annex-no-5-prohibited-activities-and-practices']['name'] }}  
+                </a>
+            @endisset
+
             @isset($ingot_forms['limited-power-of-attorney'])
                 ,<span>{{ __('content.and_comma') }}</span>
                 <a class="dashed-border" target="_blank" href="{{ $ingot_forms['limited-power-of-attorney']['path'] }}">

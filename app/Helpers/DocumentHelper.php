@@ -117,6 +117,7 @@ class DocumentHelper
                     'annex-2-smart-applications-usage-agreement',
                     'annex-3-fees',
                     'annex-no-4-client-right-to-submit-a-complaint',
+                    'annex-no-5-prohibited-activities-and-practices',
                     'limited-power-of-attorney',
                     'risk-warning-disclosure',
                     'guiding-bulletin',
