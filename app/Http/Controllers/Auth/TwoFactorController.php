@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Mail\OTPMail;
-use App\Models\Country;
 use App\Models\User2FADevice;
 use App\Models\UserVerification;
 use App\Services\OtpService;
@@ -36,16 +35,6 @@ class TwoFactorController extends Controller
         $devices = $user->twoFactorDevices()->get()->toArray();
 
         $validPhone = false;
-
-        $otpChannels = Country::query()
-            ->where('id', $user->country_id)
-            ->when(!empty($affiliateWebsiteId), function ($query) use ($affiliateWebsiteId) {
-                $query->where(function ($query) use ($affiliateWebsiteId) {
-                    $query->whereJsonContains('websites', (string) $affiliateWebsiteId)
-                        ->orWhereJsonContains('nationalities_websites', (string) $affiliateWebsiteId);
-                });
-            })
-            ->value('otp_verification_channels') ?? [];
 
         $availableMethods = [
             [
@@ -113,7 +102,7 @@ class TwoFactorController extends Controller
 
         return response()->json([
             'qr_code_url' => $qrCodeUrl,
-            'secret' => $user->twoFactorDevices()->type('app')->first()->secret,
+            'secret' => $user->twoFactorDevices()->type('app')->value('secret') ?? null,
             'data' => $device->toArray(),
             'message' => '2FA enabled successfully.',
             'confirmed' => 0

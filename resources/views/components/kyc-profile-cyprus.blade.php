@@ -222,8 +222,7 @@
                         </div>
                     </div>
 
-                    <div
-                        class="form-group row @error('ssn_tin_number') has-error @enderror @error('no_ssn_tin_reason') has-error @enderror">
+                    <div class="form-group row @error('ssn_tin_number') has-error @enderror @error('no_ssn_tin_reason') has-error @enderror">
                         <label class="col-md-9 offset-md-3 font-weight-bold mb-2"
                             for="has_ssn_tin_number">{{ __('content.has_ssn_tin_number') }}
                         </label>
@@ -411,9 +410,9 @@
                                             <input id="source_of_fund_{{ $answer['id'] }}"
                                                 class="custom-control-input @error($question['type'] == 'radio' ? 'source_of_fund_answers.source_of_fund_answer_id-' . $question['id'] : 'source_of_fund_multi_answers.' . $question['id']) is-invalid @enderror"
                                                 type="{{ $question['type'] }}"
-                                                @if ($question['type'] == 'radio') wire:model.blur="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}"
-                                                @else
-                                                    wire:model.blur="source_of_fund_multi_answers.{{ $question['id'] }}" @endif
+                                                @if ($question['type'] == 'radio') wire:model.live="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}"
+                                                @else wire:model.blur="source_of_fund_multi_answers.{{ $question['id'] }}" 
+                                                @endif
                                                 value="{{ $answer['id'] }}" />
                                             <label class="custom-control-label"
                                                 for="source_of_fund_{{ $answer['id'] }}">
