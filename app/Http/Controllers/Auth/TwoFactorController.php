@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Mail\OTPMail;
-use App\Models\Country;
 use App\Models\User2FADevice;
 use App\Models\UserVerification;
 use App\Services\OtpService;
