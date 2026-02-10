@@ -9,6 +9,7 @@ use App\Models\MtGroup;
 use App\Models\Order;
 use App\Models\OrderType;
 use App\Models\Promotion;
+use App\Models\Transaction;
 use App\Models\UserPromotion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -85,6 +86,22 @@ class UserPromotionController extends Controller
                 $request->session()->flash('status', __('content.enroll_failed_contact_cs'));
 
                 return;
+            }
+
+            // check if user has a transaction with comment "Refund Free First Trade" or "First Trade For Free" if the promotion is "Zero Risk First Trade"
+            if (str($promotion->name)->contains(['Zero Risk First Trade', 'First Trade For Free'])) {
+                $hasRefund = Transaction::query()
+                    ->where('application_id', $user->application_id)
+                    ->where('user_id', $user->id)
+                    ->where('status', Transaction::STATUS_APPROVED)
+                    ->where('comment', 'like', '%Free First Trade%')
+                    ->exists();
+
+                if (!$hasRefund) {
+                    $request->session()->flash('status', __('content.enroll_failed_contact_cs'));
+
+                    return;
+                }
             }
         }
 
