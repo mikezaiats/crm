@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\DocumentHelper;
 use App\Http\Controllers\Controller;
 use App\Mail\MembersStorePromotionAccount;
 use App\Models\MtAccount;
@@ -97,7 +98,7 @@ class UserPromotionController extends Controller
                     ->where('comment', 'like', '%Free First Trade%')
                     ->exists();
 
-                if (!$hasRefund) {
+                if ($hasRefund) {
                     $request->session()->flash('status', __('content.enroll_failed_contact_cs'));
 
                     return;
@@ -163,10 +164,7 @@ class UserPromotionController extends Controller
                             $server_name = $trading_platform_config['SERVER_NAME'];
                         }
 
-                        Mail::to($user->email)
-                        ->locale(locale())
-                        ->bcc('info@ingotbrokers.com')
-                        ->send(new MembersStorePromotionAccount($user, [
+                        $mailer = new MembersStorePromotionAccount($user, [
                             'login' => $mt_account_no,
                             'password' => $master_password,
                             'inv_password' => $inv_password,
@@ -174,7 +172,24 @@ class UserPromotionController extends Controller
                             'mt_group_name' => $group->display_name,
                             'platform_name' => $group->tradingPlatform->name,
                             'promotion' => $promotion,
-                        ]));
+                        ]);
+
+                        if ($promotion->terms_and_conditions) {
+                            $result = DocumentHelper::signStoreAndAttach(
+                                user: $user,
+                                websiteId: $user->application->affiliate_website_id,
+                                locale: locale() ?? 'en',
+                                mailable: $mailer,
+                                rawStoragePath: 'storage/promotions/' . $promotion->terms_and_conditions,
+                                displayName: $promotion->name . ' - Terms and Conditions'
+                            );
+                            $mailer = $result['mailable'];
+                        }
+
+                        Mail::to($user->email)
+                            ->locale(locale())
+                            ->bcc('info@ingotbrokers.com')
+                            ->send($mailer);
                     } catch (Throwable $exception) {
                     }
 
