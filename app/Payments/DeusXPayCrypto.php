@@ -442,7 +442,7 @@ class DeusXPayCrypto
                 'status' => in_array($status, array_keys(static::$successStatuses)) ? 'success' : 'failed',
                 'message' => static::$successStatuses[$status] ?? static::$failedStatuses[$status] ?? 'Withdrawal failed : ' . $reason,
                 'withdrawal_id' => data_get($withdrawalData, 'result.id'),
-                'reference' => data_get($withdrawalData, 'result.id'),
+                'reference' => data_get($withdrawalData, 'result.reference'),
                 'currency' => data_get($withdrawalData, 'result.currency'),
                 'network' => data_get($withdrawalData, 'result.network'),
                 'transaction_status' => $status,
