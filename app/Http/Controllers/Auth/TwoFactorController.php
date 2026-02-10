@@ -102,7 +102,7 @@ class TwoFactorController extends Controller
 
         return response()->json([
             'qr_code_url' => $qrCodeUrl,
-            'secret' => $user->twoFactorDevices()->type('app')->first()->secret,
+            'secret' => $user->twoFactorDevices()->type('app')->value('secret') ?? null,
             'data' => $device->toArray(),
             'message' => '2FA enabled successfully.',
             'confirmed' => 0
