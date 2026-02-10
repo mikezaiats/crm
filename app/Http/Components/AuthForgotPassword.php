@@ -9,7 +9,6 @@ use Illuminate\Foundation\Auth\SendsPasswordResetEmails;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Session;
-use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 class AuthForgotPassword extends Component
@@ -18,8 +17,6 @@ class AuthForgotPassword extends Component
     use LivewireComponent;
 
     public $email;
-
-    public $display_fields = true;
 
     public function rules()
     {
@@ -46,14 +43,12 @@ class AuthForgotPassword extends Component
             ->first();
 
         if (!$userObj) {
-            throw ValidationException::withMessages([
-                'email' => [trans('auth.email')],
-            ]);
+            return Session::flash('status', trans('auth.reset_password_email_sent'));
         }
 
-        if ($userObj && isset($userObj->application) && $userObj->application->disabledApplication) {
+        if ($userObj->application?->disabledApplication) {
             return back()->with('status', trans('auth.account_disabled'));
-        } elseif ($userObj) {
+        } else {
             $response = $this->broker()->sendResetLink(
                 $this->credentials()
             );
@@ -62,12 +57,6 @@ class AuthForgotPassword extends Component
                 ? $this->sendResetLinkResponse($request, $response)
                 : $this->sendResetLinkFailedResponse($request, $response);
         }
-
-        $this->resetInputFields();
-
-        $this->display_fields = false;
-
-        Session::flash('status', trans('auth.reset_password_email_sent'));
     }
 
     public function render()

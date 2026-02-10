@@ -2269,7 +2269,7 @@ class OrderManagementController extends Controller
                         ->where('application_id', $order->application_id)
                         ->whereIn('table_name', $tableNames)
                         ->delete();
-                        
+
                     try {
                         if ($request['send_mail']) {
                             Mail::to($user_order->email)
