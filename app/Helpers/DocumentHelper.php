@@ -319,10 +319,13 @@ class DocumentHelper
                 $fileName = "{$sanitizedName}.{$extension}";
 
                 Storage::put("{$storagePath}/{$fileName}", $fileContent);
-            }
 
-            if ($mailable) {
-                $mailable = self::addPDFAttachments($mailable, $signedForms);
+                // Attach from permanent storage so temp cleanup won't break the mailable
+                if ($mailable) {
+                    $mailable->attachFromStorage("{$storagePath}/{$fileName}", "{$name}.pdf", [
+                        'mime' => 'application/pdf',
+                    ]);
+                }
             }
         }
 

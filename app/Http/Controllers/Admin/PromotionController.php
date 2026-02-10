@@ -383,23 +383,15 @@ class PromotionController extends Controller
             $mailer = new PromotionEnabledForAppMail($application, $promotion);
 
             if ($promotion->terms_and_conditions) {
-                $result = DocumentHelper::signStoreAndAttach(
+                DocumentHelper::signStoreAndAttach(
                     user: $user,
                     websiteId: $application->affiliate_website_id,
                     locale: $locale,
+                    mailable: $mailer,
                     rawStoragePath: 'storage/promotions/' . $promotion->terms_and_conditions,
                     displayName: $promotion->name . ' - Terms and Conditions'
                 );
-
-                // Attach from permanent storage for queued mailable compatibility
-                $storagePath = 'storage/signed-legal-forms/' . $user->application_id;
-                foreach ($result['signed_forms'] as $name => $filePath) {
-                    $sanitizedName = preg_replace('/[^\p{L}\p{N}_\-\(\) ]/u', '', $name);
-                    $mailer->attachFromStorage("{$storagePath}/{$sanitizedName}.pdf", "{$name}.pdf");
-                }
             }
-
-            // dd signed forms and mailer attachments
 
             Mail::to($user->email)
                 ->locale($locale)

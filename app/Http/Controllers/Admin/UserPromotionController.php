@@ -13,6 +13,7 @@ use App\Models\Promotion;
 use App\Models\Transaction;
 use App\Models\UserPromotion;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use App\Helpers\PlatformConfigurationsHelper;
 use App\Models\Cellxpert\Account as CellxpertAccount;
@@ -175,7 +176,7 @@ class UserPromotionController extends Controller
                         ]);
 
                         if ($promotion->terms_and_conditions) {
-                            $result = DocumentHelper::signStoreAndAttach(
+                            DocumentHelper::signStoreAndAttach(
                                 user: $user,
                                 websiteId: $user->application->affiliate_website_id,
                                 locale: locale() ?? 'en',
@@ -183,7 +184,6 @@ class UserPromotionController extends Controller
                                 rawStoragePath: 'storage/promotions/' . $promotion->terms_and_conditions,
                                 displayName: $promotion->name . ' - Terms and Conditions'
                             );
-                            $mailer = $result['mailable'];
                         }
 
                         Mail::to($user->email)
@@ -191,6 +191,7 @@ class UserPromotionController extends Controller
                             ->bcc('info@ingotbrokers.com')
                             ->send($mailer);
                     } catch (Throwable $exception) {
+                        Log::error('Failed to send promotion enrollment email to user ' . $user->id . ' for promotion ' . $id . '. Error: ' . $exception->getMessage());
                     }
 
                     # add an approved order
