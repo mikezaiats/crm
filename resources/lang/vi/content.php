@@ -4271,4 +4271,6 @@ return [
     'avatar' => 'Avatar',
     'affiliate_link' => 'Affiliate Link',
     'retrieved_after_execution' => 'Retrieved After Execution',
+    'reg_confirm_1_au' => 'I have read and agree to be bound by the',
+    'reg_confirm_2_au' => 'I acknowledge that I have been provided access to ( and can download ) the',
 ];

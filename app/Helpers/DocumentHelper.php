@@ -108,6 +108,7 @@ class DocumentHelper
                     'pds',
                     'tmd',
                     'fsg',
+                    'order-execution-policy'
                 ],
                 2 => [ // jsc
                     'privacy-policy',
