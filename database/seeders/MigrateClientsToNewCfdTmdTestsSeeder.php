@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Application;
+use App\Models\AppType;
 use App\Models\AsicQuestion;
 use App\Models\Country;
 use App\Models\DisabledApplication;
@@ -30,6 +31,9 @@ class MigrateClientsToNewCfdTmdTestsSeeder extends Seeder
             ->whereHas('mainUser', function ($query) use ($countryIdAustralia) {
                 $query->where('country_id', '!=', $countryIdAustralia);
             })
+            ->whereHas('appType', function ($q) {
+                $q->whereIn('name', [AppType::INDIVIDUAL, AppType::CORPORATE]);
+            })
             ->whereHas('affiliateWebsite', function ($q) {
                 $q->where('iso', 'au');
             })
@@ -56,6 +60,9 @@ class MigrateClientsToNewCfdTmdTestsSeeder extends Seeder
             ->whereNull('deleted_at')
             ->whereHas('affiliateWebsite', function ($q) {
                 $q->where('iso', 'au');
+            })
+            ->whereHas('appType', function ($q) {
+                $q->whereIn('name', [AppType::INDIVIDUAL, AppType::CORPORATE]);
             })
             ->whereNotIn('id', $applications->pluck('id')->push(24586))
             ->doesntHave('disabledApplication')
