@@ -93,69 +93,94 @@ class CardholderMatchRule extends BaseHedgingRule
     {
         $cardName = mb_strtolower(trim($cardholderName));
         $isArabicCard = (bool) preg_match('/\p{Arabic}/u', $cardName);
+        $candidates = $this->getNameCandidates($user, $isArabicCard);
 
-        $portalNames = $this->getPortalNames($user, $isArabicCard);
-
-        $bestMatch = 0.0;
-        $bestPortalName = $user->full_name;
-
-        foreach ($portalNames as $portalName) {
-            similar_text(mb_strtolower($portalName), $cardName, $percentage);
-            if ($percentage > $bestMatch) {
-                $bestMatch = $percentage;
-                $bestPortalName = $portalName;
+        // Layer 1: Full-string similar_text against all full name candidates
+        $bestFullMatch = 0.0;
+        foreach ($candidates['full_names'] as $fullName) {
+            similar_text(mb_strtolower($fullName), $cardName, $percentage);
+            if ($percentage > $bestFullMatch) {
+                $bestFullMatch = $percentage;
             }
         }
 
-        if ($bestMatch < self::NAME_MATCH_THRESHOLD) {
-            return sprintf(
-                'Cardholder name "%s" does not match portal name "%s" (%.0f%% match).',
-                $cardholderName,
-                $bestPortalName,
-                $bestMatch
-            );
+        if ($bestFullMatch >= self::NAME_MATCH_THRESHOLD) {
+            return null;
         }
 
-        return null;
+        // Layer 2: Token-based first + last name matching
+        $cardTokens = preg_split('/[\s\-]+/', $cardName, -1, PREG_SPLIT_NO_EMPTY);
+
+        foreach ($candidates['first_last_pairs'] as [$firstName, $lastName]) {
+            $firstLower = mb_strtolower($firstName);
+            $lastLower = mb_strtolower($lastName);
+
+            $firstMatched = $this->tokenMatches($firstLower, $cardTokens);
+            $lastMatched = $this->tokenMatches($lastLower, $cardTokens);
+
+            if ($firstMatched && $lastMatched) {
+                return null;
+            }
+        }
+
+        return sprintf(
+            'Cardholder name "%s" does not match portal name "%s" (%.0f%% best match).',
+            $cardholderName,
+            $candidates['full_names'][0] ?? $user->full_name,
+            $bestFullMatch
+        );
     }
 
     /**
-     * @return string[]
+     * Check if a name token matches any of the cardholder tokens at ≥80% similarity.
+     *
+     * @param string[] $cardTokens
      */
-    private function getPortalNames(User $user, bool $isArabicCard): array
+    private function tokenMatches(string $nameToken, array $cardTokens): bool
     {
-        $names = [trim($user->full_name)];
+        foreach ($cardTokens as $cardToken) {
+            similar_text($nameToken, $cardToken, $percentage);
+            if ($percentage >= self::NAME_MATCH_THRESHOLD) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @return array{full_names: string[], first_last_pairs: array<array{0: string, 1: string}>}
+     */
+    private function getNameCandidates(User $user, bool $isArabicCard): array
+    {
+        $fullNames = [trim($user->full_name)];
+        $firstLastPairs = [[trim($user->first_name), trim($user->last_name)]];
 
         $extra = $user->userExtra;
         if (!$extra) {
-            return $names;
+            return ['full_names' => $fullNames, 'first_last_pairs' => $firstLastPairs];
         }
 
         if ($isArabicCard) {
-            $arParts = array_filter([
-                $extra->first_name_ar,
-                $extra->second_name_ar,
-                $extra->third_name_ar,
-                $extra->last_name_ar,
-            ]);
-            if (!empty($arParts)) {
-                $names[] = implode(' ', $arParts);
-                $names[] = trim(($extra->first_name_ar ?? '') . ' ' . ($extra->last_name_ar ?? ''));
-            }
+            $first = $extra->first_name_ar;
+            $last = $extra->last_name_ar;
+            $parts = array_filter([$first, $extra->second_name_ar, $extra->third_name_ar, $last]);
         } else {
-            $enParts = array_filter([
-                $extra->first_name_en,
-                $extra->second_name_en,
-                $extra->third_name_en,
-                $extra->last_name_en,
-            ]);
-            if (!empty($enParts)) {
-                $names[] = implode(' ', $enParts);
-                $names[] = trim(($extra->first_name_en ?? '') . ' ' . ($extra->last_name_en ?? ''));
-            }
+            $first = $extra->first_name_en;
+            $last = $extra->last_name_en;
+            $parts = array_filter([$first, $extra->second_name_en, $extra->third_name_en, $last]);
         }
 
-        return array_filter($names);
+        if (!empty($parts)) {
+            $fullNames[] = implode(' ', $parts);
+        }
+
+        if ($first && $last) {
+            $fullNames[] = trim($first . ' ' . $last);
+            $firstLastPairs[] = [trim($first), trim($last)];
+        }
+
+        return ['full_names' => $fullNames, 'first_last_pairs' => $firstLastPairs];
     }
 
     private function checkCountry(User $user, ?string $webhookCountryCode): ?string
