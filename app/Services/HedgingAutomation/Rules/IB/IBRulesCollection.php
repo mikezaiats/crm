@@ -2,7 +2,12 @@
 
 namespace App\Services\HedgingAutomation\Rules\IB;
 
+use App\Services\HedgingAutomation\Rules\Common\FruadIndicatorRule;
 use App\Services\HedgingAutomation\Rules\Common\HasRedFlagRule;
+use App\Services\HedgingAutomation\Rules\Common\HeldBalanceRule;
+use App\Services\HedgingAutomation\Rules\Common\MatchExpectedBalanceRule;
+use App\Services\HedgingAutomation\Rules\Common\MaxDepositSamePSPRule;
+use App\Services\HedgingAutomation\Rules\Common\ThirdWithdrawalOrMaxAmount24hRule;
 
 class IBRulesCollection
 {
@@ -18,6 +23,11 @@ class IBRulesCollection
             new IBScalpingVolumeRule(),
             new IBScalpingTradesRule(),
             new IBQuickWithdrawalRule(),
+            new ThirdWithdrawalOrMaxAmount24hRule(),
+            new MaxDepositSamePSPRule(),
+            new FruadIndicatorRule(),
+            new MatchExpectedBalanceRule(),
+            new HeldBalanceRule()
         ];
     }
 }

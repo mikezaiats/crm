@@ -2,12 +2,17 @@
 
 namespace App\Services\HedgingAutomation\Rules\InternalTransfers\Trading;
 
+use App\Services\HedgingAutomation\Rules\Common\FruadIndicatorRule;
 use App\Services\HedgingAutomation\Rules\Common\HasRedFlagRule;
+use App\Services\HedgingAutomation\Rules\Common\HeldBalanceRule;
 use App\Services\HedgingAutomation\Rules\Common\InactiveAccountRule;
 use App\Services\HedgingAutomation\Rules\Common\LargeNegativeBalanceRule;
+use App\Services\HedgingAutomation\Rules\Common\MatchExpectedBalanceRule;
+use App\Services\HedgingAutomation\Rules\Common\MaxDepositSamePSPRule;
 use App\Services\HedgingAutomation\Rules\Common\MaxProfitRule;
 use App\Services\HedgingAutomation\Rules\Common\NegativeEquityRule;
 use App\Services\HedgingAutomation\Rules\Common\SeventhWithdrawalRule;
+use App\Services\HedgingAutomation\Rules\Common\ThirdWithdrawalOrMaxAmount24hRule;
 use App\Services\HedgingAutomation\Rules\Common\WithdrawalLimitRule;
 
 class TradingRulesCollection
@@ -26,6 +31,11 @@ class TradingRulesCollection
             new ExcessiveScalpingRule(),
             new NegativeEquityRule(),
             new LargeNegativeBalanceRule(),
+            new ThirdWithdrawalOrMaxAmount24hRule(),
+            new MaxDepositSamePSPRule(),
+            new FruadIndicatorRule(),
+            new MatchExpectedBalanceRule(),
+            new HeldBalanceRule()
         ];
     }
 }

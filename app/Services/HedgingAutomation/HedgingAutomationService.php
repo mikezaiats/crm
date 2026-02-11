@@ -8,6 +8,7 @@ use App\Models\Currency;
 use App\Models\Role;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\HedgingAutomation\DTO\RulePass;
 use App\Services\HedgingAutomation\DTO\RuleViolation;
 use App\Services\HedgingAutomation\Rules\BaseHedgingRule;
 use App\Services\HedgingAutomation\Rules\IB\IBRulesCollection;
@@ -37,13 +38,19 @@ class HedgingAutomationService
 
         $transactionType = $transaction->transactionType->key;
         $violation = null;
+        $passedRules = null;
 
         foreach ($rules as $rule) {
             if ($rule->matches($user, $amountInUsd, $transactionType, $transaction)) {
-                // if a rule matches, get the violation details and break
-                $violation = $rule->violation();
+                // if a rule matches with violation details, get the violation details and break, else if it matches with pass continue to next rule
+                if ($rule->violation()) {
+                    $violation = $rule->violation();
 
-                break;
+                    break;
+                } else {
+                    // keep overwriting passedRules with the latest matched rule that has passInfo, so that if there are no violations, we can forward to the role from the last matched rule with passInfo
+                    $passedRules = $rule->passInfo();
+                }
             }
         }
 
@@ -53,7 +60,7 @@ class HedgingAutomationService
             return true;
         }
 
-        $this->forwardToDefaultAssignee($transaction, $user);
+        $this->forwardToDefaultAssignee($transaction, $passedRules);
 
         return false;
     }
@@ -121,14 +128,16 @@ class HedgingAutomationService
     /**
      * Forward the transaction to the default assignee when no violations are found.
      */
-    private function forwardToDefaultAssignee(Transaction $transaction, User $user): void
+    private function forwardToDefaultAssignee(Transaction $transaction, RulePass $passedRules): void
     {
         $assigneeRole = $transaction->role->name;
-        if ($transaction->transactionType->key != 'internal_transfer') {
+        if ($transaction->transactionType->key != 'internal_transfer' && empty($passedRules)) {
             $assigneeRole = 'jr-payment-analyst';
         }
 
         $roleId = Role::query()->where('name', $assigneeRole)->value('id');
+        $assigneeRoleFromPassInfo = $passedRules->role ?? $assigneeRole;
+        $assigneeRoleId = Role::query()->where('name', $assigneeRoleFromPassInfo)->value('id') ?? $roleId;
 
         if (!$roleId) {
             $comment = "Automation: No valid assignee role found for forwarding to {$assigneeRole}.";
@@ -151,7 +160,7 @@ class HedgingAutomationService
             return;
         }
 
-        $affectedRow->role_id = $roleId;
+        $affectedRow->role_id = $assigneeRoleId;
 
         if ($affectedRow->isDirty()) {
             $affectedRow->save();
