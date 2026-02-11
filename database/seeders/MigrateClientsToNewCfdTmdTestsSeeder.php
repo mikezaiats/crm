@@ -79,7 +79,6 @@ class MigrateClientsToNewCfdTmdTestsSeeder extends Seeder
             $profileStrength = json_decode($app->profile_strength, true);
             $profileStrength['client_eligibility'] = 0;
             $profileStrength['target_market_determination'] = 0;
-            $profileStrength['questionnaire_for_client_risk'] = 0;
             $app->profile_strength = json_encode($profileStrength);
             $app->save();
             
