@@ -17,8 +17,6 @@ class CardholderMatchRule extends BaseHedgingRule
 
     private const NAME_MATCH_THRESHOLD = 80.0;
 
-    private const SKIP_CROSS_SCRIPT_NAME_CHECK = true;
-
     public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
     {
         if (!$transaction) {
@@ -93,32 +91,71 @@ class CardholderMatchRule extends BaseHedgingRule
 
     private function checkName(User $user, string $cardholderName): ?string
     {
-        $portalName = mb_strtolower(trim($user->full_name));
         $cardName = mb_strtolower(trim($cardholderName));
+        $isArabicCard = (bool) preg_match('/\p{Arabic}/u', $cardName);
 
-        if (self::SKIP_CROSS_SCRIPT_NAME_CHECK && $this->isCrossScript($portalName, $cardName)) {
-            return null;
+        $portalNames = $this->getPortalNames($user, $isArabicCard);
+
+        $bestMatch = 0.0;
+        $bestPortalName = $user->full_name;
+
+        foreach ($portalNames as $portalName) {
+            similar_text(mb_strtolower($portalName), $cardName, $percentage);
+            if ($percentage > $bestMatch) {
+                $bestMatch = $percentage;
+                $bestPortalName = $portalName;
+            }
         }
 
-        similar_text($portalName, $cardName, $percentage);
-
-        if ($percentage < self::NAME_MATCH_THRESHOLD) {
+        if ($bestMatch < self::NAME_MATCH_THRESHOLD) {
             return sprintf(
                 'Cardholder name "%s" does not match portal name "%s" (%.0f%% match).',
                 $cardholderName,
-                $user->full_name,
-                $percentage
+                $bestPortalName,
+                $bestMatch
             );
         }
 
         return null;
     }
 
-    private function isCrossScript(string $a, string $b): bool
+    /**
+     * @return string[]
+     */
+    private function getPortalNames(User $user, bool $isArabicCard): array
     {
-        $hasArabic = fn (string $text) => (bool) preg_match('/\p{Arabic}/u', $text);
+        $names = [trim($user->full_name)];
 
-        return $hasArabic($a) !== $hasArabic($b);
+        $extra = $user->userExtra;
+        if (!$extra) {
+            return $names;
+        }
+
+        if ($isArabicCard) {
+            $arParts = array_filter([
+                $extra->first_name_ar,
+                $extra->second_name_ar,
+                $extra->third_name_ar,
+                $extra->last_name_ar,
+            ]);
+            if (!empty($arParts)) {
+                $names[] = implode(' ', $arParts);
+                $names[] = trim(($extra->first_name_ar ?? '') . ' ' . ($extra->last_name_ar ?? ''));
+            }
+        } else {
+            $enParts = array_filter([
+                $extra->first_name_en,
+                $extra->second_name_en,
+                $extra->third_name_en,
+                $extra->last_name_en,
+            ]);
+            if (!empty($enParts)) {
+                $names[] = implode(' ', $enParts);
+                $names[] = trim(($extra->first_name_en ?? '') . ' ' . ($extra->last_name_en ?? ''));
+            }
+        }
+
+        return array_filter($names);
     }
 
     private function checkCountry(User $user, ?string $webhookCountryCode): ?string
