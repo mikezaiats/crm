@@ -11,7 +11,7 @@ class FruadIndicatorRule extends BaseHedgingRule
 {
     private const ASSIGNEE_ROLE = 'jr-payment-analyst';
 
-    private const FRAUD_SCORE_THRESHOLD = 4;
+    private const FRAUD_SCORE_THRESHOLD = 5;
 
     public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
     {
