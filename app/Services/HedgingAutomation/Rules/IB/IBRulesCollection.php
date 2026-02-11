@@ -6,6 +6,7 @@ use App\Services\HedgingAutomation\Rules\Common\FruadIndicatorRule;
 use App\Services\HedgingAutomation\Rules\Common\HasRedFlagRule;
 use App\Services\HedgingAutomation\Rules\Common\HeldBalanceRule;
 use App\Services\HedgingAutomation\Rules\Common\MatchExpectedBalanceRule;
+use App\Services\HedgingAutomation\Rules\Common\CardholderMatchRule;
 use App\Services\HedgingAutomation\Rules\Common\MaxDepositSamePSPRule;
 use App\Services\HedgingAutomation\Rules\Common\ThirdWithdrawalOrMaxAmount24hRule;
 
@@ -27,7 +28,8 @@ class IBRulesCollection
             new MaxDepositSamePSPRule(),
             new FruadIndicatorRule(),
             new MatchExpectedBalanceRule(),
-            new HeldBalanceRule()
+            new HeldBalanceRule(),
+            new CardholderMatchRule()
         ];
     }
 }

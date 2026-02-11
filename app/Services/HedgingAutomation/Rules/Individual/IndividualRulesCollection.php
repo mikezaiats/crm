@@ -8,6 +8,7 @@ use App\Services\HedgingAutomation\Rules\Common\HeldBalanceRule;
 use App\Services\HedgingAutomation\Rules\Common\InactiveAccountRule;
 use App\Services\HedgingAutomation\Rules\Common\LargeNegativeBalanceRule;
 use App\Services\HedgingAutomation\Rules\Common\MatchExpectedBalanceRule;
+use App\Services\HedgingAutomation\Rules\Common\CardholderMatchRule;
 use App\Services\HedgingAutomation\Rules\Common\MaxDepositSamePSPRule;
 use App\Services\HedgingAutomation\Rules\Common\MaxProfitRule;
 use App\Services\HedgingAutomation\Rules\Common\NegativeEquityRule;
@@ -35,7 +36,8 @@ class IndividualRulesCollection
             new MaxDepositSamePSPRule(),
             new FruadIndicatorRule(),
             new MatchExpectedBalanceRule(),
-            new HeldBalanceRule()
+            new HeldBalanceRule(),
+            new CardholderMatchRule()
         ];
     }
 }
