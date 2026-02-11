@@ -76,7 +76,13 @@ class MigrateClientsToNewCfdTmdTestsSeeder extends Seeder
             $app->profile_strength = json_encode($profileStrength);
             $app->save();
             
-            $app->userEligibility()->delete();
+            $app->userEligibility()->whereHas('asicQuestion', function ($q) {
+                $q->whereNotIn('type', [
+                    AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK,
+                    AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK_CORPORATE,
+                ]);
+            })->delete();
+
             $app->userEligibilityTrial()->delete();
 
             $this->migrateAsicQuestion($app);
@@ -134,25 +140,6 @@ class MigrateClientsToNewCfdTmdTestsSeeder extends Seeder
                                 ->take($q_count)
                                 ->pluck('id')
                                 ->toArray();
-
-            $questionRows = [];
-            foreach ($userQuestions as $userQuestion) {
-                $question = [
-                    'application_id' => $application->id,
-                    'asic_question_id' => $userQuestion,
-                    'created_at' => date('Y-m-d H:i:s'),
-                ];
-                $questionRows[] = $question;
-            }
-            UserEligibility::insert($questionRows);
-        }
-
-        if (array_key_exists('questionnaire_for_client_risk', $profileStrength)) {
-            $questionType = $appType === 'corporate'
-                        ? AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK_CORPORATE
-                        : AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK;
-
-            $userQuestions = AsicQuestion::query()->where('type', $questionType)->pluck('id')->toArray();
 
             $questionRows = [];
             foreach ($userQuestions as $userQuestion) {
