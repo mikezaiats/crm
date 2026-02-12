@@ -45,6 +45,11 @@ trait KYCSubmission
 
     public function submit(): mixed
     {
+        // Always validate current step rules before checking dirty state,
+        // otherwise reopening the form (which resets isDirty) would bypass
+        // validation and allow submitting with null required fields.
+        $this->validate($this->stepRules($this->form));
+
         // Case 1: no changes made
         if (!$this->isDirty) {
             session()->flash('info', trans('content.no_changes_were_made'));
@@ -220,7 +225,7 @@ trait KYCSubmission
     {
         if (in_array(auth()->user()?->role?->name, Role::$client_roles)) {
             if (has_mobile_token()) {
-                $this->dispatch('onboardingCompleted');
+                $this->dispatchBrowserEvent('onboardingCompleted');
 
                 return null;
             }
