@@ -28,12 +28,6 @@ class CampaignLeadController extends Controller
     {
         $contact_leads = CampaignLead::query();
 
-        $countries = Country::getCountries(true)->pluck('name', 'id')->toArray();
-
-        $app_types = CampaignLead::$app_types;
-
-        $statuses = CampaignLead::$statues;
-
         if ($request->has('utm_source')) {
             $contact_leads->source($request->get('utm_source'));
         }
@@ -85,7 +79,13 @@ class CampaignLeadController extends Controller
             $contact_leads->whereDate('created_at', '<=', $request->to_date);
         }
 
-        if (!$this->user->can('view-assign-campaign-lead')) {
+        if ($this->user->can('view-assign-campaign-lead')) {
+            $contact_leads->where(function ($q) {
+                $q->whereNull('account_manager')->orWhereHas('inCharge', function ($q) {
+                    $q->userApplications();
+                });
+            });
+        } else {
             $contact_leads->where(function ($q) {
                 $q->where('account_manager', $this->user->application_id);
             });
@@ -114,6 +114,12 @@ class CampaignLeadController extends Controller
         }
 
         $contact_leads = $contact_leads->with(['inCharge.mainUser'])->paginate();
+
+        $countries = Country::getCountries(true)->pluck('name', 'id')->toArray();
+
+        $app_types = CampaignLead::$app_types;
+
+        $statuses = CampaignLead::$statues;
 
         return view(
             'templates.crm.admin.campaign_lead.index',
@@ -280,7 +286,7 @@ class CampaignLeadController extends Controller
     {
         $contact_leads = CampaignLead::query()->where('id', $id);
 
-        if (!$this->user->can('view-assign-contact_request')) {
+        if (!$this->user->can('view-assign-campaign-lead')) {
             $contact_leads->where(function ($q) {
                 $q->where('account_manager', $this->user->application_id);
             });

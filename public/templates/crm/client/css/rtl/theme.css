@@ -482,6 +482,22 @@ body.vertical-layout.vertical-menu-modern.menu-collapsed .main-menu .navigation>
     right: calc(50% + 22px);
 }
 
+iframe#launcher,
+.zEWidget-launcher,
+[data-testid="launcher"] {
+    left: 15px !important;
+    right: auto !important;
+}
+
+iframe#webWidget,
+.zEWidget-webWidget,
+iframe[title*="Zendesk"],
+iframe[title*="Messaging"] {
+    left: 15px !important;
+    right: auto !important;
+}
+
+
 @media (max-width: 1199px) {
     .cover .cover-dark .profile-nav li+li {
         border-right: 0px solid #e2e9e6;

@@ -22,7 +22,7 @@ class FixDataSeeder extends Seeder
 {
     public function run(): void
     {
-        // comments
+        // duplicated comments
         try {
             $comments = Comment::query()
                 ->select(
@@ -74,7 +74,9 @@ class FixDataSeeder extends Seeder
             $this->command->error('Error occurred: ' . $e->getMessage());
         }
 
-        // tickets
+        $this->command->newLine();
+
+        // duplicated tickets
         try {
             $tickets = Ticket::query()
             ->select(
@@ -125,7 +127,9 @@ class FixDataSeeder extends Seeder
             $this->command->error('Error occurred: ' . $e->getMessage());
         }
 
-        // complaints
+        $this->command->newLine();
+
+        // duplicated complaints
         try {
             $complaints = Complaint::query()
             ->select(
@@ -177,7 +181,9 @@ class FixDataSeeder extends Seeder
             $this->command->error('Error occurred: ' . $e->getMessage());
         }
 
-        // app available groups
+        $this->command->newLine();
+
+        // duplicated app available groups
         try {
             $app_available_groups = AppAvailableGroup::query()
             ->select(
@@ -220,33 +226,9 @@ class FixDataSeeder extends Seeder
             $this->command->error('Error occurred: ' . $e->getMessage());
         }
 
-        // fix usd amount for transactions
-        try {
-            $usd_tx_refund = Transaction::query()
-            ->whereHas('transactionType', function ($query) {
-                $query->where('key', 'mt_re_fund');
-            })
-            ->status(Transaction::STATUS_APPROVED)
-            ->where('rec_currency', 1) // only usd
-            ->whereColumn('usd_amount', '!=', 'rec_amount')
-            ->get();
+        $this->command->newLine();
 
-            if (!$usd_tx_refund->count()) {
-                $this->command->warn('No USD refund transactions found for refund.');
-            }
-
-            foreach ($usd_tx_refund as $tx) {
-                DB::table('transactions')
-                    ->where('id', $tx->id)
-                    ->update(['usd_amount' => $tx->rec_amount]);
-
-                $this->command->info("Updated Transaction ID: {$tx->id} with USD Amount: {$tx->usd_amount}");
-            }
-        } catch (Throwable $e) {
-            $this->command->error('Error occurred: ' . $e->getMessage());
-        }
-
-        // app wallets
+        // duplicated app wallets
         try {
             $app_wallets = AppWallet::query()
             ->select(
@@ -280,6 +262,8 @@ class FixDataSeeder extends Seeder
         } catch (Throwable $e) {
             $this->command->error('Error occurred: ' . $e->getMessage());
         }
+
+        $this->command->newLine();
 
         // fix internal events
         try {
@@ -324,6 +308,36 @@ class FixDataSeeder extends Seeder
         } catch (Throwable $e) {
             $this->command->error('Error occurred: ' . $e->getMessage());
         }
+
+        $this->command->newLine();
+
+        // fix usd amount for transactions
+        try {
+            $usd_tx_refund = Transaction::query()
+            ->whereHas('transactionType', function ($query) {
+                $query->where('key', 'mt_re_fund');
+            })
+            ->status(Transaction::STATUS_APPROVED)
+            ->where('rec_currency', 1) // only usd
+            ->whereColumn('usd_amount', '!=', 'rec_amount')
+            ->get();
+
+            if (!$usd_tx_refund->count()) {
+                $this->command->warn('No USD refund transactions found for refund.');
+            }
+
+            foreach ($usd_tx_refund as $tx) {
+                DB::table('transactions')
+                    ->where('id', $tx->id)
+                    ->update(['usd_amount' => $tx->rec_amount]);
+
+                $this->command->info("Updated Transaction ID: {$tx->id} with USD Amount: {$tx->usd_amount}");
+            }
+        } catch (Throwable $e) {
+            $this->command->error('Error occurred: ' . $e->getMessage());
+        }
+
+        $this->command->newLine();
 
         // fix the registration under partners but not parent not assigned
         try {
@@ -380,6 +394,16 @@ class FixDataSeeder extends Seeder
             $this->command->error('Error occurred: ' . $e->getMessage());
         }
 
+        $this->command->newLine();
+
+        // if the user has app available groups no parent relation
+        try {
+        } catch (Throwable $e) {
+            $this->command->error('Error occurred: ' . $e->getMessage());
+        }
+
+        $this->command->newLine();
+
         // mt accounts
         try {
             $duplicate_mt_accounts = MtAccount::query()
@@ -399,32 +423,22 @@ class FixDataSeeder extends Seeder
                 ->withTrashed()
                 ->get();
 
-                if (!$duplicate_mt_accounts->count()) {
-                    $this->command->warn('No duplicated MT accounts found.');
-                }
-
-                foreach ($duplicate_mt_accounts as $account) {
-                    $accountsInGroup = MtAccount::query()
-                        ->where('login', $account->login)
-                        ->where('application_id', $account->application_id)
-                        ->where('mt_group_id', $account->mt_group_id)
-                        ->orderBy('created_at')
-                        ->get();
-
-                    if ($accountsInGroup->count() <= 1) {
-                        $this->command->info("No duplicates found for MT Account Login: {$account->login} with Application ID: {$account->application_id} and MT Group ID: {$account->mt_group_id}");
-
-                        continue;
-                    }
-
-                    // TO DO: take the account connected
-                    // migrate transactions if needed before deleting the duplicates
-                    // migrate groups if needed
-                    // migrate the ib offers if needed
-                }
-
-            if ($duplicate_mt_accounts->isEmpty()) {
+            if (!$duplicate_mt_accounts->count()) {
                 $this->command->warn('No duplicated MT accounts found.');
+            }
+
+            foreach ($duplicate_mt_accounts as $account) {
+                $accountsInGroup = MtAccount::query()
+                    ->where('login', $account->login)
+                    ->where('application_id', $account->application_id)
+                    ->where('mt_group_id', $account->mt_group_id)
+                    ->orderBy('created_at')
+                    ->get();
+
+                // TO DO: take the account connected
+                // migrate transactions if needed before deleting the duplicates
+                // migrate groups if needed
+                // migrate the ib offers if needed
             }
         } catch (Throwable $e) {
             $this->command->error('Error occurred: ' . $e->getMessage());
