@@ -8,6 +8,7 @@ use App\Models\AsicQuestion;
 use App\Models\Country;
 use App\Models\DisabledApplication;
 use App\Models\UserEligibility;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Seeder;
 
 class MigrateClientsToNewCfdTmdTestsSeeder extends Seeder
@@ -17,84 +18,86 @@ class MigrateClientsToNewCfdTmdTestsSeeder extends Seeder
      */
     public function run(): void
     {
-        $countryIdAustralia = Country::query()->where('name', 'Australia')->value('id');
+        DB::transaction(function ()  {
+            $countryIdAustralia = Country::query()->where('name', 'Australia')->value('id');
 
-        if (!$countryIdAustralia) {
-            $this->command->error('Country "Australia" not found. Please ensure it exists in the countries table.');
-            return;
-        }
-
-        $applications = Application::query()
-            ->where('id', '!=', 24586)
-            ->where('completed', Application::NOT_COMPLETED)
-            ->whereNull('deleted_at')
-            ->whereHas('mainUser', function ($query) use ($countryIdAustralia) {
-                $query->where('country_id', '!=', $countryIdAustralia);
-            })
-            ->whereHas('appType', function ($q) {
-                $q->whereIn('name', [AppType::INDIVIDUAL, AppType::CORPORATE]);
-            })
-            ->whereHas('affiliateWebsite', function ($q) {
-                $q->where('iso', 'au');
-            })
-            ->get();
-
-        if ($applications->isEmpty()) {
-            $this->command->info('No individual applications found for migration.');
-            return;
-        }
-
-        foreach ($applications as $app) {
-            DisabledApplication::updateOrCreate([
-                'application_id' => $app->id
-            ],
-            [
-                'comment' => 'This was done based on ticket number INGOT-7084..',
-            ]);
-
-            $this->command->info("Disabled Application ID: {$app->id}");
-        }
-
-        $applicationsStepTwo = Application::query()
-            ->with(['mainUser', 'affiliateWebsite', 'appType'])
-            ->whereNull('deleted_at')
-            ->whereHas('affiliateWebsite', function ($q) {
-                $q->where('iso', 'au');
-            })
-            ->whereHas('appType', function ($q) {
-                $q->whereIn('name', [AppType::INDIVIDUAL, AppType::CORPORATE]);
-            })
-            ->whereNotIn('id', $applications->pluck('id')->push(24586))
-            ->doesntHave('disabledApplication')
-            ->get();
-
-        if ($applicationsStepTwo->isEmpty()) {
-            $this->command->info('No applications found for the second step of migration.');
-            return;
-        }
-        
-        foreach ($applicationsStepTwo as $app) {
-            $app->completed = Application::NOT_COMPLETED;
-            $app->approved = Application::NOT_APPROVED;
-            $profileStrength = json_decode($app->profile_strength, true);
-            $profileStrength['client_eligibility'] = 0;
-            $profileStrength['target_market_determination'] = 0;
-            $app->profile_strength = json_encode($profileStrength);
-            $app->save();
+            if (!$countryIdAustralia) {
+                $this->command->error('Country "Australia" not found. Please ensure it exists in the countries table.');
+                return;
+            }
             
-            $app->userEligibility()->whereHas('asicQuestion', function ($q) {
-                $q->whereNotIn('type', [
-                    AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK,
-                    AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK_CORPORATE,
+            $applications = Application::query()
+                ->where('id', '!=', 24586)
+                ->where('completed', Application::NOT_COMPLETED)
+                ->whereNull('deleted_at')
+                ->whereHas('mainUser', function ($query) use ($countryIdAustralia) {
+                    $query->where('country_id', '!=', $countryIdAustralia);
+                })
+                ->whereHas('appType', function ($q) {
+                    $q->whereIn('name', [AppType::INDIVIDUAL, AppType::CORPORATE]);
+                })
+                ->whereHas('affiliateWebsite', function ($q) {
+                    $q->where('iso', 'au');
+                })
+                ->get();
+
+            if ($applications->isEmpty()) {
+                $this->command->info('No individual applications found for migration.');
+                return;
+            }
+
+            foreach ($applications as $app) {
+                DisabledApplication::updateOrCreate([
+                    'application_id' => $app->id
+                ],
+                [
+                    'comment' => 'This was done based on ticket number INGOT-7084..',
                 ]);
-            })->delete();
 
-            $app->userEligibilityTrial()->delete();
+                $this->command->info("Disabled Application ID: {$app->id}");
+            }
 
-            $this->migrateAsicQuestion($app);
+            $applicationsStepTwo = Application::query()
+                ->with(['mainUser', 'affiliateWebsite', 'appType'])
+                ->whereNull('deleted_at')
+                ->whereHas('affiliateWebsite', function ($q) {
+                    $q->where('iso', 'au');
+                })
+                ->whereHas('appType', function ($q) {
+                    $q->whereIn('name', [AppType::INDIVIDUAL, AppType::CORPORATE]);
+                })
+                ->whereNotIn('id', $applications->pluck('id')->push(24586))
+                ->doesntHave('disabledApplication')
+                ->get();
 
-            $this->command->info("Migrated Application ID: {$app->id}");
-        }
+            if ($applicationsStepTwo->isEmpty()) {
+                $this->command->info('No applications found for the second step of migration.');
+                return;
+            }
+            
+            foreach ($applicationsStepTwo as $app) {
+                $app->completed = Application::NOT_COMPLETED;
+                $app->approved = Application::NOT_APPROVED;
+                $profileStrength = json_decode($app->profile_strength, true);
+                $profileStrength['client_eligibility'] = 0;
+                $profileStrength['target_market_determination'] = 0;
+                $app->profile_strength = json_encode($profileStrength);
+                $app->save();
+                
+                $app->userEligibility()->whereHas('asicQuestion', function ($q) {
+                    $q->whereNotIn('type', [
+                        AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK,
+                        AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK_CORPORATE,
+                    ]);
+                })->delete();
+
+                $app->userEligibilityTrial()->delete();
+
+                $this->migrateAsicQuestion($app);
+
+                $this->command->info("Migrated Application ID: {$app->id}");
+            }
+        });
     }
 
     private function migrateAsicQuestion($application)
