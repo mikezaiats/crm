@@ -124,7 +124,7 @@ class CardholderMatchRule extends BaseHedgingRule
         }
 
         return sprintf(
-            'Cardholder name "%s" does not match portal name "%s" (%.0f%% best match).',
+            'Name mismatch: cardholder "%s" does not match portal "%s" (%.0f%% best match).',
             $cardholderName,
             $candidates['full_names'][0] ?? $user->full_name,
             $bestFullMatch
@@ -202,7 +202,7 @@ class CardholderMatchRule extends BaseHedgingRule
         }
 
         return sprintf(
-            'Cardholder country "%s" does not match user residence/citizenship (%s).',
+            'Country/citizenship mismatch: cardholder country "%s" does not match user residence/citizenship (%s).',
             $webhookCode,
             implode('/', $userCountryCodes)
         );
