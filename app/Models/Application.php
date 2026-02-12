@@ -2065,6 +2065,11 @@ class Application extends Model implements RecipientInterface, CommentInterface
         return $this->hasMany(AppRelationLog::class, 'child_app_id');
     }
 
+    public function latestAppRelationLog()
+    {
+        return $this->hasOne(AppRelationLog::class, 'child_app_id')->latestOfMany();
+    }
+
     public function appOffers()
     {
         return $this->hasMany(AppOffer::class);
