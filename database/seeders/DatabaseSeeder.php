@@ -17,7 +17,8 @@ class DatabaseSeeder extends Seeder
             PermissionsTableSeeder::class,
             FixDataSeeder::class,
             IdwiseConfigSeeder::class,
-            SumsubConfigSeeder::class
+            SumsubConfigSeeder::class,
+            MigrateClientsToNewCfdTmdTestsSeeder::class,
         ]);
     }
 }
