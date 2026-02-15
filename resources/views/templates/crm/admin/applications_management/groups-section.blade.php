@@ -1,7 +1,3 @@
-@php 
-    $access_mt_groups = auth()->user()?->can('view-mt_group');
-@endphp
-
 <div class="card">
     <div class="card-header">
         <h4 class="card-title">{{ __('content.app_available_groups') }}</h4>
@@ -40,15 +36,9 @@
                             <tr class="{{ $group->trashed() ? 'bg-danger text-white' : '' }}">
                                 <td>{{ $counter++ }}</td>
                                 <td>
-                                    @if ($access_mt_groups)
-                                        <a href="{{ route('mt-groups.show', $group->mt_group_id) }}" target="_blank" class="dashed-border">
-                                    @endif
-
-                                    {{ $group->mtGroup?->name ?? '-' }}
-
-                                    @if ($access_mt_groups)
-                                        </a>
-                                    @endif
+                                    <x-permission-link permission="view-mt_group" :href="route('mt-groups.show', $group->mt_group_id)">
+                                        {{ $group->mtGroup?->name ?? '-' }}
+                                    </x-permission-link>
                                 </td>
                                 <td>{{ $group?->mtGroup?->display_name ?? '-' }}</td>
                                 <td class="text-uppercase">{{ $group?->mtGroup?->tradingPlatform?->name ?? '-' }}</td>

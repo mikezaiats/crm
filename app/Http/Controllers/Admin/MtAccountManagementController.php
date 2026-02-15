@@ -870,13 +870,11 @@ class MtAccountManagementController extends Controller
         if ($platform == 'mt5') {
             $positions = $metaTraderRelation?->mt5Positions()
                 ->select([
-                    'position_id',
                     'position_id as ticket',
                     'symbol',
                     'action',
                     'volume',
                     'reason',
-                    'swap as swaps',
                     'open_price',
                     'time_created',
                     'profit',
