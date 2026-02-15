@@ -26,26 +26,40 @@ class AdjustRelationCommand extends Command
      */
     public function handle()
     {
+        $targeted_sales = [
+            132472,     // Danial Mousa
+            157852,     // Joseph Hawawini
+            50266,      // Leen Al Kurdi
+            54733,      // Nada Hamed
+            638970,     // Mohamad Shawki
+            674234,     // Taj Sheikh El Ard
+            674242,     // Hamze Aldweil
+            114313,     // Zaid Al Ghzawi
+            709556,     // Mechel Elias
+            311417,     // ALI MAJIDZADEH
+            533542,     // Doaa Al Shami
+            547970,     // Mohammad Rajeh
+            76116,      // Mohammed Hawi
+            311413,     // LEILA NADALIPOOR
+            2498,       // Abdullah Njada
+            645258,     // Mohammad Al Sheikh
+            646598,     // Ahmad Alsamman
+            802045,     // Perpetual Mwangi
+            50746,      // Oday Abu Al Ragheb
+            52831,      // Yehya aqabani
+            76559,      // Mohammed Hussain
+            425421,     // Mostafa Mirzabeygi
+        ];
+
         $re_assign = Application::query()
-            ->whereHas('appRelation', function ($r) {
+            ->whereHas('appRelation', function ($r) use ($targeted_sales) {
                 $r->whereIn('parent_app_id', [3240, 2942]); // Kardo Abdaqadir or Kardo Kamal Abdaqadir
-                $r->where(function ($query) {
-                    $query->whereIn('closer_app_id', [
-                        132472,     // Danial Mousa
-                        157852,     // Joseph Hawawini
-                        50266,      // Leen Al Kurdi
-                        54733,      // Nada Hamed
-                        638970,     // Mohamad Shawki
-                        674234,     // Taj Sheikh El Ard
-                        674242,     // Hamze Aldweil
-                        114313,     // Zaid Al Ghzawi
-                        709556,     // Mechel Elias
-                        311417,     // ALI MAJIDZADEH
-                        533542,     // Doaa Al Shami
-                        547970,     // Mohammad Rajeh
-                        76116,      // Mohammed Hawi
-                    ])
-                    ->orWhere(function($no){
+                $r->where(function ($relation) use ($targeted_sales) {
+                    $relation->where(function ($query) use ($targeted_sales) {
+                        $query->whereIn('closer_app_id', $targeted_sales);
+                        $query->orWhereIn('follower_app_id', $targeted_sales);
+                    })
+                    ->orWhere(function ($no) {
                         $no->whereNull('closer_app_id')->whereNull('follower_app_id');
                     });
                 });
@@ -64,8 +78,9 @@ class AdjustRelationCommand extends Command
             $appRelation->closer_app_id = 2495; // Reassign to Basyooni
             $appRelation->follower_app_id = null;
 
-            if ($appRelation->isClean()){
+            if ($appRelation->isClean()) {
                 $this->warn("No changes detected for application ID: {$app->id}. Skipping save.");
+
                 continue;
             }
 
@@ -192,7 +207,6 @@ class AdjustRelationCommand extends Command
         $this->info("Processing completed. Updated: {$updated}, Deleted logs: {$deleted}, Skipped: {$skipped}");
 
         $this->newLine(5);
-
 
         return self::SUCCESS;
     }

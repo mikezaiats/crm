@@ -21,6 +21,13 @@
                 </a>
             @endisset
 
+            @isset($ingot_forms['terms-and-conditions'])
+                ,<span>{{ __('content.and_comma') }}</span>
+                <a class="dashed-border" target="_blank" href="{{ $ingot_forms['terms-and-conditions']['path'] }}">
+                    {{ $ingot_forms['terms-and-conditions']['name'] }}
+                </a>
+            @endisset
+
             @isset($ingot_forms['annex-1-online-trading-agreement'])
                 ,<span>{{ __('content.and_comma') }}</span>
                 <a class="dashed-border" target="_blank" href="{{ $ingot_forms['annex-1-online-trading-agreement']['path'] }}">
