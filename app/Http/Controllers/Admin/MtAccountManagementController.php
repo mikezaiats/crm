@@ -22,6 +22,7 @@ use App\Models\TradingPlatform;
 use App\Models\TransactionType;
 use App\Models\MtGroupAllocation;
 use App\Jobs\ProcessDataExportJob;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\MTSync\Real\MT4Trade;
@@ -745,14 +746,7 @@ class MtAccountManagementController extends Controller
     public function accountTransactions(Request $request, $login_id, $export = 0)
     {
         $mt_account = MtAccount::query()->where('id', $login_id)
-            ->with([
-                'mtGroup.currency',
-                'mtGroup.tradingPlatform',
-                'metaTraderRealAccount.mt5Deals',
-                'metaTraderRealAccount.mt4Trades',
-                'metaTraderDemoAccount.mt5Deals',
-                'metaTraderDemoAccount.mt4Trades',
-            ])
+            ->with(['mtGroup.currency', 'mtGroup.tradingPlatform'])
             ->firstOrFail();
 
         $login = $mt_account->login;
@@ -762,45 +756,36 @@ class MtAccountManagementController extends Controller
 
         abort_if(!$account_type || !Application::isMyApplication($mt_account->application_id), 403);
 
-        $transactions = collect();
-
         $metaTraderRelation = $mt_account->isReal() ? $mt_account->metaTraderRealAccount : $mt_account->metaTraderDemoAccount;
+
+        $query = null;
 
         switch (strtoupper($platform)) {
             case 'MT4':
-                $transactions = $metaTraderRelation?->mt4Trades()
-                    ->select([
-                        'ticket',
-                        'open_time as time',
-                        'comment',
-                        'profit',
-                    ])
-                    ->where('action', '6')
-                    ->latest('time')
-                    ->get();
+                $query = $metaTraderRelation?->mt4Trades()
+                    ->select(['ticket', 'open_time as time', 'comment', 'profit'])
+                    ->where('action', '6');
 
                 break;
             case 'MT5':
-                $transactions = $metaTraderRelation?->mt5Deals()
-                    ->select([
-                        'deal',
-                        'deal as ticket',
-                        'time',
-                        'comment',
-                        'profit',
-                    ])
-                    ->where('action', '2')
-                    ->latest('time')
-                    ->get();
+                $query = $metaTraderRelation?->mt5Deals()
+                    ->select(['deal', 'deal as ticket', 'time', 'comment', 'profit'])
+                    ->where('action', '2');
 
                 break;
         }
 
-        if ($export) {
-            return $transactions->map(fn ($t) => (object) $t->toArray());
+        if ($request->ajax()) {
+            $sortableColumns = ['ticket', 'time', 'comment', 'profit'];
+
+            return $this->dataTableJsonResponse($request, $query, $sortableColumns);
         }
 
-        return view('templates.crm.admin.mt_account_management.transactions', compact('platform', 'login', 'request', 'account_type', 'mt_account', 'transactions'));
+        if ($export) {
+            return $query?->latest('time')->get()->map(fn ($t) => (object) $t->toArray()) ?? collect();
+        }
+
+        return view('templates.crm.admin.mt_account_management.transactions', compact('platform', 'login', 'request', 'account_type', 'mt_account'));
     }
 
     public function exportTransactions(Request $request, $login_id)
@@ -842,12 +827,7 @@ class MtAccountManagementController extends Controller
     public function accountPositions(Request $request, $login_id, $export = 0)
     {
         $mt_account = MtAccount::query()->where('id', $login_id)
-            ->with([
-                'mtGroup.currency',
-                'mtGroup.tradingPlatform',
-                'metaTraderRealAccount.mt5Positions',
-                'metaTraderDemoAccount.mt5Positions',
-            ])
+            ->with(['mtGroup.currency', 'mtGroup.tradingPlatform'])
             ->firstOrFail();
 
         $platform = $mt_account->mtGroup->tradingPlatform->name;
@@ -865,45 +845,40 @@ class MtAccountManagementController extends Controller
 
         $metaTraderRelation = $mt_account->isReal() ? $mt_account->metaTraderRealAccount : $mt_account->metaTraderDemoAccount;
 
-        $positions = collect();
-
         if ($platform == 'mt5') {
-            $positions = $metaTraderRelation?->mt5Positions()
-                ->select([
-                    'position_id as ticket',
-                    'symbol',
-                    'action',
-                    'volume',
-                    'reason',
-                    'open_price',
-                    'time_created',
-                    'profit',
-                ])
-                ->get();
+            $query = $metaTraderRelation?->mt5Positions()
+                ->select(['position_id as ticket', 'symbol', 'action', 'volume', 'reason', 'open_price', 'time_created', 'profit']);
         } else {
-            $positions = $metaTraderRelation?->mt4OpenPosition()
-                ->select([
-                    'ticket',
-                    'symbol',
-                    'action',
-                    'volume',
-                    'reason',
-                    'swaps',
-                    'open_price',
-                    'open_time as time_created',
-                    'profit',
-                ])
-                ->get();
+            $query = $metaTraderRelation?->mt4OpenPosition()
+                ->select(['ticket', 'symbol', 'action', 'volume', 'reason', 'swaps', 'open_price', 'open_time as time_created', 'profit']);
+        }
+
+        if ($request->ajax()) {
+            $sortableColumns = ['ticket', 'symbol', 'action', 'volume', 'reason', 'swaps', 'open_price', 'time_created', 'profit'];
+
+            return $this->dataTableJsonResponse($request, $query, $sortableColumns, function ($position) use ($actions, $reasons) {
+                return [
+                    'ticket' => $position->ticket,
+                    'symbol' => $position->symbol,
+                    'action' => $actions[$position->action] ?? $position->action,
+                    'volume' => $position->volume,
+                    'reason' => $reasons[$position->reason] ?? $position->reason,
+                    'swaps' => $position->swaps ?? '',
+                    'open_price' => $position->open_price,
+                    'time_created' => $position->time_created,
+                    'profit' => $position->profit,
+                ];
+            });
         }
 
         if ($export) {
             return [
                 'platform' => $platform,
-                'data' => $positions->map(fn ($p) => (object) $p->toArray()),
+                'data' => $query?->get()->map(fn ($p) => (object) $p->toArray()) ?? collect(),
             ];
         }
 
-        return view('templates.crm.admin.mt_account_management.positions', compact('account_type', 'mt_account', 'request', 'actions', 'reasons', 'positions'));
+        return view('templates.crm.admin.mt_account_management.positions', compact('account_type', 'mt_account', 'request'));
     }
 
     public function exportPositions(Request $request, $login_id)
@@ -944,11 +919,9 @@ class MtAccountManagementController extends Controller
 
     public function accountOrders(Request $request, $login_id, $export = 0)
     {
-        $mt_account = MtAccount::query()->where('id', $login_id)->with([
-            'mtGroup.tradingPlatform',
-            'metaTraderRealAccount.mt5Orders',
-            'metaTraderDemoAccount.mt5Orders',
-        ])->firstOrFail();
+        $mt_account = MtAccount::query()->where('id', $login_id)
+            ->with(['mtGroup.tradingPlatform'])
+            ->firstOrFail();
 
         $account_type = $mt_account->mtGroup?->account_type;
 
@@ -968,13 +941,31 @@ class MtAccountManagementController extends Controller
 
         $metaTraderRelation = $mt_account->isReal() ? $mt_account->metaTraderRealAccount : $mt_account->metaTraderDemoAccount;
 
-        $orders = $metaTraderRelation?->mt5Orders ?? [];
+        $query = $metaTraderRelation?->mt5Orders();
 
-        if ($export) {
-            return $metaTraderRelation?->mt5Orders();
+        if ($request->ajax()) {
+            $sortableColumns = ['order', 'symbol', 'reason', 'time_setup', 'type', 'volume_initial', 'order_price', 'current_price', 'state'];
+
+            return $this->dataTableJsonResponse($request, $query, $sortableColumns, function ($order) use ($reasons, $types, $states) {
+                return [
+                    'order' => $order->order,
+                    'symbol' => $order->symbol,
+                    'reason' => $reasons[$order->reason] ?? $order->reason,
+                    'time_setup' => $order->time_setup,
+                    'type' => $types[$order->type] ?? '-',
+                    'volume_initial' => $order->volume_initial ?: '-',
+                    'order_price' => $order->order_price,
+                    'current_price' => $order->current_price,
+                    'state' => $states[$order->state] ?? '-',
+                ];
+            });
         }
 
-        return view('templates.crm.admin.mt_account_management.orders', compact('platform', 'login', 'account_type', 'mt_account', 'orders', 'request', 'reasons', 'types', 'states'));
+        if ($export) {
+            return $query;
+        }
+
+        return view('templates.crm.admin.mt_account_management.orders', compact('platform', 'login', 'account_type', 'mt_account', 'request'));
     }
 
     public function exportOrders(Request $request, $login_id)
@@ -1025,8 +1016,6 @@ class MtAccountManagementController extends Controller
             ->with([
                 'mtGroup.currency',
                 'mtGroup.tradingPlatform',
-                'metaTraderRealAccount.mt5OrderHistory',
-                'metaTraderDemoAccount.mt5OrderHistory',
             ])
             ->firstOrFail();
 
@@ -1049,11 +1038,30 @@ class MtAccountManagementController extends Controller
 
         $metaTraderRelation = $mt_account->isReal() ? $mt_account->metaTraderRealAccount : $mt_account->metaTraderDemoAccount;
 
-        $orders = $metaTraderRelation?->mt5OrderHistory ?? [];
+        if ($request->ajax()) {
+            $query = $metaTraderRelation?->mt5OrderHistory();
+            $sortableColumns = ['order', 'symbol', 'reason', 'time_setup', 'type', 'volume_initial', 'order_price', 'current_price', 'state'];
+
+            return $this->dataTableJsonResponse($request, $query, $sortableColumns, function ($item) use ($reasons, $types, $states) {
+                return [
+                    'order' => $item->order,
+                    'symbol' => $item->symbol,
+                    'reason' => $reasons[$item->reason] ?? '-',
+                    'time_setup' => $item->time_setup,
+                    'type' => $types[$item->type] ?? '-',
+                    'volume_initial' => $item->volume_initial ?? '-',
+                    'order_price' => $item->order_price,
+                    'current_price' => $item->current_price,
+                    'state' => $states[$item->state] ?? '',
+                ];
+            });
+        }
 
         if ($export) {
             return $metaTraderRelation?->mt5OrderHistory();
         }
+
+        $orders = [];
 
         return view('templates.crm.admin.mt_account_management.orders_history', compact('platform', 'login', 'account_type', 'mt_account', 'orders', 'request', 'reasons', 'types', 'states'));
     }
@@ -1228,7 +1236,7 @@ class MtAccountManagementController extends Controller
             $actions = MetaTrader5Enum::DEAL_ACTION;
             $entry_flags = MetaTrader5Enum::ENTRY_FLAGS;
 
-            $history_data = $metaTraderRelation?->mt5Deals()
+            $query = $metaTraderRelation?->mt5Deals()
                 ->when(!empty($from_date), function ($q) use ($from_date) {
                     $q->where('time', '>=', $from_date);
                 })
@@ -1240,63 +1248,98 @@ class MtAccountManagementController extends Controller
                 })
                 ->when(!empty($symbol_selected), function ($q) use ($symbol_selected) {
                     $q->where('symbol', $symbol_selected);
-                })
-                ->get();
+                });
 
-            $history = [
-                'transaction' => [],
-                'trades' => [],
-            ];
+            if ($request->ajax()) {
+                $mt5SortableColumns = [null, 'time', 'deal', 'position_id', 'symbol', 'action', 'entry', 'volume', 'price', 'price_sl', 'price_tp', 'reason', 'commission', 'storage', 'profit', 'comment', null];
+                $fmt2 = static fn ($v) => number_format((float) $v, 2, '.', '');
 
-            $fmt2 = static fn ($v) => number_format((float) $v, 2, '.', '');
-            $entryLabel = static fn ($entry) => $entry_flags[$entry] ?? $entry;
+                return $this->dataTableJsonResponse($request, $query, $mt5SortableColumns, function ($deal) use ($actions, $reasons, $entry_flags, $fmt2) {
+                    return [
+                        'time' => $deal->time,
+                        'deal' => $deal->deal,
+                        'position_id' => (string) ($deal->position_id ?? '0'),
+                        'symbol' => $deal->symbol,
+                        'action' => $actions[$deal->action] ?? $deal->action,
+                        'raw_action' => $deal->action,
+                        'entry' => $entry_flags[$deal->entry] ?? $deal->entry,
+                        'volume' => $deal->volume,
+                        'price' => $fmt2($deal->price ?? 0),
+                        'price_sl' => $fmt2($deal->price_sl ?? 0),
+                        'price_tp' => $fmt2($deal->price_tp ?? 0),
+                        'reason' => $reasons[$deal->reason] ?? $deal->reason,
+                        'commission' => $fmt2($deal->commission ?? 0),
+                        'storage' => $deal->storage,
+                        'profit' => $fmt2($deal->profit ?? 0),
+                        'comment' => $deal->comment,
+                        'is_transaction' => (($deal->position_id ?? '0') == '0'),
+                    ];
+                });
+            }
 
-            foreach ($history_data as $deal) {
-                $dealId = (string) ($deal['deal'] ?? '');
-                if ($dealId === '') {
-                    continue;
-                }
+            if ($export) {
+                $history_data = $query?->get() ?? collect();
 
-                $positionId = (string) ($deal['position_id'] ?? '0');
-                $isTransaction = ($positionId === '0');
-
-                $item = [
-                    'deal' => $deal['deal'] ?? null,
-                    'time' => $deal['time'] ?? null,
-                    'position_id' => $positionId,
-                    'action' => $deal['action'] ?? null,
-                    'price_sl' => $fmt2($deal['price_sl'] ?? 0),
-                    'price_tp' => $fmt2($deal['price_tp'] ?? 0),
-                    'entry' => $entryLabel($deal['entry'] ?? null),
-                    'profit' => $fmt2($deal['profit'] ?? 0),
-                    'comment' => $deal['comment'] ?? null,
+                $history = [
+                    'transaction' => [],
+                    'trades' => [],
                 ];
 
-                if ($isTransaction) {
-                    $item['deal_type'] = 'transaction';
+                $fmt2 = static fn ($v) => number_format((float) $v, 2, '.', '');
+                $entryLabel = static fn ($entry) => $entry_flags[$entry] ?? $entry;
 
-                    $history['transaction'][$dealId] = $item;
+                foreach ($history_data as $deal) {
+                    $dealId = (string) ($deal['deal'] ?? '');
+                    if ($dealId === '') {
+                        continue;
+                    }
 
-                    continue;
+                    $positionId = (string) ($deal['position_id'] ?? '0');
+                    $isTransaction = ($positionId === '0');
+
+                    $item = [
+                        'deal' => $deal['deal'] ?? null,
+                        'time' => $deal['time'] ?? null,
+                        'position_id' => $positionId,
+                        'action' => $deal['action'] ?? null,
+                        'price_sl' => $fmt2($deal['price_sl'] ?? 0),
+                        'price_tp' => $fmt2($deal['price_tp'] ?? 0),
+                        'entry' => $entryLabel($deal['entry'] ?? null),
+                        'profit' => $fmt2($deal['profit'] ?? 0),
+                        'comment' => $deal['comment'] ?? null,
+                    ];
+
+                    if ($isTransaction) {
+                        $item['deal_type'] = 'transaction';
+                        $history['transaction'][$dealId] = $item;
+
+                        continue;
+                    }
+
+                    $item['deal_type'] = 'trades';
+                    $item['volume'] = $deal['volume'] ?? null;
+                    $item['symbol'] = $deal['symbol'] ?? null;
+                    $item['price'] = $fmt2($deal['price'] ?? 0);
+                    $item['reason'] = $deal['reason'] ?? null;
+                    $item['storage'] = $deal['storage'] ?? null;
+                    $item['commission'] = $fmt2($deal['commission'] ?? 0);
+
+                    $history['trades'][$dealId] = $item;
+                    $positions[$positionId][$dealId] = $item;
                 }
 
-                $item['deal_type'] = 'trades';
-                $item['volume'] = $deal['volume'] ?? null;
-                $item['symbol'] = $deal['symbol'] ?? null;
-                $item['price'] = $fmt2($deal['price'] ?? 0);
-                $item['reason'] = $deal['reason'] ?? null;
-                $item['storage'] = $deal['storage'] ?? null;
-                $item['commission'] = $fmt2($deal['commission'] ?? 0);
-
-                $history['trades'][$dealId] = $item;
-
-                $positions[$positionId][$dealId] = $item;
+                return [
+                    'data' => collect($history),
+                    'platform' => $platform,
+                ];
             }
+
+            $history = ['transaction' => [], 'trades' => []];
         } else {
             $reasons = MetaTrader4Enum::REASON;
             $actions = MetaTrader4Enum::DEAL_ACTION;
 
-            $history = $metaTraderRelation?->mt4Trades()
+            $query = $metaTraderRelation?->mt4Trades()
                 ->when(!empty($from_date), function ($q) use ($from_date) {
                     $q->where('open_time', '>=', $from_date);
                 })
@@ -1306,15 +1349,41 @@ class MtAccountManagementController extends Controller
                     $q->where('action', $type_selected);
                 })->when(!empty($symbol_selected), function ($q) use ($symbol_selected) {
                     $q->where('symbol', $symbol_selected);
-                })
-                ->get();
-        }
+                });
 
-        if ($export) {
-            return [
-                'data' => collect($history),
-                'platform' => $platform,
-            ];
+            if ($request->ajax()) {
+                $mt4SortableColumns = ['ticket', 'open_time', 'action', 'symbol', 'volume', 'open_price', 'sl_price', 'tp_price', 'close_time', 'close_price', 'reason', 'commission', 'swaps', 'profit', 'comment'];
+
+                return $this->dataTableJsonResponse($request, $query, $mt4SortableColumns, function ($trade) use ($actions, $reasons) {
+                    return [
+                        'ticket' => $trade->ticket,
+                        'open_time' => $trade->open_time,
+                        'action' => $actions[$trade->action] ?? $trade->action,
+                        'raw_action' => $trade->action,
+                        'symbol' => $trade->symbol,
+                        'volume' => $trade->volume,
+                        'open_price' => $trade->open_price,
+                        'sl_price' => $trade->sl_price,
+                        'tp_price' => $trade->tp_price,
+                        'close_time' => $trade->close_time,
+                        'close_price' => $trade->close_price,
+                        'reason' => $reasons[$trade->reason] ?? $trade->reason,
+                        'commission' => $trade->commission,
+                        'swaps' => $trade->swaps,
+                        'profit' => $trade->profit,
+                        'comment' => $trade->comment,
+                    ];
+                });
+            }
+
+            if ($export) {
+                return [
+                    'data' => collect($query?->get() ?? []),
+                    'platform' => $platform,
+                ];
+            }
+
+            $history = collect();
         }
 
         return view('templates.crm.admin.mt_account_management.' . $platform . '_trades', compact(
@@ -1469,5 +1538,80 @@ class MtAccountManagementController extends Controller
         }
 
         return back()->with('info', trans('content.request_was_sent_for_review'));
+    }
+
+    public function accountHistoryPositionDeals(Request $request, $login_id, $position_id): JsonResponse
+    {
+        $mt_account = MtAccount::query()->where('id', $login_id)
+            ->with(['mtGroup.tradingPlatform'])
+            ->firstOrFail();
+
+        abort_if(!Application::isMyApplication($mt_account->application_id), 403);
+
+        $platform = $mt_account->mtGroup->tradingPlatform->name;
+        abort_if($platform != 'mt5', 404);
+
+        $metaTraderRelation = $mt_account->isReal()
+            ? $mt_account->metaTraderRealAccount
+            : $mt_account->metaTraderDemoAccount;
+
+        $actions = MetaTrader5Enum::DEAL_ACTION;
+        $entry_flags = MetaTrader5Enum::ENTRY_FLAGS;
+        $fmt2 = static fn ($v) => number_format((float) $v, 2, '.', '');
+
+        $deals = $metaTraderRelation?->mt5Deals()
+            ->where('position_id', $position_id)
+            ->get()
+            ->map(function ($deal) use ($actions, $entry_flags, $fmt2) {
+                return [
+                    'deal' => $deal->deal,
+                    'time' => $deal->time,
+                    'action' => $actions[$deal->action] ?? $deal->action,
+                    'volume' => $deal->volume,
+                    'commission' => $fmt2($deal->commission ?? 0),
+                    'entry' => $entry_flags[$deal->entry] ?? $deal->entry,
+                    'profit' => $fmt2($deal->profit ?? 0),
+                    'comment' => $deal->comment,
+                ];
+            }) ?? collect();
+
+        return response()->json(['data' => $deals]);
+    }
+
+    private function dataTableJsonResponse(Request $request, $query, array $sortableColumns, ?callable $transform = null): JsonResponse
+    {
+        if (!$query) {
+            return response()->json([
+                'draw' => (int) $request->input('draw'),
+                'recordsTotal' => 0,
+                'recordsFiltered' => 0,
+                'data' => [],
+            ]);
+        }
+
+        $totalRecords = (clone $query)->count();
+
+        $orderColumnIdx = (int) $request->input('order.0.column', 0);
+        $orderDir = $request->input('order.0.dir', 'desc');
+        $orderColumn = $sortableColumns[$orderColumnIdx] ?? null;
+
+        if ($orderColumn) {
+            $query->orderBy($orderColumn, $orderDir);
+        }
+
+        $start = (int) $request->input('start', 0);
+        $length = min((int) $request->input('length', 50), 100);
+        $data = $query->offset($start)->limit($length)->get();
+
+        if ($transform) {
+            $data = $data->map($transform);
+        }
+
+        return response()->json([
+            'draw' => (int) $request->input('draw'),
+            'recordsTotal' => $totalRecords,
+            'recordsFiltered' => $totalRecords,
+            'data' => $data,
+        ]);
     }
 }
