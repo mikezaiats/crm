@@ -18,14 +18,15 @@ class MigrateClientsToNewCfdTmdTestsSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::transaction(function ()  {
+        DB::transaction(function () {
             $countryIdAustralia = Country::query()->where('name', 'Australia')->value('id');
 
             if (!$countryIdAustralia) {
                 $this->command->error('Country "Australia" not found. Please ensure it exists in the countries table.');
+
                 return;
             }
-            
+
             $applications = Application::query()
                 ->where('id', '!=', 24586)
                 ->where('completed', Application::NOT_COMPLETED)
@@ -43,16 +44,19 @@ class MigrateClientsToNewCfdTmdTestsSeeder extends Seeder
 
             if ($applications->isEmpty()) {
                 $this->command->info('No individual applications found for migration.');
+
                 return;
             }
 
             foreach ($applications as $app) {
-                DisabledApplication::updateOrCreate([
-                    'application_id' => $app->id
-                ],
-                [
-                    'comment' => 'This was done based on ticket number INGOT-7084..',
-                ]);
+                DisabledApplication::updateOrCreate(
+                    [
+                        'application_id' => $app->id
+                    ],
+                    [
+                        'comment' => 'This was done based on ticket number INGOT-7084..',
+                    ]
+                );
 
                 $this->command->info("Disabled Application ID: {$app->id}");
             }
@@ -72,9 +76,10 @@ class MigrateClientsToNewCfdTmdTestsSeeder extends Seeder
 
             if ($applicationsStepTwo->isEmpty()) {
                 $this->command->info('No applications found for the second step of migration.');
+
                 return;
             }
-            
+
             foreach ($applicationsStepTwo as $app) {
                 $app->completed = Application::NOT_COMPLETED;
                 $app->approved = Application::NOT_APPROVED;
@@ -83,7 +88,7 @@ class MigrateClientsToNewCfdTmdTestsSeeder extends Seeder
                 $profileStrength['target_market_determination'] = 0;
                 $app->profile_strength = json_encode($profileStrength);
                 $app->save();
-                
+
                 $app->userEligibility()->whereHas('asicQuestion', function ($q) {
                     $q->whereNotIn('type', [
                         AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK,

@@ -372,14 +372,14 @@ class ApplicationManagementController extends Controller
             $applications->doesntSignLegalDocs();
         }
 
-        if ($request->has('signed_pips_and_power_terms')) {
-            $applications->signedPipsAndPowerTerms();
-        }
-
         if ($request->has('device_token')) {
             $applications->whereHas('mainUser.mobileDevices', function ($u) use ($request) {
                 $u->where('device_token', $request->get('device_token'));
             });
+        }
+
+        if ($request->has('assigned_to_disabled_manager')) {
+            $applications->assignedToDisabledRelation();
         }
 
         if (!$request->hasAny(['email'])) {
@@ -1416,7 +1416,7 @@ class ApplicationManagementController extends Controller
 
                 $view_data['available_groups'] = $application->appAvailableGroups()->with([
                     'mtGroup' => function ($g) {
-                        $g->with(['tradingPlatform'])->withTrashed();
+                        $g->with(['tradingPlatform:id,name'])->withTrashed();
                     }
                 ])
                 ->withTrashed()

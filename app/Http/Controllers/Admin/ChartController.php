@@ -360,7 +360,7 @@ class ChartController extends Controller
 
         $accounts = User::query()
             ->whereHas('application', function ($a) {
-                $a->userApplications();
+                $a->userApplications()->active();
             })
             ->leftJoin('countries', 'countries.id', '=', 'users.country_id')
             ->select(DB::raw('COUNT(*) as user_count'), 'countries.name')
@@ -369,10 +369,10 @@ class ChartController extends Controller
             ->get()
             ->toArray();
 
-        $labels = array_column(array_slice($accounts, 0, 10), 'name');
+        $labels = array_column(array_slice($accounts, 0, 8), 'name');
         $labels[] = 'Rest of Countries';
-        $dataset = array_column(array_slice($accounts, 0, 10), 'user_count');
-        $dataset[] = array_sum(array_column(array_slice($accounts, 10), 'user_count'));
+        $dataset = array_column(array_slice($accounts, 0, 8), 'user_count');
+        $dataset[] = array_sum(array_column(array_slice($accounts, 8), 'user_count'));
 
         $colors = [];
 
@@ -415,17 +415,17 @@ class ChartController extends Controller
             DB::raw('COUNT(*) as login_count'),
             'browser'
         )->whereHas('application', function ($a) {
-            $a->userApplications();
+            $a->userApplications()->active();
         })
             ->groupBy('browser')
             ->orderBy('login_count', 'DESC')
             ->get()
             ->toArray();
 
-        $labels = array_column(array_slice($logins, 0, 10), 'browser');
+        $labels = array_column(array_slice($logins, 0, 8), 'browser');
         $labels[] = 'Rest of Browsers';
-        $dataset = array_column(array_slice($logins, 0, 10), 'login_count');
-        $dataset[] = array_sum(array_column(array_slice($logins, 10), 'login_count'));
+        $dataset = array_column(array_slice($logins, 0, 8), 'login_count');
+        $dataset[] = array_sum(array_column(array_slice($logins, 8), 'login_count'));
         $colors = [];
 
         foreach ($labels as $browser) {
@@ -451,6 +451,69 @@ class ChartController extends Controller
     }
 
     /**
+     * Applications By Entity Chart function
+     *
+     * @param  Request  $request
+     * @return void
+     */
+    public function getApplicationsByEntityChart(Request $request)
+    {
+        $chart_type = $request->get('chart_type', 'pie');
+
+        $applications = Application::query()
+            ->userApplications()->active()
+            ->select(DB::raw('COUNT(*) as app_count'), 'regulation_entities.name as entity')
+            ->leftJoin('affiliate_websites', 'affiliate_websites.id', '=', 'applications.affiliate_website_id')
+            ->leftJoin('regulation_entities', 'regulation_entities.id', '=', 'affiliate_websites.regulation_entity_id')
+            ->whereNotNull('affiliate_websites.regulation_entity_id')
+            ->groupBy('regulation_entities.id', 'regulation_entities.name')
+            ->orderByDesc('app_count')
+            ->get()
+            ->toArray();
+
+        if (empty($applications)) {
+            return response()->json([
+                'data' => [],
+                'status' => false,
+            ]);
+        }
+
+        $total = array_sum(array_column($applications, 'app_count'));
+
+        $labels = [];
+        $dataset = [];
+        $colors = [];
+
+        foreach ($applications as $item) {
+            $labels[] = $item['entity'];
+            $percentage = (($item['app_count'] / $total) * 100);
+            $dataset[] = round($percentage, 2) ;
+        }
+
+        // Generate colors
+        foreach ($labels as $entity) {
+            $random_color = '';
+            for ($x = 0; $x < 3; $x++) {
+                $random_color .= str_pad(dechex(mt_rand(0, 255)), 2, '0', STR_PAD_LEFT);
+            }
+            $colors[] = '#' . $random_color;
+        }
+
+        $chart_data = [
+            'labels' => $labels,
+            'dataset_name' => ['Applications by Entity (%)'],
+            'type' => $chart_type,
+            'data' => [$dataset],
+            'color' => [$colors],
+        ];
+
+        return response()->json([
+            'data' => json_encode($chart_data),
+            'status' => true,
+        ]);
+    }
+
+    /**
      * Users By platform login Chart function
      *
      * @param  Request  $request
@@ -467,17 +530,17 @@ class ChartController extends Controller
             DB::raw('COUNT(*) as login_count'),
             'platform'
         )->whereHas('application', function ($a) {
-            $a->userApplications();
+            $a->userApplications()->active();
         })
             ->groupBy('platform')
             ->orderBy('login_count', 'DESC')
             ->get()
             ->toArray();
 
-        $labels = array_column(array_slice($logins, 0, 10), 'platform');
+        $labels = array_column(array_slice($logins, 0, 8), 'platform');
         $labels[] = 'Rest of Browsers';
-        $dataset = array_column(array_slice($logins, 0, 10), 'login_count');
-        $dataset[] = array_sum(array_column(array_slice($logins, 10), 'login_count'));
+        $dataset = array_column(array_slice($logins, 0, 8), 'login_count');
+        $dataset[] = array_sum(array_column(array_slice($logins, 8), 'login_count'));
         $colors = [];
 
         foreach ($labels as $platform) {
@@ -514,9 +577,10 @@ class ChartController extends Controller
             $chart_type = 'pie';
         }
 
-        $accounts = MtAccount::query()->whereHas('application', function ($a) {
-            $a->userApplications();
-        })
+        $accounts = MtAccount::query()
+            ->whereHas('application', function ($a) {
+                $a->userApplications()->active();
+            })
             ->leftJoin('mt_groups', 'mt_groups.id', '=', 'mt_accounts.mt_group_id')
             ->select(DB::raw('COUNT(*) as mt_count'), 'mt_groups.name')
             ->groupBy(DB::raw('mt_groups.id'))
@@ -524,10 +588,10 @@ class ChartController extends Controller
             ->get()
             ->toArray();
 
-        $labels = array_column(array_slice($accounts, 0, 10), 'name');
+        $labels = array_column(array_slice($accounts, 0, 8), 'name');
         $labels[] = 'Rest of Groups';
-        $dataset = array_column(array_slice($accounts, 0, 10), 'mt_count');
-        $dataset[] = array_sum(array_column(array_slice($accounts, 10), 'mt_count'));
+        $dataset = array_column(array_slice($accounts, 0, 8), 'mt_count');
+        $dataset[] = array_sum(array_column(array_slice($accounts, 8), 'mt_count'));
         $colors = [];
 
         foreach ($labels as $group) {
@@ -580,7 +644,7 @@ class ChartController extends Controller
             DB::raw('count(distinct user_id) as unique_user_log_count'),
             DB::raw($select_part . ' as date')
         )->whereHas('application', function ($a) {
-            $a->userApplications();
+            $a->userApplications()->active();
         })
             ->$where_fn('created_at', '>=', $date_date_ago)
             ->groupBy('date')
@@ -633,7 +697,7 @@ class ChartController extends Controller
 
         $daily_deposits = Transaction::select(DB::raw($select_part . ' as date'), DB::raw('SUM(usd_amount) as deposits'))
             ->whereHas('application', function ($a) {
-                $a->userApplications();
+                $a->userApplications()->active();
             })->whereHas('transactionType', function ($t) {
                 $t->keys(['deposit', 'deposit_correction']);
             })
@@ -647,7 +711,7 @@ class ChartController extends Controller
 
         $daily_withdrawals = Transaction::select(DB::raw($select_part . ' as date'), DB::raw('SUM(usd_amount) as withdrawals'))
             ->whereHas('application', function ($a) {
-                $a->userApplications();
+                $a->userApplications()->active();
             })
             ->whereHas('transactionType', function ($t) {
                 $t->keys(['withdrawal', 'withdrawal_correction']);
@@ -717,7 +781,7 @@ class ChartController extends Controller
     public function getApplicationsChart(Request $request)
     {
         $interval = $request->input('interval');
-        $limit = $request->input('limit', 10); // Default limit value if not provided.
+        $limit = $request->input('limit', 8); // Default limit value if not provided.
         $chart_type = $request->input('chart_type', 'bar'); // Default chart type.
 
         $chart_dimensions = $this->prepareChartDimensions($interval, $limit);
@@ -777,7 +841,7 @@ class ChartController extends Controller
             DB::raw('COUNT(*) as mt_count'),
             DB::raw($select_part . ' as date')
         )->whereHas('application', function ($a) {
-            $a->userApplications();
+            $a->userApplications()->active();
         })
             ->$where_fn('created_at', '>=', $date_date_ago)
             ->groupBy('date')
@@ -1171,7 +1235,7 @@ class ChartController extends Controller
             DB::raw($select_part . ' as date')
         )->whereHas('user', function ($u) {
             $u->whereHas('application', function ($a) {
-                $a->userApplications();
+                $a->userApplications()->active();
             });
         })
             ->$where_fn('created_at', '>=', $date_date_ago)
@@ -1216,7 +1280,7 @@ class ChartController extends Controller
 
         $tickets = Ticket::query()->whereHas('user', function ($u) {
             $u->whereHas('application', function ($a) {
-                $a->userApplications();
+                $a->userApplications()->active();
             });
         })->leftJoin('contact_request_subjects', 'contact_request_subjects.id', '=', 'tickets.subject_id')
             ->select(DB::raw('COUNT(*) as tickets_count'), 'contact_request_subjects.subject')
@@ -1225,8 +1289,8 @@ class ChartController extends Controller
             ->get()
             ->toArray();
 
-        $labels = array_column(array_slice($tickets, 0, 10), 'subject');
-        $dataset = array_column(array_slice($tickets, 0, 10), 'tickets_count');
+        $labels = array_column(array_slice($tickets, 0, 8), 'subject');
+        $dataset = array_column(array_slice($tickets, 0, 8), 'tickets_count');
 
         $colors = [];
 
@@ -1268,7 +1332,7 @@ class ChartController extends Controller
 
         $tickets = Ticket::query()->whereHas('user', function ($u) {
             $u->whereHas('application', function ($a) {
-                $a->userApplications();
+                $a->userApplications()->active();
             });
         })->leftJoin('ticket_rates', 'ticket_rates.ticket_id', '=', 'tickets.id')
             ->select(DB::raw('COUNT(*) as tickets_count'), 'ticket_rates.rate')
@@ -1285,8 +1349,8 @@ class ChartController extends Controller
             }
         }
 
-        $labels = array_column(array_slice($tickets, 0, 10), 'rate');
-        $dataset = array_column(array_slice($tickets, 0, 10), 'tickets_count');
+        $labels = array_column(array_slice($tickets, 0, 8), 'rate');
+        $dataset = array_column(array_slice($tickets, 0, 8), 'tickets_count');
 
         $colors = [];
 
@@ -1342,7 +1406,7 @@ class ChartController extends Controller
             $o->where('key', 'request_new_report');
         })->whereHas('user', function ($u) {
             $u->whereHas('application', function ($a) {
-                $a->userApplications();
+                $a->userApplications()->active();
             });
         })
             ->$where_fn('created_at', '>=', $date_date_ago)
@@ -1386,7 +1450,7 @@ class ChartController extends Controller
         }
 
         $orders = Order::query()->whereHas('application', function ($a) {
-            $a->userApplications();
+            $a->userApplications()->active();
         })->whereHas('orderType', function ($o) {
             $o->where('key', 'request_new_report');
         })
@@ -1396,8 +1460,8 @@ class ChartController extends Controller
             ->get()
             ->toArray();
 
-        $labels = array_column(array_slice($orders, 0, 10), 'language');
-        $dataset = array_column(array_slice($orders, 0, 10), 'order_count');
+        $labels = array_column(array_slice($orders, 0, 8), 'language');
+        $dataset = array_column(array_slice($orders, 0, 8), 'order_count');
 
         $colors = [];
 
@@ -1438,7 +1502,7 @@ class ChartController extends Controller
         }
 
         $orders = Order::query()->whereHas('application', function ($a) {
-            $a->userApplications();
+            $a->userApplications()->active();
         })->whereHas('orderType', function ($o) {
             $o->where('key', 'request_new_report');
         })
@@ -1463,10 +1527,10 @@ class ChartController extends Controller
         }
         arsort($instrument_names);
 
-        $labels = array_slice(array_keys($instrument_names), 0, 10);
+        $labels = array_slice(array_keys($instrument_names), 0, 8);
         $labels[] = 'Rest of Instruments';
-        $dataset = array_slice(array_values($instrument_names), 0, 10);
-        $dataset[] = array_sum(array_slice(array_values($instrument_names), 10));
+        $dataset = array_slice(array_values($instrument_names), 0, 8);
+        $dataset[] = array_sum(array_slice(array_values($instrument_names), 8));
 
         $colors = [];
         foreach ($labels as $group) {

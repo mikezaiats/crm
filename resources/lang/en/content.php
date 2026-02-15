@@ -4274,4 +4274,7 @@ return [
     'confirm_deusxpay_payment' => 'Confirm Instant Crypto Payment',
     'verifying' => 'Verifying',
     'otp_resent_successfully' => 'OTP has been resent successfully',
+    'app_register_entity' => 'Applications by Entity',
+    'assigned_to_disabled_manager' => 'Assigned to Disabled Account Manager',
+    'app_relations' => 'Application Relations',
 ];
