@@ -162,6 +162,7 @@ Route::group([
         Route::get('/equity/{platform}', 'ChartController@getEquityChart')->name('charts.equity');
         Route::get('/app-logins-browser', 'ChartController@getBrowserLoginChart')->name('charts.app-logins-browser');
         Route::get('/app-logins-platform', 'ChartController@getPlatformLoginChart')->name('charts.app-logins-platform');
+        Route::get('/app-by-entity', 'ChartController@getApplicationsByEntityChart')->name('charts.app-by-entity');
         Route::get('/group-positions-by-sentiment/{mt_account_ids}', 'ChartController@getAccountsPositionsBySentiment')->name('charts.accounts-positions-by-sentiment');
         Route::get('/group-traded-lots-by-volume/{mt_account_ids}', 'ChartController@getAccountsTradedLotsByVolume')->name('charts.accounts-traded-lots-by-volume');
         Route::get('/group-most-traded-instruments/{mt_account_ids}', 'ChartController@getAccountsMostTradedInstrumentChart')->name('charts.accounts-most-traded-instruments');

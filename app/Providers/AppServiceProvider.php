@@ -195,10 +195,10 @@ class AppServiceProvider extends ServiceProvider
 
             if ($siteId) {
                 $countryId = $user?->country_id ?? null;
+                $hasStepCompleted = $user->can('complete-step-two-form') ? 1 : 0;
+                $cacheKey = "legal_forms_aff_{$siteId}_ctry_{$countryId}_lng_{$lang}_step_{$hasStepCompleted}";
 
-                $cacheKey = "legal_aff_{$siteId}_ctr_id_{$countryId}_lng_{$lang}";
-
-                if ($user->can('complete-step-two-form')) {
+                if ($hasStepCompleted) {
                     $formKeys = [
                         // shared with all
                         'privacy-policy',

@@ -1,3 +1,7 @@
+@php 
+    $access_mt_groups = auth()->user()?->can('view-mt_group');
+@endphp
+
 <div class="card">
     <div class="card-header">
         <h4 class="card-title">{{ __('content.app_available_groups') }}</h4>
@@ -35,7 +39,17 @@
                         @foreach ($available_groups as $group)
                             <tr class="{{ $group->trashed() ? 'bg-danger text-white' : '' }}">
                                 <td>{{ $counter++ }}</td>
-                                <td>{{ $group?->mtGroup?->name ?? '-' }}</td>
+                                <td>
+                                    @if ($access_mt_groups)
+                                        <a href="{{ route('mt-groups.show', $group->mt_group_id) }}" target="_blank" class="dashed-border">
+                                    @endif
+
+                                    {{ $group->mtGroup?->name ?? '-' }}
+
+                                    @if ($access_mt_groups)
+                                        </a>
+                                    @endif
+                                </td>
                                 <td>{{ $group?->mtGroup?->display_name ?? '-' }}</td>
                                 <td class="text-uppercase">{{ $group?->mtGroup?->tradingPlatform?->name ?? '-' }}</td>
                                 @if ($group->deleted_at)

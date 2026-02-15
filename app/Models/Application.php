@@ -2944,12 +2944,14 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
     public function getRecipient($id)
     {
-        $app_ids = AppRelation::query()->where('child_app_id', $id)
+        $app_ids = AppRelation::query()
+            ->where('child_app_id', $id)
             ->whereNotIn('follower_app_id', [auth()->user()?->application_id])
             ->pluck('follower_app_id')
             ->toArray();
 
-        $rec_users = User::query()->whereIntegerInRaw('application_id', $app_ids)
+        $rec_users = User::query()
+            ->whereIntegerInRaw('application_id', $app_ids)
             ->select('first_name', 'last_name', 'application_id')
             ->get();
 
@@ -3089,9 +3091,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
     public function getApplicationWallet()
     {
-        return $this->mainAppWallet
-            ? $this->mainAppWallet
-            : $this->appMtWallet;
+        return $this->mainAppWallet ? $this->mainAppWallet : $this->appMtWallet;
     }
 
     public function getApplicationWalletBalance()
