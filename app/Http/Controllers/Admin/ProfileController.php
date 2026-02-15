@@ -8,7 +8,6 @@ use App\Helpers\MailHelper;
 use App\Http\Controllers\Controller;
 use App\Jobs\RegisterWithLegalDocumentsJob;
 use App\Jobs\UpdateMtAccountInfoJob;
-use App\Mail\ChangePasswordNotifyClient;
 use App\Mail\DocumentUpdated;
 use App\Mail\RegisterWelcome;
 use App\Mail\UserInformationUpdated;
@@ -34,13 +33,11 @@ use App\Models\UserPreference;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 use App\Repositories\Interfaces\UserPreferenceRepositoryInterface;
 use App\Rules\AcceptedRegulationCountry;
-use App\Rules\StrongPassword;
 use App\Rules\UniquePhone;
 use App\Rules\UnsignedInteger;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -327,46 +324,6 @@ class ProfileController extends Controller
         $user = $this->user;
 
         return view('templates.crm.members.profile-password', compact('user'));
-    }
-
-    public function storeProfilePassword(Request $request)
-    {
-        $user = $this->user;
-
-        // validate current and new password
-        $request->validate([
-            'current_password' => 'required',
-            'new_password' => [
-                'required',
-                'different:current_password',
-                'confirmed',
-                'min:8',
-                new StrongPassword($user),
-            ],
-            'new_password_confirmation' => 'required',
-        ], [
-            'new_password.regex' => trans('content.new_password_rule'),
-            'current_password.current_password' => trans('content.current_password_not_correct'),
-        ]);
-
-        // update the user password
-        $user->password = Hash::make($request->new_password);
-
-        // add password to the password history
-        $user->passwords()->create([
-            'password' => $user->password,
-        ]);
-
-        $user->save();
-
-        try {
-            Mail::to($user->getRawOriginal('email'))->send(new ChangePasswordNotifyClient($user));
-        } catch (Throwable $e) {
-        }
-
-        $request->session()->flash('success', trans('content.password_updated_successfully'));
-
-        return back();
     }
 
     public function profilePreferences()

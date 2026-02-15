@@ -147,7 +147,6 @@ Route::group([
     Route::get('/profile-information', 'ProfileController@profileInformation', )->name('profile-information');
     Route::put('/store-profile-information', 'ProfileController@storeProfileInformation')->name('store-profile-information');
     Route::get('/profile-password', 'ProfileController@profilePassword')->name('profile-password');
-    Route::put('/store-profile-password', 'ProfileController@storeProfilePassword')->name('store-profile-password');
     Route::get('/profile-preferences', 'ProfileController@profilePreferences')->name('profile-preferences');
     Route::put('/store-profile-preferences', 'ProfileController@storeProfilePreferences')->name('store-profile-preferences');
     Route::put('/store-profile-image', 'ProfileController@storeProfileImage')->name('store-profile-image');
