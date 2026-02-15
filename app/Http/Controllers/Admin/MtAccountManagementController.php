@@ -596,8 +596,8 @@ class MtAccountManagementController extends Controller
 
         $this->assignAccountProperties($account_info_obj, $summaryData, $isAgentAccount);
 
-        $path = $is_client 
-        ? 'templates.crm.members.mt-advanced-report' 
+        $path = $is_client
+        ? 'templates.crm.members.mt-advanced-report'
         : 'templates.crm.admin.mt_account_management.account_summary';
 
         return view($path, compact('platform', 'account_type', 'mt_account', 'account_info_obj'));
@@ -661,10 +661,10 @@ class MtAccountManagementController extends Controller
         // Deposits & Withdrawals
         $account_info_obj->total_deposits = $data['total_deposits'];
         $account_info_obj->total_withdraws = $data['total_withdraws'];
-        $account_info_obj->thirty_days_deposits = $transaction->thirty_days_deposits ?? 0;
-        $account_info_obj->seven_days_deposits = $transaction->seven_days_deposits ?? 0;
-        $account_info_obj->thirty_days_withdraws = abs($transaction->thirty_days_withdraws ?? 0);
-        $account_info_obj->SEVEN_DAYS_WITHDRAWS = abs($transaction->seven_days_withdraws ?? 0);
+        $account_info_obj->thirty_days_deposits = $transaction?->thirty_days_deposits ?? 0;
+        $account_info_obj->seven_days_deposits = $transaction?->seven_days_deposits ?? 0;
+        $account_info_obj->thirty_days_withdraws = abs($transaction?->thirty_days_withdraws ?? 0);
+        $account_info_obj->seven_days_withdraws = abs($transaction?->seven_days_withdraws ?? 0);
 
         // Margin level
         $account_info_obj->margin_level = ($account_info_obj->margin ?? 0) > 0
@@ -672,28 +672,28 @@ class MtAccountManagementController extends Controller
             : 0;
 
         // Commissions
-        $account_info_obj->TOTAL_COMMISSION = $commission->total_commissions ?? null;
-        $account_info_obj->THIRTY_DAYS_COMMISSION = $commission->thirty_days_commissions ?? null;
-        $account_info_obj->SEVEN_DAYS_COMMISSION = $commission->seven_days_commissions ?? null;
+        $account_info_obj->total_commission = $commission?->total_commissions ?? null;
+        $account_info_obj->thirty_days_commission = $commission?->thirty_days_commissions ?? null;
+        $account_info_obj->seven_days_commission = $commission?->seven_days_commissions ?? null;
 
         // Trades summary
-        $account_info_obj->TOTAL_TRADES_COUNT = $trades->total_trades_count ?? null;
-        $account_info_obj->THIRTY_DAYS_TRADES_COUNT = $trades->thirty_days_trades_count ?? null;
-        $account_info_obj->SEVEN_DAYS_TRADES_COUNT = $trades->seven_days_trades_count ?? null;
+        $account_info_obj->total_trades_count = $trades?->total_trades_count ?? null;
+        $account_info_obj->thirty_days_trades_count = $trades?->thirty_days_trades_count ?? null;
+        $account_info_obj->seven_days_trades_count = $trades?->seven_days_trades_count ?? null;
 
-        $totalTrades = $trades->total_trades_count ?? 0;
-        $winningCount = $trades->total_wining_trades_count ?? 0;
-        $losingCount = $trades->total_losing_trades_count ?? 0;
+        $totalTrades = $trades?->total_trades_count ?? 0;
+        $winningCount = $trades?->total_wining_trades_count ?? 0;
+        $losingCount = $trades?->total_losing_trades_count ?? 0;
 
-        $account_info_obj->WINNING_TRADES_COUNT = $winningCount;
-        $account_info_obj->WINNING_TRADES_PERCENTAGE = $totalTrades > 0 ? ($winningCount / $totalTrades) * 100 : 0;
-        $account_info_obj->LOSING_TRADES_COUNT = $losingCount;
-        $account_info_obj->LOSING_TRADES_PERCENTAGE = $totalTrades > 0 ? ($losingCount / $totalTrades) * 100 : 0;
+        $account_info_obj->winning_trades_count = $winningCount;
+        $account_info_obj->winning_trades_percentage = $totalTrades > 0 ? ($winningCount / $totalTrades) * 100 : 0;
+        $account_info_obj->losing_trades_count = $losingCount;
+        $account_info_obj->losing_trades_percentage = $totalTrades > 0 ? ($losingCount / $totalTrades) * 100 : 0;
 
-        $account_info_obj->AVERAGE_PROFIT_PER_PROFITABLE_TRADES = $trades->avg_profitable_trades ?? null;
-        $account_info_obj->AVERAGE_LOSS_PER_LOSING_TRADES = $trades->avg_losing_trades ?? null;
-        $account_info_obj->TOTAL_TRADED_OPEN_LOTS = $trades->total_open_trades_vol ?? null;
-        $account_info_obj->TOTAL_TRADED_CLOSED_LOTS = $trades->total_closed_trades_vol ?? null;
+        $account_info_obj->average_profit_per_profitable_trades = $trades?->avg_profitable_trades ?? null;
+        $account_info_obj->average_loss_per_losing_trades = $trades?->avg_losing_trades ?? null;
+        $account_info_obj->total_traded_open_lots = $trades?->total_open_trades_vol ?? null;
+        $account_info_obj->total_traded_closed_lots = $trades?->total_closed_trades_vol ?? null;
 
         $last_trade_date = $account_info_obj->last_traded_date_calculated;
         if (isset($last_trade_date)) {
@@ -707,41 +707,51 @@ class MtAccountManagementController extends Controller
         $account_info_obj->last_trade_day = $last_trade_day;
 
         // last credit date
-        if (isset($last_credit_date_obj)) {
-            $last_credit_date_obj = Carbon::parse($last_credit_date_obj);
-            $account_info_obj->LAST_CREDIT_DAY = $last_credit_date_obj->diffInDays(now());
+        if ($data['last_credit']) {
+            $account_info_obj->last_credit_day = Carbon::parse($data['last_credit'])->diffInDays(now());
         }
-
-        $last_trade_day = new DateTime($last_trade_date);
-        $last_trade_day = $last_trade_day->diff($_0_days_date)->format('%d');
-        $account_info_obj->LAST_TRADE_DATE = $last_trade_date;
-        $account_info_obj->LAST_TRADE_DAY = $last_trade_day;
 
         // Profits
         $account_info_obj->total_profit = $profit->total_profit ?? 0;
-        $account_info_obj->THIRTY_DAYS_PROFIT = $profit->thirty_days_profit ?? 0;
-        $account_info_obj->SEVEN_DAYS_PROFIT = $profit->seven_days_profit ?? 0;
+        $account_info_obj->thirty_days_profit = $profit->thirty_days_profit ?? 0;
+        $account_info_obj->seven_days_profit = $profit->seven_days_profit ?? 0;
 
         // Profitability ratios
-        $account_info_obj->PROFITABILITY_RATIO = $this->calculateProfitabilityRatio(
+        $account_info_obj->profitability_ratio = $this->calculateProfitabilityRatio(
             $current_equity,
             $data['total_deposits'],
             $data['total_withdraws']
         );
+        $account_info_obj->thirty_profitability_ratio = $this->calculateProfitabilityRatio(
+            $current_equity,
+            $transaction?->thirty_days_deposits ?? 0,
+            abs($transaction?->thirty_days_withdraws ?? 0)
+        );
+        $account_info_obj->seven_profitability_ratio = $this->calculateProfitabilityRatio(
+            $current_equity,
+            $transaction?->seven_days_deposits ?? 0,
+            abs($transaction?->seven_days_withdraws ?? 0)
+        );
+
+        // Equity growth
+        $thirtyDaysEquity = $data['thirty_days_equity'];
+        $sevenDaysEquity = $data['seven_days_equity'];
+        $account_info_obj->thirty_days_equity_growth = $thirtyDaysEquity != 0
+            ? (($current_equity - $thirtyDaysEquity) / abs($thirtyDaysEquity)) * 100
+            : 0;
+        $account_info_obj->seven_days_equity_growth = $sevenDaysEquity != 0
+            ? (($current_equity - $sevenDaysEquity) / abs($sevenDaysEquity)) * 100
+            : 0;
 
         // Expert data
-        $account_info_obj->TOTAL_PROFIT_EXPERT = $data['expert_obj']->total_profit ?? 0;
-        $account_info_obj->TOTAL_VOLUME_EXPERT = $data['expert_obj']->total_volume ?? 0;
+        $account_info_obj->total_profit_expert = $data['expert_obj']?->total_profit ?? 0;
+        $account_info_obj->total_volume_expert = $data['expert_obj']?->total_volume ?? 0;
 
         // Highest trades
-        $account_info_obj->highest_profit_value = $data['highest_profit']->profit ?? null;
-        $account_info_obj->highest_profit_symbol = $data['highest_profit']->symbol ?? null;
-        $account_info_obj->HIGHEST_LOSING_TRADE = $data['highest_loss']->profit ?? null;
-        $account_info_obj->HIGHEST_LOSING_SYMBOL = $data['highest_loss']->symbol ?? null;
-
-        if ($data['last_credit']) {
-            $account_info_obj->last_credit_day = Carbon::parse($data['last_credit'])->diffInDays(now());
-        }
+        $account_info_obj->highest_profit_value = $data['highest_profit']?->profit ?? null;
+        $account_info_obj->highest_profit_symbol = $data['highest_profit']?->symbol ?? null;
+        $account_info_obj->highest_losing_trade = $data['highest_loss']?->profit ?? null;
+        $account_info_obj->highest_losing_symbol = $data['highest_loss']?->symbol ?? null;
 
         if ($account_info_obj->last_mt_access) {
             $lastAccess = Carbon::parse($account_info_obj->last_mt_access);

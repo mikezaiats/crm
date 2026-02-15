@@ -204,8 +204,8 @@
                 </div>
             @endisset
 
-            @isset ($account_info_obj?->THIRTY_DAYS_PROFIT)
-                @if ($account_info_obj?->THIRTY_DAYS_PROFIT > 0)
+            @isset ($account_info_obj?->thirty_days_profit)
+                @if ($account_info_obj?->thirty_days_profit > 0)
                     @php $thirty_days_color = "text-success"; @endphp
                 @else
                     @php $thirty_days_color = "text-danger"; @endphp
@@ -216,11 +216,11 @@
                             <div class="card-body card-widget rounded p-1">
                                 <div class="media d-flex">
                                     <div class="media-body">
-                                        <h6 class="font-weight-bold {{ $thirty_days_color }}">{{ round($account_info_obj?->THIRTY_DAYS_PROFIT, 2) }}</h6>
+                                        <h6 class="font-weight-bold {{ $thirty_days_color }}">{{ round($account_info_obj?->thirty_days_profit, 2) }}</h6>
                                         <p class="small text-capitalize {{ $thirty_days_color }}">{{ __('content.thirty_days_total_profits') }}</p>
                                     </div>
                                     <div class="align-self-center">
-                                        @if ($account_info_obj?->THIRTY_DAYS_PROFIT > 0 )
+                                        @if ($account_info_obj?->thirty_days_profit > 0 )
                                             <i class="la la-long-arrow-alt-up font-large-1 {{ $thirty_days_color }}"></i>
                                         @else
                                             <i class="la la-long-arrow-alt-down font-large-1 {{ $thirty_days_color }}"></i>
@@ -233,9 +233,9 @@
                 </div>
             @endisset
 
-            @isset($account_info_obj?->SEVEN_DAYS_PROFIT)
+            @isset($account_info_obj?->seven_days_profit)
                 <div class="col-xl-2 col-lg-4 col-md-6 col-6">
-                    @if ($account_info_obj?->SEVEN_DAYS_PROFIT > 0)
+                    @if ($account_info_obj?->seven_days_profit > 0)
                         @php $seven_days_color = "text-success"; @endphp
                     @else
                         @php $seven_days_color = "text-danger"; @endphp
@@ -245,11 +245,11 @@
                             <div class="card-body card-widget rounded p-1">
                                 <div class="media d-flex">
                                     <div class="media-body">
-                                        <h6 class="font-weight-bold {{ $seven_days_color }}">{{ round($account_info_obj?->SEVEN_DAYS_PROFIT, 2) ?? 0}}</h6>
+                                        <h6 class="font-weight-bold {{ $seven_days_color }}">{{ round($account_info_obj?->seven_days_profit, 2) ?? 0}}</h6>
                                         <p class="small text-capitalize {{ $seven_days_color }}">{{ __('content.seven_days_total_profits') }}</p>
                                     </div>
                                     <div class="align-self-center">
-                                        @if ($account_info_obj?->SEVEN_DAYS_PROFIT > 0 )
+                                        @if ($account_info_obj?->seven_days_profit > 0 )
                                             <i class="la la-long-arrow-alt-up font-large-1 {{ $seven_days_color }}"></i>
                                         @else
                                             <i class="la la-long-arrow-alt-down font-large-1 {{ $seven_days_color }}"></i>
@@ -268,7 +268,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->PROFITABILITY_RATIO, 2) ?? 0 }}%</h6>
+                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->profitability_ratio, 2) ?? 0 }}%</h6>
                                     <p class="small text-capitalize">{{ __('content.profitability_ratio') }}</p>
                                 </div>
                             </div>
@@ -283,7 +283,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->THIRTY_PROFITABILITY_RATIO, 2) ?? 0 }}%</h6>
+                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->thirty_profitability_ratio, 2) ?? 0 }}%</h6>
                                     <p class="small text-capitalize">{{ __('content.thirty_days_profitability_ratio') }}</p>
                                 </div>
                             </div>
@@ -298,7 +298,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->SEVEN_PROFITABILITY_RATIO, 2) ?? 0 }}%</h6>
+                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->seven_profitability_ratio, 2) ?? 0 }}%</h6>
                                     <p class="small text-capitalize">{{ __('content.seven_days_profitability_ratio') }}</p>
                                 </div>
                             </div>
@@ -466,9 +466,9 @@
                             <div class="media d-flex">
                                 <div class="media-body">
                                     <h6 class="font-weight-bold">
-                                        @if ($account_info_obj?->HIGHEST_LOSING_TRADE)
-                                            {{ round($account_info_obj?->HIGHEST_LOSING_TRADE, 2) }}
-                                            <span class="xx-small">{{$account_info_obj?->HIGHEST_LOSING_SYMBOL}}</span>
+                                        @if ($account_info_obj?->highest_losing_trade)
+                                            {{ round($account_info_obj?->highest_losing_trade, 2) }}
+                                            <span class="xx-small">{{$account_info_obj?->highest_losing_symbol}}</span>
                                         @else
                                             -
                                         @endif
@@ -487,7 +487,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ $account_info_obj?->TOTAL_TRADES_COUNT ?? 0 }}</h6>
+                                    <h6 class="font-weight-bold">{{$account_info_obj?->total_trades_count ?? 0}}</h6>
                                     <p class="small text-capitalize">{{ __('content.total_trades_count') }}</p>
                                 </div>
                             </div>
@@ -502,7 +502,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ $account_info_obj?->THIRTY_DAYS_TRADES_COUNT ?? 0 }}</h6>
+                                    <h6 class="font-weight-bold">{{$account_info_obj?->thirty_days_trades_count ?? 0}}</h6>
                                     <p class="small text-capitalize">{{ __('content.thirty_days_total_trades') }}</p>
                                 </div>
                             </div>
@@ -517,7 +517,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ $account_info_obj?->SEVEN_DAYS_TRADES_COUNT ?? 0 }}</h6>
+                                    <h6 class="font-weight-bold">{{$account_info_obj?->seven_days_trades_count ?? 0}}</h6>
                                     <p class="small text-capitalize">{{ __('content.week_total_trades') }}</p>
                                 </div>
                             </div>
@@ -532,7 +532,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ $account_info_obj?->WINNING_TRADES_COUNT ?? 0 }} / {{ round($account_info_obj?->WINNING_TRADES_PERCENTAGE, 2) ?? 0 }}%</h6>
+                                    <h6 class="font-weight-bold">{{ $account_info_obj?->winning_trades_count ?? 0 }} / {{ round($account_info_obj?->winning_trades_percentage, 2) ?? 0 }}%</h6>
                                     <p class="small text-capitalize">{{ __('content.number_winning_trades') }}</p>
                                 </div>
                             </div>
@@ -547,7 +547,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ $account_info_obj?->LOSING_TRADES_COUNT ?? 0 }} / {{ round($account_info_obj?->LOSING_TRADES_PERCENTAGE, 2) ?? 0 }}%</h6>
+                                    <h6 class="font-weight-bold">{{ $account_info_obj?->losing_trades_count ?? 0 }} / {{ round($account_info_obj?->losing_trades_percentage, 2) ?? 0 }}%</h6>
                                     <p class="small text-capitalize">{{ __('content.number_losing_trades') }}</p>
                                 </div>
                             </div>
@@ -562,7 +562,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->AVERAGE_PROFIT_PER_PROFITABLE_TRADES, 2) ?? 0}}</h6>
+                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->average_profit_per_profitable_trades, 2) ?? 0}}</h6>
                                     <p class="small text-capitalize">{{ __('content.average_profit_per_profitable_trades') }}
                                     </p>
                                 </div>
@@ -578,7 +578,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->AVERAGE_LOSS_PER_LOSING_TRADES, 2) ?? 0}}</h6>
+                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->average_loss_per_losing_trades, 2) ?? 0}}</h6>
                                     <p class="small text-capitalize">{{ __('content.average_loss_per_losing_trades') }}
                                     </p>
                                 </div>
@@ -594,7 +594,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->THIRTY_DAYS_EQUITY_GROWTH, 2) ?? 0 }}%
+                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->thirty_days_equity_growth, 2) ?? 0 }}%
                                     </h6>
                                     <p class="small text-capitalize">{{ __('content.thirty_days_equity_growth') }}</p>
                                 </div>
@@ -610,7 +610,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->SEVEN_DAYS_EQUITY_GROWTH, 2) ?? 0 }}%
+                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->seven_days_equity_growth, 2) ?? 0 }}%
                                     </h6>
                                     <p class="small text-capitalize">{{ __('content.week_equity_growth') }}</p>
                                 </div>
@@ -628,7 +628,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->TOTAL_COMMISSION, 2) ?? 0 }}</h6>
+                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->total_commission, 2) ?? 0 }}</h6>
                                     <p class="small text-capitalize">{{ __('content.total_commissions') }}</p>
                                 </div>
                             </div>
@@ -643,7 +643,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->THIRTY_DAYS_COMMISSION, 2) ?? 0 }}</h6>
+                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->thirty_days_commission, 2) ?? 0 }}</h6>
                                     <p class="small text-capitalize">{{ __('content.thirty_days_total_commissions') }}</p>
                                 </div>
                             </div>
@@ -658,7 +658,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->SEVEN_DAYS_COMMISSION, 2) ?? 0}}</h6>
+                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->seven_days_commission, 2) ?? 0}}</h6>
                                     <p class="small text-capitalize">{{ __('content.seven_days_total_commissions') }}</p>
                                 </div>
                             </div>
@@ -673,7 +673,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->TOTAL_PROFIT_EXPERT, 2) ?? 0}}</h6>
+                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->total_profit_expert, 2) ?? 0}}</h6>
                                     <p class="small text-capitalize">{{ __('content.total_expert_profit') }}</p>
                                 </div>
                             </div>
@@ -688,7 +688,7 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->TOTAL_VOLUME_EXPERT, 2) ?? 0}}</h6>
+                                    <h6 class="font-weight-bold">{{ round($account_info_obj?->total_volume_expert, 2) ?? 0}}</h6>
                                     <p class="small text-capitalize">{{ __('content.total_expert_volume') }}</p>
                                 </div>
                             </div>
@@ -705,10 +705,10 @@
                                 <div class="media-body">
                                     <h6 class="font-weight-bold">
                                         <span>
-                                            {{ __('content.open') }} <span class="x-small">{{ round($account_info_obj?->TOTAL_TRADED_OPEN_LOTS, 2)  ?? 0 }} </span>
+                                            {{ __('content.open') }} <span class="x-small">{{ round($account_info_obj?->total_traded_open_lots, 2)  ?? 0 }} </span>
                                         </span>
                                         <span class="float-right">
-                                            {{ __('content.closed') }} <span class="x-small">{{ round($account_info_obj?->TOTAL_TRADED_CLOSED_LOTS, 2) ?? 0 }} </span>
+                                            {{ __('content.closed') }} <span class="x-small">{{ round($account_info_obj?->total_traded_closed_lots, 2) ?? 0 }} </span>
                                         </span>
                                     </h6>
                                     <p class="small text-capitalize">{{ __('content.total_traded_lots') }} </p>
@@ -722,7 +722,7 @@
         @endif
     </div>
 
-    @if (isset($account_info_obj?->TOTAL_TRADES_COUNT) && $account_info_obj?->TOTAL_TRADES_COUNT > 0)
+    @if (isset($account_info_obj?->total_trades_count) && $account_info_obj?->total_trades_count > 0)
         <div class="row">
             <div class="col-xl-12 col-lg-12 col-md-12 col-12">
                 <div class="card border">
