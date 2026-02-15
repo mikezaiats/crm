@@ -30,7 +30,6 @@ use App\Repositories\Interfaces\TradingPlatformRepositoryInterface;
 use App\Repositories\Interfaces\TradingServerRepositoryInterface;
 use Carbon\Carbon;
 use DateTime;
-use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -851,7 +850,7 @@ class MtAccountManagementController extends Controller
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
             ErrorLog::query()->create([
@@ -954,7 +953,7 @@ class MtAccountManagementController extends Controller
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
             ErrorLog::query()->create([
@@ -1031,7 +1030,7 @@ class MtAccountManagementController extends Controller
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
             ErrorLog::query()->create([
@@ -1112,7 +1111,7 @@ class MtAccountManagementController extends Controller
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
             ErrorLog::query()->create([
@@ -1211,7 +1210,7 @@ class MtAccountManagementController extends Controller
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
             ErrorLog::query()->create([
@@ -1378,7 +1377,7 @@ class MtAccountManagementController extends Controller
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
             ErrorLog::query()->create([
@@ -1493,7 +1492,7 @@ class MtAccountManagementController extends Controller
             if ($notification_emails) {
                 Mail::to($notification_emails)->send(new CreditRequest($transaction));
             }
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
         }
 
         return back()->with('info', trans('content.request_was_sent_for_review'));
