@@ -151,7 +151,7 @@
                             <div class="col-xl-6 col-lg-6 col-md-12 mb-1">
                                 <div class="custom-control custom-checkbox">
                                     <input type="checkbox" value="1" id="include_comments" name="include_comments" class="custom-control-input" @if($request->include_comments) checked @endif>
-                                    <label for="include_comments" class="custom-control-label text-capitalize">{{ __('content.include_comments') }}</label>
+                                    <label for="include_comments" class="custom-control-label text-capitalize">{{ __('content.include_comments_in_export') }}</label>
                                 </div>
                             </div>
                         @endcan
