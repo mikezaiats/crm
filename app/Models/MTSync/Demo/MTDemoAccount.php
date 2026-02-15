@@ -128,4 +128,31 @@ class MTDemoAccount extends Model
         return $this->setConnection(DatabaseConnectionsEnum::META_TRADER_DEMO->value)
             ->hasOne(MTDemoUser::class, 'account_id');
     }
+
+    public function historicalEquityBatch(array $dates): array
+    {
+        $query = $this->equityHistory();
+        $conn = $query->getQuery()->getConnection()->getName();
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
+
+        $dateColumn = 'time';
+        $dateExpr = $pgsql ? "{$dateColumn}::date" : "DATE({$dateColumn})";
+
+        return $query
+            ->whereRaw("{$dateExpr} IN (" . implode(',', array_fill(0, count($dates), '?')) . ')', $dates)
+            ->get()
+            ->keyBy(fn ($item) => \Carbon\Carbon::parse($item->time)->toDateString())
+            ->toArray();
+    }
+
+    public function equityHistory(): HasMany
+    {
+        if ($this->isMt5()) {
+            return $this->setConnection(DatabaseConnectionsEnum::META_TRADER_DEMO->value)
+                ->hasMany(MT5Daily::class, 'account_id');
+        }
+
+        return $this->setConnection(DatabaseConnectionsEnum::META_TRADER_DEMO->value)
+            ->hasMany(MT4Daily::class, 'account_id');
+    }
 }

@@ -16,7 +16,6 @@
                 @php
                     $meta_actions = auth()->user()?->canany(['hide-mt_account', 'view-mt_account', 'edit-mt_account', 'delete-mt_account', 'admin-access']);
                     $meta_data = auth()->user()?->can(['view-manage_mt_account', 'access-mt-statistics']);
-                    $access_mt_groups = auth()->user()?->can('view-mt_group');
                 @endphp
                 @if ($trashed_mt_accounts && count($trashed_mt_accounts) > 0)
                     <h6 class="font-weight-bold text-uppercase text-secondary">{{ __('content.active_accounts') }}</h5>
@@ -59,15 +58,9 @@
                                             {{ $mt_account->mtGroup?->tradingPlatform?->name ?? '-' }}
                                         </td>
                                         <td>
-                                            @if ($access_mt_groups)
-                                                <a href="{{ route('mt-groups.show', $mt_account->mt_group_id) }}" target="_blank" class="dashed-border">
-                                            @endif
-
-                                            {{ $mt_account->mtGroup?->name ?? '-' }}
-
-                                            @if ($access_mt_groups)
-                                                </a>
-                                            @endif
+                                            <x-permission-link permission="view-mt_group" :href="route('mt-groups.show', $mt_account->mt_group_id)">
+                                                {{ $mt_account->mtGroup?->name ?? '-' }}
+                                            </x-permission-link>
                                         </td>
                                         <td>
                                             {{ $mt_account->mtGroup?->display_name ?? '-' }}

@@ -1191,7 +1191,7 @@ span.a-day {
     font-size: 7em;
 }
 
-.seperator+.seperator {
+.separator+.separator {
     border-top: 1px solid #f6f6f6;
     padding-top: 15px;
     margin-top: 15px;
@@ -2535,7 +2535,7 @@ body.vertical-layout.vertical-menu-modern.menu-collapsed .main-menu:not(.expande
 }
 
 .dark-layout .border-top,
-.dark-layout .seperator+.seperator {
+.dark-layout .separator+.separator {
     border-top: 1px solid #4c4c4c !important;
 }
 
