@@ -4276,4 +4276,6 @@ return [
     'verifying' => 'Verifying',
     'otp_resent_successfully' => 'OTP has been resent successfully',
     'app_register_entity' => 'Applications by Entity',
+    'verifying' => 'Verifying',
+    'otp_resent_successfully' => 'OTP has been resent successfully',
 ];

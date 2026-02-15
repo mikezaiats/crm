@@ -4277,4 +4277,6 @@ return [
     'app_register_entity' => 'Applications by Entity',
     'assigned_to_disabled_manager' => 'Assigned to Disabled Account Manager',
     'app_relations' => 'Application Relations',
+    'verifying' => 'Verifying',
+    'otp_resent_successfully' => 'OTP has been resent successfully',
 ];
