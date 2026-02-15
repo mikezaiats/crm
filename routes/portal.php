@@ -396,7 +396,6 @@ Route::group([
     });
 
     Route::post('/verify-financial-information', 'UserTransactionController@verifyFinancialInformation')->name('verify-financial-information');
-    Route::get('/verify-financial-information-otp', 'UserTransactionController@showFinancialOtpVerification')->name('verify-financial-information-otp');
     Route::post('/verify-financial-information-otp', 'UserTransactionController@verifyFinancialOtp')->name('submit-financial-otp');
     Route::post('/resend-financial-otp', 'UserTransactionController@resendFinancialOtp')->name('resend-financial-otp');
     Route::post('/cancel-financial-otp', 'UserTransactionController@cancelFinancialOtp')->name('cancel-financial-otp');

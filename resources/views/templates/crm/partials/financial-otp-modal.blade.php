@@ -35,7 +35,7 @@
                         @enderror
                     </div>
 
-                    <div class="text-center mt-3">
+                    <div class="text-center">
                             <div>
                                 <p class="font-weight-bold" id="financial-countdown-wrapper" style="display: none;">
                                     {{ __('content.resend_otp_in') }}
@@ -55,7 +55,7 @@
                             </div>
                         </div>
 
-                    <div class="modal-footer border-0 mt-3">
+                    <div class="modal-footer border-0">
                         <button type="submit" class="btn btn-dark btn-block" id="verify-financial-otp-btn">
                             {{ __('content.verify') }}
                         </button>

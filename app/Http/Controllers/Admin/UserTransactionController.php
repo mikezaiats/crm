@@ -5277,17 +5277,6 @@ class UserTransactionController extends Controller
         return false;
     }
 
-    public function showFinancialOtpVerification()
-    {
-        if (!session()->has('financial_data_pending')) {
-            return redirect()->route('financial-information');
-        }
-
-        $otpChannel = session('financial_otp_channel', 'email');
-
-        return view('templates.crm.members.verify-financial-otp', compact('otpChannel'));
-    }
-
     public function verifyFinancialOtp(Request $request)
     {
         $request->validate([

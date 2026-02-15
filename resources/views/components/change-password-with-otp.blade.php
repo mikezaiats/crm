@@ -94,7 +94,7 @@
                                 @enderror
                             </div>
 
-                            <div class="text-center mt-3">
+                            <div class="text-center">
                                 <div wire:ignore>
                                     <p class="font-weight-bold" id="email-countdown-wrapper" style="display: none;">
                                         {{ __('content.resend_otp_in') }}
@@ -120,14 +120,13 @@
                                 </div>
                             </div>
 
-                            <div class="modal-footer border-0 mt-3">
+                            <div class="modal-footer border-0">
                                 <button type="submit" class="btn btn-dark btn-block" wire:loading.attr="disabled" wire:target="submitEmailOtp">
                                     <span wire:loading.remove wire:target="submitEmailOtp">
                                         {{ __('content.verify') }}
                                     </span>
                                     <span wire:loading wire:target="submitEmailOtp">
                                         <span class="spinner-border spinner-border-sm" role="status"></span>
-                                        {{ __('content.verifying') }}...
                                     </span>
                                 </button>
                             </div>
@@ -204,7 +203,7 @@
                                 @enderror
                             </div>
 
-                            <div class="text-center mt-3">
+                            <div class="text-center">
                                 <div wire:ignore>
                                     <p class="font-weight-bold" id="mobile-countdown-wrapper" style="display: none;">
                                         {{ __('content.resend_otp_in') }}
@@ -230,14 +229,13 @@
                                 </div>
                             </div>
 
-                            <div class="modal-footer border-0 mt-3">
+                            <div class="modal-footer border-0">
                                 <button type="submit" class="btn btn-dark btn-block" wire:loading.attr="disabled" wire:target="submitMobileOtp">
                                     <span wire:loading.remove wire:target="submitMobileOtp">
                                         {{ __('content.verify') }}
                                     </span>
                                     <span wire:loading wire:target="submitMobileOtp">
                                         <span class="spinner-border spinner-border-sm" role="status"></span>
-                                        {{ __('content.verifying') }}...
                                     </span>
                                 </button>
                             </div>
