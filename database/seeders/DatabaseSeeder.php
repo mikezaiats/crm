@@ -16,8 +16,9 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PermissionsTableSeeder::class,
             FixDataSeeder::class,
-            IdwiseConfigSeeder::class,
-            SumsubConfigSeeder::class
+            // IdwiseConfigSeeder::class,
+            // SumsubConfigSeeder::class,
+            // MigrateClientsToNewCfdTmdTestsSeeder::class,
         ]);
     }
 }

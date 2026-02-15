@@ -9,11 +9,16 @@
         </div>
 
         <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-4 col-12">
                 @include('templates.crm.admin.chart_analytic.app_browser_analytics')
             </div>
-            <div class="col-md-6">
+
+            <div class="col-md-4 col-12">
                 @include('templates.crm.admin.chart_analytic.app_platform_analytics')
+            </div>
+
+           <div class="col-md-4 col-12">
+                @include('templates.crm.admin.chart_analytic.app_register_entity')
             </div>
         </div>
 

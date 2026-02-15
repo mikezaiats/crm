@@ -824,10 +824,10 @@
                                         @endif
                                     </div>
                                 </div>
-                            @elseif($transaction->status == $transaction::STATUS_PROCESSING 
-                                && $transaction->executed_at->addMinutes(5) <= now()
-                                && $transaction->transactionType->key == 'internal_transfer')
-                                 <div class="form-group row">
+                            @elseif($transaction->transactionType->key == 'internal_transfer'
+                                && ($transaction->status == $transaction::STATUS_PROCESSING || $transaction->updated_at?->addMinutes(5) <= now())
+                                )
+                                <div class="form-group row">
                                     <div class="offset-md-3 col-md-9">
                                         <div class="alert alert-secondary alert-icon-left alert-arrow-left alert-dismissible" role="alert">
                                             <span class="alert-icon"><i class="las la-exclamation-triangle"></i></span>

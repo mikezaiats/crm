@@ -91,10 +91,6 @@ class AppServiceProvider extends ServiceProvider
             $view->with($this->getLegalData());
         });
 
-        Blade::if('hideOnMobileMode', function () {
-            return !has_mobile_token();
-        });
-
         RateLimiter::for('api', function (Request $request) {
             if (in_array(server_ip_address(), config('app.whitelist_api_ips'))) {
                 return Limit::none()->by(server_ip_address());
@@ -125,6 +121,10 @@ class AppServiceProvider extends ServiceProvider
         class_alias(\Intervention\Image\Laravel\Facades\Image::class, 'Image');
         class_alias(\Mews\Captcha\Facades\Captcha::class, 'Captcha');
         class_alias(\Maatwebsite\Excel\Facades\Excel::class, 'Excel');
+
+        Blade::if('hideOnMobileMode', function () {
+            return !has_mobile_token();
+        });
     }
 
     public function getEntities()
@@ -195,10 +195,10 @@ class AppServiceProvider extends ServiceProvider
 
             if ($siteId) {
                 $countryId = $user?->country_id ?? null;
+                $hasStepCompleted = $user->can('complete-step-two-form') ? 1 : 0;
+                $cacheKey = "legal_forms_aff_{$siteId}_ctry_{$countryId}_lng_{$lang}_step_{$hasStepCompleted}";
 
-                $cacheKey = "legal_aff_{$siteId}_ctr_id_{$countryId}_lng_{$lang}";
-
-                if ($user->can('complete-step-two-form')) {
+                if ($hasStepCompleted) {
                     $formKeys = [
                         // shared with all
                         'privacy-policy',
