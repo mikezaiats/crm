@@ -89,6 +89,10 @@ class TransactionController extends Controller
             $transactions->toDate($request->get('to_date'));
         }
 
+        if ($request->has('no_internal_comments')) {
+            $transactions->doesntHave('comments');
+        }
+
         $executed_from_selected = $request->get('executed_from_date');
         if (!empty($executed_from_selected)) {
             $transactions->executedFromDate($executed_from_selected);
@@ -243,8 +247,8 @@ class TransactionController extends Controller
             'recCurrency:id,code',
             'reqCurrency:id,code',
             'hidden',
-            'senderMtAccount:id,login',
-            'recMtAccount:id,login',
+            'trashedSenderMtAccount:id,login',
+            'trashedRecMtAccount:id,login',
         ]);
 
         if ($export) {
@@ -361,13 +365,13 @@ class TransactionController extends Controller
         $transaction = Transaction::with([
             'paymentGateway',
             'transactionAttachements',
-            'comments',
             'transactionLogs.reqCurrency',
             'transactionLogs.recCurrency',
             'transactionLogs.paymentGateway',
             'transactionLogs.role',
             'application.appWallet',
             'application.affiliateWebsite.regulationEntity',
+            'comments',
             'user',
         ])->findOrFail($id);
 
@@ -420,6 +424,7 @@ class TransactionController extends Controller
             ->whereHas('mtGroup', function ($g) {
                 $g->whereIn('account_type', MtGroup::TRANSACTIONAL_ACCOUNT_TYPES);
             })
+            ->withTrashed()
             ->pluck('login', 'id')
             ->toArray();
 

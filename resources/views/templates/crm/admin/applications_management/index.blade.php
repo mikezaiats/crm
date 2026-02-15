@@ -810,7 +810,7 @@
                                             <input type="checkbox" value="1" class="custom-control-input" id="include_comments"
                                                 name="include_comments" @if ($request->get('include_comments')) checked @endif>
                                             <label class="custom-control-label text-capitalize"
-                                                for="include_comments">{{ __('content.include_comments') }}</label>
+                                                for="include_comments">{{ __('content.include_comments_in_export') }}</label>
                                         </div>
 
                                         <div class="custom-control custom-checkbox">
