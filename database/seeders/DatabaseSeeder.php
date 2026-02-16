@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             // IdwiseConfigSeeder::class,
             // SumsubConfigSeeder::class,
             // MigrateClientsToNewCfdTmdTestsSeeder::class,
+            AddLocalTransferEgyptPaymentSeeder::class,
         ]);
     }
 }
