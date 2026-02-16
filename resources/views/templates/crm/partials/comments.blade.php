@@ -1,7 +1,7 @@
 @isset($comments)
     @php
-        $morphClass = $comments->getMorphClass();
-        $morphid = $comments->getParentKey();
+        $morph_class = $comments->getMorphClass();
+        $morph_id = $comments->getParentKey();
         $comments = $comments->with(['commenter', 'commentLog'])->latest('id')->get();
         if (!isset($is_approved_trans)) {
             $is_approved_trans = false;
@@ -97,8 +97,8 @@
                         </div>
                         <div class="media-body break-word">
                             <p class="text-dark text-bold-600">{{__('content.ingot_brokers')}}</p>
-                            <p class="text-secondary m-0 small">{{__('content.hello')}}, {{ auth()->user()?->first_name }},</p>
-                            <ul class="list-inline mb-05 small">
+                            <p class="text-secondary m-0">{{__('content.hello')}}, {{ auth()->user()?->first_name }},</p>
+                            <ul class="list-inline mb-05">
                                 <li class="text-muted x-small">{{ date('Y-m-d h:m:s') }}</li>
                             </ul>
                             <p class="text-secondary m-0">{{__('content.kindly_add_your_comments_about')}}</p>
@@ -112,8 +112,8 @@
 
                         <div class="form-group row {{ $errors->has('internal_comment') ? ' has-error' : '' }}">
                             <div class="col-12">
-                                <input type="hidden" name="model_id" value="{{ $morphid }}"/>
-                                <input type="hidden" name="model_type" value="{{ $morphClass }}"/>
+                                <input type="hidden" name="model_id" value="{{ $morph_id }}"/>
+                                <input type="hidden" name="model_type" value="{{ $morph_class }}"/>
                                 <textarea value="{{ old('internal_comment') }}" name="internal_comment" class="form-control" rows="4" placeholder="{{__('content.write_comments')}}"></textarea>
                                 @if ($errors->has('comment'))
                                     <span class="help-block">

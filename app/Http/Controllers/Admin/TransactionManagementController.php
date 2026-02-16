@@ -278,8 +278,8 @@ class TransactionManagementController extends Controller
             'transactionAttachements',
             'application.appWallet',
             'application.mtAccount',
-            'senderMtAccount.mtGroup.tradingPlatform',
-            'recMtAccount.mtGroup.tradingPlatform',
+            'trashedSenderMtAccount.mtGroup.tradingPlatform',
+            'trashedRecMtAccount.mtGroup.tradingPlatform',
             'flagType',
         ])->findOrFail($id);
 
@@ -369,8 +369,7 @@ class TransactionManagementController extends Controller
             ->whereHas('mtGroup', fn ($g) => $g->where('account_type', 'not like', '%demo%'))
             ->get();
 
-        $transaction_logs = $transaction->transactionLogs()
-        ->with([
+        $transaction_logs = $transaction->transactionLogs()->with([
             'paymentGateway:id,name',
             'reqCurrency:id,code',
             'recCurrency',
@@ -479,10 +478,10 @@ class TransactionManagementController extends Controller
     {
         $transaction = Transaction::with([
             'application.mainAppWallet',
-            'recMtAccount.mtGroup.tradingPlatform',
-            'recMtAccount.mtGroup.currency',
-            'senderMtAccount.mtGroup.tradingPlatform',
-            'senderMtAccount.mtGroup.currency',
+            'trashedRecMtAccount.mtGroup.tradingPlatform',
+            'trashedRecMtAccount.mtGroup.currency',
+            'trashedSenderMtAccount.mtGroup.tradingPlatform',
+            'trashedSenderMtAccount.mtGroup.currency',
             'transactionType',
             'reqCurrency',
             'recCurrency',
@@ -676,9 +675,9 @@ class TransactionManagementController extends Controller
                     $transfer_amount = $transaction->rec_amount;
                     $from_currency = $transaction->recCurrency->code;
 
-                    if ($transaction->recMtAccount) {
-                        $to_currency = $transaction->recMtAccount->mtGroup->currency->code;
-                        $to_currency_id = $transaction->recMtAccount->mtGroup->currency_id;
+                    if ($transaction->trashedRecMtAccount) {
+                        $to_currency = $transaction->trashedRecMtAccount->mtGroup->currency->code;
+                        $to_currency_id = $transaction->trashedRecMtAccount->mtGroup->currency_id;
                     } elseif ($user->can('access-app-wallet')) {
                         $to_currency = $app_wallet->currency->code;
                         $to_currency_id = $app_wallet->currency_id;
@@ -897,7 +896,7 @@ class TransactionManagementController extends Controller
                     $from_currency = Currency::query()->where('id', $transaction->req_currency)->value('code');
 
                     // if the user has requested a withdrawal from mt account
-                    if ($transaction->senderMtAccount) {
+                    if ($transaction->trashedSenderMtAccount) {
                         $mt_account_details = MtAccount::getUserMtWalletAccount($user)->first();
                         $to_currency = $mt_account_details->mtGroup->currency->code;
 
@@ -974,8 +973,8 @@ class TransactionManagementController extends Controller
                         if ($valid_request['notify_user']) {
                             Mail::to($user_email)->locale($user_locale)->send(
                                 new RejectInternalTransfer(
-                                    $transaction->senderMtAccount?->login,
-                                    $transaction->recMtAccount?->login,
+                                    $transaction->trashedSenderMtAccount?->login,
+                                    $transaction->trashedRecMtAccount?->login,
                                     $transaction->rec_amount,
                                     $transaction->reqCurrency->code,
                                     $transaction
@@ -998,7 +997,7 @@ class TransactionManagementController extends Controller
                     if ($withdraw_status['status'] == 'success') {
                         $exchange_details = ExchangeRateHelper::getExchangeRate([
                             'transfer_amount' => $transaction->req_amount,
-                            'from_currency' => $transaction->senderMtAccount->mtGroup->currency->code,
+                            'from_currency' => $transaction->trashedSenderMtAccount->mtGroup->currency->code,
                             'to_currency' => $app_wallet->currency->code,
                         ]);
 
@@ -1286,7 +1285,7 @@ class TransactionManagementController extends Controller
 
             case 'withdraw_to_wallet':
                 if ($transaction->status == Transaction::STATUS_APPROVED) {
-                    $receiver = $transaction->appWallet->application->mainUser ?? $transaction->recMtAccount->application->mainUser;
+                    $receiver = $transaction->appWallet->application->mainUser ?? $transaction->trashedRecMtAccount->application->mainUser;
 
                     $transaction_type = TransactionType::query()->where('key', 'deposit_from_wallet')->first();
 
@@ -1500,7 +1499,7 @@ class TransactionManagementController extends Controller
                 if ($transaction->status == Transaction::STATUS_APPROVED) {
                     $exchange_data = ExchangeRateHelper::getExchangeRate([
                         'from_currency' => 'USD',
-                        'to_currency' => $transaction->recMtAccount->mtGroup->currency->code ?? $transaction->appWallet->currency->code,
+                        'to_currency' => $transaction->trashedRecMtAccount->mtGroup->currency->code ?? $transaction->appWallet->currency->code,
                         'transfer_amount' => $amount,
                     ]);
 
@@ -1547,7 +1546,7 @@ class TransactionManagementController extends Controller
                     $exchange_data = ExchangeRateHelper::getExchangeRate([
                         'transfer_amount' => $transaction->rec_amount,
                         'from_currency' => $transaction->recCurrency?->code,
-                        'to_currency' => $transaction->recMtAccount->mtGroup->currency->code,
+                        'to_currency' => $transaction->trashedRecMtAccount->mtGroup->currency->code,
                     ]);
 
                     if ($exchange_data['status'] != 'success') {

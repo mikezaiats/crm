@@ -1354,7 +1354,7 @@ return [
     'country_auto_assign' => 'Asignación automática de reglas',
     'registrable' => 'Registrable',
     'has_deposited' => 'Ha depositado',
-    'include_comments' => 'Incluir comentarios',
+    'include_comments_in_export' => 'Incluir comentarios',
     'never_logged_in_for_thirty_days' => 'Nunca he iniciado sesión en los últimos 30 días',
     'logged_into_their_account_in_thirty_days' => 'Ha iniciado sesión durante los últimos 30 días',
     'executed_by' => 'Ejecutado por',

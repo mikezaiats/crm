@@ -2,38 +2,38 @@
 
 namespace App\Http\Controllers\Admin;
 
-use Exception;
-use Throwable;
-use Carbon\Carbon;
-use App\Models\Role;
+use App\Enums\MetaTrader4Enum;
+use App\Enums\MetaTrader5Enum;
+use App\Http\Controllers\Controller;
+use App\Jobs\ProcessDataExportJob;
+use App\Mail\CreditRequest;
+use App\Models\Application;
 use App\Models\AppType;
-use App\Models\MtGroup;
+use App\Models\ClassificationOption;
 use App\Models\Currency;
 use App\Models\ErrorLog;
 use App\Models\MtAccount;
-use App\Models\WatchList;
-use App\Mail\CreditRequest;
-use App\Models\Application;
-use App\Models\Transaction;
-use Illuminate\Http\Request;
-use App\Enums\MetaTrader4Enum;
-use App\Enums\MetaTrader5Enum;
-use App\Models\TradingPlatform;
-use App\Models\TransactionType;
+use App\Models\MtGroup;
 use App\Models\MtGroupAllocation;
-use App\Jobs\ProcessDataExportJob;
-use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use App\Models\MTSync\Real\MT4Trade;
-use Illuminate\Support\Facades\Mail;
 use App\Models\MTSync\Demo\MTDemoAccount;
+use App\Models\MTSync\Real\MT4Trade;
 use App\Models\MTSync\Real\MTRealAccount;
-use App\Models\ClassificationOption;
+use App\Models\Role;
+use App\Models\TradingPlatform;
+use App\Models\Transaction;
+use App\Models\TransactionType;
+use App\Models\WatchList;
 use App\Repositories\Interfaces\AppTypeRepositoryInterface;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
-use App\Repositories\Interfaces\TradingServerRepositoryInterface;
-use App\Repositories\Interfaces\TradingPlatformRepositoryInterface;
 use App\Repositories\Interfaces\RegulationEntityRepositoryInterface;
+use App\Repositories\Interfaces\TradingPlatformRepositoryInterface;
+use App\Repositories\Interfaces\TradingServerRepositoryInterface;
+use Carbon\Carbon;
+use DateTime;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class MtAccountManagementController extends Controller
 {
@@ -580,28 +580,24 @@ class MtAccountManagementController extends Controller
 
         $is_client = auth()->user()->can('access-user-account');
         $isMt5 = $account_info_obj->isMt5();
+
         $isAgentAccount = in_array($account_type, $mt_account->mtGroup::AGENT_ACCOUNT_TYPES ?? []);
         $isTradeableAccount = !in_array($account_type, array_merge(['demo'], $mt_account->mtGroup::AGENT_ACCOUNT_TYPES ?? []));
-
-        // Batch date calculations
-        $_30_days_date = now()->subDays(28)->toDateString();
-        $_7_days_date = now()->subDays(5)->toDateString();
 
         // Parallel data fetching using cached/batch queries
         $summaryData = $this->fetchAccountSummaryData(
             $account_info_obj,
             $isMt5,
             $isTradeableAccount,
-            $_30_days_date,
-            $_7_days_date
+            now()->subDays(28)->toDateString(),
+            now()->subDays(5)->toDateString()
         );
 
-        // Assign all properties at once
         $this->assignAccountProperties($account_info_obj, $summaryData, $isAgentAccount);
 
         $path = $is_client
-            ? 'templates.crm.members.mt-advanced-report'
-            : 'templates.crm.admin.mt_account_management.account_summary';
+        ? 'templates.crm.members.mt-advanced-report'
+        : 'templates.crm.admin.mt_account_management.account_summary';
 
         return view($path, compact('platform', 'account_type', 'mt_account', 'account_info_obj'));
     }
@@ -653,7 +649,7 @@ class MtAccountManagementController extends Controller
         return $data;
     }
 
-    private function assignAccountProperties($account_info_obj, array $data, bool $isAgentAccount): void
+    private function assignAccountProperties(&$account_info_obj, array $data, bool $isAgentAccount): void
     {
         $current_equity = $account_info_obj->equity ?? 0;
         $transaction = $data['transaction_summary'];
@@ -662,12 +658,12 @@ class MtAccountManagementController extends Controller
         $profit = $data['profit_summary'];
 
         // Deposits & Withdrawals
-        $account_info_obj->TOTAL_DEPOSITS = $data['total_deposits'];
-        $account_info_obj->TOTAL_WITHDRAWS = $data['total_withdraws'];
-        $account_info_obj->THIRTY_DAYS_DEPOSITS = $transaction->thirty_days_deposits ?? 0;
-        $account_info_obj->SEVEN_DAYS_DEPOSITS = $transaction->seven_days_deposits ?? 0;
-        $account_info_obj->THIRTY_DAYS_WITHDRAWS = abs($transaction->thirty_days_withdraws ?? 0);
-        $account_info_obj->SEVEN_DAYS_WITHDRAWS = abs($transaction->seven_days_withdraws ?? 0);
+        $account_info_obj->total_deposits = $data['total_deposits'];
+        $account_info_obj->total_withdraws = $data['total_withdraws'];
+        $account_info_obj->thirty_days_deposits = $transaction?->thirty_days_deposits ?? 0;
+        $account_info_obj->seven_days_deposits = $transaction?->seven_days_deposits ?? 0;
+        $account_info_obj->thirty_days_withdraws = abs($transaction?->thirty_days_withdraws ?? 0);
+        $account_info_obj->seven_days_withdraws = abs($transaction?->seven_days_withdraws ?? 0);
 
         // Margin level
         $account_info_obj->margin_level = ($account_info_obj->margin ?? 0) > 0
@@ -675,55 +671,86 @@ class MtAccountManagementController extends Controller
             : 0;
 
         // Commissions
-        $account_info_obj->TOTAL_COMMISSION = $commission->total_commissions ?? null;
-        $account_info_obj->THIRTY_DAYS_COMMISSION = $commission->thirty_days_commissions ?? null;
-        $account_info_obj->SEVEN_DAYS_COMMISSION = $commission->seven_days_commissions ?? null;
+        $account_info_obj->total_commission = $commission?->total_commissions ?? null;
+        $account_info_obj->thirty_days_commission = $commission?->thirty_days_commissions ?? null;
+        $account_info_obj->seven_days_commission = $commission?->seven_days_commissions ?? null;
 
         // Trades summary
-        $account_info_obj->TOTAL_TRADES_COUNT = $trades->total_trades_count ?? null;
-        $account_info_obj->THIRTY_DAYS_TRADES_COUNT = $trades->thirty_days_trades_count ?? null;
-        $account_info_obj->SEVEN_DAYS_TRADES_COUNT = $trades->seven_days_trades_count ?? null;
+        $account_info_obj->total_trades_count = $trades?->total_trades_count ?? null;
+        $account_info_obj->thirty_days_trades_count = $trades?->thirty_days_trades_count ?? null;
+        $account_info_obj->seven_days_trades_count = $trades?->seven_days_trades_count ?? null;
 
-        $totalTrades = $trades->total_trades_count ?? 0;
-        $winningCount = $trades->total_wining_trades_count ?? 0;
-        $losingCount = $trades->total_losing_trades_count ?? 0;
+        $totalTrades = $trades?->total_trades_count ?? 0;
+        $winningCount = $trades?->total_wining_trades_count ?? 0;
+        $losingCount = $trades?->total_losing_trades_count ?? 0;
 
-        $account_info_obj->WINNING_TRADES_COUNT = $winningCount;
-        $account_info_obj->WINNING_TRADES_PERCENTAGE = $totalTrades > 0 ? ($winningCount / $totalTrades) * 100 : 0;
-        $account_info_obj->LOSING_TRADES_COUNT = $losingCount;
-        $account_info_obj->LOSING_TRADES_PERCENTAGE = $totalTrades > 0 ? ($losingCount / $totalTrades) * 100 : 0;
+        $account_info_obj->winning_trades_count = $winningCount;
+        $account_info_obj->winning_trades_percentage = $totalTrades > 0 ? ($winningCount / $totalTrades) * 100 : 0;
+        $account_info_obj->losing_trades_count = $losingCount;
+        $account_info_obj->losing_trades_percentage = $totalTrades > 0 ? ($losingCount / $totalTrades) * 100 : 0;
 
-        $account_info_obj->AVERAGE_PROFIT_PER_PROFITABLE_TRADES = $trades->avg_profitable_trades ?? null;
-        $account_info_obj->AVERAGE_LOSS_PER_LOSING_TRADES = $trades->avg_losing_trades ?? null;
-        $account_info_obj->TOTAL_TRADED_OPEN_LOTS = $trades->total_open_trades_vol ?? null;
-        $account_info_obj->TOTAL_TRADED_CLOSED_LOTS = $trades->total_closed_trades_vol ?? null;
+        $account_info_obj->average_profit_per_profitable_trades = $trades?->avg_profitable_trades ?? null;
+        $account_info_obj->average_loss_per_losing_trades = $trades?->avg_losing_trades ?? null;
+        $account_info_obj->total_traded_open_lots = $trades?->total_open_trades_vol ?? null;
+        $account_info_obj->total_traded_closed_lots = $trades?->total_closed_trades_vol ?? null;
+
+        $last_trade_date = $account_info_obj->last_traded_date_calculated;
+        if (isset($last_trade_date)) {
+            $last_trade_date = date('Y-m-d', strtotime($last_trade_date));
+        }
+        $_0_days_date = new DateTime(date('Y-m-d'));
+        $last_trade_day = new DateTime($last_trade_date);
+        $last_trade_day = $last_trade_day->diff($_0_days_date)->format('%d');
+
+        $account_info_obj->last_trade_date = $last_trade_date;
+        $account_info_obj->last_trade_day = $last_trade_day;
+
+        // last credit date
+        if ($data['last_credit']) {
+            $account_info_obj->last_credit_day = Carbon::parse($data['last_credit'])->diffInDays(now());
+        }
 
         // Profits
-        $account_info_obj->TOTAL_PROFIT = $profit->total_profit ?? 0;
-        $account_info_obj->THIRTY_DAYS_PROFIT = $profit->thirty_days_profit ?? 0;
-        $account_info_obj->SEVEN_DAYS_PROFIT = $profit->seven_days_profit ?? 0;
+        $account_info_obj->total_profit = $profit->total_profit ?? 0;
+        $account_info_obj->thirty_days_profit = $profit->thirty_days_profit ?? 0;
+        $account_info_obj->seven_days_profit = $profit->seven_days_profit ?? 0;
 
         // Profitability ratios
-        $account_info_obj->PROFITABILITY_RATIO = $this->calculateProfitabilityRatio(
+        $account_info_obj->profitability_ratio = $this->calculateProfitabilityRatio(
             $current_equity,
             $data['total_deposits'],
             $data['total_withdraws']
         );
+        $account_info_obj->thirty_profitability_ratio = $this->calculateProfitabilityRatio(
+            $current_equity,
+            $transaction?->thirty_days_deposits ?? 0,
+            abs($transaction?->thirty_days_withdraws ?? 0)
+        );
+        $account_info_obj->seven_profitability_ratio = $this->calculateProfitabilityRatio(
+            $current_equity,
+            $transaction?->seven_days_deposits ?? 0,
+            abs($transaction?->seven_days_withdraws ?? 0)
+        );
+
+        // Equity growth
+        $thirtyDaysEquity = $data['thirty_days_equity'];
+        $sevenDaysEquity = $data['seven_days_equity'];
+        $account_info_obj->thirty_days_equity_growth = $thirtyDaysEquity != 0
+            ? (($current_equity - $thirtyDaysEquity) / abs($thirtyDaysEquity)) * 100
+            : 0;
+        $account_info_obj->seven_days_equity_growth = $sevenDaysEquity != 0
+            ? (($current_equity - $sevenDaysEquity) / abs($sevenDaysEquity)) * 100
+            : 0;
 
         // Expert data
-        $account_info_obj->TOTAL_PROFIT_EXPERT = $data['expert_obj']->total_profit ?? 0;
-        $account_info_obj->TOTAL_VOLUME_EXPERT = $data['expert_obj']->total_volume ?? 0;
+        $account_info_obj->total_profit_expert = $data['expert_obj']?->total_profit ?? 0;
+        $account_info_obj->total_volume_expert = $data['expert_obj']?->total_volume ?? 0;
 
         // Highest trades
-        $account_info_obj->HIGHEST_PROFITABLE_TRADE = $data['highest_profit']->profit ?? null;
-        $account_info_obj->HIGHEST_PROFITABLE_SYMBOL = $data['highest_profit']->symbol ?? null;
-        $account_info_obj->HIGHEST_LOSING_TRADE = $data['highest_loss']->profit ?? null;
-        $account_info_obj->HIGHEST_LOSING_SYMBOL = $data['highest_loss']->symbol ?? null;
-
-        // Last credit/access dates
-        if ($data['last_credit']) {
-            $account_info_obj->LAST_CREDIT_DAY = Carbon::parse($data['last_credit'])->diffInDays(now());
-        }
+        $account_info_obj->highest_profit_value = $data['highest_profit']?->profit ?? null;
+        $account_info_obj->highest_profit_symbol = $data['highest_profit']?->symbol ?? null;
+        $account_info_obj->highest_losing_trade = $data['highest_loss']?->profit ?? null;
+        $account_info_obj->highest_losing_symbol = $data['highest_loss']?->symbol ?? null;
 
         if ($account_info_obj->last_mt_access) {
             $lastAccess = Carbon::parse($account_info_obj->last_mt_access);
@@ -823,7 +850,7 @@ class MtAccountManagementController extends Controller
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
             ErrorLog::query()->create([
@@ -926,7 +953,7 @@ class MtAccountManagementController extends Controller
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
             ErrorLog::query()->create([
@@ -1003,7 +1030,7 @@ class MtAccountManagementController extends Controller
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
             ErrorLog::query()->create([
@@ -1084,7 +1111,7 @@ class MtAccountManagementController extends Controller
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
             ErrorLog::query()->create([
@@ -1183,7 +1210,7 @@ class MtAccountManagementController extends Controller
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
             ErrorLog::query()->create([
@@ -1350,7 +1377,7 @@ class MtAccountManagementController extends Controller
             );
 
             session()->flash('info', __('content.export_send_by_mail'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
             ErrorLog::query()->create([
@@ -1465,7 +1492,7 @@ class MtAccountManagementController extends Controller
             if ($notification_emails) {
                 Mail::to($notification_emails)->send(new CreditRequest($transaction));
             }
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
         }
 
         return back()->with('info', trans('content.request_was_sent_for_review'));
