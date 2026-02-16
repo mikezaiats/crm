@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             PermissionsTableSeeder::class,
             FixDataSeeder::class,
             // MigrateClientsToNewCfdTmdTestsSeeder::class,
+            AddLocalTransferEgyptPaymentSeeder::class,
         ]);
     }
 }
