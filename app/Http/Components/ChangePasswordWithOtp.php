@@ -127,8 +127,16 @@ class ChangePasswordWithOtp extends Component
             return;
         }
 
-        $this->step = 'mobile_otp';
-        $this->sendMobileOtp();
+        // Try to send mobile OTP, if it fails, proceed with password change
+        $smsSent = $this->sendMobileOtp();
+
+        if (!$smsSent) {
+            // SMS failed, proceed directly to password change
+            $this->changePassword();
+        } else {
+            // SMS sent successfully, proceed to mobile OTP verification
+            $this->step = 'mobile_otp';
+        }
     }
 
     public function submitMobileOtp(): void
@@ -205,7 +213,7 @@ class ChangePasswordWithOtp extends Component
         }
     }
 
-    private function sendMobileOtp(bool $isResend = false): void
+    private function sendMobileOtp(bool $isResend = false): bool
     {
         $user = auth()->user();
 
@@ -217,16 +225,24 @@ class ChangePasswordWithOtp extends Component
             $smsResponse = $twilioService->sendVerificationCode($user->phone);
 
             if (empty($smsResponse['status'])) {
-                $this->addError('mobile_otp', trans('content.failed_to_send_otp'));
+                if ($isResend) {
+                    $this->addError('mobile_otp', trans('content.failed_to_send_otp'));
+                }
 
-                return;
+                return false;
             }
 
             if ($isResend) {
                 session()->flash('info', trans('content.otp_resent_successfully'));
             }
+
+            return true;
         } catch (Throwable $e) {
-            $this->addError('mobile_otp', trans('content.failed_to_send_otp'));
+            if ($isResend) {
+                $this->addError('mobile_otp', trans('content.failed_to_send_otp'));
+            }
+
+            return false;
         }
     }
 

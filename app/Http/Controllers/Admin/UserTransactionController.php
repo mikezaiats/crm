@@ -5207,16 +5207,16 @@ class UserTransactionController extends Controller
         $otpChannel = $this->getUserPreferredOtpChannel();
 
         // Send OTP
-        $otpSent = $this->sendFinancialOtp($otpChannel);
+        $otpResult = $this->sendFinancialOtp($otpChannel);
 
-        if (!$otpSent) {
+        if (!$otpResult['sent']) {
             $request->session()->flash('fail', trans('content.failed_to_send_otp'));
 
             return redirect()->back()->withInput();
         }
 
-        // Store OTP channel in session
-        $request->session()->put('financial_otp_channel', $otpChannel);
+        // Store actual OTP channel used in session (might be different from preferred if fallback occurred)
+        $request->session()->put('financial_otp_channel', $otpResult['channel']);
         $request->session()->put('show_financial_otp_modal', true);
 
         // Return back with flag to show modal
@@ -5248,7 +5248,7 @@ class UserTransactionController extends Controller
         return 'email';
     }
 
-    private function sendFinancialOtp(string $channel): bool
+    private function sendFinancialOtp(string $channel): array
     {
         $user = auth()->user();
         $otpService = new OtpService();
@@ -5261,20 +5261,42 @@ class UserTransactionController extends Controller
                     ->locale($user->language->abbreviation ?? 'en')
                     ->send(new OTPMail($otp, $user));
 
-                return true;
+                return ['sent' => true, 'channel' => 'email'];
             } elseif ($channel === 'sms') {
                 $otp = $otpService->generateOtp($user->phone);
 
-                $twilioService = new TwilioService();
-                $smsResponse = $twilioService->sendVerificationCode($user->phone);
+                try {
+                    $twilioService = new TwilioService();
+                    $smsResponse = $twilioService->sendVerificationCode($user->phone);
 
-                return !empty($smsResponse['status']);
+                    if (!empty($smsResponse['status'])) {
+                        return ['sent' => true, 'channel' => 'sms'];
+                    }
+
+                    // SMS failed, fallback to email
+                    $emailOtp = $otpService->generateOtp($user->email);
+
+                    Mail::to($user->email)
+                        ->locale($user->language->abbreviation ?? 'en')
+                        ->send(new OTPMail($emailOtp, $user));
+
+                    return ['sent' => true, 'channel' => 'email'];
+                } catch (Throwable $e) {
+                    // SMS service failed, fallback to email
+                    $emailOtp = $otpService->generateOtp($user->email);
+
+                    Mail::to($user->email)
+                        ->locale($user->language->abbreviation ?? 'en')
+                        ->send(new OTPMail($emailOtp, $user));
+
+                    return ['sent' => true, 'channel' => 'email'];
+                }
             }
         } catch (Throwable $e) {
-            return false;
+            return ['sent' => false, 'channel' => $channel];
         }
 
-        return false;
+        return ['sent' => false, 'channel' => $channel];
     }
 
     public function verifyFinancialOtp(Request $request)
@@ -5340,11 +5362,14 @@ class UserTransactionController extends Controller
         $otpChannel = session('financial_otp_channel', 'email');
 
         // Send OTP
-        $otpSent = $this->sendFinancialOtp($otpChannel);
+        $otpResult = $this->sendFinancialOtp($otpChannel);
 
-        if (!$otpSent) {
+        if (!$otpResult['sent']) {
             return response()->json(['success' => false, 'message' => trans('content.failed_to_send_otp')], 500);
         }
+
+        // Update session with actual channel used (in case of fallback)
+        $request->session()->put('financial_otp_channel', $otpResult['channel']);
 
         return response()->json(['success' => true, 'message' => trans('content.otp_resent_successfully')]);
     }
