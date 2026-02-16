@@ -23,11 +23,9 @@
                                 <h6 class="font-weight-bold">{{ $account_info_obj->last_mt_access ?? '-' }}</h6>
                                 <h6 class="small text-capitalize">
                                     <span>{{ __('content.last_access_date') }}</span>
-                                    @if (isset($account_info_obj->last_mt_access_in_days))
-                                        <span class="float-right">
-                                            {{ trans_choice('content.day_ago', $account_info_obj->last_mt_access_in_days) }}
-                                        </span>
-                                    @endif
+                                    <span class="float-right">
+                                        {{ trans_choice('content.day_ago', $account_info_obj->last_mt_access_in_days) }}
+                                    </span>
                                 </h6>
                             </div>
                         </div>
@@ -436,7 +434,7 @@
                     </div>
                 </div>
             </div>
-
+      
             <div class="col-xl-2 col-lg-4 col-md-6 col-6">
                 <div class="card border">
                     <div class="card-content">
@@ -444,12 +442,8 @@
                             <div class="media d-flex">
                                 <div class="media-body">
                                     <h6 class="font-weight-bold">
-                                        @if ($account_info_obj->highest_profit_value)
-                                            {{ round($account_info_obj->highest_profit_value, 2) }}
-                                            <span class="xx-small">{{$account_info_obj->highest_profit_symbol}}</span>
-                                        @else
-                                            -
-                                        @endif
+                                        {{ round($account_info_obj->highest_profit_value, 2) }}
+                                        <span class="xx-small">{{$account_info_obj->highest_profit_symbol}}</span>
                                     </h6>
                                     <h6 class="small text-capitalize">{{ __('content.highest_profitable_trade') }}</h6>
                                 </div>
@@ -466,12 +460,8 @@
                             <div class="media d-flex">
                                 <div class="media-body">
                                     <h6 class="font-weight-bold">
-                                        @if ($account_info_obj->highest_losing_trade)
-                                            {{ round($account_info_obj->highest_losing_trade, 2) }}
-                                            <span class="xx-small">{{$account_info_obj->highest_losing_symbol}}</span>
-                                        @else
-                                            -
-                                        @endif
+                                        {{ round($account_info_obj->highest_losing_trade, 2) }}
+                                        <span class="xx-small">{{$account_info_obj->highest_losing_symbol}}</span>
                                     </h6>
                                     <h6 class="small text-capitalize">{{ __('content.highest_losing_trade') }}</h6>
                                 </div>
@@ -610,8 +600,8 @@
                         <div class="card-body card-widget rounded p-1">
                             <div class="media d-flex">
                                 <div class="media-body">
-                                    <h3 class="font-weight-bold">{{ round($account_info_obj->seven_days_equity_growth, 2) ?? 0 }}%
-                                    </h3>
+                                    <h6 class="font-weight-bold">{{ round($account_info_obj->seven_days_equity_growth, 2) ?? 0 }}%
+                                    </h6>
                                     <h6 class="small text-capitalize">{{ __('content.week_equity_growth') }}</h6>
                                 </div>
                             </div>
@@ -722,7 +712,7 @@
         @endif
     </div>
 
-    @if (isset($account_info_obj->total_trades_count) && $account_info_obj->total_trades_count > 0)
+    @if (!in_array($mt_account->mtGroup?->account_type, $mt_account->mtGroup::DEMO_ACCOUNT_TYPES))
         <div class="row">
             <div class="col-xl-12 col-lg-12 col-md-12 col-12">
                 <div class="card border border-dark shadow-none">
@@ -794,6 +784,7 @@
                     </div>
                 </div>
             </div>
+
             <div class="col-xl-4 col-lg-4 col-md-12 col-12">
                 <div class="card border border-dark shadow-none">
                     <div class="card-header">
@@ -819,8 +810,8 @@
             </div>
         </div>
     @endif
-
-    @if (in_array($mt_account->mtGroup?->account_type, $mt_account->mtGroup::AGENT_ACCOUNT_TYPES))
+    
+    @if (in_array($mt_account->mtGroup?->account_type,  $mt_account->mtGroup::AGENT_ACCOUNT_TYPES))
         <div class="row">
             <div class="col-12">
                 <div class="card border border-dark shadow-none">

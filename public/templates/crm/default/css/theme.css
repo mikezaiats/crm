@@ -1206,10 +1206,6 @@ span.a-day {
     height: 90vh;
 }
 
-.bg-danger {
-    background-color: var(--red) !important;
-}
-
 .btn-default {
     background: #ddd;
 }
