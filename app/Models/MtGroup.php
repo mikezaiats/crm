@@ -150,7 +150,6 @@ class MtGroup extends Model
         'demo-whitelabel',
     ];
 
-
     public const LIVE_ACCOUNT_TYPES = [
         'real',
         'cash',

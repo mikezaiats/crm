@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use Exception;
+use Throwable;
 use App\Models\User;
 use App\Models\Order;
 use App\Models\Ticket;
@@ -39,11 +39,11 @@ class MediaAssetsController extends Controller
             $isPublic = in_array($rootPath, CustomUrlGenerator::PUBLIC_PATHS);
 
             if (!$isPublic) {
-                return response('Unauthorized access!', 403);
+                return response('Unauthorized access, media is not publicly accessible!', 403);
             }
 
             return $this->returnFileFromStorage($file);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             return response('Fail: File not found or invalid file path!', 404);
         }
     }
@@ -61,7 +61,7 @@ class MediaAssetsController extends Controller
             // Check if the user is authenticated
             $currentUser = $request->user();
             if (!$currentUser) {
-                return response('no logged in user, Unauthorized access!', 403);
+                return response('No logged in user, unauthorized access!', 403);
             }
 
             $rootPath = $this->getRootPath($file);
@@ -75,28 +75,27 @@ class MediaAssetsController extends Controller
             }
 
             return $this->returnFileFromStorage($file);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             return response('Fail: File not found or invalid file path!', 404);
         }
     }
 
-    private function returnFileFromStorage($file)
+    private function returnFileFromStorage(string $file)
     {
         if (!Storage::exists($file)) {
             return response('File not found or invalid file path!', 404);
         }
 
-        $contentType = Storage::mimeType($file);
+        $contentType = Storage::mimeType($file) ?: 'application/octet-stream';
         $fileContent = Storage::get($file);
 
         if (Str::contains($contentType, 'image')) {
             return response($fileContent)
                 ->header('Content-Type', $contentType)
-                ->header('Content-Disposition', 'inline; filename="'.basename($file).'"');
+                ->header('Content-Disposition', 'inline; filename="' . basename($file) . '"');
         }
 
-        return response($fileContent)
-            ->header('Content-Type', $contentType);
+        return response($fileContent)->header('Content-Type', $contentType);
     }
 
     private function isAuthorizedFile(User $user, string $fullPath): bool
@@ -104,8 +103,13 @@ class MediaAssetsController extends Controller
         $rootPath = $this->getRootPath($fullPath);
         $filePath = $this->getFilePath($fullPath);
 
+        $filePath = $this->getRelativePathUnderRoot($fullPath, $rootPath);
+        if (!$filePath) {
+            return false;
+        }
+
         return resolve(CacheHelper::class)->remember(
-            key: "media-resources:{$user->id}:{$rootPath}:{$filePath}",
+            key: "media-resources:{$user->id}:{$rootPath}:" . md5($filePath),
             tags: ['media-resources'],
             ttl: now()->addDay(),
             callback: function () use ($rootPath, $filePath) {
@@ -115,9 +119,9 @@ class MediaAssetsController extends Controller
                     case 'user-documents':
                         // First, try to get the application ID from UserDocument
                         $applicationId = UserDocument::query()
-                            ->withAggregate('user', 'application_id')
-                            ->firstWhere('path', $filePath)
-                            ?->user_application_id;
+                            ->where('path', $filePath)
+                            ->join('users', 'users.id', '=', 'user_documents.user_id')
+                            ->value('users.application_id');
 
                         // If not found in UserDocument, check CompanyHoldersOwnersDocument
                         if (!$applicationId) {
@@ -131,11 +135,20 @@ class MediaAssetsController extends Controller
                             }
                         }
 
+                        // If still not found, check Orders JSON columns
+                        if (!$applicationId) {
+                            $applicationId = Order::query()
+                                ->whereJsonContains('extra_data->upload_document', $filePath)
+                                ->value('application_id');
+                        }
+
                         // If still not found, check TemporaryData JSON columns
                         if (!$applicationId) {
                             $applicationId = TemporaryData::query()
-                                ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(new, '$.user_documents')) LIKE ?", ['%' . $filePath . '%'])
-                                ->orWhereRaw("JSON_UNQUOTE(JSON_EXTRACT(old, '$.user_documents')) LIKE ?", ['%' . $filePath . '%'])
+                                ->where(function ($q) use ($filePath) {
+                                    $q->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(new, '$.user_documents')) LIKE ?", ['%' . $filePath . '%'])
+                                      ->orWhereRaw("JSON_UNQUOTE(JSON_EXTRACT(old, '$.user_documents')) LIKE ?", ['%' . $filePath . '%']);
+                                })
                                 ->value('application_id');
                         }
 
@@ -218,11 +231,33 @@ class MediaAssetsController extends Controller
         );
     }
 
+    private function getRelativePathUnderRoot(string $fullPath, string $rootPath): ?string
+    {
+        $clean = ltrim($fullPath, '/');
+
+        // remove optional "storage/"
+        if (Str::startsWith($clean, 'storage/')) {
+            $clean = Str::after($clean, 'storage/');
+        }
+
+        // now it should start with "$rootPath/"
+        if (!Str::startsWith($clean, $rootPath . '/')) {
+            return null;
+        }
+
+        return Str::after($clean, $rootPath . '/');
+    }
+
     private function getRootPath(string $path): ?string
     {
-        $pattern = '/^\/?storage\/([^\/]+)/';
+        $clean = ltrim($path, '/');
+        if (Str::startsWith($clean, 'storage/')) {
+            $clean = Str::after($clean, 'storage/');
+        }
 
-        return preg_match($pattern, $path, $matches) ? $matches[1] : null;
+        $first = Str::before($clean, '/');
+
+        return $first !== '' ? $first : null;
     }
 
     private function getFilePath(string $path): ?string

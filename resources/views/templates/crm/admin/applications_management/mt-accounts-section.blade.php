@@ -58,15 +58,14 @@
                                             {{ $mt_account->mtGroup?->tradingPlatform?->name ?? '-' }}
                                         </td>
                                         <td>
-                                            <x-permission-link permission="view-mt_group" :href="route('mt-groups.show', $mt_account->mt_group_id)">
+                                            <x-permission-link permission="view-mt_group" href="{{ route('mt-groups.show', $mt_account->mt_group_id) }}">
                                                 {{ $mt_account->mtGroup?->name ?? '-' }}
                                             </x-permission-link>
                                         </td>
                                         <td>
                                             {{ $mt_account->mtGroup?->display_name ?? '-' }}
 
-                                            @if($mt_account->mtGroup?->allow_swap_free_request
-                                                && auth()->user()?->can('request-swap-free-mt_account'))
+                                            @if($mt_account->mtGroup?->allow_swap_free_request && auth()->user()?->can('request-swap-free-mt_account'))
                                                 <span data-placement="top" data-title="tooltip" class="d-inline-block" data-original-title="{{ __('content.swap_free_request') }}">
                                                     <a href="{{ route('mt-accounts.request-swap-free', $mt_account->id) }}">
                                                         <i class="las la-pen ml-05 text-danger"></i>

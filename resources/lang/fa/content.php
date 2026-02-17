@@ -2169,7 +2169,7 @@ return [
     'request_a_call' => 'Request a call',
     'call_requests' => 'Call Requests',
     'desired_date' => 'Desired date',
-    'already_have_open_real_account_request' => 'A request for this account type has already been submitted. You may submit a new order once your original request is processed',
+    'already_have_pending_request' => 'A request has already been submitted. You may submit a new order once your original request is processed',
     'wallet_at' => 'Wallet History At',
     'currency_at_date' => 'Currency At Selected Date',
     'balance_at_date' => 'Balance At Selected Date',
