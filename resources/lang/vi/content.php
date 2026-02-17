@@ -2169,7 +2169,7 @@ return [
     'request_a_call' => 'Yêu cầu cuộc gọi',
     'call_requests' => 'Các yêu cầu gọi',
     'desired_date' => 'Ngày mong muốn',
-    'already_have_open_real_account_request' => 'Yêu cầu cho loại tài khoản này đã được gửi. Bạn có thể đặt lệnh mới sau khi yêu cầu ban đầu của bạn được xử lý',
+    'already_have_pending_request' => 'Yêu cầu cho loại tài khoản này đã được gửi. Bạn có thể đặt lệnh mới sau khi yêu cầu ban đầu của bạn được xử lý',
     'wallet_at' => 'Số dư trên ví lúc',
     'currency_at_date' => 'Đơn vị tiền tệ tại ngày đã chọn',
     'balance_at_date' => 'Số dư tại ngày đã chọn',

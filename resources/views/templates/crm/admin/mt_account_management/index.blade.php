@@ -2,7 +2,6 @@
 @section('content')
 
     @php
-        $access_view_manage_apps = auth()->user()->can('view-manage_application');
         $access_edit_mt_account = auth()->user()->can('edit-mt_account');
         $access_edit_manage_mt_account = auth()->user()->can('edit-manage_mt_account');
         $access_create_watch_list = auth()->user()->can('create-watch_list');
@@ -507,12 +506,14 @@
             <div class="heading-elements">
                 @can('view-watch_list')
                     <a class="btn btn-info text-white" href="{{ route('watch-lists.index') }}"><i class="las la-star"></i>
-                        <span class="d-lg-inline-block d-none">{{ __('content.watch_lists') }}</span></a>
+                        <span class="d-lg-inline-block d-none">{{ __('content.watch_lists') }}</span>
+                    </a>
                 @endcan
                 @can('create-credit-request-manage_mt_account')
                     <a class="btn btn-gray text-white" href="{{ route('manage-mt-accounts.create-credit-request') }}"> <i
                             class="la la-credit-card-alt"></i>
-                        <span class="d-lg-inline-block d-none">{{ __('content.credit') }}</span></a>
+                        <span class="d-lg-inline-block d-none">{{ __('content.credit') }}</span>
+                    </a>
                 @endcan
                 @can('export-manage_mt_account')
                     <a class="btn btn-warning text-white @if (count($mt_accounts) == '0') disabled @endif"
@@ -573,19 +574,17 @@
                                     @php
                                         $account_type = $mt_account->mtGroup?->account_type ?? '-';
                                         $platform = $mt_account->mtGroup->tradingPlatform->name ?? '-';
+                                        $metaTraderRelation = $mt_account->isReal() ? $mt_account->metaTraderRealAccount : $mt_account->metaTraderDemoAccount;
+
                                     @endphp
                                     <tr class="{{ $mt_account->hidden || $mt_account->disabled_at ? 'bg-secondary ' : '' }}">
                                         <td>{{ $counter++ }}</td>
                                         <td>{{ $mt_account->id ?? '-' }}</td>
                                         <td>{{ $mt_account->application->appIdentifierId() ?? '-' }}</td>
                                         <td>
-                                            @if($access_view_manage_apps)
-                                                <a target="_blank" class="border-dashed" href="{{ route('manage-applications.show', $mt_account->application_id) }}">
-                                            @endif
+                                            <x-permission-link permission="view-manage_application" href="{{ route('manage-applications.show', $mt_account->application_id) }}">
                                                 {{ $mt_account->application->mainUser->getUserHolderName() }}
-                                            @if($access_view_manage_apps)
-                                                </a>
-                                            @endif
+                                            </x-permission-link>
                                         </td>
                                         <td>{{ $mt_account->application->mainUser->getUserCountry() ?? '-' }}</td>
                                         <td>{{ $mt_account->application->mainUser->getUserHolderCitizen() ?? '-' }}</td>
@@ -595,9 +594,6 @@
                                         <td>{{ $mt_account->mtGroup->tradingServer->display_name ?? '-' }}</td>
                                         <td>{{ $mt_account->mtGroup->name ?? '-' }}</td>
                                         <td>{{ $mt_account->mtGroup->currency->code ?? '-' }}</td>
-                                        @php
-                                            $metaTraderRelation = $mt_account->isReal() ? $mt_account->metaTraderRealAccount : $mt_account->metaTraderDemoAccount;
-                                        @endphp
                                         <td>{{ $metaTraderRelation?->leverage ? ('1:' . $metaTraderRelation->leverage) : '-' }}</td>
                                         <td>{{ is_null($metaTraderRelation?->equity) ? '-' : number_format($metaTraderRelation->equity, 2) }}</td>
                                         <td>{{ is_null($metaTraderRelation?->balance) ? '-' : number_format($metaTraderRelation->balance, 2) }}</td>
@@ -641,15 +637,7 @@
                                                                 {{ __('content.add_to_favorite') }}
                                                             </a>
                                                         @endif
-
-                                                        @if($access_delete_manage_mt_account)
-                                                            <a class="confirmation_dialog dropdown-item"
-                                                                data-url="{{ route('manage-mt-accounts.destroy', $mt_account->id) }}"
-                                                                data-method="DELETE">
-                                                                {{ __('content.delete') }}
-                                                            </a>
-                                                        @endif
-
+                                                  
                                                         @if($metaTraderRelation && $meta_data)
                                                             <a href="{{ route('manage-mt-accounts.summary', $mt_account->id) }}"
                                                                 class="dropdown-item" data-placement="top">
@@ -689,6 +677,14 @@
                                                                 {{ __('content.history') }}
                                                             </a>
                                                         @endcan
+
+                                                        @if($access_delete_manage_mt_account)
+                                                            <a class="confirmation_dialog dropdown-item"
+                                                                data-url="{{ route('manage-mt-accounts.destroy', $mt_account->id) }}"
+                                                                data-method="DELETE">
+                                                                {{ __('content.delete') }}
+                                                            </a>
+                                                        @endif
                                                     </span>
                                                 </div>
                                             @else

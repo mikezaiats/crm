@@ -13,6 +13,7 @@ $notifyQueue = (string) config('queue.queues_names.web.notify');
 $defaultQueue = (string) config('queue.connections.database.queue');
 $thirdPartyQueue = (string) config('queue.queues_names.web.third_party');
 $longRunQueue = (string) config('queue.queues_names.web.long_run');
+$auditingQueue = (string) config('queue.queues_names.web.auditing');
 
 // Keep this if your cache store supports atomic locks (Redis/Memcached)
 Schedule::command('queue:restart')->hourly()->onOneServer();
@@ -62,6 +63,18 @@ Schedule::command('queue:work', [
     '--backoff' => 300,
     '--timeout' => 1800,
     '--memory' => 1024,
+    '--max-jobs' => 120,
+])->withoutOverlapping()->runInBackground();
+
+/* Auditing */
+Schedule::command('queue:work', [
+    '--queue' => $auditingQueue,
+    '--stop-when-empty',
+    '--no-interaction',
+    '--sleep' => 2,
+    '--backoff' => 120,
+    '--timeout' => 600,
+    '--memory' => 512,
     '--max-jobs' => 120,
 ])->withoutOverlapping()->runInBackground();
 
