@@ -2,7 +2,7 @@
 
 namespace App\Libraries\Mt5Api;
 
-class MT5CryptAes256
+class MTCryptAes256
 {
     //--- The number of 32-bit words comprising the plaintext and columns comrising the state matrix of an AES cipher.
     private static $m_nb = 4;

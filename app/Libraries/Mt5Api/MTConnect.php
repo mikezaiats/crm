@@ -34,7 +34,7 @@ class MTConnect
 
     /**
      * class crypt aes 256
-     * @var MT5CryptAes256
+     * @var MTCryptAes256
      */
     private $m_crypt_out = null;
 
@@ -264,7 +264,7 @@ class MTConnect
         if ($this->m_crypt_out == null) {
             $key = $this->crypt_iv[0] . $this->crypt_iv[1];
 
-            $this->m_crypt_out = new MT5CryptAes256(MTUtils::GetFromHex($key), strlen($key) / 2);
+            $this->m_crypt_out = new MTCryptAes256(MTUtils::GetFromHex($key), strlen($key) / 2);
             //---
             $this->m_aes_out = $this->crypt_iv[2];
             $this->m_aes_out = MTUtils::GetFromHex($this->m_aes_out);
@@ -314,7 +314,7 @@ class MTConnect
         //---
         if ($this->m_crypt_in == null) {
             $key = $this->crypt_iv[0] . $this->crypt_iv[1];
-            $this->m_crypt_in = new MT5CryptAes256(MTUtils::GetFromHex($key), strlen($key) / 2);
+            $this->m_crypt_in = new MTCryptAes256(MTUtils::GetFromHex($key), strlen($key) / 2);
             //--- create aes in array
             $this->m_aes_in = $this->crypt_iv[3];
             $this->m_aes_in = MTUtils::GetFromHex($this->m_aes_in);
