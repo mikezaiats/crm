@@ -6,7 +6,7 @@ use App\Helpers\PlatformConfigurationsHelper;
 use App\Libraries\Mt5Api\MTEnUsersRights;
 use App\Libraries\Mt5Api\MTProtocolConsts;
 use App\Libraries\Mt5Api\MTRetCode;
-use App\Libraries\Mt5Api\MTWebApi;
+use App\Libraries\Mt5Api\MTWebAPI;
 use App\Models\MtGroup;
 use App\Models\TradingServer;
 use Exception;
@@ -1068,7 +1068,7 @@ class MetaTrader5
 
         try {
             // prepare socket connection
-            $conn = new MTWebApi();
+            $conn = new MTWebAPI();
 
             $socket_connect = $conn->Connect($mt5RealServerIp, $mt5RealServerPort, $mt5ConnectionTimeout, $mt5WebLogin, $mt5WebPassword);
             if ($socket_connect != MTRetCode::MT_RET_OK) {

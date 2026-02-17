@@ -2,26 +2,24 @@
 
 namespace App\Libraries\Mt5Api;
 
-define('WebAPIVersion', 5570);
-define('WebAPIDate', '30 Jan 2026');
+define("WebAPIVersion", 5570);
+define("WebAPIDate", "30 Jan 2026");
 
-class MTWebApi
+class MTWebAPI
 {
     /**
      * connection to MetaTrader5 server
      * @var MTConnect
      */
     private $m_connect = null;
-
     //--- name agent
     private $m_agent = '';
-
     //--- is set crypt connection
     private $m_is_crypt = true;
 
     public function __construct($agent = 'WebAPI', $file_path = '/tmp/', $is_crypt = true)
     {
-        $this->m_agent = $agent;
+        $this->m_agent    = $agent;
         $this->m_is_crypt = $is_crypt;
         MTLogger::Init($agent, true, $file_path);
     }
@@ -50,14 +48,12 @@ class MTWebApi
         if (($error_code = $auth->Auth($login, $password, $this->m_is_crypt, $crypt_rand)) != MTRetCode::MT_RET_OK) {
             //--- disconnect
             $this->Disconnect();
-
             return $error_code;
         }
         //--- if need crypt
         if ($this->m_is_crypt) {
             $this->m_connect->SetCryptRand($crypt_rand, $password);
         }
-
         //---
         return MTRetCode::MT_RET_OK;
     }
@@ -92,7 +88,6 @@ class MTWebApi
     public function TimeGet(&$time)
     {
         $mt_time = new MTTimeProtocol($this->m_connect);
-
         return $mt_time->TimeGet($time);
     }
 
@@ -103,7 +98,6 @@ class MTWebApi
     public function TimeServer()
     {
         $mt_time = new MTTimeProtocol($this->m_connect);
-
         return $mt_time->TimeServer();
     }
 
@@ -117,7 +111,6 @@ class MTWebApi
     public function CommonGet(&$common)
     {
         $mt_common = new MTCommonProtocol($this->m_connect);
-
         return $mt_common->CommonGet($common);
     }
 
@@ -131,7 +124,6 @@ class MTWebApi
     public function GroupTotal(&$total)
     {
         $mt_group = new MTGroupProtocol($this->m_connect);
-
         return $mt_group->GroupTotal($total);
     }
 
@@ -146,7 +138,6 @@ class MTWebApi
     public function GroupNext($pos, &$group_next)
     {
         $mt_group = new MTGroupProtocol($this->m_connect);
-
         return $mt_group->GroupNext($pos, $group_next);
     }
 
@@ -161,7 +152,6 @@ class MTWebApi
     public function GroupGet($name, &$group)
     {
         $mt_group = new MTGroupProtocol($this->m_connect);
-
         return $mt_group->GroupGet($name, $group);
     }
 
@@ -176,7 +166,6 @@ class MTWebApi
     public function GroupAdd($group, &$new_group)
     {
         $mt_group = new MTGroupProtocol($this->m_connect);
-
         return $mt_group->GroupAdd($group, $new_group);
     }
 
@@ -190,7 +179,6 @@ class MTWebApi
     public function GroupDelete($name)
     {
         $mt_group = new MTGroupProtocol($this->m_connect);
-
         return $mt_group->GroupDelete($name);
     }
 
@@ -204,7 +192,6 @@ class MTWebApi
     public function SymbolTotal(&$total)
     {
         $symbol = new MTSymbolProtocol($this->m_connect);
-
         return $symbol->SymbolTotal($total);
     }
 
@@ -219,7 +206,6 @@ class MTWebApi
     public function SymbolNext($pos, &$symbol_next)
     {
         $mt_symbol = new MTSymbolProtocol($this->m_connect);
-
         return $mt_symbol->SymbolNext($pos, $symbol_next);
     }
 
@@ -234,7 +220,6 @@ class MTWebApi
     public function SymbolGet($name, &$symbol)
     {
         $mt_symbol = new MTSymbolProtocol($this->m_connect);
-
         return $mt_symbol->SymbolGet($name, $symbol);
     }
 
@@ -250,7 +235,6 @@ class MTWebApi
     public function SymbolGetGroup($name, $group, &$symbol)
     {
         $mt_symbol = new MTSymbolProtocol($this->m_connect);
-
         return $mt_symbol->SymbolGetGroup($name, $group, $symbol);
     }
 
@@ -265,7 +249,6 @@ class MTWebApi
     public function SymbolAdd($symbol, &$new_symbol)
     {
         $mt_symbol = new MTSymbolProtocol($this->m_connect);
-
         return $mt_symbol->SymbolAdd($symbol, $new_symbol);
     }
 
@@ -279,7 +262,6 @@ class MTWebApi
     public function SymbolDelete($name)
     {
         $mt_symbol = new MTSymbolProtocol($this->m_connect);
-
         return $mt_symbol->SymbolDelete($name);
     }
 
@@ -294,7 +276,6 @@ class MTWebApi
     public function UserAdd($user, &$new_user)
     {
         $mt_user = new MTUserProtocol($this->m_connect);
-
         return $mt_user->Add($user, $new_user);
     }
 
@@ -309,7 +290,6 @@ class MTWebApi
     public function UserUpdate($user, &$new_user)
     {
         $mt_user = new MTUserProtocol($this->m_connect);
-
         return $mt_user->Update($user, $new_user);
     }
 
@@ -323,7 +303,6 @@ class MTWebApi
     public function UserDelete($login)
     {
         $mt_user = new MTUserProtocol($this->m_connect);
-
         return $mt_user->Delete($login);
     }
 
@@ -338,7 +317,6 @@ class MTWebApi
     public function UserGet($login, &$user)
     {
         $mt_user = new MTUserProtocol($this->m_connect);
-
         return $mt_user->Get($login, $user);
     }
 
@@ -354,7 +332,6 @@ class MTWebApi
     public function UserPasswordCheck($login, $password, $type = MTProtocolConsts::WEB_VAL_USER_PASS_MAIN)
     {
         $mt_user = new MTUserProtocol($this->m_connect);
-
         return $mt_user->PasswordCheck($login, $password, $type);
     }
 
@@ -370,7 +347,6 @@ class MTWebApi
     public function UserPasswordChange($login, $new_password, $type = MTProtocolConsts::WEB_VAL_USER_PASS_MAIN)
     {
         $mt_user = new MTUserProtocol($this->m_connect);
-
         return $mt_user->PasswordChange($login, $new_password, $type);
     }
 
@@ -387,7 +363,6 @@ class MTWebApi
     public function UserDepositChange($login, $new_deposit, $comment, $type)
     {
         $mt_user = new MTUserProtocol($this->m_connect);
-
         return $mt_user->DepositChange($login, $new_deposit, $comment, $type);
     }
 
@@ -402,7 +377,6 @@ class MTWebApi
     public function UserAccountGet($login, &$account)
     {
         $mt_user = new MTUserProtocol($this->m_connect);
-
         return $mt_user->AccountGet($login, $account);
     }
 
@@ -417,7 +391,6 @@ class MTWebApi
     public function UserLogins($group, &$logins)
     {
         $mt_user = new MTUserProtocol($this->m_connect);
-
         return $mt_user->UserLogins($group, $logins);
     }
 
@@ -432,7 +405,6 @@ class MTWebApi
     public function OrderGet($ticket, &$order)
     {
         $mt_order = new MTOrderProtocol($this->m_connect);
-
         return $mt_order->OrderGet($ticket, $order);
     }
 
@@ -447,7 +419,6 @@ class MTWebApi
     public function OrderGetTotal($login, &$total)
     {
         $mt_order = new MTOrderProtocol($this->m_connect);
-
         return $mt_order->OrderGetTotal($login, $total);
     }
 
@@ -464,7 +435,6 @@ class MTWebApi
     public function OrderGetPage($login, $offset, $total, &$orders)
     {
         $mt_order = new MTOrderProtocol($this->m_connect);
-
         return $mt_order->OrderGetPage($login, $offset, $total, $orders);
     }
 
@@ -480,7 +450,6 @@ class MTWebApi
     public function PositionGet($login, $symbol, &$position)
     {
         $mt_position = new MTPositionProtocol($this->m_connect);
-
         return $mt_position->PositionGet($login, $symbol, $position);
     }
 
@@ -495,7 +464,6 @@ class MTWebApi
     public function PositionGetTotal($login, &$total)
     {
         $mt_position = new MTPositionProtocol($this->m_connect);
-
         return $mt_position->PositionGetTotal($login, $total);
     }
 
@@ -512,7 +480,6 @@ class MTWebApi
     public function PositionGetPage($login, $offset, $total, &$positions)
     {
         $mt_position = new MTPositionProtocol($this->m_connect);
-
         return $mt_position->PositionGetPage($login, $offset, $total, $positions);
     }
 
@@ -527,7 +494,6 @@ class MTWebApi
     public function DealGet($ticket, &$deal)
     {
         $mt_deal = new MTDealProtocol($this->m_connect);
-
         return $mt_deal->DealGet($ticket, $deal);
     }
 
@@ -544,7 +510,6 @@ class MTWebApi
     public function DealGetTotal($login, $from, $to, &$total)
     {
         $mt_deal = new MTDealProtocol($this->m_connect);
-
         return $mt_deal->DealGetTotal($login, $from, $to, $total);
     }
 
@@ -563,7 +528,6 @@ class MTWebApi
     public function DealGetPage($login, $from, $to, $offset, $total, &$deals)
     {
         $mt_deal = new MTDealProtocol($this->m_connect);
-
         return $mt_deal->DealGetPage($login, $from, $to, $offset, $total, $deals);
     }
 
@@ -578,7 +542,6 @@ class MTWebApi
     public function HistoryGet($ticket, &$history)
     {
         $mt_deal = new MTHistoryProtocol($this->m_connect);
-
         return $mt_deal->HistoryGet($ticket, $history);
     }
 
@@ -595,7 +558,6 @@ class MTWebApi
     public function HistoryGetTotal($login, $from, $to, &$total)
     {
         $mt_deal = new MTHistoryProtocol($this->m_connect);
-
         return $mt_deal->HistoryGetTotal($login, $from, $to, $total);
     }
 
@@ -614,7 +576,6 @@ class MTWebApi
     public function HistoryGetPage($login, $from, $to, $offset, $total, &$orders)
     {
         $mt_deal = new MTHistoryProtocol($this->m_connect);
-
         return $mt_deal->HistoryGetPage($login, $from, $to, $offset, $total, $orders);
     }
 
@@ -629,7 +590,6 @@ class MTWebApi
     public function TickLast($symbol, &$ticks)
     {
         $mt_tick = new MTTickProtocol($this->m_connect);
-
         return $mt_tick->TickLast($symbol, $ticks);
     }
 
@@ -645,7 +605,6 @@ class MTWebApi
     public function TickLastGroup($symbol, $group, &$ticks)
     {
         $mt_tick = new MTTickProtocol($this->m_connect);
-
         return $mt_tick->TickLastGroup($symbol, $group, $ticks);
     }
 
@@ -660,7 +619,6 @@ class MTWebApi
     public function TickStat($symbol, &$tick_stat)
     {
         $mt_tick = new MTTickProtocol($this->m_connect);
-
         return $mt_tick->TickStat($symbol, $tick_stat);
     }
 
@@ -676,7 +634,6 @@ class MTWebApi
     public function MailSend($to, $subject, $text)
     {
         $mt_mail = new MTMailProtocol($this->m_connect);
-
         return $mt_mail->MailSend($to, $subject, $text);
     }
 
@@ -694,7 +651,6 @@ class MTWebApi
     public function NewsSend($subject, $category, $language, $priority, $text)
     {
         $mt_news = new MTNewsProtocol($this->m_connect);
-
         return $mt_news->NewsSend($subject, $category, $language, $priority, $text);
     }
 
@@ -713,7 +669,6 @@ class MTWebApi
     public function TradeBalance($login, $type, $balance, $comment, &$ticket = null, $margin_check = true)
     {
         $mt_trade = new MTTradeProtocol($this->m_connect);
-
         return $mt_trade->TradeBalance($login, $type, $balance, $comment, $ticket, $margin_check);
     }
 
@@ -724,7 +679,6 @@ class MTWebApi
     public function Ping()
     {
         $mt_ping = new MTPingProtocol($this->m_connect);
-
         return $mt_ping->PingSend();
     }
 
@@ -742,7 +696,6 @@ class MTWebApi
     public function CustomSend($command, $params, $body, &$answer, &$answer_body)
     {
         $mt_custom = new MTCustomProtocol($this->m_connect);
-
         return $mt_custom->CustomSend($command, $params, $body, $answer, $answer_body);
     }
 
@@ -753,7 +706,6 @@ class MTWebApi
     public function ServerRestart()
     {
         $mt_server = new MTServer($this->m_connect);
-
         return $mt_server->Restart();
     }
 
