@@ -4,10 +4,6 @@ namespace App\Libraries\Mt5Api;
 
 class MTTickStat
 {
-    public $Datetime;
-
-    public $Timestamp;
-
     //--- symbol
     public $Symbol;
 

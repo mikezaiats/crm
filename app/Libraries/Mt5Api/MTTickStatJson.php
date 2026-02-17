@@ -30,8 +30,6 @@ class MTTickStatJson
         $info->LastLow = (float) $obj->LastLow;
         $info->LastHigh = (float) $obj->LastHigh;
         $info->LastDir = (int) $obj->LastDir;
-        $info->Datetime = (int) $obj->Datetime;
-        $info->Timestamp = date('Y-m-d H:i:s', $obj->Datetime);
         //---
         $info->Volume = (int) $obj->Volume;
         if (isset($obj->VolumeReal)) {

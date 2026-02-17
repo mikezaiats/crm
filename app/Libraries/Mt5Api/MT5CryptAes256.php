@@ -2,7 +2,7 @@
 
 namespace App\Libraries\Mt5Api;
 
-class MTCryptAes256
+class MT5CryptAes256
 {
     //--- The number of 32-bit words comprising the plaintext and columns comrising the state matrix of an AES cipher.
     private static $m_nb = 4;
@@ -112,6 +112,7 @@ class MTCryptAes256
     public function __destruct()
     {
         unset($this->m_cipher, $this->m_cipher_table);
+
     }
 
     /** makes a big key out of a small one
