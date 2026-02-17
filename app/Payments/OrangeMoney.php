@@ -75,7 +75,8 @@ class OrangeMoney
             if (array_key_exists('isSuccess', (array) $responseBody) && $responseBody['isSuccess']) {
                 $this->createTempFund();
             }
-        } catch (Exception) {
+        } catch (Exception $e) {
+            report_error(['table_name' => 'orange_money_payment'], $e);
         }
 
         return $responseBody;
@@ -120,7 +121,8 @@ class OrangeMoney
 
                 TransactionHelper::reject($tempFund);
             }
-        } catch (Exception) {
+        } catch (Exception $e) {
+            report_error(['table_name' => 'orange_money_otp'], $e);
         }
 
         return false;

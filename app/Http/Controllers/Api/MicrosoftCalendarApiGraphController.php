@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use Throwable;
 use JsonException;
-use App\Models\ErrorLog;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Helpers\ThirdPartyApis\MicrosoftGraph\Calendar\CalenderRequest;
@@ -45,13 +44,7 @@ class MicrosoftCalendarApiGraphController extends Controller
             $calender_request = new CalenderRequest();
             $available_times = $calender_request->getAvailableTimes($email, $dates, $time_zone);
         } catch (Throwable $e) {
-            ErrorLog::query()->create([
-                'user_id' => auth()?->user()?->id ?? null,
-                'application_id' => auth()?->user()?->application_id ?? null,
-                'table_name' => 'MicrosoftCalendarApiGraphController > getSchedule',
-                'error' => $e->getMessage() ?? null,
-                'ip_address' => ip_address(),
-            ]);
+            report_error(['table_name' => 'MicrosoftCalendarApiGraphController > getSchedule'], $e);
         }
 
         return response()->json($available_times);

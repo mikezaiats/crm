@@ -11,7 +11,6 @@ use App\Models\Application;
 use App\Models\AppType;
 use App\Models\ClassificationOption;
 use App\Models\Currency;
-use App\Models\ErrorLog;
 use App\Models\MtAccount;
 use App\Models\MtGroup;
 use App\Models\MtGroupAllocation;
@@ -506,14 +505,7 @@ class MtAccountManagementController extends Controller
         } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();
@@ -853,14 +845,7 @@ class MtAccountManagementController extends Controller
         } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();
@@ -956,14 +941,7 @@ class MtAccountManagementController extends Controller
         } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();
@@ -1033,14 +1011,7 @@ class MtAccountManagementController extends Controller
         } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();
@@ -1114,14 +1085,7 @@ class MtAccountManagementController extends Controller
         } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();
@@ -1213,14 +1177,7 @@ class MtAccountManagementController extends Controller
         } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();
@@ -1380,14 +1337,7 @@ class MtAccountManagementController extends Controller
         } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();
@@ -1493,6 +1443,7 @@ class MtAccountManagementController extends Controller
                 Mail::to($notification_emails)->send(new CreditRequest($transaction));
             }
         } catch (Throwable $e) {
+            report_error(['table_name' => 'transactions'], $e);
         }
 
         return back()->with('info', trans('content.request_was_sent_for_review'));

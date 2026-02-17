@@ -523,6 +523,7 @@ class Transaction extends Model implements CommentInterface
                     }
                 }
             } catch (Exception $e) {
+                report_error(['table_name' => 'transactions'], $e);
             }
         }
 

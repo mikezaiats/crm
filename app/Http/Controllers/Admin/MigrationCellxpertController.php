@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use Exception;
 use App\Models\Role;
 use App\Models\MtGroup;
-use App\Models\ErrorLog;
 use App\Models\Application;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -52,14 +51,7 @@ class MigrationCellxpertController extends Controller
         } catch (Exception $e) {
             session()->flash('fail', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'MigrationCellxpertController',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'MigrationCellxpertController'], $e);
         }
 
         return redirect()->back();

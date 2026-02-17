@@ -59,6 +59,8 @@ class IDWiseController extends Controller
                 'message' => 'Webhook processed successfully.',
             ]);
         } catch (Throwable $exception) {
+            report_error(['table_name' => 'webhook_logs', 'error' => 'IDWise webhook processing failed'], $exception);
+
             return response()->json([
                 'status' => 'error',
                 'message' => $exception->getMessage(),

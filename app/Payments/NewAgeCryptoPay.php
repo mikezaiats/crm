@@ -2,7 +2,6 @@
 
 namespace App\Payments;
 
-use App\Models\ErrorLog;
 use App\Models\Transaction;
 use Exception;
 use Illuminate\Support\Carbon;
@@ -180,14 +179,10 @@ class NewAgeCryptoPay
                 'order_tag' => data_get($responseArray, 'data.tag'),
             ]);
         } catch (Exception $e) {
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'payment_gateways',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($data),
-            ]);
+            report_error(
+                ['table_name' => 'payment_gateways', 'request' => json_encode($data)],
+                $e
+            );
 
             return new Fluent([
                 'status' => 'failed',
@@ -235,16 +230,10 @@ class NewAgeCryptoPay
                 'date_time' => Carbon::createFromFormat('Y-m-d\TH:i:s.u\Z', data_get($responseArray, 'data.date_time'), 'GMT')->setTimezone(config('app.timezone')),
             ]);
         } catch (Exception $e) {
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'payment_gateways',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode([
-                    'ref_id' => $fundToken,
-                ]),
-            ]);
+            report_error(
+                ['table_name' => 'payment_gateways', 'request' => json_encode(['ref_id' => $fundToken])],
+                $e
+            );
 
             return new Fluent([
                 'status' => 'failed',
@@ -312,20 +301,16 @@ class NewAgeCryptoPay
                 'transaction_status' => data_get($responseArray, 'data.status'),
             ]);
         } catch (Exception $e) {
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'Payment Methods > New Age Crypto',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode([
+            report_error(
+                ['table_name' => 'Payment Methods > New Age Crypto', 'request' => json_encode([
                     'ref_id' => $transaction->id,
                     'transaction_id' => $transaction->id,
                     'coin' => $coin,
                     'amount' => $transaction->rec_amount,
                     'wallet_address' => $clientWalletAddress,
-                ]),
-            ]);
+                ])],
+                $e
+            );
 
             return new Fluent([
                 'status' => 'failed',

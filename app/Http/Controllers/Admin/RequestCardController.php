@@ -192,6 +192,7 @@ class RequestCardController extends Controller
                     ->when(!blank($bccRecipients), fn ($mail, $bccRecipients) => $mail->bcc($bccRecipients))
                     ->send(new SuccessfullyRegisteredRequestCard($user, $userLocale));
             } catch (Exception $e) {
+                report_error(['table_name' => 'orders'], $e);
             }
         }
 

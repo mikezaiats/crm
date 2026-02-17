@@ -40,7 +40,6 @@ use App\Models\CheckList;
 use App\Models\Comment;
 use App\Models\Currency;
 use App\Models\EmailTagSubType;
-use App\Models\ErrorLog;
 use App\Models\FlagType;
 use App\Models\MtAccount;
 use App\Models\MtTag;
@@ -254,14 +253,7 @@ class TransactionManagementController extends Controller
         } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();
@@ -750,6 +742,7 @@ class TransactionManagementController extends Controller
                     try {
                         CellxpertTransaction::createNewTransaction($transaction);
                     } catch (Exception $e) {
+                        report_error(['table_name' => 'transactions'], $e);
                     }
 
                     if ($slug == 'mepspay' && $status == 'success') {
@@ -771,6 +764,7 @@ class TransactionManagementController extends Controller
                                     lang: $user_locale
                                 ));
                             } catch (Exception $e) {
+                                report_error(['table_name' => 'transactions'], $e);
                             }
                         }
                     }
@@ -791,6 +785,7 @@ class TransactionManagementController extends Controller
                             ));
                         }
                     } catch (Exception $e) {
+                        report_error(['table_name' => 'transactions'], $e);
                     }
                 }
 
@@ -877,17 +872,11 @@ class TransactionManagementController extends Controller
                             try {
                                 CellxpertTransaction::createNewTransaction($transaction);
                             } catch (Exception $e) {
+                                report_error(['table_name' => 'transactions'], $e);
                             }
                         }
                     } catch (Exception $e) {
-                        ErrorLog::query()->create([
-                            'user_id' => $user->id,
-                            'application_id' => $user->application_id,
-                            'table_name' => 'transactions',
-                            'error' => $e,
-                            'ip_address' => ip_address(),
-                            'request' => json_encode($request->request->all()),
-                        ]);
+                        report_error(['table_name' => 'transactions'], $e);
                     }
                 } elseif ($transaction->status == Transaction::STATUS_REJECTED) {
                     // re fund to mt account
@@ -947,6 +936,7 @@ class TransactionManagementController extends Controller
                                 lang:$user_locale
                             ));
                         } catch (Exception $e) {
+                            report_error(['table_name' => 'transactions'], $e);
                         }
                     }
                 }
@@ -982,6 +972,7 @@ class TransactionManagementController extends Controller
                             );
                         }
                     } catch (Exception $e) {
+                        report_error(['table_name' => 'transactions'], $e);
                     }
 
                     $status = 'success';
@@ -1113,6 +1104,7 @@ class TransactionManagementController extends Controller
                             }
                         }
                     } catch (Exception $e) {
+                        report_error(['table_name' => 'transactions'], $e);
                     }
                 } elseif ($transaction->status == Transaction::STATUS_REJECTED) {
                     $status = 'success';
@@ -1203,6 +1195,7 @@ class TransactionManagementController extends Controller
                             ));
                         }
                     } catch (Exception $e) {
+                        report_error(['table_name' => 'transactions'], $e);
                     }
                 } elseif ($transaction->status == Transaction::STATUS_REJECTED) {
                     $status = 'success';
@@ -1258,6 +1251,7 @@ class TransactionManagementController extends Controller
                                 ->locale($user_locale)
                                 ->send(new CreditRequestApprove($transaction, $currency, $receiver_account->login));
                         } catch (Exception $e) {
+                            report_error(['table_name' => 'transactions'], $e);
                         }
                     } else {
                         $request->session()->flash('fail', $deposit_status['message']);
@@ -1274,6 +1268,7 @@ class TransactionManagementController extends Controller
                             Mail::to($user_email)->locale($user_locale)->send(new RejectCreditRequest($transaction, $currency, $receiver_account->login, $request['comment']));
                         }
                     } catch (Exception $e) {
+                        report_error(['table_name' => 'transactions'], $e);
                     }
 
                     $status = 'success';
@@ -1595,6 +1590,7 @@ class TransactionManagementController extends Controller
                     Mail::to($newRole->department_email)->send(new NotifyActionAssignUpdate($transaction));
                 }
             } catch (Exception $e) {
+                report_error(['table_name' => 'transactions'], $e);
             }
 
             TransactionService::transferDepositToFirstRealAccount($transaction);
@@ -1611,6 +1607,7 @@ class TransactionManagementController extends Controller
                         # assign lead to retention
                     }
                 } catch (Exception $e) {
+                    report_error(['table_name' => 'transactions'], $e);
                 }
 
                 try {
@@ -1619,6 +1616,7 @@ class TransactionManagementController extends Controller
                         EnableTradingAccountTradeRight::dispatch($user);
                     }
                 } catch (Exception $e) {
+                    report_error(['table_name' => 'transactions'], $e);
                 }
             }
 
@@ -1668,6 +1666,7 @@ class TransactionManagementController extends Controller
                 try {
                     MailHelper::sendTransactionNotification($transaction);
                 } catch (Exception $e) {
+                    report_error(['table_name' => 'transactions'], $e);
                 }
             }
         } elseif ($status && $status != 'success') {

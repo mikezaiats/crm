@@ -51,6 +51,7 @@ class CorporateEventsReportController extends Controller
             $mt4 = MT4Trade::getAuthOpenPositionBySymbol($symbol)->toArray();
             $mt5 = MT5Position::getAuthOpenPositionBySymbol($symbol)->toArray();
         } catch (Exception $e) {
+            report_error(['table_name' => 'mt_positions'], $e);
         }
 
         return collect(array_merge($mt4, $mt5));

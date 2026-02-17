@@ -79,6 +79,8 @@ class TazaPayController extends Controller
             // call taza pay transaction API
             $this->tazaPay->callGetEscrowApi($transactionId);
         } catch (Exception $e) {
+            report_error(['table_name' => 'tazapay_get_escrow'], $e);
+
             return false;
         }
 

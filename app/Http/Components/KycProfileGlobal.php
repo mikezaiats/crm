@@ -657,6 +657,7 @@ class KycProfileGlobal extends Component
                         Mail::to($cs_role->department_email)->locale('en')->send(new ChangePasswordNotifyCS($user));
                     }
                 } catch (Throwable $e) {
+                    report_error(['table_name' => 'users'], $e);
                 }
             }
 

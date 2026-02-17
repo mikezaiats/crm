@@ -150,6 +150,8 @@ class CellulantController
         } catch (ErrorException $e) {
             $webhookResponse['statusCode'] = Cellulant::$errorWebhookStatues;
 
+            report_error(['table_name' => 'payment_method_webhook_logs', 'error' => 'Cellulant webhook processing failed'], $e);
+
             return response()->json($webhookResponse);
         }
     }

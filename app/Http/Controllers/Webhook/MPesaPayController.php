@@ -139,6 +139,7 @@ class MPesaPayController extends Controller
             try {
                 MailHelper::sendTransactionNotification($transaction);
             } catch (Exception $e) {
+                report_error(['table_name' => 'payment_method_webhook_logs', 'error' => 'MPesaPay withdrawal notification failed'], $e);
             }
         }
     }

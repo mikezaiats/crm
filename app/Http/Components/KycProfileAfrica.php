@@ -518,6 +518,7 @@ class KycProfileAfrica extends Component
                     Mail::to($cs_role->department_email)->locale('en')->send(new ChangePasswordNotifyCS($user));
                 }
             } catch (Throwable $e) {
+                report_error(['table_name' => 'change_password_notify_cs'], $e);
             }
         }
 
@@ -834,6 +835,7 @@ class KycProfileAfrica extends Component
                         Mail::to($this->email)->locale(locale() ?? 'en')->send($mailer);
                     }
                 } catch (Throwable $e) {
+                    report_error(['table_name' => 'risk_warning_disclosure_notify'], $e);
                 }
             }
         }

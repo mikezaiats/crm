@@ -16,7 +16,6 @@ use App\Models\Country;
 use App\Models\MtGroup;
 use App\Jobs\MailingJob;
 use App\Models\Currency;
-use App\Models\ErrorLog;
 use App\Models\AppWallet;
 use App\Models\Exchanger;
 use App\Models\MtAccount;
@@ -660,6 +659,7 @@ class UserTransactionController extends Controller
                 trans('content.' . ($validatedData['status'] == '1' ? 'financial_information_added' : 'financial_information_updates_rejected'))
             );
         } catch (Exception $e) {
+            report_error(['table_name' => 'approve_financial_information'], $e);
             $request->session()->flash('fail', trans('content.request_failed'));
 
             return redirect()->route('financial-information');
@@ -1082,6 +1082,7 @@ class UserTransactionController extends Controller
                                 }
                             }
                         } catch (Exception $e) {
+                            report_error(['table_name' => 'payment_gateway_config_load'], $e);
                             request()->session()->flash('fail', trans('content.cant_process_your_transaction'));
 
                             return redirect()->back();
@@ -1408,6 +1409,7 @@ class UserTransactionController extends Controller
                             $listOfCards = collect($cards);
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'gate_to_pay_card_list'], $e);
                     }
 
                     $cards = $listOfCards ?? [];
@@ -1760,6 +1762,7 @@ class UserTransactionController extends Controller
         try {
             MailHelper::sendTransactionNotification($transaction);
         } catch (Exception $e) {
+            report_error(['table_name' => 'transactions'], $e);
         }
 
         return redirect(route('success-withdraw', $paymentGateway->slug));
@@ -1853,14 +1856,7 @@ class UserTransactionController extends Controller
             || !array_key_exists('APP_ID', $paymentConfig)
             || !array_key_exists('BASE_CURRENCY', $paymentConfig)
         ) {
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'storeGateToPayWithdraw',
-                'error' => 'Missing Payment Configs',
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'storeGateToPayWithdraw']);
             $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
 
             return redirect()->back()->withInput();
@@ -1896,14 +1892,7 @@ class UserTransactionController extends Controller
             ]);
 
             if ($net_amount_ex['status'] != 'success') {
-                ErrorLog::query()->create([
-                    'user_id' => auth()->user()?->id,
-                    'application_id' => auth()->user()?->application_id,
-                    'table_name' => 'storeGateToPayWithdraw',
-                    'error' => 'Missing FX Rate: net_amount_ex',
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'storeGateToPayWithdraw']);
                 $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
 
                 return redirect()->back()->withInput();
@@ -1941,14 +1930,7 @@ class UserTransactionController extends Controller
         ]);
 
         if ($withdraw_balance['status'] != 'success') {
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'storeGateToPayWithdraw',
-                'error' => 'Missing FX Rate: withdraw_balance',
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'storeGateToPayWithdraw']);
             $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
 
             return redirect()->back()->withInput();
@@ -1968,14 +1950,7 @@ class UserTransactionController extends Controller
             $tx_comment = 'To ' . $payment_gateway->name;
             $transfer_amount = TransactionService::mtWithdraw($sender_mt_account_id, $req_amount, $tx_comment);
             if ($transfer_amount && $transfer_amount['status'] != 'success') {
-                ErrorLog::query()->create([
-                    'user_id' => auth()->user()?->id,
-                    'application_id' => auth()->user()?->application_id,
-                    'table_name' => 'storeGateToPayWithdraw',
-                    'error' => 'Can not withdraw from Mt Account',
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'storeGateToPayWithdraw']);
                 $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
 
                 return redirect()->back()->withInput();
@@ -2029,6 +2004,7 @@ class UserTransactionController extends Controller
         try {
             MailHelper::sendTransactionNotification($transaction);
         } catch (Exception $e) {
+            report_error(['table_name' => 'transactions'], $e);
         }
 
         return redirect(route('success-withdraw', $payment_gateway->slug));
@@ -2469,6 +2445,7 @@ class UserTransactionController extends Controller
             try {
                 MailHelper::sendTransactionNotification($transaction);
             } catch (Exception $e) {
+                report_error(['table_name' => 'transactions'], $e);
             }
 
             return redirect(route('success-withdraw', $payment_gateway->slug));
@@ -2712,6 +2689,7 @@ class UserTransactionController extends Controller
         try {
             MailHelper::sendTransactionNotification($transaction);
         } catch (Exception $e) {
+            report_error(['table_name' => 'transactions'], $e);
         }
 
         return redirect(route('success-withdraw', $payment_gateway->slug));
@@ -2934,6 +2912,7 @@ class UserTransactionController extends Controller
         try {
             MailHelper::sendTransactionNotification($transaction);
         } catch (Exception $e) {
+            report_error(['table_name' => 'transactions'], $e);
         }
 
         return redirect(route('success-withdraw', $payment_gateway->slug));
@@ -3148,6 +3127,7 @@ class UserTransactionController extends Controller
         try {
             MailHelper::sendTransactionNotification($transaction);
         } catch (Exception $e) {
+            report_error(['table_name' => 'transactions'], $e);
         }
 
         return redirect(route('success-withdraw', $payment_gateway->slug));
@@ -3366,6 +3346,7 @@ class UserTransactionController extends Controller
         try {
             MailHelper::sendTransactionNotification($transaction);
         } catch (Exception $e) {
+            report_error(['table_name' => 'transactions'], $e);
         }
 
         return redirect(route('success-withdraw', $payment_gateway->slug));
@@ -3706,6 +3687,7 @@ class UserTransactionController extends Controller
                                         try {
                                             dispatch(new SendWalletTransferWithdrawEmailJob($user, $withdraw_tx));
                                         } catch (Exception $e) {
+                                            report_error(['table_name' => 'transactions'], $e);
                                         }
                                     } else {
                                         // refund to the sender
@@ -3785,6 +3767,7 @@ class UserTransactionController extends Controller
                                         $user,
                                     );
                                 } catch (Exception $e) {
+                                    report_error(['table_name' => 'transactions'], $e);
                                 }
 
                                 $request->session()->flash('success', trans('content.internal_transfer_successfully'));
@@ -4038,6 +4021,7 @@ class UserTransactionController extends Controller
                                 $withdrawal_percentage,
                             );
                         } catch (Exception $e) {
+                            report_error(['table_name' => 'transactions'], $e);
                         }
                     } else {
                         // refund if failed withdraw
@@ -4433,6 +4417,7 @@ class UserTransactionController extends Controller
                 }
             }
         } catch (Exception $e) {
+            report_error(['table_name' => 'transactions'], $e);
         }
 
         if ($export) {
@@ -4558,14 +4543,7 @@ class UserTransactionController extends Controller
         } catch (Exception $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();
@@ -4885,14 +4863,7 @@ class UserTransactionController extends Controller
         } catch (Exception $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();
@@ -5121,19 +5092,7 @@ class UserTransactionController extends Controller
 
         if (!$limitCheck['allowed']) {
             if ($limitCheck['error']) {
-                ErrorLog::query()->create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'withdrawal_limit_check',
-                    'error' => $limitCheck['message'] ?? 'Unknown error during withdrawal limit check',
-                    'ip_address' => ip_address(),
-                    'request' => json_encode([
-                        'payment_gateway_id' => $paymentGatewayId,
-                        'req_amount' => $reqAmount,
-                        'req_currency_id' => $reqCurrencyId,
-                        'account_id' => $accountId,
-                    ]),
-                ]);
+                report_error(['table_name' => 'withdrawal_limit_check']);
 
                 request()->session()->flash('fail', __('content.something_went_wrong'));
 

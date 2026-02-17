@@ -2,7 +2,6 @@
 
 namespace App\Libraries\Manaf;
 
-use App\Models\ErrorLog;
 use App\Traits\ManafIntegration;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Fluent;
@@ -70,12 +69,11 @@ class Manaf
             ->{$method}($url, $params);
 
         if (!$response->json('success')) {
-            ErrorLog::query()->create([
+            report_error([
                 'table_name' => 'Execute ' . $method ?? null,
                 'url' => $url ?? null,
                 'error' => $response->json('message') ?? null,
                 'debug' => json_encode($response->json('data')) ?? null,
-                'ip_address' => ip_address(),
                 'request' => json_encode((array) $params),
             ]);
 

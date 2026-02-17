@@ -4276,4 +4276,11 @@ return [
     'assigned_to_disabled_manager' => 'Assigned to Disabled Account Manager',
     'app_relations' => 'Application Relations',
     'no_internal_comments' => 'Do not have any internal comments',
+    'user_id' => 'User ID',
+    'level' => 'Level',
+    'table_name' => 'Table Name',
+    'file' => 'File',
+    'ip_address' => 'IP Address',
+    'application_id' => 'Application ID',
+    'debug' => 'Debug',
 ];

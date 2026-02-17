@@ -75,6 +75,7 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
         try {
             Mail::to($this->userObj->email)->locale($this->lang)->bcc($this->bcc)->send($this->mailer);
         } catch (Throwable $e) {
+            report_error(['table_name' => 'register_legal_documents_mail'], $e);
         }
 
         if (!blank($signedForms)) {

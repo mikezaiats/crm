@@ -435,6 +435,8 @@ class DocumentService
 
             return $path;
         } catch (Exception $exception) {
+            report_error(['table_name' => 'document_store_image'], $exception);
+
             return null;
         }
     }
@@ -462,6 +464,8 @@ class DocumentService
 
             return $filename;
         } catch (Exception $exception) {
+            report_error(['table_name' => 'document_download_idwise_image'], $exception);
+
             return null;
         }
     }

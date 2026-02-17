@@ -76,6 +76,8 @@ class TranslationHelper
                 return $result['text'];
             }
         } catch (Exception $e) {
+            report_error(['table_name' => 'google_translate'], $e);
+
             return $text;
         }
     }

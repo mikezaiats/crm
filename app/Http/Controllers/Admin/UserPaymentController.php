@@ -8,7 +8,6 @@ use App\Models\Role;
 use App\Payments\Ozow;
 use App\Models\Country;
 use App\Models\Currency;
-use App\Models\ErrorLog;
 use App\Payments\Praxis;
 use App\Models\Exchanger;
 use App\Models\MtAccount;
@@ -566,14 +565,7 @@ class UserPaymentController extends Controller
 
                 return redirect()->route('place-order-crypto-deposit');
             } else {
-                ErrorLog::create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'transactions',
-                    'error' => $pair_details['message'],
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'transactions']);
                 $request->session()->flash('fail', trans('content.cant_transfer_now'));
             }
 
@@ -630,14 +622,7 @@ class UserPaymentController extends Controller
 
                 return redirect()->route('place-order-crypto-deposit');
             } else {
-                ErrorLog::create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'transactions',
-                    'error' => $pair_details['message'],
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'transactions']);
                 $request->session()->flash('fail', trans('content.cant_transfer_now'));
             }
 
@@ -696,14 +681,7 @@ class UserPaymentController extends Controller
             $deposit_fund = json_decode($deposit_fund, true);
 
             if (empty($deposit_fund) || $deposit_fund['result'] == 'ERROR') {
-                ErrorLog::query()->create([
-                    'user_id' => $user->id,
-                    'application_id' => $application_id,
-                    'table_name' => 'transactions',
-                    'error' => $deposit_fund['error.explanation'],
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'transactions']);
 
                 $request->session()->flash('fail', trans('content.cant_transfer_now'));
 
@@ -779,14 +757,7 @@ class UserPaymentController extends Controller
 
                 return redirect()->route('place-order-crypto-deposit');
             } else {
-                ErrorLog::create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'transactions',
-                    'error' => $pair_details['message'],
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'transactions']);
                 $request->session()->flash('fail', trans('content.cant_transfer_now'));
             }
 
@@ -880,14 +851,7 @@ class UserPaymentController extends Controller
 
                 return redirect()->route('place-order-crypto-deposit');
             } else {
-                ErrorLog::create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'transactions',
-                    'error' => $pair_details['message'],
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'transactions']);
                 $request->session()->flash('fail', trans('content.cant_transfer_now'));
             }
 
@@ -2049,14 +2013,7 @@ class UserPaymentController extends Controller
             ]);
 
             if ($pair_details['status'] != 'success') {
-                ErrorLog::query()->create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'transactions',
-                    'error' => $pair_details['message'],
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'transactions']);
 
                 $request->session()->flash('fail', trans('content.cant_transfer_now'));
 
@@ -2165,14 +2122,7 @@ class UserPaymentController extends Controller
                     return redirect()->back()->withInput();
                 }
             } else {
-                ErrorLog::create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'transactions',
-                    'error' => $deposit_fund['message'],
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'transactions']);
 
                 $request->session()->flash('fail', trans('content.cant_transfer_now'));
 
@@ -2340,14 +2290,7 @@ class UserPaymentController extends Controller
 
                 return redirect()->to($payment_url);
             } else {
-                ErrorLog::create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'transactions',
-                    'error' => isset($payment_result->payment->message) ? $payment_result->payment->message : '',
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'transactions']);
 
                 $request->session()->flash('fail', trans('content.cant_transfer_now'));
 
@@ -2441,28 +2384,14 @@ class UserPaymentController extends Controller
 
                     return redirect($redirectUrl);
                 } else {
-                    ErrorLog::create([
-                        'user_id' => $user->id,
-                        'application_id' => $user->application_id,
-                        'table_name' => 'transactions',
-                        'error' => $payment_result->payment->message ?? '',
-                        'ip_address' => ip_address(),
-                        'request' => json_encode($request->request->all()),
-                    ]);
+                    report_error(['table_name' => 'transactions']);
 
                     $request->session()->flash('fail', trans('content.cant_transfer_now'));
 
                     return redirect()->back()->withInput();
                 }
             } else {
-                ErrorLog::create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'transactions',
-                    'error' => $payment_result->payment->message ?? '',
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'transactions']);
 
                 $request->session()->flash('fail', trans('content.cant_transfer_now'));
 
@@ -2552,14 +2481,7 @@ class UserPaymentController extends Controller
                     return redirect()->back()->withInput();
                 }
             } else {
-                ErrorLog::create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'transactions',
-                    'error' => $deposit_fund['message'],
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'transactions']);
 
                 $request->session()->flash('fail', trans('content.cant_transfer_now'));
 
@@ -2661,14 +2583,7 @@ class UserPaymentController extends Controller
                     return redirect()->back()->withInput();
                 }
             } else {
-                ErrorLog::create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'transactions',
-                    'error' => $deposit_fund['message'],
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'transactions']);
 
                 $request->session()->flash('fail', trans('content.cant_transfer_now'));
 
@@ -2762,14 +2677,7 @@ class UserPaymentController extends Controller
                     return redirect()->back()->withInput();
                 }
             } else {
-                ErrorLog::create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'transactions',
-                    'error' => $deposit_fund['message'],
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'transactions']);
 
                 $request->session()->flash('fail', trans('content.cant_transfer_now'));
 
@@ -2845,14 +2753,7 @@ class UserPaymentController extends Controller
 
                     return redirect()->to($payment_url);
                 } else {
-                    ErrorLog::create([
-                        'user_id' => $user->id,
-                        'application_id' => $user->application_id,
-                        'table_name' => 'transactions',
-                        'error' => isset($payment_result->error) ? $payment_result->error : '',
-                        'ip_address' => ip_address(),
-                        'request' => json_encode($request->request->all()),
-                    ]);
+                    report_error(['table_name' => 'transactions']);
                     $request->session()->flash('fail', trans('content.cant_transfer_now'));
 
                     return redirect()->back()->withInput();
@@ -3325,14 +3226,7 @@ class UserPaymentController extends Controller
                     return redirect()->back()->withInput();
                 }
             } else {
-                ErrorLog::create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'transactions',
-                    'error' => $deposit_fund['message'],
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'transactions']);
 
                 $request->session()->flash('fail', trans('content.cant_transfer_now'));
 
@@ -3495,13 +3389,7 @@ class UserPaymentController extends Controller
             } else {
                 $message = trans('content.cant_transfer_now');
 
-                ErrorLog::create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'transactions',
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'transactions']);
 
                 $request->session()->flash('fail', $message);
 
@@ -3686,14 +3574,7 @@ class UserPaymentController extends Controller
                 // redirect to start fund
                 return redirect($redirect_url);
             } else {
-                ErrorLog::create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'transactions',
-                    'error' => $responce_message,
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'transactions']);
 
                 $request->session()->flash('fail', trans('content.cant_transfer_now'));
 

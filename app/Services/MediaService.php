@@ -56,6 +56,8 @@ class MediaService
                 'filename' => $filename,
             ];
         } catch (Throwable $e) {
+            report_error(['table_name' => 'image_resize_compression'], $e);
+
             return [
                 'data' => $imageData,
                 'mime' => $mimeType,

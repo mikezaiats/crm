@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\ErrorLog;
 use App\Models\Timezone;
 use Closure;
 use Illuminate\Http\Request;
@@ -38,14 +37,7 @@ class SetAppTimezoneMiddleware
 
             app()->instance('localTimezone', $timezone);
         } catch (Throwable $e) {
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'timezone middleware',
-                'error' => $e->getMessage() ?? null,
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'timezone middleware'], $e);
         }
 
         return $next($request);

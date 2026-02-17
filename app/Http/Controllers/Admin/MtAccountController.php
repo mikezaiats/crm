@@ -397,6 +397,7 @@ class MtAccountController extends Controller
             $current_equity = $equity['balance'] ?? null;
             $current_leverage = MtAccount::getMtAvailableLeverage($mt_account) ?? null;
         } catch (Exception $e) {
+            report_error(['table_name' => 'mt_accounts'], $e);
         }
 
         abort_if(!$current_equity, 403);
@@ -451,6 +452,7 @@ class MtAccountController extends Controller
                     Mail::to($roleEmail)->send(new MembersChangeLeverage());
                 }
             } catch (Exception $e) {
+                report_error(['table_name' => 'mt_accounts'], $e);
             }
 
             $request->session()->flash('info', trans('content.request_was_sent_for_review'));

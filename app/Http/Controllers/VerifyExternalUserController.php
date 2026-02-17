@@ -64,6 +64,7 @@ class VerifyExternalUserController extends Controller
             abort(404);
         } catch (Exception $e) {
             // Handle other exceptions
+            report_error(['table_name' => 'verify_external_user'], $e);
             abort(500);
         }
     }

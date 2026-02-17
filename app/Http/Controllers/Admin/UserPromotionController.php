@@ -159,6 +159,7 @@ class UserPromotionController extends Controller
                             'promotion' => $promotion,
                         ]));
                     } catch (Throwable $exception) {
+                        report_error(['table_name' => 'promotions'], $exception);
                     }
 
                     # add an approved order

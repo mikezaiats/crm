@@ -148,6 +148,7 @@ class AuthLogin extends Component
                 ->useLog('AuthLogin')
                 ->log($message);
         } catch (Throwable $e) {
+            report_error(['table_name' => 'auth_login_activity_log'], $e);
         }
     }
 
@@ -261,6 +262,8 @@ class AuthLogin extends Component
                 ->locale($user->language->abbreviation ?? 'en')
                 ->send(new OTPMail($otp, $user));
         } catch (Throwable $e) {
+            report_error(['table_name' => 'send_otp_mail'], $e);
+
             return [
                 'status' => false,
                 'message' => trans('content.failed_to_send_otp', [], locale()),

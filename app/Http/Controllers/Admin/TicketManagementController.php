@@ -316,6 +316,7 @@ class TicketManagementController extends Controller
                     Mail::to($notification_emails)->send(new OrderTicket($ticket));
                 }
             } catch (Exception $e) {
+                report_error(['table_name' => 'tickets'], $e);
             }
         }
 
@@ -330,6 +331,7 @@ class TicketManagementController extends Controller
                 $user_locale = $user->language->abbreviation ?? 'en';
                 Mail::to($user->email)->locale($user_locale)->send(new AddNewTicketConversation($user, $ticket, $validatedData['comment'], $user_locale));
             } catch (Exception $e) {
+                report_error(['table_name' => 'tickets'], $e);
             }
         }
 
@@ -394,6 +396,7 @@ class TicketManagementController extends Controller
         try {
             Mail::to($user->email)->locale($user_locale)->send(new AddNewTicket($user, $ticket['number'], $ticket_category, $ticket['description'], $user_locale));
         } catch (Exception $e) {
+            report_error(['table_name' => 'tickets'], $e);
         }
 
         $request->session()->flash('success', trans('content.ticket_created_successfully'));

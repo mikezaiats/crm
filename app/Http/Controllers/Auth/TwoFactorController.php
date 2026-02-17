@@ -55,6 +55,7 @@ class TwoFactorController extends Controller
                 $validPhone = (new PhoneNumber($phone))->isValid();
             }
         } catch (Throwable $e) {
+            report_error(['table_name' => 'two_factor_phone_validation'], $e);
         }
 
         // remove sms type
@@ -200,6 +201,8 @@ class TwoFactorController extends Controller
 
             cache([$cacheKey => json_encode($cache)], now()->addMinutes(10));
         } catch (Exception $e) {
+            report_error(['table_name' => 'two_factor_send_otp'], $e);
+
             return response()->json(['error' => 'Failed to send OTP.'], 500);
         }
 

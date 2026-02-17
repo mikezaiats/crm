@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\MigrationMtGroup;
-use App\Models\ErrorLog;
 use App\Models\MtGroup;
 use Exception;
 use Illuminate\Http\Request;
@@ -37,14 +36,7 @@ class MigrationMtGroupController extends Controller
         } catch (Exception $e) {
             session()->flash('fail', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'MigrationMtGroupController',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'MigrationMtGroupController'], $e);
         }
 
         return redirect()->back();

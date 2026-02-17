@@ -2,7 +2,6 @@
 
 namespace App\Payments;
 
-use App\Models\ErrorLog;
 use Exception;
 use Illuminate\Support\Facades\Http;
 
@@ -93,14 +92,10 @@ class NetworkPay
             ];
         } catch (Exception $e) {
             unset($data['application']);
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'payment_gateways',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($data),
-            ]);
+            report_error(
+                ['table_name' => 'payment_gateways', 'request' => json_encode($data)],
+                $e
+            );
 
             return [
                 'status' => 'failed',

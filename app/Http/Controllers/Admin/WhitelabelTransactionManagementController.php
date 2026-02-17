@@ -129,6 +129,8 @@ class WhitelabelTransactionManagementController extends Controller
                 'success' => trans('content.successfully_execute_whitelabel_transaction'),
             ]);
         } catch (Exception $e) {
+            report_error(['table_name' => 'transactions'], $e);
+
             return to_route('whitelabel.pending-transactions')->with([
                 'fail' => trans('content.cant_process_your_transaction'),
             ]);
@@ -390,6 +392,7 @@ class WhitelabelTransactionManagementController extends Controller
                 ]));
             }
         } catch (Exception $e) {
+            report_error(['table_name' => 'transactions'], $e);
         }
 
         $request->session()->flash('info', trans('content.request_was_sent_for_review'));

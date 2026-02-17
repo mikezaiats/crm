@@ -3,7 +3,6 @@
 namespace App\Payments;
 
 use App\Models\Currency;
-use App\Models\ErrorLog;
 use App\Models\PaymentGatewayConfig;
 use Illuminate\Support\Str;
 
@@ -269,13 +268,9 @@ class HexoPay
             ) {
                 $status = 'success';
             } else {
-                ErrorLog::query()->create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
+                report_error([
                     'table_name' => 'transactions',
                     'error' => isset($payment_result->transaction->message) ? $payment_result->transaction->message : '',
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
                 ]);
                 $status = 'failed';
             }

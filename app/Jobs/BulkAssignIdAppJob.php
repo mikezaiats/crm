@@ -127,6 +127,8 @@ class BulkAssignIdAppJob implements ShouldQueue
                         Mail::to($manager_email)->locale('en')->send(new NewAssignedUser($assigned_users));
                     }
                 } catch (Throwable $e) {
+                    report_error(['table_name' => 'bulk_assign_id_app_mail'], $e);
+
                     continue;
                 }
             }

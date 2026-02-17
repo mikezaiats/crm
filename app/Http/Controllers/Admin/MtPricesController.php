@@ -31,6 +31,7 @@ class MtPricesController extends Controller
                 $symbols = $pair_details['data'];
             }
         } catch (Throwable $e) {
+            report_error(['table_name' => 'mt_prices'], $e);
         }
 
         return view('templates.crm.admin.symbol_prices.index', compact('symbols'));

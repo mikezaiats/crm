@@ -284,6 +284,7 @@ class TransactionHelper
                             CellxpertTransaction::createNewTransaction($transaction);
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'transaction_approve_deposit'], $e);
                     }
 
                     try {
@@ -308,6 +309,7 @@ class TransactionHelper
                         // notify the manager
                         MailHelper::sendTransactionNotification($transaction);
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'transaction_notify_deposit'], $e);
                     }
                 }
 
@@ -407,6 +409,7 @@ class TransactionHelper
                         ));
                     }
                 } catch (Throwable $e) {
+                    report_error(['table_name' => 'notify_account_manager_failed_deposits'], $e);
                 }
             }
 

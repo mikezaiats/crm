@@ -210,6 +210,8 @@ class OtpVerification extends Component
 
             $this->dispatch('otpResent', attempts: $this->resendAttempts, channel: $channel);
         } catch (Exception $e) {
+            report_error(['table_name' => 'otp_resend'], $e);
+
             return back()->with('status', trans('content.failed_to_send_otp', [], locale()));
         }
     }

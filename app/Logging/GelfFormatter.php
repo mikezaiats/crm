@@ -8,6 +8,23 @@ use Throwable;
 
 class GelfFormatter extends NormalizerFormatter
 {
+    /** @var list<string> */
+    private const SENSITIVE_KEYS = [
+        'password',
+        'password_confirmation',
+        'authorization',
+        'cookie',
+        'set-cookie',
+        'api_key',
+        'token',
+        'access_token',
+        'refresh_token',
+        'secret',
+        'credit_card',
+        'cc',
+        'ssn',
+    ];
+
     public function __construct(private ?string $systemName = null)
     {
         parent::__construct('Y-m-d\TH:i:s.uP');
@@ -29,25 +46,24 @@ class GelfFormatter extends NormalizerFormatter
             'level' => $this->toSyslog($levelName),
         ];
 
-        // Normalize context & extra (WebProcessor fills many web fields into $extra)
-        $context = $this->normalize($record->context);
+        // Extract exception BEFORE normalizing (normalize converts Throwable to array)
+        $rawException = $record->context['exception'] ?? null;
+        $rawContext = $record->context;
+        unset($rawContext['exception']);
+
+        $context = $this->normalize($rawContext);
         $extra = $this->normalize($record->extra);
 
-        // If exception exists, move it to full_message (keep it simple)
-        if (isset($context['exception'])) {
-            $ex = $context['exception'];
-
-            if ($ex instanceof Throwable) {
-                $gelf['full_message'] = $ex->getMessage() . "\n" . $ex->getTraceAsString();
-            } elseif (is_array($ex)) {
-                $gelf['full_message'] = json_encode($ex, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
-            } elseif (is_string($ex)) {
-                $gelf['full_message'] = $ex;
-            } else {
-                $gelf['full_message'] = (string) print_r($ex, true);
-            }
-
-            unset($context['exception']);
+        // Build clean full_message from exception
+        if ($rawException instanceof Throwable) {
+            $filteredTrace = $this->filterTrace($rawException);
+            $traceStr = !empty($filteredTrace) ? "\n\nStack Trace:\n  " . implode("\n  ", $filteredTrace) : '';
+            $gelf['full_message'] = $rawException->getMessage() . "\n"
+                . $this->stripBasePath($rawException->getFile()) . ':' . $rawException->getLine()
+                . $traceStr;
+            $gelf['_file'] = $this->stripBasePath($rawException->getFile());
+            $gelf['_line'] = $rawException->getLine();
+            $gelf['_exception_class'] = get_class($rawException);
         }
 
         // A couple basics
@@ -63,18 +79,56 @@ class GelfFormatter extends NormalizerFormatter
             }
 
             foreach ($bag as $k => $v) {
-                // quick redaction for common sensitive keys
+                // Omit null fields
+                if ($v === null) {
+                    continue;
+                }
+
+                // Redact sensitive keys
                 $lk = strtolower((string) $k);
-                if (in_array($lk, ['password', 'authorization', 'cookie', 'set-cookie', 'api_key', 'token', 'access_token', 'refresh_token', 'secret', 'credit_card', 'cc', 'ssn'], true)) {
+                if (in_array($lk, self::SENSITIVE_KEYS, true)) {
                     $v = '[redacted]';
                 }
 
-                $gelf['_' . $k] = (is_scalar($v) || $v === null) ? $v : json_encode($v, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+                $gelf['_' . $k] = (is_scalar($v)) ? $v : json_encode($v, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
             }
         }
 
         // Null-terminated JSON is expected for GELF over TCP/UDP
         return json_encode($gelf, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\0";
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function filterTrace(Throwable $exception): array
+    {
+        $frames = [];
+
+        foreach ($exception->getTrace() as $frame) {
+            $file = $frame['file'] ?? null;
+
+            if ($file === null || str_contains($file, '/vendor/')) {
+                continue;
+            }
+
+            $short = $this->stripBasePath($file);
+            $line = $frame['line'] ?? '?';
+            $frames[] = "{$short}:{$line}";
+        }
+
+        return $frames;
+    }
+
+    private function stripBasePath(string $path): string
+    {
+        $basePath = base_path() . '/';
+
+        if (str_starts_with($path, $basePath)) {
+            return substr($path, strlen($basePath));
+        }
+
+        return $path;
     }
 
     private function toSyslog(string $level): int
@@ -86,7 +140,6 @@ class GelfFormatter extends NormalizerFormatter
             'ERROR' => 3,
             'WARNING' => 4,
             'NOTICE' => 5,
-            'INFO' => 6,
             'DEBUG' => 7,
             default => 6,
         };

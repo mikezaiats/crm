@@ -118,6 +118,7 @@ class InteracController extends Controller
                             lang:$user_locale
                         ));
                     } catch (Exception $e) {
+                        report_error(['table_name' => 'interac_approval_mail'], $e);
                     }
                 } else {
                     Transaction::id($transaction_id)

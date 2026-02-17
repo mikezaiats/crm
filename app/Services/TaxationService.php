@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\ErrorLog;
 use App\Models\TaxInvoice;
 use Illuminate\Support\Facades\Http;
 
@@ -39,16 +38,7 @@ class TaxationService
 
             $error = head($responseErrors)['EINV_MESSAGE'] ?? $responseArray['error'] ?? 'Failed to submit invoice';
 
-            ErrorLog::create([
-                'user_id' => $user->id,
-                'application_id' => $user->application_id,
-                'table_name' => 'tax_invoices',
-                'error' => "$status : $error",
-                'ip_address' => ip_address(),
-                'request' => json_encode([
-                    'invoice' => $invoice->toArray(),
-                ]),
-            ]);
+            report_error(['table_name' => 'tax_invoices', 'error' => "$status : $error"]);
 
             return [
                 'status' => 'failed',

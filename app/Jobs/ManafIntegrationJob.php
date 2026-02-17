@@ -3,7 +3,6 @@
 namespace App\Jobs;
 
 use App\Libraries\Manaf\ErrorCodes;
-use App\Models\ErrorLog;
 use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -49,21 +48,17 @@ class ManafIntegrationJob implements ShouldQueue
             if (array_key_exists('success', $response)
                 && array_key_exists('code', $response)
                 && !in_array($response['code'], [0, 15, 9, 10])) {
-                $errorLog = ErrorLog::query()->create([
-                    'user_id' => request()->user()->id ?? null,
-                    'application_id' => request()->user()->application_id ?? null,
+                report_error([
                     'table_name' => 'Manaf',
                     'error' => ErrorCodes::getMessage($response['code']).' ( class: '.$this->class.' => method: '.$this->method.' )',
                     'debug' => json_encode([
                         'response' => $response,
                         'params' => $params,
                     ], JSON_UNESCAPED_UNICODE),
-                    'request' => request() ? json_encode(request()->all()) : null,
-                    'ip_address' => ip_address(),
                 ]);
 
                 $this->fail(
-                    new Exception('Manaf Integration Error Log ID: ' . $errorLog->id)
+                    new Exception('Manaf Integration failed with code: ' . $response['code'])
                 );
             }
         }

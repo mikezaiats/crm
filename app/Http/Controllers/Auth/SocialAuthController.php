@@ -101,6 +101,8 @@ class SocialAuthController extends Controller
                 // redirect to open account page if user not exists
                 return redirect()->route('open-account', 'individual')->with($referral_value);
             } catch (Exception $e) {
+                report_error(['table_name' => 'social_auth_google_callback'], $e);
+
                 return redirect()->route('login');
             }
         } else {

@@ -62,6 +62,8 @@ class SendNotificationToUsersJob implements ShouldQueue
 
                 $this->mail_notifier->increment('sent');
             } catch (Throwable $e) {
+                report_error(['table_name' => 'send_notification_to_users'], $e);
+
                 continue;
             }
         }

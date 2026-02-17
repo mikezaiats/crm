@@ -2,7 +2,6 @@
 
 namespace App\Payments;
 
-use App\Models\ErrorLog;
 use App\Models\Transaction;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Fluent;
@@ -161,14 +160,10 @@ class DeusXPayCrypto
                 'transaction_id' => data_get($responseArray, 'result.id'),
             ]);
         } catch (Throwable $e) {
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'Payment Methods > DeusXPay',
-                'error' => "Deposit failed: {$e->getMessage()}",
-                'ip_address' => request()->ip(),
-                'request' => json_encode($data),
-            ]);
+            report_error(
+                ['table_name' => 'Payment Methods > DeusXPay', 'request' => json_encode($data)],
+                $e
+            );
 
             return new Fluent([
                 'status' => 'failed',
@@ -208,16 +203,10 @@ class DeusXPayCrypto
                 'currency' => data_get($responseArray, 'result.requested_currency'),
             ]);
         } catch (Throwable $e) {
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'Payment Methods > DeusXPay',
-                'error' => "Fetching deposit status failed: {$e->getMessage()}",
-                'ip_address' => ip_address(),
-                'request' => json_encode([
-                    'ref_id' => $transactionId,
-                ]),
-            ]);
+            report_error(
+                ['table_name' => 'Payment Methods > DeusXPay', 'request' => json_encode(['ref_id' => $transactionId])],
+                $e
+            );
 
             return new Fluent([
                 'status' => 'failed',
@@ -290,16 +279,13 @@ class DeusXPayCrypto
 
             // Only log errors that are not user input errors
             if (!in_array($mappedReason, ['duplicate_wallet', 'invalid_address'])) {
-                ErrorLog::query()->create([
-                    'user_id' => auth()->user()?->id,
-                    'application_id' => auth()->user()?->application_id,
+                report_error([
                     'table_name' => 'Payment Methods > DeusXPay',
                     'error' => "Linked wallet creation failed: {$reason}",
                     'debug' => json_encode([
                         'reason' => $reason,
                         'message' => $message,
                     ]),
-                    'ip_address' => ip_address(),
                     'request' => json_encode($data),
                 ]);
             }
@@ -363,9 +349,7 @@ class DeusXPayCrypto
                 $reason = $response->json()['reason'] ?? $e->getMessage();
                 $message = $response->json()['message'] ?? 'Unknown error occurred';
             }
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
+            report_error([
                 'table_name' => 'Payment Methods > DeusXPay',
                 'error' => "Linked wallet update failed: {$reason}",
                 'debug' => json_encode([
@@ -373,7 +357,6 @@ class DeusXPayCrypto
                     'message' => $message,
                     'linked_wallet_id' => $linkedWalletId,
                 ]),
-                'ip_address' => ip_address(),
                 'request' => json_encode($data),
             ]);
 
@@ -449,20 +432,16 @@ class DeusXPayCrypto
                 'created_at' => data_get($withdrawalData, 'result.created_at'),
             ]);
         } catch (Throwable $e) {
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'Payment Methods > DeusXPay',
-                'error' => "Withdrawal failed: {$e->getMessage()}",
-                'ip_address' => ip_address(),
-                'request' => json_encode([
+            report_error(
+                ['table_name' => 'Payment Methods > DeusXPay', 'request' => json_encode([
                     'ref_id' => $transaction->id,
                     'transaction_id' => $transaction->id,
                     'coin' => $coin ?? 'unknown',
                     'amount' => $transaction->rec_amount,
                     'wallet_address' => $clientWalletAddress ?? 'unknown',
-                ]),
-            ]);
+                ])],
+                $e
+            );
 
             return new Fluent([
                 'status' => 'failed',

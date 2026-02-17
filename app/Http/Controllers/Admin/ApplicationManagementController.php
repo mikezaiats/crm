@@ -14,7 +14,6 @@ use App\Models\MtGroup;
 use App\Exports\PDF\PDF;
 use App\Models\AppOffer;
 use App\Models\Currency;
-use App\Models\ErrorLog;
 use App\Models\FlagType;
 use App\Models\PageView;
 use App\Models\Referral;
@@ -891,14 +890,7 @@ class ApplicationManagementController extends Controller
         } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();
@@ -1240,6 +1232,7 @@ class ApplicationManagementController extends Controller
                     try {
                         Mail::to($user_obj['email'])->locale($locale_lang)->send(new MemberAddNewApplication($user, $password, $lang));
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'applications'], $e);
                     }
                 }
             }
@@ -1649,6 +1642,7 @@ class ApplicationManagementController extends Controller
             krsort($groupedFiles);
             $view_data['signed_docs'] = $groupedFiles;
         } catch (Throwable $e) {
+            report_error(['table_name' => 'applications'], $e);
             $view_data['signed_docs'] = [];
         }
 

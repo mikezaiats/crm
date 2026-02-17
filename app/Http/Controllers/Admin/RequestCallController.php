@@ -72,7 +72,8 @@ class RequestCallController extends Controller
             Mail::to($account_manager->email)->locale($userLocale)->send(
                 new NotifyAccountManagerCallRequest($user, $contact_time, $userLocale)
             );
-        } catch (Exception$e) {
+        } catch (Exception $e) {
+            report_error(['table_name' => 'orders'], $e);
         }
 
         return back()->with('success', __('content.added_successfully'));

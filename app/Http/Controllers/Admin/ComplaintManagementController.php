@@ -202,6 +202,7 @@ class ComplaintManagementController extends Controller
         try {
             Mail::to($user->email)->locale($user_locale)->send(new AddNewComplaint($user, $complaint['number'], $complaint_category, $complaint['description'], $user_locale));
         } catch (Exception $e) {
+            report_error(['table_name' => 'complaints'], $e);
         }
 
         $request->session()->flash('success', trans('content.complaint_created_successfully'));
@@ -362,6 +363,7 @@ class ComplaintManagementController extends Controller
                     Mail::to($notification_emails)->send(new OrderComplaint($complaint));
                 }
             } catch (Exception $e) {
+                report_error(['table_name' => 'complaints'], $e);
             }
         }
 
@@ -376,6 +378,7 @@ class ComplaintManagementController extends Controller
                 $user_locale = $user->language->abbreviation ?? 'en';
                 Mail::to($user->email)->locale($user_locale)->send(new AddNewComplaintConversation($user, $complaint, $validatedData['comment'], $user_locale));
             } catch (Exception $e) {
+                report_error(['table_name' => 'complaints'], $e);
             }
         }
 

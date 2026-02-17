@@ -119,6 +119,7 @@ class Praxis
 
             return $redirect_url->redirect_url ?? false;
         } catch (Exception $e) {
+            report_error(['table_name' => 'praxis_payment'], $e);
         }
     }
 

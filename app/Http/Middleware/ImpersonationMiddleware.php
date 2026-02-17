@@ -37,6 +37,7 @@ class ImpersonationMiddleware
                 return redirect()->back();
             }
         } catch (Throwable $e) {
+            report_error(['table_name' => 'impersonation_middleware'], $e);
         }
 
         return $next($request);

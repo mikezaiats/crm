@@ -88,6 +88,8 @@ class CliQGate2Pay
                 'message' => 'Transaction successful',
             ];
         } catch (Exception $e) {
+            report_error(['table_name' => 'cliqqate2pay_transaction'], $e);
+
             return [
                 'status' => 'failed',
                 'message' => 'An error occurred while processing the transaction',
@@ -149,6 +151,8 @@ class CliQGate2Pay
                 'message' => 'Receiver Wallet Exist',
             ];
         } catch (Exception $e) {
+            report_error(['table_name' => 'cliqqate2pay_check_user'], $e);
+
             return [
                 'status' => 'failed',
                 'alias' => $account_number,
@@ -200,6 +204,8 @@ class CliQGate2Pay
                 'message' => 'Confirmation successful',
             ];
         } catch (Exception $e) {
+            report_error(['table_name' => 'cliqqate2pay_send_confirmation'], $e);
+
             return [
                 'status' => 'failed',
                 'message' => 'An error occurred while sending the confirmation',

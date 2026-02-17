@@ -136,6 +136,14 @@ return Application::configure(basePath: dirname(__DIR__))
             \Sentry\Laravel\Integration::captureUnhandledException($e);
         });
 
+        // Route unhandled exceptions to the errors channel (Graylog + error files)
+        $exceptions->reportable(function (\Throwable $e) {
+            rescue(fn () => \Illuminate\Support\Facades\Log::channel('errors')->error(
+                $e->getMessage(),
+                ['exception' => $e]
+            ));
+        });
+
         $exceptions->report(function (\League\OAuth2\Server\Exception\OAuthServerException $e) {
             if ($e->getCode() == 9) {
                 return false;

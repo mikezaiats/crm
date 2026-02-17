@@ -8,7 +8,6 @@ use App\Jobs\ProcessDataExportJob;
 use App\Models\Application;
 use App\Models\Country;
 use App\Models\Currency;
-use App\Models\ErrorLog;
 use App\Models\PaymentGateway;
 use App\Models\RegulationEntity;
 use App\Models\Role;
@@ -189,14 +188,7 @@ class DepositWithdrawalReportController extends Controller
         } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();

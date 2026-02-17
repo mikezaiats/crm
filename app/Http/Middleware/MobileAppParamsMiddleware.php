@@ -100,6 +100,8 @@ class MobileAppParamsMiddleware
 
             return Token::find($tokenId)?->user;
         } catch (Throwable $e) {
+            report_error(['table_name' => 'mobile_app_token_parsing'], $e);
+
             return;
         }
     }

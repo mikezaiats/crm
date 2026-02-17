@@ -48,6 +48,7 @@ class ProcessUserNotificationsJob implements ShouldQueue
 
                 $userIds[] = $user->id;
             } catch (Throwable $e) {
+                report_error(['table_name' => 'process_user_notifications'], $e);
             }
         }
 

@@ -8,7 +8,6 @@
 
 namespace App\Libraries\Manaf;
 
-use App\Models\ErrorLog;
 use App\Models\ManafBankAccountLookup;
 use App\Models\Transaction;
 
@@ -34,9 +33,7 @@ class OutgoingTransfer extends Manaf
         $accBank = $this->getBank($bankAccountDetails);
 
         if (!$accBank) {
-            ErrorLog::query()->create([
-                'user_id' => $transaction?->application?->mainUser?->id,
-                'application_id' => $transaction?->application_id,
+            report_error([
                 'table_name' => 'OutgoingTransfer > getParametersFromObject',
                 'error' => 'Bank not found with source: ' . $transaction->source .
                     ' and app payment: ' . $transaction->app_payment_id .

@@ -238,6 +238,8 @@ class IngotApiController extends Controller
                 ],
             ]);
         } catch (Exception $e) {
+            report_error(['table_name' => 'ingot_api_create_user'], $e);
+
             return response()->json([
                 'success' => false,
                 'message' => 'An error occurred while processing the request.',
@@ -666,6 +668,7 @@ class IngotApiController extends Controller
                          ));
                 }
             } catch (Exception $e) {
+                report_error(['table_name' => 'university_lead_confirmation_mail'], $e);
             }
         }
 

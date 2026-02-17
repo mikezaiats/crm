@@ -15,7 +15,6 @@
 namespace App\Libraries\Manaf;
 
 use App\Models\Application;
-use App\Models\ErrorLog;
 use App\Models\ManafActivityLog;
 use App\Models\ManafApplication;
 use App\Models\MtAccount;
@@ -187,7 +186,7 @@ class Customers extends Manaf
 
     private function logUserError($object): void
     {
-        ErrorLog::query()->create([
+        report_error([
             'error' => 'manaf user not found',
             'request' => json_encode($object->toArray()),
         ]);
