@@ -98,6 +98,12 @@ class Order extends Model implements CommentInterface
         'sr-customer-service',
         'mg-customer-service',
     ];
+    
+    public static $allowed_related_roles = [
+        'hedging',
+        'sr-bo-admin',
+        'jr-bo-admin',
+    ];
 
     protected $casts = ['extra_data' => 'array'];
 

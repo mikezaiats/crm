@@ -81,6 +81,7 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                         'sr-payment-analyst',
                         'jr-payment-analyst',
                         'jr-customer-service',
@@ -100,6 +101,7 @@ enum TransactionEnum
                         'mg-payment-analyst',
                         'compliance',
                         'mg-hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -206,12 +208,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -258,6 +263,7 @@ enum TransactionEnum
                         'jr-payment-analyst',
                         'jr-customer-service',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
@@ -287,6 +293,7 @@ enum TransactionEnum
                         'jr-payment-analyst',
                         'jr-customer-service',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
@@ -316,6 +323,7 @@ enum TransactionEnum
                         'jr-payment-analyst',
                         'jr-customer-service',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
@@ -345,13 +353,16 @@ enum TransactionEnum
                         'jr-payment-analyst',
                         'jr-customer-service',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -368,15 +379,18 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -393,15 +407,18 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -417,14 +434,17 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
-                        'jr-bo-admin'
+                        'jr-bo-admin',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
-                        'jr-bo-admin'
+                        'jr-bo-admin',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -440,12 +460,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -461,12 +484,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -482,12 +508,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -503,12 +532,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -597,12 +629,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -618,12 +653,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -639,12 +677,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -660,12 +701,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -765,6 +809,7 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                         'sr-payment-analyst',
                         'jr-payment-analyst',
                         'jr-customer-service',
@@ -784,6 +829,7 @@ enum TransactionEnum
                         'mg-payment-analyst',
                         'compliance',
                         'mg-hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -890,12 +936,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -941,6 +990,7 @@ enum TransactionEnum
                         'jr-payment-analyst',
                         'jr-customer-service',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
@@ -970,6 +1020,7 @@ enum TransactionEnum
                         'jr-payment-analyst',
                         'jr-customer-service',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
@@ -999,6 +1050,7 @@ enum TransactionEnum
                         'jr-payment-analyst',
                         'jr-customer-service',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
@@ -1028,13 +1080,16 @@ enum TransactionEnum
                         'jr-payment-analyst',
                         'jr-customer-service',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1051,15 +1106,18 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1076,15 +1134,18 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1100,14 +1161,17 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
-                        'jr-bo-admin'
+                        'jr-bo-admin',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
-                        'jr-bo-admin'
+                        'jr-bo-admin',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1123,12 +1187,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1144,12 +1211,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1165,12 +1235,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1186,12 +1259,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1280,12 +1356,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1301,12 +1380,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1322,12 +1404,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1343,12 +1428,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1448,6 +1536,7 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                         'sr-payment-analyst',
                         'jr-payment-analyst',
                         'jr-customer-service',
@@ -1467,6 +1556,7 @@ enum TransactionEnum
                         'mg-payment-analyst',
                         'compliance',
                         'mg-hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1573,12 +1663,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1624,6 +1717,7 @@ enum TransactionEnum
                         'jr-payment-analyst',
                         'jr-customer-service',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
@@ -1653,6 +1747,7 @@ enum TransactionEnum
                         'jr-payment-analyst',
                         'jr-customer-service',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
@@ -1682,6 +1777,7 @@ enum TransactionEnum
                         'jr-payment-analyst',
                         'jr-customer-service',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
@@ -1711,13 +1807,16 @@ enum TransactionEnum
                         'jr-payment-analyst',
                         'jr-customer-service',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1734,15 +1833,18 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
                         'hedging',
                         'compliance',
+                                            'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1759,15 +1861,18 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1783,14 +1888,17 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
-                        'jr-bo-admin'
+                        'jr-bo-admin',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
-                        'jr-bo-admin'
+                        'jr-bo-admin',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1806,12 +1914,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1827,12 +1938,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1848,12 +1962,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1869,12 +1986,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1963,12 +2083,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -1984,12 +2107,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2005,12 +2131,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2026,12 +2155,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2131,6 +2263,7 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                         'sr-payment-analyst',
                         'jr-payment-analyst',
                         'jr-customer-service',
@@ -2150,6 +2283,7 @@ enum TransactionEnum
                         'mg-payment-analyst',
                         'compliance',
                         'mg-hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2256,12 +2390,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2307,6 +2444,7 @@ enum TransactionEnum
                         'jr-payment-analyst',
                         'jr-customer-service',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
@@ -2336,6 +2474,7 @@ enum TransactionEnum
                         'jr-payment-analyst',
                         'jr-customer-service',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
@@ -2365,6 +2504,7 @@ enum TransactionEnum
                         'jr-payment-analyst',
                         'jr-customer-service',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
@@ -2394,13 +2534,16 @@ enum TransactionEnum
                         'jr-payment-analyst',
                         'jr-customer-service',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2417,15 +2560,18 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2442,15 +2588,18 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2466,14 +2615,17 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
-                        'jr-bo-admin'
+                        'jr-bo-admin',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
-                        'jr-bo-admin'
+                        'jr-bo-admin',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2489,12 +2641,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2510,12 +2665,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2531,12 +2689,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                    'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2552,12 +2713,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2646,12 +2810,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2667,12 +2834,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2688,12 +2858,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                                            'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2709,12 +2882,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2797,6 +2973,7 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                         'bo-operations',
                         'compliance',
                         'mg-hedging',
@@ -2810,6 +2987,7 @@ enum TransactionEnum
                         'bo-operations',
                         'compliance',
                         'mg-hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2893,12 +3071,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -2935,6 +3116,7 @@ enum TransactionEnum
                     'departments' => [
                         'bo-operations',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
@@ -2959,6 +3141,7 @@ enum TransactionEnum
                     'departments' => [
                         'bo-operations',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
@@ -2983,6 +3166,7 @@ enum TransactionEnum
                     'departments' => [
                         'bo-operations',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
@@ -3007,13 +3191,16 @@ enum TransactionEnum
                     'departments' => [
                         'bo-operations',
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -3029,15 +3216,18 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -3053,15 +3243,18 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                         'compliance',
                     ],
                     'approval_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
                         'compliance',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -3076,14 +3269,17 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
-                        'jr-bo-admin'
+                        'jr-bo-admin',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
-                        'jr-bo-admin'
+                        'jr-bo-admin',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -3098,12 +3294,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -3118,12 +3317,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -3138,12 +3340,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -3158,12 +3363,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -3241,12 +3449,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -3261,12 +3472,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -3281,12 +3495,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',
@@ -3301,12 +3518,15 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'suspend_role' => [
                         'mg-internal-audit',

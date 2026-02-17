@@ -148,7 +148,9 @@ class TransactionManagementController extends Controller
             $transactions->whereHas('role', function ($q) use ($user) {
                 if (in_array($user->role->name, Transaction::$cross_entities_roles)) {
                     $q->whereIn('name', Role::$mutual_jr_roles)->orWhere('name', $user->role->name);
-                } else {
+                } elseif ($user->role->name == 'dealing') {
+                    $q->whereIn('name', Transaction::$allowed_related_roles);
+                } else{
                     $q->where('name', $user->role->name);
                 }
             });

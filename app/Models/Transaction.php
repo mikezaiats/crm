@@ -161,6 +161,12 @@ class Transaction extends Model implements CommentInterface
         'sr-payment-analyst',
     ];
 
+    public static $allowed_related_roles = [
+        'hedging',
+        'sr-bo-admin',
+        'jr-bo-admin',
+    ];
+
     public static $statuses = [
         '0' => 'pending',
         '1' => 'approved',

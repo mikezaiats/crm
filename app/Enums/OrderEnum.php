@@ -184,13 +184,16 @@ enum OrderEnum
                     'departments' => [
                         'partnership-product',
                         'jr-bo-admin',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'jr-bo-admin',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'jr-bo-admin',
                         'partnership-product',
+                        'dealing',
                     ],
                     'details' => [
                         'partnership-product',
@@ -236,15 +239,19 @@ enum OrderEnum
                     'assign_to_role' => 'hedging',
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'notification' => [
-                        'hedging'
+                        'hedging',
+                        'dealing',
                     ],
                 ],
                 'stop_out_level_five_percent' => [
@@ -330,18 +337,21 @@ enum OrderEnum
                         'sr-customer-service',
                         'mg-customer-service',
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'jr-customer-service',
                         'sr-customer-service',
                         'mg-customer-service',
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'jr-customer-service',
                         'sr-customer-service',
                         'mg-customer-service',
                         'hedging',
+                        'dealing',
                     ],
                     'notification' => [],
                 ],
@@ -509,12 +519,15 @@ enum OrderEnum
                     'assign_to_role' => 'hedging',
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'notification' => [],
                 ],
@@ -747,13 +760,16 @@ enum OrderEnum
                     'departments' => [
                         'partnership-product',
                         'jr-bo-admin',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'jr-bo-admin',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'jr-bo-admin',
                         'partnership-product',
+                        'dealing',
                     ],
                     'details' => [
                         'partnership-product',
@@ -799,15 +815,19 @@ enum OrderEnum
                     'assign_to_role' => 'hedging',
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'notification' => [
-                        'hedging'
+                        'hedging',
+                        'dealing',
                     ],
                 ],
                 'stop_out_level_five_percent' => [
@@ -893,18 +913,21 @@ enum OrderEnum
                         'mg-customer-service',
                         'hedging',
                         'partnership-product',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'jr-customer-service',
                         'sr-customer-service',
                         'mg-customer-service',
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'jr-customer-service',
                         'sr-customer-service',
                         'mg-customer-service',
                         'hedging',
+                        'dealing',
                     ],
                     'notification' => [],
                 ],
@@ -1072,12 +1095,15 @@ enum OrderEnum
                     'assign_to_role' => 'hedging',
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'notification' => [],
                 ],
@@ -1310,13 +1336,16 @@ enum OrderEnum
                     'departments' => [
                         'partnership-product',
                         'jr-bo-admin',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'jr-bo-admin',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'jr-bo-admin',
                         'partnership-product',
+                        'dealing',
                     ],
                     'details' => [
                         'partnership-product',
@@ -1362,15 +1391,19 @@ enum OrderEnum
                     'assign_to_role' => 'hedging',
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'notification' => [
-                        'hedging'
+                        'hedging',
+                        'dealing',
                     ],
                 ],
                 'stop_out_level_five_percent' => [
@@ -1456,18 +1489,21 @@ enum OrderEnum
                         'sr-customer-service',
                         'mg-customer-service',
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'jr-customer-service',
                         'sr-customer-service',
                         'mg-customer-service',
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'jr-customer-service',
                         'sr-customer-service',
                         'mg-customer-service',
                         'hedging',
+                        'dealing',
                     ],
                     'notification' => [],
                 ],
@@ -1635,12 +1671,15 @@ enum OrderEnum
                     'assign_to_role' => 'hedging',
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'notification' => [],
                 ],
@@ -1873,13 +1912,16 @@ enum OrderEnum
                     'departments' => [
                         'partnership-product',
                         'jr-bo-admin',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'jr-bo-admin',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'jr-bo-admin',
                         'partnership-product',
+                        'dealing',
                     ],
                     'details' => [
                         'partnership-product',
@@ -1925,15 +1967,19 @@ enum OrderEnum
                     'assign_to_role' => 'hedging',
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'notification' => [
-                        'hedging'
+                        'hedging',
+                        'dealing',
                     ],
                 ],
                 'stop_out_level_five_percent' => [
@@ -2019,18 +2065,21 @@ enum OrderEnum
                         'sr-customer-service',
                         'mg-customer-service',
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'jr-customer-service',
                         'sr-customer-service',
                         'mg-customer-service',
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'jr-customer-service',
                         'sr-customer-service',
                         'mg-customer-service',
                         'hedging',
+                        'dealing',
                     ],
                     'notification' => [],
                 ],
@@ -2198,12 +2247,15 @@ enum OrderEnum
                     'assign_to_role' => 'hedging',
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'notification' => [],
                 ],
@@ -2400,13 +2452,16 @@ enum OrderEnum
                     'departments' => [
                         'partnership-product',
                         'jr-bo-admin',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'jr-bo-admin',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'jr-bo-admin',
                         'partnership-product',
+                        'dealing',
                     ],
                     'details' => [
                         'partnership-product',
@@ -2446,15 +2501,19 @@ enum OrderEnum
                     'assign_to_role' => 'hedging',
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'notification' => [
-                        'hedging'
+                        'hedging',
+                        'dealing',
                     ],
                 ],
                 'stop_out_level_five_percent' => [
@@ -2520,14 +2579,17 @@ enum OrderEnum
                     'departments' => [
                         'bo-operations',
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'bo-operations',
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'bo-operations',
                         'hedging',
+                        'dealing',
                     ],
                     'notification' => [],
                 ],
@@ -2660,12 +2722,15 @@ enum OrderEnum
                     'assign_to_role' => 'hedging',
                     'departments' => [
                         'hedging',
+                        'dealing',
                     ],
                     'approval_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'rejectal_role' => [
                         'hedging',
+                        'dealing',
                     ],
                     'notification' => [],
                 ],

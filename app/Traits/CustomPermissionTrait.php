@@ -24,6 +24,7 @@ trait CustomPermissionTrait
             && (isset(Role::$mutual_jr_roles) && in_array($this->role?->name, Role::$mutual_jr_roles))
             || (property_exists($this, 'exchange_roles') && array_key_exists($this->role?->name, $this::$exchange_roles)
                 && in_array($user->role->name, $this::$exchange_roles[$this->role?->name]))
+            || (property_exists($this, 'allowed_related_roles') && in_array($this->role?->name, $this::$allowed_related_roles))
         ) {
             return true;
         }

@@ -215,7 +215,11 @@ class OrderManagementController extends Controller
 
         if (!in_array($user->role->name, Order::$following_roles)) {
             $orders->whereHas('role', function ($r) use ($user) {
-                $r->where('name', $user->role->name);
+                if ($user->role->name == 'dealing') {
+                    $r->whereIn('name', Order::$allowed_related_roles);
+                } else {
+                    $r->where('name', $user->role->name);
+                }
             });
         }
 
