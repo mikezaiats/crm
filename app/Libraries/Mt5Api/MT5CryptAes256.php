@@ -112,7 +112,6 @@ class MT5CryptAes256
     public function __destruct()
     {
         unset($this->m_cipher, $this->m_cipher_table);
-
     }
 
     /** makes a big key out of a small one
