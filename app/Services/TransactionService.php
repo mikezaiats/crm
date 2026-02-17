@@ -90,7 +90,8 @@ class TransactionService
         $account_details = MtAccount::query()
             ->where('id', $mt_account_id)->with([
                 'mtGroup.tradingPlatform:id,name',
-            ])->first();
+            ])
+            ->first();
 
         $tradingPlatform = $account_details->mtGroup->tradingPlatform->name;
         $account_login = $account_details->login;

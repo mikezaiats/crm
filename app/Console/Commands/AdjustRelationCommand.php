@@ -19,12 +19,29 @@ class AdjustRelationCommand extends Command
      *
      * @var string
      */
-    protected $description = 'Command description';
+    protected $description = 'Adjusts application relations and fixes wrong assignee data';
 
     /**
      * Execute the console command.
      */
     public function handle()
+    {
+        $this->info('Starting relation adjustment...');
+        $this->fixWrongAssigneeData();
+        $this->info('Relation adjustment completed.');
+
+        $this->info('Starting relation logs fix...');
+        $this->fixWrongRelationLogs();
+        $this->info('Relation logs fix completed.');
+
+        // $this->info('Starting app relation fix based on available groups...');
+        // $this->fixWrongAppRelationBasedAvailableGroups();
+        // $this->info('App relation fix based on available groups completed.');
+
+        return self::SUCCESS;
+    }
+
+    private function fixWrongAssigneeData()
     {
         $targeted_sales = [
             132472,     // Danial Mousa
@@ -89,7 +106,10 @@ class AdjustRelationCommand extends Command
 
             $this->info("Updated application ID: {$app->id} to closer_app_id: 2495");
         }
+    }
 
+    private function fixWrongRelationLogs()
+    {
         $baseQuery = Application::query()->active()
             ->whereHas('latestAppRelationLog', function ($query) {
                 $query->where('comment', 'auto assigned - sync-metatrader-accounts job');
@@ -205,9 +225,37 @@ class AdjustRelationCommand extends Command
         $this->newLine(2);
 
         $this->info("Processing completed. Updated: {$updated}, Deleted logs: {$deleted}, Skipped: {$skipped}");
+    }
 
-        $this->newLine(5);
+    private function fixWrongAppRelationBasedAvailableGroups()
+    {
+        $applications = Application::query()->active()
+            ->whereHas('appAvailableGroups.mtGroup.mtAccount')
+            ->with([
+                'appRelation',
+                'appAvailableGroups.mtGroup.mtAccount',
+            ])
+            ->get();
 
-        return self::SUCCESS;
+        foreach ($applications as $application) {
+            $latestGroup = $application->appAvailableGroups->first();
+
+            if (!$latestGroup?->mtGroup?->mtAccount?->application_id) {
+                continue;
+            }
+
+            // the owner of app available group
+            $expectedParentId = $latestGroup->mtGroup->mtAccount->application_id;
+
+            // the current assigned parent id in app relation
+            $currentParentId = $application->appRelation?->parent_app_id;
+
+            if ($currentParentId !== $expectedParentId && $application->appRelation && $application->id !== $expectedParentId) {
+                // $application->appRelation->parent_app_id = $expectedParentId;
+                // $application->appRelation->save();
+
+                $this->info("Updated application ID: {$application->id} parent_app_id to: {$expectedParentId}");
+            }
+        }
     }
 }

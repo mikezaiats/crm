@@ -271,7 +271,9 @@
 
                             @else
                                 <tr>
-                                    <td colspan="15"></td>
+                                    <td colspan="15" class="text-center">
+                                        {{ __('content.no_data_available') }}
+                                    </td>
                                 </tr>
                             @endif
                         </tbody>
