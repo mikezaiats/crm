@@ -145,6 +145,11 @@ class MtGroup extends Model
         'mam',
     ];
 
+    public const DEMO_ACCOUNT_TYPES = [
+        'demo',
+        'demo-whitelabel',
+    ];
+
     public const LIVE_ACCOUNT_TYPES = [
         'real',
         'cash',

@@ -2170,7 +2170,7 @@ return [
     'request_a_call' => 'طلب اتصال',
     'call_requests' => 'طلبات الاتصال',
     'desired_date' => 'Desired date',
-    'already_have_open_real_account_request' => 'تم تقديم طلب لهذا النوع من الحساب بالفعل. يمكنك إرسال طلب جديد بمجرد معالجة طلبك الأصلي.',
+    'already_have_pending_request' => 'تم تقديم طلب بالفعل. يمكنك إرسال طلب جديد بمجرد معالجة طلبك الحالي.',
     'wallet_at' => 'Wallet History At',
     'currency_at_date' => 'Currency At Selected Date',
     'balance_at_date' => 'Balance At Selected Date',

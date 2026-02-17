@@ -2147,24 +2147,21 @@
 								@endphp
 
 								<div class="form-group row {{ $errors->has('file') ? ' has-error' : '' }}">
-									<label class="col-md-3 label-control"
-										   for="file">{{__('content.additional_document')}}</label>
-									<div class="col-md-3">
+									<label class="col-md-3 label-control" for="file">{{__('content.additional_document')}}</label>
+									<div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-xs-12 mb-2">
 										@if ($d_path_extension == 'pdf' || $d_path_extension == 'PDF')
 											<a class='pdf-viewer-modal thumbnail'
 											   href='#pdf-viewer-modal'
 											   data-user="{{ $order->user->id }}" data-toggle='modal'
 											   data-asset-url="{{ $d_path_src }}">
-												<span class="bg-image"
-													  style="background-image:url({{ asset_local('templates/crm/default/imgs/pdf-icon.png') }})"></span>
+												<span class="bg-image" style="background-image:url({{ asset_local('templates/crm/default/imgs/pdf-icon.png') }})"></span>
 											</a>
 										@else
 											<a class='img-viewer-modal thumbnail'
 											   href='#img-viewer-modal'
 											   data-user="{{ $order->user->id }}" data-toggle='modal'
 											   data-asset-url="{{ $d_path_src }}">
-												<span class="bg-image"
-													  style="background-image:url('{{ $d_path_src }}')"></span>
+												<span class="bg-image" style="background-image:url('{{ $d_path_src }}')"></span>
 											</a>
 										@endif
 									</div>

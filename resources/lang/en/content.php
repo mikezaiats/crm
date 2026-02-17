@@ -2169,7 +2169,7 @@ return [
     'request_a_call' => 'Request a call',
     'call_requests' => 'Call Requests',
     'desired_date' => 'Desired date',
-    'already_have_open_real_account_request' => 'A request for this account type has already been submitted. You may submit a new order once your original request is processed',
+    'already_have_pending_request' => 'A request has already been submitted. You may submit a new order once your original request is processed',
     'wallet_at' => 'Wallet History At',
     'currency_at_date' => 'Currency At Selected Date',
     'balance_at_date' => 'Balance At Selected Date',
@@ -4273,7 +4273,7 @@ return [
     'disclaimer_deusxpay' => 'Please ensure that all transactions are sent using the selected asset and a supported network of your choice. Deposits made via unsupported assets or networks may be permanently lost and cannot be recovered. We support USDT (<b>BEP20, TRC20, ERC20</b>), USDC (<b>BEP20, ERC20</b>), Bitcoin (<b>BTC</b>), and Ethereum (<b>ETH</b>) ONLY.',
     'confirm_deusxpay_payment' => 'Confirm Instant Crypto Payment',
     'app_register_entity' => 'Applications by Entity',
-    'assigned_to_disabled_manager' => 'Assigned to Disabled Account Manager',
+    'assigned_to_disabled_manager' => 'Assigned to Disabled Manager',
     'app_relations' => 'Application Relations',
     'no_internal_comments' => 'Do not have any internal comments',
 ];
