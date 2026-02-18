@@ -59,6 +59,9 @@ class Comment extends Model
 
     public static $following_roles = [
         'admin',
+        'ceo',
+        'cco',
+        'cto',
         'mg-customer-service',
         'mg-payment-analyst',
         'mg-internal-audit',

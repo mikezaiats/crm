@@ -1123,11 +1123,11 @@ class UserMtAccountController extends MtAccountManagementController
         }
 
         if ($request->has('transaction_type')) {
-            $wallet_transactions->whereIn('transaction_type_id', $request->get('transaction_type'));
+            $wallet_transactions->whereIn('transaction_type_id', (array) $request->get('transaction_type'));
         }
 
         if ($request->has('payment_gateway_ids')) {
-            $wallet_transactions->whereIn('source', $request->get('payment_gateway_ids'));
+            $wallet_transactions->whereIn('source', (array) $request->get('payment_gateway_ids'));
         }
 
         if ($request->has('ignore_rejected')) {
