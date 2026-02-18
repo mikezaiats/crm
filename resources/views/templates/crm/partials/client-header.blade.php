@@ -127,9 +127,11 @@
                                 {{ __('content.profile_preferences') }}
                             </a>
 
-                            <a class="dropdown-item" href="{{ route('security-preferences') }}">
-                                {{ __('content.security_preferences') }}
-                            </a>
+                            @can('access-security-preferences')
+                                <a class="dropdown-item" href="{{ route('security-preferences') }}">
+                                    {{ __('content.security_preferences') }}
+                                </a>
+                            @endcan
 
                             @canany(['access-deposit-account', 'access-withdraw-account', 'access-transfer-account'])
                                 <a class="dropdown-item"
