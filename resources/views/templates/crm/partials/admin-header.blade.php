@@ -91,9 +91,11 @@
                                 href="{{ route('profile-password') }}">{{ __('content.change_password') }}
                             </a>
 
-                            <a class="dropdown-item" href="{{ route('profile-preferences') }}">
-                                {{ __('content.profile_preferences') }}
-                            </a>
+                            @can('access-security-preferences')
+                                <a class="dropdown-item" href="{{ route('security-preferences') }}">
+                                    {{ __('content.security_preferences') }}
+                                </a>
+                            @endcan
 
                             <a class="dropdown-item" href="{{ route('security-preferences') }}">
                                 {{ __('content.security_preferences') }}
