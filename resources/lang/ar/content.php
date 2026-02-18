@@ -3550,7 +3550,7 @@ return [
     'short_admin_fee' => 'Short admin fee (USD)',
     'grace_period_days' => 'Grace period (number of days)',
     'not_restricted' => 'Not Restricted',
-    'your_password_has_expired' => 'Your password has expired. To continue accessing your account, please update your password.',
+    'your_password_has_expired' => 'Your password has expired. For security reasons, please update your password to continue accessing your account.',
     'password_must_be_different_from_last_5_passwords' => 'يجب أن تكون كلمة المرور مختلفة عن آخر 5 كلمات مرور استخدمتها.',
     'your_password_has_been_changed_successfully' => 'تم تحديث كلمة المرور بنجاح.',
     'skip_for_now' => 'ذكرني لاحقًا',

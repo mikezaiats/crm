@@ -307,7 +307,8 @@ class UserTransactionController extends Controller
                         'bank_name' => $validated_data['bank_name'],
                         'iban' => $validated_data['iban'],
                         'swift_code' => $validated_data['swift_code'] ?? null,
-                        'bank_statement' => $validated_data['bank_statement'] ?? null
+                        'bank_statement' => $validated_data['bank_statement'] ?? null,
+                        'bsb_code' => $validated_data['bsb_code'] ?? null
                     ],
                 ]);
 

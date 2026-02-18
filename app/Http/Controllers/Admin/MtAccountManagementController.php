@@ -1272,7 +1272,7 @@ class MtAccountManagementController extends Controller
                 ->when(!empty($symbol_selected), function ($q) use ($symbol_selected) {
                     $q->where('symbol', $symbol_selected);
                 })
-                ->get();
+                ->get() ?? [];
 
             $history = [
                 'transaction' => [],
