@@ -78,20 +78,20 @@ button.bg-primary:focus {
 }
 
 .bg-aurora.animate {
-    animation: gradient 30s ease infinite;
-    -webkit-animation: gradient 30s ease infinite;
+    animation: gradient 15s ease infinite;
+    -webkit-animation: gradient 15s ease infinite;
 }
 
 .bg-aurora {
     --v-theme-overlay-multiplier: var(--v-theme-primary-overlay-multiplier);
-    background: linear-gradient(135deg, #512382, #BD1C80, #2e7eb8);
+    background: linear-gradient(135deg, #111111, #512382, #BD1C80);
     color: rgb(var(--v-theme-on-primary)) !important;
     background-size: 300% 300%;
 }
 
 .auth-social-login img {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
 }
 
 section.bg-aurora {
@@ -1206,10 +1206,6 @@ span.a-day {
     height: 90vh;
 }
 
-.bg-danger {
-    background-color: var(--red) !important;
-}
-
 .btn-default {
     background: #ddd;
 }
@@ -1239,7 +1235,7 @@ span.a-day {
     font-size: 7em;
 }
 
-.seperator+.seperator {
+.separator+.separator {
     border-top: 1px solid #f6f6f6;
     padding-top: 15px;
     margin-top: 15px;
@@ -1747,7 +1743,7 @@ span.a-day {
 .cover .wrapper .cover-img {
     width: 100%;
     position: relative;
-    height: 175px;
+    height: 150px;
 }
 
 .cover .wrapper .cover-img:after {
@@ -2598,7 +2594,7 @@ body.vertical-layout.vertical-menu-modern.menu-collapsed .main-menu:not(.expande
 }
 
 .dark-layout .border-top,
-.dark-layout .seperator+.seperator {
+.dark-layout .separator+.separator {
     border-top: 1px solid #4c4c4c !important;
 }
 
@@ -4762,7 +4758,6 @@ span.input-group-text i {
     padding: 0.75rem 1rem;
     font-size: 1rem;
     line-height: 1.25;
-    border-radius: 8px;
 }
 
 .bootstrap-tagsinput input {

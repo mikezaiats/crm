@@ -21,10 +21,10 @@ class ComplaintRate extends Model
     protected $perPage = 50;
 
     public static $rates = [
-        '1' => '1',
-        '2' => '2',
-        '3' => '3',
-        '4' => '4',
-        '5' => '5',
+        '1' => 'Poor',
+        '2' => 'Neutral',
+        '3' => 'Good',
+        '4' => 'Excellent',
+        '5' => 'Outstanding',
     ];
 }

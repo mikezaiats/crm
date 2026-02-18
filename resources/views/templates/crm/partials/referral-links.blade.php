@@ -2,7 +2,7 @@
     <x-page-card title="{{ __('content.affiliate_links') }}">
         @if (isset($referral_links_ib_offers) && count((array) $referral_links_ib_offers) > 0)
             @foreach ($referral_links_ib_offers as $link)
-                <div class="seperator">
+                <div class="separator">
                     <h5 class="text-bold-700 text-uppercase mb-2">({{ $link['name'] }})</h5>
                     <div class="row mb-1">
                         <div class="col-xl-6 col-lg-12 col-md-12">
@@ -325,7 +325,7 @@
                 <hr class="my-3" />
                 @foreach ($affiliate_link_keywords as $keyword)
                     @if ($keyword->mtGroup)
-                        <div class="seperator">
+                        <div class="separator">
                             <h5 class="text-bold-700 text-uppercase mb-1"> {{ $keyword->mtGroup->display_name }}
                             </h5>
                             <div class="row mb-2">

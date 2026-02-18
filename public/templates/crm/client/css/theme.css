@@ -1191,7 +1191,7 @@ span.a-day {
     font-size: 7em;
 }
 
-.seperator+.seperator {
+.separator+.separator {
     border-top: 1px solid #f6f6f6;
     padding-top: 15px;
     margin-top: 15px;
@@ -2535,7 +2535,7 @@ body.vertical-layout.vertical-menu-modern.menu-collapsed .main-menu:not(.expande
 }
 
 .dark-layout .border-top,
-.dark-layout .seperator+.seperator {
+.dark-layout .separator+.separator {
     border-top: 1px solid #4c4c4c !important;
 }
 
@@ -3477,7 +3477,6 @@ thead th {
 }
 
 .card-header .card-title {
-    font-size: 1.2rem;
     font-weight: bold;
     text-transform: uppercase;
 }
@@ -6953,85 +6952,8 @@ tr.no-hover:hover {
     word-break: break-word;
 }
 
-@media (min-width: 768px) {
-    .gap-md-1 {
-        gap: 15px;
-    }
-}
-
-@media (max-width: 767px) {
-    #navbar-mobile {
-        padding-inline-start: 30px;
-    }
-
-    .dropdown .dropdown-menu {
-        width: 100%;
-    }
-
-    .alert p {
-        font-size: 90%;
-    }
-
-    .no-data .no-data-content-wrapper {
-        width: calc(100vw - 30px - 30px - 17px);
-    }
-
-    .get-started-img {
-        width: 90px;
-    }
-
-    html body .content .content-wrapper {
-        padding: 1rem;
-    }
-
-    .top-alert {
-        margin: 1rem;
-    }
-
-    .stepper-wrapper {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 0;
-    }
-
-    .stepper-item {
-        flex: 0 0 auto;
-        width: 100%;
-        flex-direction: row;
-        align-items: flex-start;
-    }
-
-    .stepper-item>.link {
-        flex-direction: row;
-        align-items: flex-start;
-        justify-content: flex-start;
-    }
-
-    .stepper-item:not(:last-child) {
-        margin-bottom: 10px;
-    }
-
-    .stepper-item:not(:last-child)::after {
-        top: 25px;
-        width: 2px;
-        height: 50px;
-        background-color: #e9ecef;
-    }
-
-    .stepper-item.completed .stepper-circle::before {
-        font-size: 16px;
-    }
-
-    .stepper-circle {
-        width: 32px;
-        height: 32px;
-        font-size: 12px;
-        flex-shrink: 0;
-    }
-
-    .stepper-circle::before {
-        font-size: 12px;
-    }
+.max-section-width {
+    max-width: 85%;
 }
 
 @media screen and (max-width: 1476px) and (min-width: 1200px) {
@@ -7042,6 +6964,10 @@ tr.no-hover:hover {
 }
 
 @media (max-width: 1199px) {
+    .max-section-width {
+        max-width: 90%;
+    }
+
     .open-app-steps .line:before {
         display: none;
     }
@@ -7138,9 +7064,7 @@ tr.no-hover:hover {
     .w-20 {
         width: 100%;
     }
-}
 
-@media (max-width: 991px) {
     .cover .cover-dark .profile-nav li>a {
         padding: 10px 15px;
     }
@@ -7301,9 +7225,7 @@ tr.no-hover:hover {
     .w-20 {
         width: 100%;
     }
-}
 
-@media (max-width: 991px) {
     .cover .cover-dark .profile-nav li>a {
         padding: 10px 15px;
     }
@@ -7375,5 +7297,96 @@ tr.no-hover:hover {
 
     .dark-layout .header-navbar.navbar-with-menu .navbar-container {
         background: #1C1C1E;
+    }
+}
+
+@media (max-width: 991px) {
+    .max-section-width {
+        max-width: 95%;
+    }
+}
+
+@media (min-width: 768px) {
+    .gap-md-1 {
+        gap: 15px;
+    }
+}
+
+@media (max-width: 767px) {
+    .max-section-width {
+        max-width: 100%;
+    }
+
+    #navbar-mobile {
+        padding-inline-start: 30px;
+    }
+
+    .dropdown .dropdown-menu {
+        width: 100%;
+    }
+
+    .alert p {
+        font-size: 90%;
+    }
+
+    .no-data .no-data-content-wrapper {
+        width: calc(100vw - 30px - 30px - 17px);
+    }
+
+    .get-started-img {
+        width: 90px;
+    }
+
+    html body .content .content-wrapper {
+        padding: 1rem;
+    }
+
+    .top-alert {
+        margin: 1rem;
+    }
+
+    .stepper-wrapper {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0;
+    }
+
+    .stepper-item {
+        flex: 0 0 auto;
+        width: 100%;
+        flex-direction: row;
+        align-items: flex-start;
+    }
+
+    .stepper-item>.link {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: flex-start;
+    }
+
+    .stepper-item:not(:last-child) {
+        margin-bottom: 10px;
+    }
+
+    .stepper-item:not(:last-child)::after {
+        top: 25px;
+        width: 2px;
+        height: 50px;
+        background-color: #e9ecef;
+    }
+
+    .stepper-item.completed .stepper-circle::before {
+        font-size: 16px;
+    }
+
+    .stepper-circle {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+        flex-shrink: 0;
+    }
+
+    .stepper-circle::before {
+        font-size: 12px;
     }
 }

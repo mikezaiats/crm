@@ -44,7 +44,7 @@
                                         <td>{{ $actions[$position->action] }}</td>
                                         <td>{{ $position->volume }}</td>
                                         <td>{{ $reasons[$position->reason] }}</td>
-                                        <td>{{ $position->swaps }}</td>
+                                        <td>{{ $position->swaps ?? '' }}</td>
                                         <td>{{ $position->open_price }}</td>
                                         <td>{{ $position->time_created }}</td>
                                         <td class="@if ($position->profit > 0) text-success @elseif ($position->profit < 0) text-danger @endif">

@@ -696,22 +696,6 @@
                                     for="has_comments">{{ __('content.has_comments') }}</label>
                             </div>
 
-                            @can('view-app_relation')
-                                <div class="custom-control custom-checkbox">
-                                    <input type="checkbox" value="1" class="custom-control-input" id="has_relations"
-                                        name="has_relations" @if ($request->get('has_relations')) checked @endif>
-                                    <label class="custom-control-label text-capitalize"
-                                        for="has_relations">{{ __('content.has_relations') }}</label>
-                                </div>
-
-                                <div class="custom-control custom-checkbox">
-                                    <input type="checkbox" value="1" class="custom-control-input" id="not_assigned"
-                                        name="not_assigned" @if ($request->get('not_assigned')) checked @endif>
-                                    <label class="custom-control-label text-capitalize"
-                                        for="not_assigned">{{ __('content.not_assigned') }}</label>
-                                </div>
-                            @endcan
-
                             <div class="custom-control custom-checkbox">
                                 <input type="checkbox" value="1" class="custom-control-input" id="has_2fa_enabled"
                                     name="has_2fa_enabled" @if ($request->get('has_2fa_enabled')) checked @endif>
@@ -732,97 +716,121 @@
                                 <label class="custom-control-label text-capitalize"
                                     for="doesnt_sign_docs">{{ __('content.doesnt_sign_docs') }}</label>
                             </div>
-
-                            <div class="custom-control custom-checkbox">
-                                <input type="checkbox" value="1" class="custom-control-input" id="signed_pips_and_power_terms"
-                                    name="signed_pips_and_power_terms" @if ($request->get('signed_pips_and_power_terms')) checked @endif>
-                                <label class="custom-control-label text-capitalize"
-                                    for="signed_pips_and_power_terms">{{ __('content.signed_pips_and_power_terms') }}</label>
-                            </div>
                         </div>
 
                         <div class="col-xl-2 col-lg-3 col-md-12 mb-1">
-                            <h6 class="card-title font-weight-bold mb-05 text-uppercase text-secondary">{{ __('content.transactions') }}</h6>
-
-                            <div class="custom-control custom-checkbox">
-                                <input type="checkbox" value="1" class="custom-control-input"
-                                    id="has_not_deposited" name="has_not_deposited"
-                                    @if ($request->get('has_not_deposited')) checked @endif>
-                                <label class="custom-control-label text-capitalize"
-                                    for="has_not_deposited">{{ __('content.has_not_deposited') }}</label>
-                            </div>
-
-                            <div class="custom-control custom-checkbox">
-                                <input type="checkbox" value="1" class="custom-control-input"
-                                    id="has_not_withdrawal" name="has_not_withdrawal"
-                                    @if ($request->get('has_not_withdrawal')) checked @endif>
-                                <label class="custom-control-label text-capitalize"
-                                    for="has_not_withdrawal">{{ __('content.has_not_withdrawal') }}</label>
-                            </div>
-
-                            <div class="custom-control custom-checkbox">
-                                <input type="checkbox" value="1" class="custom-control-input"
-                                    id="has_wallet_balance" name="has_wallet_balance"
-                                    @if ($request->get('has_wallet_balance')) checked @endif>
-                                <label class="custom-control-label text-capitalize"
-                                    for="has_wallet_balance">{{ __('content.has_wallet_balance') }}</label>
-                            </div>
-
-                            <div class="custom-control custom-checkbox">
-                                <input type="checkbox" value="1" class="custom-control-input"
-                                    id="has_not_wallet_balance" name="has_not_wallet_balance"
-                                    @if ($request->get('has_not_wallet_balance')) checked @endif>
-                                <label class="custom-control-label text-capitalize"
-                                    for="has_not_wallet_balance">{{ __('content.has_not_wallet_balance') }}</label>
-                            </div>
-
-                            <div class="custom-control custom-checkbox">
-                                <input type="checkbox" value="1" class="custom-control-input" id="has_e_wallet"
-                                    name="has_e_wallet" @if ($request->get('has_e_wallet')) checked @endif>
-                                <label class="custom-control-label text-capitalize"
-                                    for="has_e_wallet">{{ __('content.has_e_wallet') }}</label>
-                            </div>
-
-                            <div class="custom-control custom-checkbox">
-                                <input type="checkbox" value="1" class="custom-control-input" id="has_mt_wallet"
-                                    name="has_mt_wallet" @if ($request->get('has_mt_wallet')) checked @endif>
-                                <label class="custom-control-label text-capitalize"
-                                    for="has_mt_wallet">{{ __('content.has_mt_wallet') }}</label>
-                            </div>
-
-                            <div class="custom-control custom-checkbox">
-                                <input type="checkbox" value="1" class="custom-control-input" id="has_not_wallet"
-                                    name="has_not_wallet" @if ($request->get('has_not_wallet')) checked @endif>
-                                <label class="custom-control-label text-capitalize"
-                                    for="has_not_wallet">{{ __('content.has_not_wallet') }}</label>
-                            </div>
-
-                            @can('export-manage_application')
-                                <h6 class="card-title font-weight-bold mb-05 text-uppercase text-secondary mt-2">{{ __('content.export') }}</h6>
+                            <div>
+                                <h6 class="card-title font-weight-bold mb-05 text-uppercase text-secondary">{{ __('content.transactions') }}</h6>
 
                                 <div class="custom-control custom-checkbox">
-                                    <input type="checkbox" value="1" class="custom-control-input" id="include_comments"
-                                        name="include_comments" @if ($request->get('include_comments')) checked @endif>
+                                    <input type="checkbox" value="1" class="custom-control-input"
+                                        id="has_not_deposited" name="has_not_deposited"
+                                        @if ($request->get('has_not_deposited')) checked @endif>
                                     <label class="custom-control-label text-capitalize"
-                                        for="include_comments">{{ __('content.include_comments') }}</label>
+                                        for="has_not_deposited">{{ __('content.has_not_deposited') }}</label>
                                 </div>
 
                                 <div class="custom-control custom-checkbox">
-                                    <input type="checkbox" value="1" class="custom-control-input" id="include_name_parts"
-                                        name="include_name_parts" @if ($request->get('include_name_parts')) checked @endif>
+                                    <input type="checkbox" value="1" class="custom-control-input"
+                                        id="has_not_withdrawal" name="has_not_withdrawal"
+                                        @if ($request->get('has_not_withdrawal')) checked @endif>
                                     <label class="custom-control-label text-capitalize"
-                                        for="include_name_parts">{{ __('content.include_name_parts') }}</label>
+                                        for="has_not_withdrawal">{{ __('content.has_not_withdrawal') }}</label>
                                 </div>
 
-                                @if ($access_utm_data)
-                                    <div class="custom-control custom-checkbox">
-                                        <input type="checkbox" value="1" class="custom-control-input" id="include_utm_data"
-                                            name="include_utm_data" @if ($request->get('include_utm_data')) checked @endif>
-                                        <label class="custom-control-label text-capitalize"
-                                            for="include_utm_data">{{ __('content.include_utm_data') }}</label>
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" value="1" class="custom-control-input"
+                                        id="has_wallet_balance" name="has_wallet_balance"
+                                        @if ($request->get('has_wallet_balance')) checked @endif>
+                                    <label class="custom-control-label text-capitalize"
+                                        for="has_wallet_balance">{{ __('content.has_wallet_balance') }}</label>
+                                </div>
+
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" value="1" class="custom-control-input"
+                                        id="has_not_wallet_balance" name="has_not_wallet_balance"
+                                        @if ($request->get('has_not_wallet_balance')) checked @endif>
+                                    <label class="custom-control-label text-capitalize"
+                                        for="has_not_wallet_balance">{{ __('content.has_not_wallet_balance') }}</label>
+                                </div>
+
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" value="1" class="custom-control-input" id="has_e_wallet"
+                                        name="has_e_wallet" @if ($request->get('has_e_wallet')) checked @endif>
+                                    <label class="custom-control-label text-capitalize"
+                                        for="has_e_wallet">{{ __('content.has_e_wallet') }}</label>
+                                </div>
+
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" value="1" class="custom-control-input" id="has_mt_wallet"
+                                        name="has_mt_wallet" @if ($request->get('has_mt_wallet')) checked @endif>
+                                    <label class="custom-control-label text-capitalize"
+                                        for="has_mt_wallet">{{ __('content.has_mt_wallet') }}</label>
+                                </div>
+
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" value="1" class="custom-control-input" id="has_not_wallet"
+                                        name="has_not_wallet" @if ($request->get('has_not_wallet')) checked @endif>
+                                    <label class="custom-control-label text-capitalize"
+                                        for="has_not_wallet">{{ __('content.has_not_wallet') }}</label>
+                                </div>
+
+                                @can('view-app_relation')
+                                    <div>
+                                        <h6 class="card-title font-weight-bold mb-05 text-uppercase text-secondary mt-2">{{ __('content.app_relations') }}</h6>
+
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" value="1" class="custom-control-input" id="has_relations"
+                                                name="has_relations" @if ($request->get('has_relations')) checked @endif>
+                                            <label class="custom-control-label text-capitalize"
+                                                for="has_relations">{{ __('content.has_relations') }}</label>
+                                        </div>
+
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" value="1" class="custom-control-input" id="not_assigned"
+                                                name="not_assigned" @if ($request->get('not_assigned')) checked @endif>
+                                            <label class="custom-control-label text-capitalize"
+                                                for="not_assigned">{{ __('content.not_assigned') }}</label>
+                                        </div>
+
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" value="1" class="custom-control-input" id="assigned_to_disabled_manager"
+                                                name="assigned_to_disabled_manager" @if ($request->get('assigned_to_disabled_manager')) checked @endif>
+                                            <label class="custom-control-label text-capitalize"
+                                                for="assigned_to_disabled_manager">{{ __('content.assigned_to_disabled_manager') }}</label>
+                                        </div>
                                     </div>
-                                @endif
-                            @endcan
+                                @endcan
+
+                                @can('export-manage_application')
+                                    <div>
+                                        <h6 class="card-title font-weight-bold mb-05 text-uppercase text-secondary mt-2">{{ __('content.export') }}</h6>
+
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" value="1" class="custom-control-input" id="include_comments"
+                                                name="include_comments" @if ($request->get('include_comments')) checked @endif>
+                                            <label class="custom-control-label text-capitalize"
+                                                for="include_comments">{{ __('content.include_comments_in_export') }}</label>
+                                        </div>
+
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" value="1" class="custom-control-input" id="include_name_parts"
+                                                name="include_name_parts" @if ($request->get('include_name_parts')) checked @endif>
+                                            <label class="custom-control-label text-capitalize"
+                                                for="include_name_parts">{{ __('content.include_name_parts') }}</label>
+                                        </div>
+
+                                        @if ($access_utm_data)
+                                            <div class="custom-control custom-checkbox">
+                                                <input type="checkbox" value="1" class="custom-control-input" id="include_utm_data"
+                                                    name="include_utm_data" @if ($request->get('include_utm_data')) checked @endif>
+                                                <label class="custom-control-label text-capitalize"
+                                                    for="include_utm_data">{{ __('content.include_utm_data') }}</label>
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endcan
+                            </div>
                         </div>
 
                         <div class="col-xl-2 col-lg-3 col-md-12 mb-1">
@@ -941,41 +949,9 @@
                                 <label class="custom-control-label text-capitalize"
                                     for="referral_source_4">{{ __('content.ingot_app') }}</label>
                             </div>
-
-                            <div class="custom-control custom-radio custom-control">
-                                <input type="radio" value="5" class="custom-control-input" id="referral_source_5"
-                                    name="referral_source" @if ($request->referral_source == '5') checked @endif>
-                                <label class="custom-control-label text-capitalize"
-                                    for="referral_source_5">{{ __('content.expo_dubai') }}</label>
-                            </div>
                         </div>
 
                         <div class="col-xl-3 col-lg-3 col-md-12 mb-1">
-                            <div>
-                                <h6 class="card-title font-weight-bold mb-1 text-uppercase text-secondary">{{ __('content.jsc_stopout_confirm') }}</h6>
-
-                                <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" value="" class="custom-control-input" id="all_annex3"
-                                           name="jsc_stopout_confirm" @if (empty($request->jsc_stopout_confirm)) checked @endif>
-                                    <label class="custom-control-label text-capitalize"
-                                           for="all_annex3">{{ __('content.all') }}</label>
-                                </div>
-
-                                <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" value="1" class="custom-control-input" id="annex3_approved"
-                                           name="jsc_stopout_confirm" @if ($request->jsc_stopout_confirm == '1') checked @endif>
-                                    <label class="custom-control-label text-capitalize"
-                                           for="annex3_approved">{{ __('content.approved') }}</label>
-                                </div>
-
-                                <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" value=-1 class="custom-control-input" id="annex3_rejected"
-                                           name="jsc_stopout_confirm" @if ($request->jsc_stopout_confirm == '-1') checked @endif>
-                                    <label class="custom-control-label text-capitalize"
-                                           for="annex3_rejected">{{ __('content.rejected') }}</label>
-                                </div>
-                            </div>
-
                             @can('view-app_offer')
                                 <div>
                                     <h6 class="card-title font-weight-bold mt-2 mb-1 text-uppercase text-secondary">{{ __('content.commission_system') }}</h6>

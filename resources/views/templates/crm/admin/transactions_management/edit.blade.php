@@ -133,13 +133,13 @@
                                     </div>
                                 @endif
 
-                                @if ($transaction->recMtAccount)
+                                @if ($transaction->trashedRecMtAccount)
                                     <div class="form-group row">
                                         <label class="label-control col-md-3"
                                             for="receiver_mt">{{ __('content.receiver') }}</label>
                                         <div class="col-md-9">
                                             <input readonly type="text" name="receiver_mt" class="form-control"
-                                                value="{{ $transaction->recMtAccount->application->mainUser->getUserHolderName() }}" />
+                                                value="{{ $transaction->trashedRecMtAccount->application->mainUser->getUserHolderName() }}" />
                                         </div>
                                     </div>
                                 @endif
@@ -383,7 +383,7 @@
                                     <div class="col-md col-sm-3 col-xs-3">
                                         <label class="label-control" for="mt_sender">{{ __('content.login') }}</label>
                                         <input type="text"
-                                            value="{{ $transaction->senderMtAccount?->login ?? 'deleted' }}"
+                                            value="{{ $transaction->trashedSenderMtAccount?->login ?? 'deleted' }}"
                                             class="form-control" readonly />
                                     </div>
 
@@ -419,7 +419,7 @@
                                     <div class="col-md col-sm-3 col-xs-3">
                                         <label class="label-control" for="mt_receiver">{{ __('content.login') }}</label>
                                         <input type="text"
-                                            value="{{ $transaction->recMtAccount?->login ?? 'deleted' }}"
+                                            value="{{ $transaction->trashedRecMtAccount?->login ?? 'deleted' }}"
                                             class="form-control" readonly />
                                     </div>
 
@@ -784,7 +784,7 @@
                             </div>
 
                             @if (in_array($transaction->transactionType->key, ['internal_transfer', 'whitelabel_internal_transfer']) &&
-                                    $transaction->senderMtAccount?->mtGroup?->tradingPlatform?->name == 'mt5')
+                                    $transaction->trashedSenderMtAccount?->mtGroup?->tradingPlatform?->name == 'mt5')
                                 <div class="form-group row">
                                     <div class="offset-md-3 col-md-9">
                                         <div class="custom-control custom-checkbox custom-control-inline">
@@ -824,10 +824,10 @@
                                         @endif
                                     </div>
                                 </div>
-                            @elseif($transaction->status == $transaction::STATUS_PROCESSING 
-                                && $transaction->executed_at->addMinutes(5) <= now()
-                                && $transaction->transactionType->key == 'internal_transfer')
-                                 <div class="form-group row">
+                            @elseif($transaction->transactionType->key == 'internal_transfer'
+                                && ($transaction->status == $transaction::STATUS_PROCESSING || $transaction->updated_at?->addMinutes(5) <= now())
+                                )
+                                <div class="form-group row">
                                     <div class="offset-md-3 col-md-9">
                                         <div class="alert alert-secondary alert-icon-left alert-arrow-left alert-dismissible" role="alert">
                                             <span class="alert-icon"><i class="las la-exclamation-triangle"></i></span>
@@ -1017,8 +1017,8 @@
                                                         -
                                                     @endif
                                                 </td>
-                                                <td>{{ $log->trashedSenderMtAccount->login ?? '-' }}</td>
-                                                <td>{{ $log->trashedRecMtAccount->login ?? '-' }}</td>
+                                                <td>{{ $log->trashedtrashedSenderMtAccount->login ?? '-' }}</td>
+                                                <td>{{ $log->trashedtrashedRecMtAccount->login ?? '-' }}</td>
                                                 <td>{{ $log->exchange_rate ?? '-' }}</td>
                                                 <td>{{ $log->role?->display_name ?? '-' }}</td>
                                                 <td>{{ $log->executedBy->first_name ?? '' }} {{ $log->executedBy->last_name ?? '' }}</td>
