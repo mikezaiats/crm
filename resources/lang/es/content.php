@@ -2169,7 +2169,7 @@ return [
     'request_a_call' => 'Solicitar una llamada',
     'call_requests' => 'Solicitudes de llamadas',
     'desired_date' => 'Fecha deseada',
-    'already_have_open_real_account_request' => 'Ya se ha enviado una solicitud para este tipo de cuenta. Puede enviar un nuevo pedido una vez que se haya procesado su solicitud original.',
+    'already_have_pending_request' => 'Ya se ha enviado una solicitud para este tipo de cuenta. Puede enviar un nuevo pedido una vez que se haya procesado su solicitud original.',
     'wallet_at' => 'Historial de la billetera en',
     'currency_at_date' => 'Moneda en la fecha seleccionada',
     'balance_at_date' => 'Saldo en la fecha seleccionada',

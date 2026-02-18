@@ -89,6 +89,7 @@
             </div>
         </div>
     </div>
+    
     <div class="card">
         <div class="card-header">
             <h4 class="card-title">{{ __('content.clients_activity_report') }}</h4>

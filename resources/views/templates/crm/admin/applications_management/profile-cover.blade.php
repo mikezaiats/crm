@@ -195,8 +195,9 @@
             <div class="collapse navbar-collapse" id="profileCoverMenu">
                 <ul class="navbar-nav">
                     <li class="@if (empty($tab)) active @endif">
-                        <a class="nav-link" href="{{ route('manage-applications.show', [$application->id]) }}">{{ __('content.journal') }}</a>
+                        <a class="nav-link" href="{{ route('manage-applications.show', [$application->id]) }}">{{ __('content.summary') }}</a>
                     </li>
+                    
                     @php
                         $strength_data = [];
                         if (array_key_exists('strength_data', $application_strength)) {

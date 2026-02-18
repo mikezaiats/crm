@@ -58,15 +58,14 @@
                                             {{ $mt_account->mtGroup?->tradingPlatform?->name ?? '-' }}
                                         </td>
                                         <td>
-                                            <x-permission-link permission="view-mt_group" :href="route('mt-groups.show', $mt_account->mt_group_id)">
+                                            <x-permission-link permission="view-mt_group" href="{{ route('mt-groups.show', $mt_account->mt_group_id) }}">
                                                 {{ $mt_account->mtGroup?->name ?? '-' }}
                                             </x-permission-link>
                                         </td>
                                         <td>
                                             {{ $mt_account->mtGroup?->display_name ?? '-' }}
 
-                                            @if($mt_account->mtGroup?->allow_swap_free_request
-                                                && auth()->user()?->can('request-swap-free-mt_account'))
+                                            @if($mt_account->mtGroup?->allow_swap_free_request && auth()->user()?->can('request-swap-free-mt_account'))
                                                 <span data-placement="top" data-title="tooltip" class="d-inline-block" data-original-title="{{ __('content.swap_free_request') }}">
                                                     <a href="{{ route('mt-accounts.request-swap-free', $mt_account->id) }}">
                                                         <i class="las la-pen ml-05 text-danger"></i>
@@ -215,8 +214,8 @@
                 </div>
 
                 @if ($trashed_mt_accounts && count($trashed_mt_accounts) > 0)
-                    <h6 class="font-weight-bold text-uppercase text-secondary">{{ __('content.archived_accounts') }}</h5>
-                    <div class="table-responsive mt-3 mb-0">
+                    <h6 class="font-weight-bold text-uppercase text-secondary mt-3">{{ __('content.archived_accounts') }}</h5>
+                    <div class="table-responsive mb-0">
                         <table class="table table-hover">
                             <thead>
                                 <tr>
