@@ -21,8 +21,6 @@ class RegisterWelcome extends Mailable
 
     public $source;
 
-    public $expo_dubai_referral = false;
-
     public $legal_notice_acknowledged_at = null;
 
     /**
@@ -34,15 +32,10 @@ class RegisterWelcome extends Mailable
     {
         $this->lang = $userLocale;
 
-        $this->expo_dubai_referral = $user->application->isEligibleForDubaiExpo();
-
-        if ($this->expo_dubai_referral) {
-            $this->subject = trans('emails.welcome_message_expo_dubai', [], $this->lang);
-        } else {
-            $this->subject = trans('emails.welcome_s', [], $this->lang);
-        }
+        $this->subject = trans('emails.welcome_s', [], $this->lang);
 
         $this->user = $user;
+
         $this->user_name = $user->getUserHolderName();
 
         if ($this->user->can('access-jsc-regulation') && locale() == 'en') {
@@ -67,10 +60,6 @@ class RegisterWelcome extends Mailable
      */
     public function build()
     {
-        if ($this->expo_dubai_referral) {
-            return $this->view('emails.register.welcome_expo_dubai');
-        }
-
         return $this->view('emails.register.welcome');
     }
 }
