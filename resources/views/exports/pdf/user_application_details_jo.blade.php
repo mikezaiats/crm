@@ -214,8 +214,7 @@
     <div class="main-sections header">
         <div class=" wd-50-prc">
             <div class="img-box" style="width: 130px">
-                <img src="{{ asset_local('/templates/pub/imgs/dark-logo.png') }}"
-                    alt="INGOT Brokers">
+                <img src="{{ asset_local('/templates/pub/imgs/dark-logo.png') }}"  alt="INGOT Brokers">
             </div>
         </div>
 
@@ -288,7 +287,6 @@
 
 
                     <div class="form-group">
-
                         <div class="control text wd-50-prc">
                             <div class="label">City</div>
                             <div class="value">{{ !$user['city'] || trim($user['city']) == '' ? '-' : $user['city'] }}
