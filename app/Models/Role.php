@@ -254,6 +254,8 @@ class Role extends TranslationModel
         'encrypt_confidential_data',
     ];
 
+    public static $dealing = 'dealing';
+
     protected $guarded = ['id'];
 
     protected $translatable = ['display_name'];
