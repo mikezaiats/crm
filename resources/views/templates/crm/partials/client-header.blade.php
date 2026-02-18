@@ -123,18 +123,19 @@
                                 {{ __('content.change_password') }}
                             </a>
 
+                            <a class="dropdown-item" href="{{ route('profile-preferences') }}">
+                                {{ __('content.profile_preferences') }}
+                            </a>
+
+                            <a class="dropdown-item" href="{{ route('security-preferences') }}">
+                                {{ __('content.security_preferences') }}
+                            </a>
+
                             @canany(['access-deposit-account', 'access-withdraw-account', 'access-transfer-account'])
                                 <a class="dropdown-item"
                                     href="{{ route('financial-information') }}">{{ __('content.financial_information') }}
                                 </a>
                             @endcanany
-
-                            <a class="dropdown-item user-image"  href="#">{{ __('content.profile_picture') }}</a>
-                            <form enctype="multipart/form-data" action="{{ route('store-profile-image') }}" method="POST">
-                                @method('PUT')
-                                @csrf
-                                <input type="file" class="file form-control d-none profile_pic" name="profile_pic">
-                            </form>
 
                             <div class="dropdown-divider"></div>
 

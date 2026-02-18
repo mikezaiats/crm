@@ -78,8 +78,6 @@
 								</div>
 							</div>
 
-
-
 							@php $counter1 = 1; @endphp
 							@foreach ($app_users as $user)
 								<div class="form-group row">
@@ -493,8 +491,6 @@
 									</div>
 								</div>
 							@endif
-
-
 
 							@if (isset($app_payment_banks) && count($app_payment_banks) > 0)
 								<div class="form-group row">
@@ -1272,40 +1268,24 @@
 								</div>
 
 								<div class="form-group row">
-									<label class="col-md-3 label-control"
-										   for="iban">{{ __('content.iban') }}</label>
+									<label class="col-md-3 label-control" for="currency">{{ __('content.currency') }}</label>
 									<div class="col-md-9">
-										<input name="iban" class="form-control" type="text" disabled
-											   placeholder="{{ __('content.iban') }}"
-											   value="{{$order->extra_data['iban']}}"/>
+										<input name="currency" class="form-control" type="text" disabled
+											   placeholder="{{ __('content.currency') }}"
+											   value="{{$currency ?? '-' }}"/>
 									</div>
 								</div>
 
 								<div class="form-group row">
-									<label class="col-md-3 label-control"
-										   for="bank_name">{{ __('content.bank_name') }}</label>
+									<label class="col-md-3 label-control" for="country">{{ __('content.country') }}</label>
 									<div class="col-md-9">
-										<input name="bank_name" class="form-control" type="text" disabled
-											   placeholder="{{ __('content.bank_name') }}"
-											   value="{{$order->extra_data['bank_name']}}"/>
+										<input name="country" class="form-control" type="text" disabled
+											   placeholder="{{ __('content.country') }}" value="{{$country ?? '-' }}"/>
 									</div>
 								</div>
 
-								@if (!empty($order->extra_data['swift_code']))
-									<div class="form-group row">
-										<label class="col-md-3 label-control"
-											   for="swift_code">{{ __('content.swift_code') }}</label>
-										<div class="col-md-9">
-											<input name="swift_code" class="form-control" type="text" disabled
-												   placeholder="{{ __('content.swift_code') }}"
-												   value="{{$order->extra_data['swift_code'] }}"/>
-										</div>
-									</div>
-								@endif
-
 								<div class="form-group row">
-									<label class="col-md-3 label-control"
-										   for="account_number">{{ __('content.account_number') }}</label>
+									<label class="col-md-3 label-control" for="account_number">{{ __('content.account_number') }}</label>
 									<div class="col-md-9">
 										<input name="account_number" class="form-control" type="text" disabled
 											   placeholder="{{ __('content.account_number') }}"
@@ -1314,31 +1294,29 @@
 								</div>
 
 								<div class="form-group row">
-									<label class="col-md-3 label-control"
-										   for="beneficiary_name">{{ __('content.beneficiary_name') }}</label>
+									<label class="col-md-3 label-control" for="beneficiary_name">{{ __('content.beneficiary_name') }}</label>
 									<div class="col-md-9">
 										<input name="beneficiary_name" class="form-control" type="text" disabled
-											   placeholder="{{ __('content.beneficiary_name') }}"
-											   value="{{$order->extra_data['beneficiary_name']}}"/>
+											placeholder="{{ __('content.beneficiary_name') }}"
+											value="{{$order->extra_data['beneficiary_name']}}"/>
 									</div>
 								</div>
 
 								<div class="form-group row">
-									<label class="col-md-3 label-control"
-										   for="country">{{ __('content.country') }}</label>
+									<label class="col-md-3 label-control" for="bank_name">{{ __('content.bank_name') }}</label>
 									<div class="col-md-9">
-										<input name="country" class="form-control" type="text" disabled
-											   placeholder="{{ __('content.country') }}" value="{{$country ?? '-' }}"/>
+										<input name="bank_name" class="form-control" type="text" disabled
+											   placeholder="{{ __('content.bank_name') }}"
+											   value="{{$order->extra_data['bank_name']}}"/>
 									</div>
 								</div>
 
 								<div class="form-group row">
-									<label class="col-md-3 label-control"
-										   for="currency">{{ __('content.currency') }}</label>
+									<label class="col-md-3 label-control" for="iban">{{ __('content.iban') }}</label>
 									<div class="col-md-9">
-										<input name="currency" class="form-control" type="text" disabled
-											   placeholder="{{ __('content.currency') }}"
-											   value="{{$currency ?? '-' }}"/>
+										<input name="iban" class="form-control" type="text" disabled
+											   placeholder="{{ __('content.iban') }}"
+											   value="{{$order->extra_data['iban']}}"/>
 									</div>
 								</div>
 
@@ -1368,6 +1346,28 @@
 														  style="background-image:url('{{ $b_statment_path_src }}')"></span>
 												</a>
 											@endif
+										</div>
+									</div>
+								@endif
+
+								@if (!empty($order->extra_data['swift_code']))
+									<div class="form-group row">
+										<label class="col-md-3 label-control" for="swift_code">{{ __('content.swift_code') }}</label>
+										<div class="col-md-9">
+											<input name="swift_code" class="form-control" type="text" disabled
+												   placeholder="{{ __('content.swift_code') }}"
+												   value="{{$order->extra_data['swift_code'] }}"/>
+										</div>
+									</div>
+								@endif
+
+								@if (isset($order->extra_data['bsb_code']))
+									<div class="form-group row">
+										<label class="col-md-3 label-control" for="bsb_code">{{ __('content.bsb_code') }}</label>
+										<div class="col-md-9">
+											<input name="bsb_code" class="form-control" type="text" disabled
+												placeholder="{{ __('content.bsb_code') }}"
+												value="{{$order->extra_data['bsb_code'] ?? '-' }}"/>
 										</div>
 									</div>
 								@endif
@@ -1864,7 +1864,7 @@
                             @if (in_array($order->orderType->key, ['become_wholesale'])
                                 && !empty($order->extra_data['dynamic_leverage_terms_whole_doc'])
                                 && $order->extra_data['dynamic_leverage_terms_whole_doc'] === true
-                            )
+                            	)
                                 <div class="form-group row">
                                     <label for="symbol" class="col-sm-3 label-control">
                                         {{ __('content.dynamic_leverage_terms_whole_doc') }}
@@ -1879,7 +1879,7 @@
                             @if (in_array($order->orderType->key, ['become_sophisticated'])
                                 && !empty($order->extra_data['dynamic_leverage_terms_soph_doc'])
                                 && $order->extra_data['dynamic_leverage_terms_soph_doc'] === true
-                            )
+                            	)
                                 <div class="form-group row">
                                     <label for="symbol" class="col-sm-3 label-control">
                                         {{ __('content.dynamic_leverage_terms_soph_doc') }}
@@ -2168,7 +2168,7 @@
 								</div>
 							@endif
 
-                            @if (in_array($order->orderType->key, ['application_verification' ,'compliance_review', 'documents_verification']))
+                            @if (in_array($order->orderType->key, ['application_verification', 'documents_verification', 'compliance_review']))
                                 <div class="form-group row">
                                    <div class="offset-md-3 col-md-9">
                                         <a target="_blank" href="{{ route('manage-applications.show', [$order->application_id, 'application-information']) }}"
@@ -2231,30 +2231,28 @@
 								</div>
 							@endif
 
-
-								<div class="form-group row {{ $errors->has('key') ? ' has-error' : '' }} key"
-									 style="display:none;">
-									<label class="label-control col-md-3" for="key">{{ __('content.email_tags') }}
-										<i class="la la-question-circle text-info" data-title="tooltip"
-										   data-placement="top"
-										   title="{{ __('content.email_key_tip') }}"></i>
-									</label>
-									<div class="col-md-9">
-										<select name="key" id="email_tag" class="form-control selectpicker"
-												data-live-search="true"
-												data-live-search-placeholder="{{ __('content.email_tags') }}"
-												title="{{ __('content.email_tags') }}">
-											<option value=''>{{ __('content.email_tags') }}</option>
-                                                <option value="other">{{ __('content.other') }}</option>
-										</select>
-										@if ($errors->has('key'))
-											<span class="help-block">
-                                                <strong>{{ $errors->first('key') }}</strong>
-                                            </span>
-										@endif
-									</div>
+							<div class="form-group row {{ $errors->has('key') ? ' has-error' : '' }} key"
+									style="display:none;">
+								<label class="label-control col-md-3" for="key">{{ __('content.email_tags') }}
+									<i class="la la-question-circle text-info" data-title="tooltip"
+										data-placement="top"
+										title="{{ __('content.email_key_tip') }}"></i>
+								</label>
+								<div class="col-md-9">
+									<select name="key" id="email_tag" class="form-control selectpicker"
+											data-live-search="true"
+											data-live-search-placeholder="{{ __('content.email_tags') }}"
+											title="{{ __('content.email_tags') }}">
+										<option value=''>{{ __('content.email_tags') }}</option>
+											<option value="other">{{ __('content.other') }}</option>
+									</select>
+									@if ($errors->has('key'))
+										<span class="help-block">
+											<strong>{{ $errors->first('key') }}</strong>
+										</span>
+									@endif
 								</div>
-
+							</div>
 
 							<div class="form-group row {{ $errors->has('comment') ? ' has-error' : '' }} comment"
 								 style="display:none;">
@@ -2378,9 +2376,9 @@
 			<div class="card">
 				<div class="card-header">
 					<h4 class="card-title">{{ __('content.order_log') }}</h4>
-				<div class="heading-elements">
-                        <a data-action="expand" class="p-0"><i class="las la-expand ml-05"></i></a>
-                    </div>
+					<div class="heading-elements">
+							<a data-action="expand" class="p-0"><i class="las la-expand ml-05"></i></a>
+					</div>
                 </div>
 				<div class="card-content">
 					<div class="card-body">
@@ -2436,16 +2434,13 @@
 		</div>
 
 		<div class="col-xl-3 col-lg-3 col-12 order-3 order-lg-3">
-									@can('view-manage_application')
-									   @include('templates.crm.partials.quick-actions', ['application' => $order->application])
-									@endcan
-
-								@can('view-fraud_dashboard')
-									<x-user-fraud-score :applicationId="$order->application_id"
-									   :showFlags=true />
+			@can('view-manage_application')
+				@include('templates.crm.partials.quick-actions', ['application' => $order->application])
 			@endcan
-
-
+			
+			@can('view-fraud_dashboard')
+				<x-user-fraud-score :applicationId="$order->application_id" :showFlags=true />
+			@endcan
 
 			@include('templates.crm.partials.comments')
 		</div>

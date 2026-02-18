@@ -1743,10 +1743,6 @@ class OrderManagementController extends Controller
                     }
 
                     if ($tempPoliticallyPerson) {
-                        $political_questions = PoliticallyPersonQuestion::query()
-                            ->where('affiliate_website_id', $order->application->affiliate_website_id)
-                            ->get();
-
                         $newChanges = json_decode($tempPoliticallyPerson->new, true);
 
                         foreach ($newChanges as $type => $values) {
