@@ -61,6 +61,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\GlobalConfigMiddleware::class,
             \App\Http\Middleware\IngotbrokersMiddleware::class,
             \App\Http\Middleware\StripEmptyParams::class,
+            \App\Http\Middleware\LogHttpErrorResponseMiddleware::class,
         ]);
 
         // Remove middleware from web group (already in global)
