@@ -105,7 +105,7 @@
         </div>
     </div>
 
-    @if(blank($isAgent))
+    @if(blank($isAgent) || !$isAgent)
         <div class="form-group row @error('other_document') has-error @enderror">
             <label class="col-md-3 label-control">{{ __('content.additional_document') }}</label>
             <div class="col-md-9 col-12">
@@ -164,65 +164,66 @@
                 </div>
             </div>
         </div>
-
-        <div class="form-group row @error('optional_utility_bills') has-error @enderror">
-            <label class="col-md-3 label-control">{{ __('content.optional_utility_bills') }}</label>
-            <div class="col-md-9 col-12">
-                <div class="input-group {{ $errors->has('optional_utility_bills') ? 'is-invalid' : '' }}">
-                    <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                         x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                        <input type="file" id="optional_utility_bills" name="optional_utility_bills"
-                               wire:model.blur="optional_utility_bills" class="custom-file-input animated">
-                        <label class="custom-file-label" for="optional_utility_bills">
-                            <div style="display: none" x-show="state==2">
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                            </div>
-                            <div style="display: none" x-show="state==3">
-                                <i class="las la-times text-danger"></i>
-                                <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                            </div>
-                            <div x-show="state == 0" wire:ignore class="choose_file">
-                                {{ __('content.choose_file') }}</div>
-                            <div style="display: none" x-show="state==1" wire:ignore
-                                 class="spinner-border spinner-border-sm text-info"></div>
-                        </label>
-                    </div>
-                    @if ($user_documents && array_key_exists('optional_utility_bills', $user_documents))
-                        @php
-                            $path = $user_documents['optional_utility_bills'];
-                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
-                            $path_src = asset('/storage/user-documents/' . $path);
-                        @endphp
-                        <div class="input-group-append">
-                            @if (strtolower($path_extention) == 'pdf')
-                                <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
-                                          data-toggle='modal' data-asset-url="{{ $path_src }}">
-                                    <i class="las la-cloud-download-alt"></i>
-                                </x-button>
-                            @else
-                                <x-button type="button" class='img-viewer-modal' href='#img-viewer-modal'
-                                          data-toggle='modal' data-asset-url="{{ $path_src }}">
-                                    <i class="las la-cloud-download-alt"></i>
-                                </x-button>
-                            @endif
-                            @can('delete-user_document')
-                                <x-button type="button" class='confirmation_dialog d-flex align-items-center'
-                                          color="dark" data-toggle='modal'
-                                          data-url="{{ route('user-documents.destroy', $path) }}" data-method="DELETE">
-                                    <i class="las la-times"></i>
-                                </x-button>
-                            @endcan
+        @if ($user && in_array($user->userCitizenship?->country_code, ['TH']))
+            <div class="form-group row @error('optional_utility_bills') has-error @enderror">
+                <label class="col-md-3 label-control">{{ __('content.optional_utility_bills') }}</label>
+                <div class="col-md-9 col-12">
+                    <div class="input-group {{ $errors->has('optional_utility_bills') ? 'is-invalid' : '' }}">
+                        <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
+                            x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
+                            <input type="file" id="optional_utility_bills" name="optional_utility_bills"
+                                wire:model.blur="optional_utility_bills" class="custom-file-input animated">
+                            <label class="custom-file-label" for="optional_utility_bills">
+                                <div style="display: none" x-show="state==2">
+                                    <i class="las la-check text-success"></i>
+                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                </div>
+                                <div style="display: none" x-show="state==3">
+                                    <i class="las la-times text-danger"></i>
+                                    <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
+                                </div>
+                                <div x-show="state == 0" wire:ignore class="choose_file">
+                                    {{ __('content.choose_file') }}</div>
+                                <div style="display: none" x-show="state==1" wire:ignore
+                                    class="spinner-border spinner-border-sm text-info"></div>
+                            </label>
                         </div>
-                    @endif
-                    @if ($errors->has('optional_utility_bills'))
-                        <span class="help-block">
-                        <strong>{{ $errors->first('optional_utility_bills') }}</strong>
-                    </span>
-                    @endif
+                        @if ($user_documents && array_key_exists('optional_utility_bills', $user_documents))
+                            @php
+                                $path = $user_documents['optional_utility_bills'];
+                                $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                $path_src = asset('/storage/user-documents/' . $path);
+                            @endphp
+                            <div class="input-group-append">
+                                @if (strtolower($path_extention) == 'pdf')
+                                    <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
+                                            data-toggle='modal' data-asset-url="{{ $path_src }}">
+                                        <i class="las la-cloud-download-alt"></i>
+                                    </x-button>
+                                @else
+                                    <x-button type="button" class='img-viewer-modal' href='#img-viewer-modal'
+                                            data-toggle='modal' data-asset-url="{{ $path_src }}">
+                                        <i class="las la-cloud-download-alt"></i>
+                                    </x-button>
+                                @endif
+                                @can('delete-user_document')
+                                    <x-button type="button" class='confirmation_dialog d-flex align-items-center'
+                                            color="dark" data-toggle='modal'
+                                            data-url="{{ route('user-documents.destroy', $path) }}" data-method="DELETE">
+                                        <i class="las la-times"></i>
+                                    </x-button>
+                                @endcan
+                            </div>
+                        @endif
+                        @if ($errors->has('optional_utility_bills'))
+                            <span class="help-block">
+                            <strong>{{ $errors->first('optional_utility_bills') }}</strong>
+                        </span>
+                        @endif
+                    </div>
                 </div>
             </div>
-        </div>
+        @endif
     @endif
 @elseif(filled($proof_of_residence_type) && $proof_of_residence_type === 'declaration_of_address')
     <div class="form-group row offset-md-3">
