@@ -45,13 +45,8 @@ trait KYCSubmission
 
     public function submit(): mixed
     {
-        // Always validate current step rules before checking dirty state,
-        // otherwise reopening the form (which resets isDirty) would bypass
-        // validation and allow submitting with null required fields.
-        $this->validate($this->stepRules($this->form));
-
         // Case 1: no changes made
-        if (!$this->isDirty) {
+        if (auth()->user()->isNot($this->user) && !$this->isDirty) {
             session()->flash('info', trans('content.no_changes_were_made'));
 
             return $this->redirectToRightLocation();
