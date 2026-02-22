@@ -133,7 +133,7 @@ class FixSignedDocumentsSeeder extends Seeder
         }
 
         // Clean up temp directory
-        $tempDir = public_path('legal-forms-temp/signed/' . $user->application_id);
+        $tempDir = sys_get_temp_dir() . '/legal-forms-temp/signed/' . $user->application_id;
         if ($tempDir && File::exists($tempDir)) {
             File::deleteDirectory($tempDir);
         }

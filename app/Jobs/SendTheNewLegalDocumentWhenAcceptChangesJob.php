@@ -87,7 +87,7 @@ class SendTheNewLegalDocumentWhenAcceptChangesJob implements ShouldQueue
             Storage::put("{$storagePath}/{$fileName}", $fileContent);
         }
 
-        $tempDir = public_path('legal-forms-temp/signed/' . $applicationId);
+        $tempDir = sys_get_temp_dir() . '/legal-forms-temp/signed/' . $applicationId;
         if (File::exists($tempDir)) {
             File::deleteDirectory($tempDir);
         }

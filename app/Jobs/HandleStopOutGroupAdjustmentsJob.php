@@ -133,7 +133,7 @@ class HandleStopOutGroupAdjustmentsJob extends MailingJob implements ShouldQueue
             store_temp_file($file, $originPath, $name);
         }
 
-        $tempDir = public_path('legal-forms-temp/signed/' . $this->userObj->application_id);
+        $tempDir = sys_get_temp_dir() . '/legal-forms-temp/signed/' . $this->userObj->application_id;
         if (File::exists($tempDir)) {
             File::deleteDirectory($tempDir);
         }

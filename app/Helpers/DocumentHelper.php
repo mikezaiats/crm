@@ -8,6 +8,7 @@ use App\Models\UserExtra;
 use App\Models\AccountForm;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class DocumentHelper
 {
@@ -31,7 +32,7 @@ class DocumentHelper
         $accountForms = $accountFormsData->pluck('file', 'key')->toArray();
         $accountFormsDisplayNames = $accountFormsData->pluck('name', 'key')->toArray();
 
-        $tempDirPath = public_path('legal-forms-temp/origin/' . $user->application_id);
+        $tempDirPath = sys_get_temp_dir() . '/legal-forms-temp/origin/' . $user->application_id;
         if (!file_exists($tempDirPath)) {
             mkdir($tempDirPath, 0775, true);
         }
@@ -41,13 +42,21 @@ class DocumentHelper
 
             $fileContent = Storage::get('storage/account-forms/' . $fileID);
             if (!$fileContent) {
+                logger()->warning('[DocumentHelper] Source PDF not found on storage.', ['form_key' => $name, 'file_id' => $fileID, 'user_id' => $user->id]);
+
                 continue;
             }
 
             File::put($tempFilePath, $fileContent);
 
-            $updatedForms[$accountFormsDisplayNames[$name]] = static::appendSignatureToPDF($name, $tempFilePath, $user, $websiteId, $locale);
+            try {
+                $updatedForms[$accountFormsDisplayNames[$name]] = static::appendSignatureToPDF($name, $tempFilePath, $user, $websiteId, $locale);
+            } catch (Throwable $e) {
+                logger()->error('[DocumentHelper] Failed to sign PDF.', ['form_key' => $name, 'user_id' => $user->id, 'error' => $e->getMessage()]);
+            }
         }
+
+        logger()->info('[DocumentHelper] Signing completed.', ['user_id' => $user->id, 'signed' => count($updatedForms), 'attempted' => count($accountForms)]);
 
         // we only need to update the legal_docs_signed_at on registration with default forms
         if (count($updatedForms) > 0 && empty($formKeys)) {
@@ -233,7 +242,7 @@ class DocumentHelper
         }
 
         // Prepare output path
-        $outputDir = public_path("legal-forms-temp/signed/{$user->application_id}");
+        $outputDir = sys_get_temp_dir() . "/legal-forms-temp/signed/{$user->application_id}";
         File::ensureDirectoryExists($outputDir, 0775, true);
 
         $outputPath = "{$outputDir}/{$fileName}.pdf";

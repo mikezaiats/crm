@@ -75,6 +75,7 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
         try {
             Mail::to($this->userObj->email)->locale($this->lang)->bcc($this->bcc)->send($this->mailer);
         } catch (Throwable $e) {
+            logger()->error('[RegisterWithLegalDocumentsJob] Mail send failed.', ['user_id' => $this->userObj->id, 'error' => $e->getMessage()]);
         }
 
         if (!blank($signedForms)) {
@@ -102,6 +103,8 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
             $storagePath = 'storage/signed-legal-forms/' . $this->userObj->application_id;
             foreach ($signedForms as $name => $filePath) {
                 if (!File::exists($filePath)) {
+                    logger()->warning('[RegisterWithLegalDocumentsJob] Signed file missing, skipping storage.', ['form_name' => $name, 'path' => $filePath, 'user_id' => $this->userObj->id]);
+
                     continue;
                 }
 
@@ -118,7 +121,7 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
         }
 
         if ($this->attachLegalForms) {
-            $tempDir = public_path('legal-forms-temp/signed/' . $this->userObj->application_id);
+            $tempDir = sys_get_temp_dir() . '/legal-forms-temp/signed/' . $this->userObj->application_id;
             if ($tempDir && File::exists($tempDir)) {
                 File::deleteDirectory($tempDir);
             }
