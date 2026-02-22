@@ -23,7 +23,7 @@ class Sumsub
 
     private $secretKey;
 
-    public $prefex;
+    public $prefix;
 
     public function __construct(?string $iso = null)
     {
@@ -37,7 +37,7 @@ class Sumsub
         $this->appToken = affiliate_config_key('sumsub_app_token', $iso);
         $this->secretKey = affiliate_config_key('sumsub_secret_key', $iso);
 
-        $this->prefex = 'INGOT-';
+        $this->prefix = 'INGOT-';
     }
 
     // https://developers.sumsub.com/api-reference/#creating-an-applicant
@@ -150,7 +150,7 @@ class Sumsub
             $user = $this->user;
         }
 
-        return $this->prefex . $user->id;
+        return $this->prefix . $user->id;
     }
 
     public function getUserId($externalUserId)

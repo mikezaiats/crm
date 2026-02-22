@@ -132,17 +132,21 @@ class AuthLogin extends Component
         try {
             $user = User::query()->where('email', $this->email)->first();
 
-            activity()
-                ->causedBy($user ?? new User())
-                ->performedOn($user)
+            $logger = activity()
+                ->causedBy($user)
                 ->withProperties([
                     'email' => $this->email ?: null,
                     'user_id' => $user?->id,
                     'ip' => $request->ip(),
                     'user_agent' => $request->userAgent(),
                 ])
-                ->useLog('AuthLogin')
-                ->log($message);
+                ->useLog('AuthLogin');
+
+            if ($user) {
+                $logger->performedOn($user);
+            }
+
+            $logger->log($message);
         } catch (Throwable $e) {
             report($e);
         }
