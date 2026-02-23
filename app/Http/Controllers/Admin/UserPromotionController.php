@@ -165,17 +165,12 @@ class UserPromotionController extends Controller
                                 }
                             } else {
                                 $comment = "The client is trying to open a new wallet account #{$mt_account_no} but it fails";
-
-                                ErrorLog::query()->create([
+                                
+                                report_error([
+                                    'table_name' => 'mt_accounts',
                                     'user_id' => $user->id,
                                     'application_id' => $user->application_id,
-                                    'table_name' => 'mt_accounts',
-                                    'error' => $wallet_account['message'] ?? 'MT wallet not created!',
-                                    'debug' => json_encode($wallet_account['errors'] ?? []),
-                                    'ip_address' => ip_address(),
-                                    'request' => json_encode($request->request->all()),
-                                    'comment' => $comment,
-                                ]);
+                                ], new \Exception($comment));
                             }
                         }
                     }
