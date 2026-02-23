@@ -263,6 +263,15 @@ class AppServiceProvider extends ServiceProvider
                     'stop-out-five-percent',
                 ]);
 
+                if ($user?->application?->isEligibleForGlobalCampaign()) {
+                    $formKeys = array_merge($formKeys, [
+                        'global-ramadan-campaign-agreement-2026',
+                        'global-ramadan-campaign-agreement-2026-2',
+                    ]);
+
+                    $cacheKey .= '_global_ramadan_campaign';
+                }
+
                 $ingotForms = (new CacheHelper())->remember(
                     key: $cacheKey,
                     callback: function () use ($formKeys, $siteId, $countryId, $lang) {

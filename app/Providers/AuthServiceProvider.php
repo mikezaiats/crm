@@ -37,6 +37,7 @@ class AuthServiceProvider extends ServiceProvider
         # DEFINE APPLICATION AND USER POLICY / BUSINESS PROCESS
         Gate::define('complete-step-two-form', 'App\Policies\UserPolicy@complete_second_step_form');
         Gate::define('change-stop-out-level', 'App\Policies\UserPolicy@change_stop_out_level');
+        Gate::define('subscribe-global-ramadan-campaign', 'App\Policies\UserPolicy@subscribe_global_ramadan_campaign');
         Gate::define('approved-account', 'App\Policies\UserPolicy@approved_account');
         Gate::define('completed-account', 'App\Policies\UserPolicy@completed_account');
         Gate::define('pre-approved-account', 'App\Policies\UserPolicy@pre_approved_account');

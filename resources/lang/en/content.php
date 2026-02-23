@@ -4270,4 +4270,13 @@ return [
     'avatar' => 'Avatar',
     'affiliate_link' => 'Affiliate Link',
     'retrieved_after_execution' => 'Retrieved After Execution',
+    'daily_tickets' => 'Daily Tickets',
+    'weekly_tickets' => 'Weekly Tickets',
+    'global_ramadan_campaign_title' => 'RAMADAN 2026 TRADING COMPETITION | CONFIRMATION REQUIRED',
+    'global_ramadan_campaign_notice' => 'Before joining the Ramadan 2026 Trading Competition, you must confirm that you have read, understood, and agreed to the Terms and Conditions of the competition. By clicking "Accept", you acknowledge that:<ul class="mt-2"><li>You meet the eligibility requirements.</li><li>You understand how entries are calculated.</li><li>You accept that INGOT Company reserves the right to amend or cancel the promotion in accordance with its policies.</li></ul>',
+    'global_ramadan_campaign_agreement_1_link' => 'Terms and Conditions',
+    'global_ramadan_campaign_agreement_2_link' => 'Terms and Conditions (2)',
+    'global_ramadan_campaign_legal_confirm' => 'I acknowledge that I have read and understood the :link',
+    'global_ramadan_campaign_risk_warning' => 'Trading leveraged CFDs carries a high level of risk and may not be suitable for all investors.',
+    'signed_internal_event' => 'Signed Event'
 ];

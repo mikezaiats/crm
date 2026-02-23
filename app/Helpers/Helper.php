@@ -1039,3 +1039,19 @@ if (!function_exists('sendApiError')) {
         ], !is_null($customCode) ? \Symfony\Component\HttpFoundation\Response::HTTP_BAD_REQUEST : $code);
     }
 }
+
+if (!function_exists('ramadan_dates')) {
+    function ramadan_dates(): array
+    {
+        $campaign = Campaign::query()
+            ->select('start_at', 'end_at')
+            ->where('name', 'ramadan-campaign-2026')
+            ->first();
+
+        return [
+            'start_date' => $campaign?->start_at ?? '2026-02-18',
+            'end_date' => $campaign?->end_at ?? '2026-03-19',
+        ];
+    }
+}
+

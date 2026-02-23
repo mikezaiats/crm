@@ -968,6 +968,15 @@ trait ApplicationScopes
         });
     }
 
+    public function scopeSingedInternalEvent($query , $eventName)
+    {
+        return $query->whereHas('internalEvents', function ($q) use ($eventName) {
+            $q->where('event_name', $eventName)
+                ->where('status', 'approved');
+        });
+    }
+
+
     public function scopeHasAccountManagerRelation($query)
     {
         return $query->whereHas('user.role', function ($r) {

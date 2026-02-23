@@ -4271,4 +4271,11 @@ return [
     'avatar' => 'Avatar',
     'affiliate_link' => 'رابط الإحالة',
     'retrieved_after_execution' => 'تم الاسترجاع بعد التنفيذ',
+    'global_ramadan_campaign_title' => 'مسابقة التداول في رمضان 2026 | طلب تأكيد',
+    'global_ramadan_campaign_notice' => 'قبل الانضمام إلى مسابقة التداول في رمضان 2026، يجب عليك التأكيد على أنك قد قرأت وفهمت وقبلت الشروط والأحكام الخاصة بالمسابقة. بالضغط على "موافق"، فإنك تُقرّ على ما يلي:<ul class="mt-2"><li>أنك تستوفي شروط الأهلية.</li><li>أنك تفهم آلية احتساب فرص الدخول في السحب.</li><li>أنك تقبل بأن شركة إنجوت تحتفظ بحق تعديل أو إلغاء العرض وفقاً لسياساتها.</li></ul>',
+    'global_ramadan_campaign_agreement_1_link' => 'الشروط والأحكام',
+    'global_ramadan_campaign_agreement_2_link' => 'الشروط والأحكام (2)',
+    'global_ramadan_campaign_legal_confirm' => 'أقر بأنني قرأت وفهمت :link',
+    'global_ramadan_campaign_risk_warning' => 'ينطوي تداول عقود الفروقات للسلع ذات الرافعة المالية على درجة عالية من المخاطر وقد لا يكون مناسباً لجميع المستثمرين.',
+
 ];

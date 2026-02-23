@@ -593,6 +593,18 @@
                         </div>
 
                         <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
+                            <select name="signed_internal_event" class="form-control selectpicker"
+                                    data-live-search="true" data-live-search-placeholder="{{ __('content.signed_internal_event') }}"
+                                    title="{{ __('content.signed_internal_event') }}">
+                                <option value="">{{ __('content.signed_internal_event') }}</option>
+                                @foreach ($internalEvents as $eventName)
+                                    <option class="text-uppercase" @if ($eventName == $request->get('signed_internal_event')) selected @endif
+                                    value="{{ $eventName }}">{{ str($eventName)->headline()->toString() }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
                             <input type="text" value="{{ $request->app_available_group ?? '' }}" name="app_available_group"
                                 placeholder="{{ __('content.app_available_group') }}" class="form-control" />
                         </div>
