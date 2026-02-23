@@ -385,6 +385,12 @@ class KycProfileAfrica extends Component
                 }
             }
 
+            $order = ['checkbox', 'radio', 'number', 'text', 'dropdown', 'file'];
+
+            usort($this->source_of_fund_questions, function ($a, $b) use ($order) {
+                return array_search($a['type'], $order) - array_search($b['type'], $order);
+            });
+
             $user_answers = $this->user->userSourceOfFundAnswers()
                 ->with(['sourceOfFundQuestion'])
                 ->get()
@@ -790,6 +796,7 @@ class KycProfileAfrica extends Component
                 ($userExtra->address_confirm || $this->address_confirm) &&
                 ($userExtra->signature || $this->signature)) {
                 $this->affidavit_completed = true;
+                $this->user->userDocument->where('type', 'kra')->first()?->delete();
             }
 
             if (array_key_exists('id_card_1', $this->user_identity_documents)
@@ -888,8 +895,6 @@ class KycProfileAfrica extends Component
 
             case 'affidavit':
                 $this->show_kra = false;
-                $this->kra = null;
-                $this->user->userDocument->where('type', 'kra')->first()?->delete();
                 unset($this->user_identity_documents['kra']);
                 $this->show_affidavit = true;
                 $this->kra = null;
