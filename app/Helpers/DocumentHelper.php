@@ -2,12 +2,13 @@
 
 namespace App\Helpers;
 
-use setasign\Fpdi\Tcpdf\Fpdi;
+use App\Models\AccountForm;
 use App\Models\AppType;
 use App\Models\UserExtra;
-use App\Models\AccountForm;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use setasign\Fpdi\Tcpdf\Fpdi;
 
 class DocumentHelper
 {
@@ -19,6 +20,14 @@ class DocumentHelper
 
     public static function getUserSignedForms($user, $websiteId, $locale = 'en', $formKeys = [])
     {
+        Log::info("Getting user signed forms", [
+            'user_id' => $user?->id,
+            'application_id' => $user?->application_id,
+            'website_id' => $websiteId,
+            'locale' => $locale,
+            'form_keys_count' => count($formKeys),
+        ]);
+
         self::$signed_time = now()->format('Y-m-d H:i:s');
 
         $accountFormsData = AccountForm::getTranslatedContent(AccountForm::getData(new AccountForm(), [
@@ -28,6 +37,12 @@ class DocumentHelper
             'host' => $user->application->affiliateWebsite->name ?? null,
         ]), $locale);
 
+        Log::info("Retrieved account forms data", [
+            'user_id' => $user?->id,
+            'application_id' => $user?->application_id,
+            'forms_count' => count($accountFormsData),
+        ]);
+
         $accountForms = $accountFormsData->pluck('file', 'key')->toArray();
         $accountFormsDisplayNames = $accountFormsData->pluck('name', 'key')->toArray();
 
@@ -35,6 +50,7 @@ class DocumentHelper
         if (!file_exists($tempDirPath)) {
             mkdir($tempDirPath, 0775, true);
         }
+
         $updatedForms = [];
         foreach ($accountForms as $name => $fileID) {
             $tempFilePath = $tempDirPath . '/' . $name . '.pdf';
@@ -48,6 +64,12 @@ class DocumentHelper
 
             $updatedForms[$accountFormsDisplayNames[$name]] = static::appendSignatureToPDF($name, $tempFilePath, $user, $websiteId, $locale);
         }
+
+        Log::info("Prepared signed legal documents for storage", [
+            'user_id' => $user?->id,
+            'application_id' => $user?->application_id,
+            'updated_forms_count' => count($updatedForms),
+        ]);
 
         // we only need to update the legal_docs_signed_at on registration with default forms
         if (count($updatedForms) > 0 && empty($formKeys)) {
