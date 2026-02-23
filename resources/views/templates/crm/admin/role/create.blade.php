@@ -125,7 +125,7 @@
 
                         <div class="form-group row {{ $errors->has('settings') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control">{{__('content.settings')}}</label>
-                            <div class="col-md-9">
+                            <div class="col-md-9 small">
                                 @foreach ($settings as $sett)
                                     <div class="custom-control custom-checkbox">
                                         <input type="checkbox" class="custom-control-input" id="setting_{{$sett}}" name="settings[]" value="{{$sett}}"
@@ -140,7 +140,7 @@
 
                         <div class="form-group row authorized_ams {{ $errors->has('authorized_ams') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control">{{__('content.account_managers') }} </label>
-                            <div class="col-md-9">
+                            <div class="col-md-9 small">
                                 <select name="authorized_ams[]" class="form-control selectpicker"
                                     data-live-search="true" data-live-search-placeholder="{{ __('content.account_managers') }}"
                                     title="{{ __('content.account_managers') }}" data-actions-box="true" multiple>
@@ -191,7 +191,7 @@
 
                         <div class="form-group row {{ $errors->has('website_ids') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control">{{__('content.manage_websites') }} </label>
-                            <div class="col-md-9">
+                            <div class="col-md-9 small">
                                 <div class="row">
                                     <div class="col-12">
                                         <div class="custom-control custom-checkbox custom-control-inline">
@@ -228,7 +228,7 @@
 
                         <div class="form-group row authorized_regions {{ $errors->has('authorized_regions') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control">{{__('content.authorized_regions')}}</label>
-                            <div class="col-md-9">
+                            <div class="col-md-9 small">
                                 <div class="row">
                                     <div class="col-12">
                                         <div class="custom-control custom-checkbox custom-control-inline">
@@ -268,7 +268,7 @@
 
                         <div class="form-group row managed_roles {{ $errors->has('managed_roles') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control">{{__('content.managed_roles')}}</label>
-                            <div class="col-md-9">
+                            <div class="col-md-9 small">
                                 <div class="row">
                                     <div class="col-12">
                                         <div class="custom-control custom-checkbox custom-control-inline">
@@ -301,7 +301,7 @@
 
                         <div class="form-group row {{ $errors->has('permissions') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control">{{ __('content.permissions') }}</label>
-                            <div class="col-md-9">
+                            <div class="col-md-9 small">
                                 <div class="row">
                                     <div class="col-12">
                                         <div class="custom-control custom-checkbox">

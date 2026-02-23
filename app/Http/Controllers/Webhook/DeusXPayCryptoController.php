@@ -92,7 +92,7 @@ class DeusXPayCryptoController extends Controller
             ]);
         }
 
-        $transaction->extra_transaction_id = $reference;
+        $transaction->extra_transaction_id = $withdrawalId;
         $transaction->extra_details = [
             'withdrawal_id' => $withdrawalId,
             'currency' => $request->input('withdrawal.currency'),

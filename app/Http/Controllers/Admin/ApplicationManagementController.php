@@ -387,6 +387,10 @@ class ApplicationManagementController extends Controller
             });
         }
 
+        if ($request->has('assigned_to_disabled_manager')) {
+            $applications->assignedToDisabledRelation();
+        }
+
         if (!$request->hasAny(['email'])) {
             if ($request->has('application_status')) {
                 $status = $request->get('application_status');
@@ -1428,7 +1432,7 @@ class ApplicationManagementController extends Controller
 
                 $view_data['available_groups'] = $application->appAvailableGroups()->with([
                     'mtGroup' => function ($g) {
-                        $g->with(['tradingPlatform'])->withTrashed();
+                        $g->with(['tradingPlatform:id,name'])->withTrashed();
                     }
                 ])
                 ->withTrashed()

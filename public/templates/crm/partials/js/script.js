@@ -402,7 +402,7 @@ $(function () {
             ['para', ['ul', 'ol', 'paragraph']],
             ['table', ['table']],
             ['insert', ['link', 'picture']],
-            ['view', ['fullscreen', 'codeview']],
+            ['view', ['fullscreen']],
         ],
         popover: {
             image: [
@@ -440,7 +440,6 @@ $(function () {
         toolbar: [
             ['font', ['bold', 'italic', 'underline']],
             ['para', ['ul', 'ol']],
-            ['view', ['fullscreen', 'codeview']],
         ],
         disableResizeEditor: true,
         callbacks: {

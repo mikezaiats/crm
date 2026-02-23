@@ -91,10 +91,6 @@ class AppServiceProvider extends ServiceProvider
             $view->with($this->getLegalData());
         });
 
-        Blade::if('hideOnMobileMode', function () {
-            return !has_mobile_token();
-        });
-
         RateLimiter::for('api', function (Request $request) {
             if (in_array(server_ip_address(), config('app.whitelist_api_ips'))) {
                 return Limit::none()->by(server_ip_address());
@@ -125,6 +121,10 @@ class AppServiceProvider extends ServiceProvider
         class_alias(\Intervention\Image\Laravel\Facades\Image::class, 'Image');
         class_alias(\Mews\Captcha\Facades\Captcha::class, 'Captcha');
         class_alias(\Maatwebsite\Excel\Facades\Excel::class, 'Excel');
+
+        Blade::if('hideOnMobileMode', function () {
+            return !has_mobile_token();
+        });
     }
 
     public function getEntities()
@@ -182,124 +182,133 @@ class AppServiceProvider extends ServiceProvider
         ];
     }
 
-    private function getLegalData()
+    private function getLegalData(): array
     {
         $ingotForms = $formKeys = [];
 
         $user = auth()->user();
 
-        if ($user?->can('access-user-account')) {
-            $lang = locale();
+        if (!$user?->can('access-user-account')) {
+            return ['ingot_forms' => $ingotForms];
+        }
 
-            $siteId = ($user->application->affiliate_website_id ?? site_current()->id) ?? null;
+        $lang = locale();
+        $siteId = $user->application?->affiliate_website_id ?? site_current()?->id ?? 0;
 
-            if ($siteId) {
-                $countryId = $user?->country_id ?? null;
+        if (!$siteId) {
+            return ['ingot_forms' => $ingotForms];
+        }
 
-                $cacheKey = "legal_aff_{$siteId}_ctr_id_{$countryId}_lng_{$lang}";
+        $countryId = $user->country_id ?? 0;
+        $hasStepCompleted = $user->can('complete-step-two-form') ? 1 : 0;
 
-                if ($user->can('complete-step-two-form')) {
-                    $formKeys = [
-                        // shared with all
-                        'privacy-policy',
-                        'terms-and-conditions',
-                        'best-execution-policy',
-                        'complaint-handling-policy',
-                        'client-service-agreement',
-                        // Referral clients
-                        'referral-agreement',
-                        // IB clients
-                        'ib-agreement',
-                        // CPA clients
-                        'cost-per-acquisition-agreement',
-                        // JSC additional forms
-                        'financial-brokerage-agreement-for-foreign-exchanges',
-                        'annex-1-online-trading-agreement',
-                        'annex-2-smart-applications-usage-agreement',
-                        'annex-3-fees',
-                        'annex-no-4-client-right-to-submit-a-complaint',
-                        'limited-power-of-attorney',
-                        'risk-warning-disclosure',
-                        'guiding-bulletin',
-                        'refund-policy',
-                        'deposit-and-withdrawal-policy',
-                        'website-acceptable-use-policy',
-                        'swap-free-account-terms-and-conditions',
-                        'complaint-management-policy',
-                        'stock-etf-s-and-spot-indices-terms-and-conditions',
-                        'order-execution-policy',
-                        'dynamic-leverage-terms-and-conditions',
-                        // others
-                        'pds',
-                        'tmd',
-                        'fsg',
-                        'client-agreement',
-                        'ib-rules-and-conditions',
-                        'leverage-change-terms',
-                        'addendum-to-the-ib-agreement',
-                        'risk-disclosure-notice',
-                        'summary-of-best-execution-policy',
-                        'summary-of-conflicts-of-interest-policy',
-                    ];
+        // Flags that change the result
+        $secureStart = ($hasStepCompleted && $user->application?->isEligibleForSecureStart()) ? 1 : 0;
+        $isAe = ($hasStepCompleted && $user->application?->isEligibleForIngotAe()) ? 1 : 0;
 
-                    if ($user?->application?->isEligibleForSecureStart()) {
-                        $formKeys = array_merge($formKeys, [
-                            'secure-start-by-ingot',
-                        ]);
+        if ($hasStepCompleted) {
+            $formKeys = [
+                // shared with all
+                'privacy-policy',
+                'terms-and-conditions',
+                'best-execution-policy',
+                'complaint-handling-policy',
+                'client-service-agreement',
+                // Referral clients
+                'referral-agreement',
+                // IB clients
+                'ib-agreement',
+                // CPA clients
+                'cost-per-acquisition-agreement',
+                // JSC additional forms
+                'financial-brokerage-agreement-for-foreign-exchanges',
+                'annex-1-online-trading-agreement',
+                'annex-2-smart-applications-usage-agreement',
+                'annex-3-fees',
+                'annex-no-4-client-right-to-submit-a-complaint',
+                'annex-no-5-prohibited-activities-and-practices',
+                'limited-power-of-attorney',
+                'risk-warning-disclosure',
+                'guiding-bulletin',
+                'refund-policy',
+                'deposit-and-withdrawal-policy',
+                'website-acceptable-use-policy',
+                'swap-free-account-terms-and-conditions',
+                'complaint-management-policy',
+                'stock-etf-s-and-spot-indices-terms-and-conditions',
+                'order-execution-policy',
+                'dynamic-leverage-terms-and-conditions',
+                // others
+                'pds',
+                'tmd',
+                'fsg',
+                'client-agreement',
+                'ib-rules-and-conditions',
+                'leverage-change-terms',
+                'addendum-to-the-ib-agreement',
+                'risk-disclosure-notice',
+                'summary-of-best-execution-policy',
+                'summary-of-conflicts-of-interest-policy',
+            ];
 
-                        $cacheKey .= '_secure_start';
-                    }
+            if ($secureStart) {
+                $formKeys[] = 'secure-start-by-ingot';
+            }
 
-                    if ($user?->application?->isEligibleForIngotAe()) {
-                        $formKeys = array_merge($formKeys, [
-                            'client-referral-agreement-ae',
-                        ]);
-
-                        $cacheKey .= '_ae';
-                    }
-                }
-
-                $formKeys = array_merge($formKeys, [
-                    'stop-out-five-percent',
-                ]);
-
-                if ($user?->application?->isEligibleForGlobalCampaign()) {
-                    $formKeys = array_merge($formKeys, [
-                        'global-ramadan-campaign-agreement-2026',
-                        'global-ramadan-campaign-agreement-2026-2',
-                    ]);
-
-                    $cacheKey .= '_global_ramadan_campaign';
-                }
-
-                $ingotForms = (new CacheHelper())->remember(
-                    key: $cacheKey,
-                    callback: function () use ($formKeys, $siteId, $countryId, $lang) {
-                        return AccountForm::query()
-                            ->select(['fields', 'key', 'name', 'file'])
-                            ->translated(locale: $lang)
-                            ->whereIn('key', $formKeys)
-                            ->where(function (Builder $query) use ($siteId) {
-                                $query->whereJsonContains('websites', ['all'])->orWhereJsonContains('websites', (string) $siteId);
-                            })
-                            ->where(function (Builder $query) use ($countryId) {
-                                return $query->whereJsonContains('countries', ['all'])->orWhereJsonContains('countries', (string) $countryId);
-                            })
-                            ->get()->mapWithKeys(function ($item) {
-                                return [
-                                    $item['key'] => [
-                                        'name' => $item->name,
-                                        'path' => asset('storage/account-forms/'. $item->file)
-                                    ]
-                                ];
-                            })
-                            ->toArray();
-                    },
-                    tags: 'legal_forms_cache',
-                    ttl: now()->addWeek()
-                );
+            if ($isAe) {
+                $formKeys[] = 'client-referral-agreement-ae';
             }
         }
+
+        // Always included
+        $formKeys[] = 'stop-out-five-percent';
+
+
+
+        $formKeys = array_unique($formKeys);
+
+        $cacheKey = 'lf:' . substr(hash('sha256', implode('|', [
+            $siteId, $countryId, $lang, $hasStepCompleted, $secureStart, $isAe
+        ])), 0, 42);
+
+        if ($user?->application?->isEligibleForGlobalCampaign()) {
+            $formKeys = array_merge($formKeys, [
+                'global-ramadan-campaign-agreement-2026',
+                'global-ramadan-campaign-agreement-2026-2',
+            ]);
+
+            $cacheKey .= '_global_ramadan_campaign';
+        }
+
+        $ingotForms = app(CacheHelper::class)->remember(
+            key: $cacheKey,
+            callback: function () use ($formKeys, $siteId, $countryId, $lang) {
+                return AccountForm::query()
+                    ->select(['fields', 'key', 'name', 'file'])
+                    ->translated(locale: $lang)
+                    ->whereIn('key', $formKeys)
+                    ->where(function (Builder $query) use ($siteId) {
+                        $query->whereJsonContains('websites', ['all'])
+                            ->orWhereJsonContains('websites', (string) $siteId);
+                    })
+                    ->where(function (Builder $query) use ($countryId) {
+                        $query->whereJsonContains('countries', ['all'])
+                            ->orWhereJsonContains('countries', (string) $countryId);
+                    })
+                    ->get()
+                    ->mapWithKeys(function ($item) {
+                        return [
+                            $item['key'] => [
+                                'name' => $item->name,
+                                'path' => asset('storage/account-forms/' . $item->file),
+                            ],
+                        ];
+                    })
+                    ->toArray();
+            },
+            tags: 'legal_forms_cache',
+            ttl: now()->addWeek()
+        );
 
         return [
             'ingot_forms' => $ingotForms,

@@ -197,24 +197,27 @@
                                         </button>
                                     </div>
                                     <ul class="list-inline step">
-                                        @php
-                                            $config = IngotHelper::roadMap();
-                                        @endphp
+                                        @php $config = IngotHelper::roadMap(); @endphp
                                         @foreach ($config['items'] as $item)
                                             @php
                                                 $isDone = $item['isDone'];
+                                                $hasHref = $item['href'];
                                             @endphp
-                                            <li class="list-inline-item w-100 p-2 rounded mx-0
-                                            @if (!$loop->last) mb-1 @endif
-                                            @if (!$isDone) item-hover @endif
-                                            ">
+                                            <li class="list-inline-item w-100 p-2 rounded mx-0 @if (!$loop->last) mb-1 @endif @if (!$isDone) item-hover @endif">
                                                 @if (!$isDone)
                                                     <i class="las la-angle-right la-2x float-right"></i>
+                                                @endif
+
+                                                @if($hasHref)
                                                     <a class="d-block" href="{{ $item['href'] }}">
                                                 @endif
+
                                                 <i class="las icon la-2x mr-1  bg-disabled-blue {{ $isDone ? 'la-check bg-blue' : $item['icon'] }}"></i>
                                                 <span class="h5">{{ $item['title'] }}</span>
-                                                </a>
+
+                                                @if($hasHref)
+                                                    </a>
+                                                @endif
                                             </li>
                                         @endforeach
                                     </ul>
@@ -275,10 +278,8 @@
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-body">
-                            <form class="form-horizontal" action="{{ route('store-account-form-acceptance') }}"
-                                method="POST" id="store-account-form-acceptance">
+                            <form class="form-horizontal" action="{{ route('store-account-form-acceptance') }}" method="POST" id="store-account-form-acceptance">
                                 @csrf
-
                                 <input type="hidden" name="account_form_version_id" id="account-form-version-id">
 
                                 <div class="modal-body">

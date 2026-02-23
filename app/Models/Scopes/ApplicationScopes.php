@@ -744,6 +744,17 @@ trait ApplicationScopes
         });
     }
 
+    public function scopeAssignedToDisabledRelation($query)
+    {
+        return $query->whereHas('appRelation', function ($q) {
+            $q->whereHas('closerApplication', function ($p) {
+                $p->disabled();
+            })->orWhereHas('followerApplication', function ($p) {
+                $p->disabled();
+            });
+        });
+    }
+
     public function scopeHasMoreThanFiveAccounts($query)
     {
         return $query->has('realMtAccount', '>', 5);
@@ -943,7 +954,10 @@ trait ApplicationScopes
 
     public function scopeIsCloserOrFollower($query)
     {
-        return $query->active()->orWhereHas('closeDealAppRelation')->orWhereHas('followDealAppRelation');
+        return $query->active()
+            ->where(function ($q) {
+                $q->whereHas('closeDealAppRelation')->orWhereHas('followDealAppRelation');
+            });
     }
 
     public function scopeDoesntSignLegalDocs($query)

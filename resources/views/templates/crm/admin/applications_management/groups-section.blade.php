@@ -35,7 +35,11 @@
                         @foreach ($available_groups as $group)
                             <tr class="{{ $group->trashed() ? 'bg-danger text-white' : '' }}">
                                 <td>{{ $counter++ }}</td>
-                                <td>{{ $group?->mtGroup?->name ?? '-' }}</td>
+                                <td>
+                                    <x-permission-link permission="view-mt_group" href="{{ route('mt-groups.show', $group->mt_group_id) }}">
+                                        {{ $group->mtGroup?->name ?? '-' }}
+                                    </x-permission-link>
+                                </td>
                                 <td>{{ $group?->mtGroup?->display_name ?? '-' }}</td>
                                 <td class="text-uppercase">{{ $group?->mtGroup?->tradingPlatform?->name ?? '-' }}</td>
                                 @if ($group->deleted_at)

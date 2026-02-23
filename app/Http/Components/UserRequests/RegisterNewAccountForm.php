@@ -282,7 +282,7 @@ class RegisterNewAccountForm extends Component
 
     public function render(): View
     {
-        return view('components.user-requests.register-new-account-form');
+        return view('components.register-new-account-form');
     }
 
     public function check(): void

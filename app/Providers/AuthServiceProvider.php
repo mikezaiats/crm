@@ -153,7 +153,6 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('is-account-manager', 'App\Policies\UserPolicy@is_account_manager');
         Gate::define('show-whatsapp-icon-for-client', 'App\Policies\UserPolicy@show_whatsapp_icon_for_client');
         Gate::define('show-whatsapp-icon-for-account-manager', 'App\Policies\UserPolicy@show_whatsapp_icon_for_account_manager');
-
         Gate::define('confirm-partnership-registration', 'App\Policies\UserPolicy@confirm_partnership_registration');
         Gate::define('confirm-cpa-regulation', 'App\Policies\UserPolicy@confirm_cpa_regulation');
         Gate::define('confirm-referral-regulation', 'App\Policies\UserPolicy@confirm_referral_regulation');
