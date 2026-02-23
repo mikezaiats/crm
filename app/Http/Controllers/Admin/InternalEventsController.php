@@ -149,7 +149,7 @@ class InternalEventsController extends Controller
             'status' => 'approved',
         ]);
 
-        return response()->json(['status' => true]);N
+        return response()->json(['status' => true]);
     }
 
     public function getInternalEvents($applicationId)
