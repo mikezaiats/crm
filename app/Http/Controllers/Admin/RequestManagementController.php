@@ -75,6 +75,8 @@ class RequestManagementController extends Controller
                 Mail::to($role->department_email)->send(new NotifyNewRequest($new_order));
             }
         } catch (Exception $e) {
+            report_error(['table_name' => 'create_new_request'], $e);
+
             return back()->with(['fail' => trans('content.cant_process_your_request')]);
         }
 
@@ -143,6 +145,7 @@ class RequestManagementController extends Controller
                 Mail::to($role->department_email)->send(new NotifyNewRequest($new_order));
             }
         } catch (Exception $e) {
+            report_error(['table_name' => 'orders'], $e);
         }
 
         $request->session()->flash('info', trans('content.request_was_sent_for_review'));
@@ -172,6 +175,7 @@ class RequestManagementController extends Controller
             $current_leverage = $account->leverage;
             $current_equity = $account->equity;
         } catch (Exception $e) {
+            report_error(['table_name' => 'mt_accounts'], $e);
         }
 
         $allowed_leverages = $mt_account->mtGroup->getLeverages($current_equity);
@@ -300,6 +304,7 @@ class RequestManagementController extends Controller
 
             $request->session()->flash('info', trans('content.request_was_sent_for_review'));
         } catch (Exception $e) {
+            report_error(['table_name' => 'orders'], $e);
             $request->session()->flash('fail', trans('content.something_went_wrong'));
         }
 
@@ -379,6 +384,7 @@ class RequestManagementController extends Controller
 
             $request->session()->flash('info', trans('content.request_was_sent_for_review'));
         } catch (Exception $e) {
+            report_error(['table_name' => 'orders'], $e);
             $request->session()->flash('fail', trans('content.something_went_wrong'));
         }
 
@@ -464,6 +470,7 @@ class RequestManagementController extends Controller
 
             $request->session()->flash('info', trans('content.request_was_sent_for_review'));
         } catch (Exception $e) {
+            report_error(['table_name' => 'orders'], $e);
             $request->session()->flash('fail', trans('content.something_went_wrong'));
         }
 
@@ -582,6 +589,7 @@ class RequestManagementController extends Controller
                 try {
                     Mail::to($requester->email)->send(new NotifyApproveInternalRequest($order, $requester));
                 } catch (Exception $e) {
+                    report_error(['table_name' => 'notify_approve_internal_request'], $e);
                 }
 
                 break;
@@ -589,6 +597,7 @@ class RequestManagementController extends Controller
                 try {
                     Mail::to($requester->email)->send(new NotifyRejectInternalRequest($order, $requester));
                 } catch (Exception $e) {
+                    report_error(['table_name' => 'notify_reject_internal_request'], $e);
                 }
 
                 break;

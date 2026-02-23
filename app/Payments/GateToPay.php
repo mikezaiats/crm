@@ -2,7 +2,6 @@
 
 namespace App\Payments;
 
-use App\Models\ErrorLog;
 use App\Models\Gender;
 use App\Models\PaymentGatewayConfig;
 use Exception;
@@ -418,13 +417,9 @@ class GateToPay
         $lock = Cache::lock("gate-to-pay-withdrawal-{$transaction->id}", 15);
 
         if (!$lock->get()) {
-            ErrorLog::query()->create([
-                'user_id' => $user->id,
-                'application_id' => $user->application_id,
+            report_error([
                 'table_name' => 'gateToPay',
                 'error' => 'Transaction already in progress',
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
                 'debug' => $message,
             ]);
 
@@ -454,13 +449,9 @@ class GateToPay
 
             if (!empty($gateToPay->getErrorsBag())) {
                 $message = $gateToPay->getErrorsBag()['description'] ?? null;
-                ErrorLog::query()->create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
+                report_error([
                     'table_name' => 'gateToPay',
                     'error' => 'Gate To Bay Withdrawal Failed',
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
                     'debug' => $message,
                 ]);
             } elseif (is_array($isWithdrawn) && isset($isWithdrawn['transactionId'])) {
@@ -476,15 +467,10 @@ class GateToPay
                 }
             }
         } catch (Exception $e) {
-            ErrorLog::query()->create([
-                'user_id' => $user->id,
-                'application_id' => $user->application_id,
-                'table_name' => 'gateToPay',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-                'debug' => $body,
-            ]);
+            report_error(
+                ['table_name' => 'gateToPay', 'debug' => $body],
+                $e
+            );
         }
 
         $lock->release();

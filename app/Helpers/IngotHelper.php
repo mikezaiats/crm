@@ -419,6 +419,8 @@ class IngotHelper
                 ]);
             }
         } catch (Exception $e) {
+            report_error(['table_name' => 'track_affiliate_link'], $e);
+
             return;
         }
     }

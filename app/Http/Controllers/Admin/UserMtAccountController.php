@@ -12,7 +12,6 @@ use App\Models\Order;
 use App\Models\AppType;
 use App\Models\MtGroup;
 use App\Models\Currency;
-use App\Models\ErrorLog;
 use App\Models\AppWallet;
 use App\Models\MtAccount;
 use App\Models\OrderType;
@@ -175,19 +174,13 @@ class UserMtAccountController extends MtAccountManagementController
                                 $affiliate_website_name
                             ));
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'mt_accounts'], $e);
                     }
                 }
 
                 return response(['success' => trans('content.mt_password_changed_successfully', [], $language)]);
             } else {
-                ErrorLog::query()->create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'mt_accounts',
-                    'error' => $update_password['message'] ?? '',
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                ]);
+                report_error(['table_name' => 'mt_accounts']);
 
                 return response([
                     'error' => trans('content.mt_password_cant_change', [], $language)
@@ -540,14 +533,8 @@ class UserMtAccountController extends MtAccountManagementController
                         } else {
                             $comment = "The client is trying to open a new wallet account #{$login} but it fails";
 
-                            ErrorLog::query()->create([
-                                'user_id' => $user->id,
-                                'application_id' => $user->application_id,
+                            report_error([
                                 'table_name' => 'mt_accounts',
-                                'error' => $wallet_account['message'] ?? 'MT wallet not created!',
-                                'debug' => json_encode($wallet_account['errors'] ?? []),
-                                'ip_address' => ip_address(),
-                                'request' => json_encode($request->request->all()),
                                 'comment' => $comment,
                             ]);
                         }
@@ -621,6 +608,7 @@ class UserMtAccountController extends MtAccountManagementController
 
                     MailHelper::sendOrderNotification($order);
                 } catch (Throwable $e) {
+                    report_error(['table_name' => 'mt_accounts'], $e);
                 }
 
                 if ($new_account->application->isEligibleForManaf()) {
@@ -666,14 +654,9 @@ class UserMtAccountController extends MtAccountManagementController
                     $request->session()->flash('fail', trans('content.cant_create_an_account'));
                 }
 
-                ErrorLog::query()->create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
+                report_error([
                     'table_name' => 'mt_accounts',
-                    'error' => $error_msg,
                     'debug' => json_encode($debug),
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
                     'comment' => $comment,
                 ]);
 
@@ -693,6 +676,7 @@ class UserMtAccountController extends MtAccountManagementController
                             ));
                     }
                 } catch (Throwable $e) {
+                    report_error(['table_name' => 'mt_accounts'], $e);
                 }
 
                 return back();
@@ -935,6 +919,7 @@ class UserMtAccountController extends MtAccountManagementController
 
                 MailHelper::sendOrderNotification($order);
             } catch (Throwable $e) {
+                report_error(['table_name' => 'mt_accounts'], $e);
             }
 
             $request->session()->flash('success', trans('content.demo_account_created_successfully'));
@@ -948,14 +933,9 @@ class UserMtAccountController extends MtAccountManagementController
             $error_msg = $demo_acc['message'] ?? null;
             $debug = $demo_acc['errors'] ?? [];
 
-            ErrorLog::query()->create([
-                'user_id' => $user->id,
-                'application_id' => $user->application_id,
+            report_error([
                 'table_name' => 'mt_accounts',
-                'error' => $error_msg,
                 'debug' => json_encode($debug),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
             ]);
 
             // send an email to CS
@@ -1333,6 +1313,7 @@ class UserMtAccountController extends MtAccountManagementController
                 }
             }
         } catch (Throwable $e) {
+            report_error(['table_name' => 'mt_accounts'], $e);
         }
 
         // paginate the array result
@@ -1496,6 +1477,7 @@ class UserMtAccountController extends MtAccountManagementController
 
             $request->session()->flash('success', trans('content.updated_successfully'));
         } catch (Throwable $e) {
+            report_error(['table_name' => 'mt_accounts'], $e);
             $request->session()->flash('fail', trans('content.request_failed'));
         }
 
@@ -1524,6 +1506,7 @@ class UserMtAccountController extends MtAccountManagementController
         try {
             $current_leverage = MtAccount::getMtAvailableLeverage($mt_account) ?? null;
         } catch (Throwable $e) {
+            report_error(['table_name' => 'mt_accounts'], $e);
         }
 
         // filter and get all accounts which has D. leverage
@@ -1721,6 +1704,7 @@ class UserMtAccountController extends MtAccountManagementController
                 }
             }
         } catch (Throwable $e) {
+            report_error(['table_name' => 'mt_accounts'], $e);
         }
 
         $request->session()->flash('info', trans('content.leverage_changed_successfully'));
@@ -1869,6 +1853,7 @@ class UserMtAccountController extends MtAccountManagementController
 
                 $request->session()->flash('info', trans('content.request_was_sent_for_review'));
             } catch (Throwable $e) {
+                report_error(['table_name' => 'mt_accounts'], $e);
                 $request->session()->flash('fail', trans('content.something_went_wrong'));
             }
         }

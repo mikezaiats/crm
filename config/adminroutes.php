@@ -4210,6 +4210,15 @@ $models_config = [
         'description' => 'internal notifications',
         'has_crud' => true,
     ],
+    340 => [
+        'permission' => 'error_log_viewer',
+        'table' => null,
+        'controller' => 'ErrorLogViewer',
+        'url' => 'error-log-viewer',
+        'description' => 'view and explore application error log files',
+        'has_crud' => false,
+        'actions' => ['view'],
+    ],
     #### dont add here, add new routes above 300
 ];
 
@@ -4328,6 +4337,7 @@ return [
         'auditing' => [
             'list' => [
                 'errors_log' => $models_config[54],
+                'error_log_viewer' => $models_config[340],
                 'queue_logs' => $models_config[69],
                 'payment_gateways' => $models_config[175],
                 'webhooks' => $models_config[196],

@@ -90,6 +90,8 @@ class TazaPay
                     $this->callCreateUserApi();
                     $user = $this->callGetUserApi($this->getBuyer()->email);
                 } catch (Exception $e) {
+                    report_error(['table_name' => 'tazapay_create_user'], $e);
+
                     return false;
                 }
             }
@@ -103,6 +105,8 @@ class TazaPay
 
             return $this->callCreatePaymentApi();
         } catch (Exception $e) {
+            report_error(['table_name' => 'tazapay_create_escrow'], $e);
+
             return false;
         }
     }

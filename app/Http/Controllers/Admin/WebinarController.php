@@ -8,7 +8,6 @@ use App\Mail\NotifyWebinarDeletion;
 use App\Models\AffiliateWebsite;
 use App\Models\Application;
 use App\Models\Country;
-use App\Models\ErrorLog;
 use App\Models\Language;
 use App\Models\RegulationEntity;
 use App\Models\Role;
@@ -380,14 +379,7 @@ class WebinarController extends Controller
         } catch (Exception $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();
@@ -508,14 +500,7 @@ class WebinarController extends Controller
         } catch (Exception $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();

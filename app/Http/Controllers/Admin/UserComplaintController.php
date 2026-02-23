@@ -150,6 +150,7 @@ class UserComplaintController extends Controller
 
             MailHelper::sendComplaintNotification($complaint);
         } catch (Exception $e) {
+            report_error(['table_name' => 'complaints'], $e);
         }
 
         $request->session()->flash('success', trans('content.complaint_created_successfully'));
@@ -235,6 +236,7 @@ class UserComplaintController extends Controller
                 }
             }
         } catch (Exception $e) {
+            report_error(['table_name' => 'complaints'], $e);
         }
 
         $complaint->save();

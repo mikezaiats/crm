@@ -20,6 +20,7 @@ class DynamicEmailTrackerController extends Controller
                     'status' => DynamicEmailStatus::Opened->value, // Example status using enum
                 ]);
             } catch (Exception $e) {
+                report_error(['table_name' => 'dynamic_email_activity_log'], $e);
             }
         }
 

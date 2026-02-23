@@ -72,6 +72,8 @@ class MPesaPay
 
             return $this;
         } catch (Exception $e) {
+            report_error(['table_name' => 'mpesa_oauth_token'], $e);
+
             return false;
         }
     }
@@ -111,6 +113,8 @@ class MPesaPay
 
             return $response->json();
         } catch (Exception $e) {
+            report_error(['table_name' => 'mpesa_stk_push'], $e);
+
             return false;
         }
     }
@@ -141,6 +145,8 @@ class MPesaPay
 
             return $response->json();
         } catch (Exception $e) {
+            report_error(['table_name' => 'mpesa_b2c_payment'], $e);
+
             return false;
         }
     }

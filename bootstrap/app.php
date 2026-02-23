@@ -61,6 +61,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\GlobalConfigMiddleware::class,
             \App\Http\Middleware\IngotbrokersMiddleware::class,
             \App\Http\Middleware\StripEmptyParams::class,
+            \App\Http\Middleware\LogHttpErrorResponseMiddleware::class,
         ]);
 
         // Remove middleware from web group (already in global)
@@ -134,6 +135,14 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->reportable(function (\Throwable $e) {
             \Sentry\Laravel\Integration::captureUnhandledException($e);
+        });
+
+        // Route unhandled exceptions to the errors channel (Graylog + error files)
+        $exceptions->reportable(function (\Throwable $e) {
+            rescue(fn () => \Illuminate\Support\Facades\Log::channel('errors')->error(
+                $e->getMessage(),
+                ['exception' => $e]
+            ));
         });
 
         $exceptions->report(function (\League\OAuth2\Server\Exception\OAuthServerException $e) {

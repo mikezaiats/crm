@@ -55,6 +55,7 @@ class GetResponseService
                 return json_decode($response->getBody(), true);
             }
         } catch (Exception $e) {
+            report_error(['table_name' => 'getresponse_api_request'], $e);
         }
 
         return [

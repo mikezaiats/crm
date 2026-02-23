@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use Exception;
-use App\Models\ErrorLog;
 use Illuminate\Http\Request;
 use App\Models\UniversityLead;
 use App\Jobs\ProcessDataExportJob;
@@ -108,14 +107,7 @@ class UniversityLeadController extends Controller
         } catch (Exception $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();

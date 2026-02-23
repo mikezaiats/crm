@@ -108,6 +108,8 @@ class CacheHelper
 
             return Cache::tags($tags)->flush();
         } catch (Throwable $e) {
+            report_error(['table_name' => 'cache_flush_tags'], $e);
+
             return false;
         }
     }

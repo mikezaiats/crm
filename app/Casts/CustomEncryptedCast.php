@@ -23,6 +23,8 @@ class CustomEncryptedCast implements CastsAttributes
         try {
             return Crypt::decrypt($value, false);
         } catch (Exception $e) {
+            report_error(['table_name' => 'custom_encrypted_cast_decrypt'], $e);
+
             return $value;
         }
     }
@@ -41,6 +43,8 @@ class CustomEncryptedCast implements CastsAttributes
         try {
             return Crypt::encrypt($value, false);
         } catch (Exception $e) {
+            report_error(['table_name' => 'custom_encrypted_cast_encrypt'], $e);
+
             return $value;
         }
     }

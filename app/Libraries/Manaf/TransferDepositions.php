@@ -8,7 +8,6 @@
 
 namespace App\Libraries\Manaf;
 
-use App\Models\ErrorLog;
 use App\Models\ManafBankAccountLookup;
 use App\Models\Transaction;
 
@@ -44,9 +43,7 @@ class TransferDepositions extends Manaf
         $acc_bank = $this->getBank($bankAccountDetails);
 
         if (!$acc_bank) {
-            ErrorLog::query()->create([
-                'user_id' => $transaction?->application?->mainUser?->id,
-                'application_id' => $transaction?->application_id,
+            report_error([
                 'table_name' => 'TransferDepositions > getParametersFromObject',
                 'error' => 'Bank not found with source: ' . $transaction->source .
                             ' and app payment: ' . $transaction->app_payment_id .

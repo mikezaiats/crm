@@ -538,6 +538,8 @@ class UserPolicy
     // THE USER CAN ACCESS CLIENT MENU THEIR ROLE IS AGENT OR CLIENT
     public function access_client_account(User $user)
     {
+        $user->loadMissing('role');
+        
         return in_array($user->role->name, Role::$client_roles);
     }
 

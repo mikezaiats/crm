@@ -2,7 +2,6 @@
 
 namespace App\Libraries\PaymentsApi\Tronscan;
 
-use App\Models\ErrorLog;
 use Exception;
 use GuzzleHttp\Client;
 use Illuminate\Support\Str;
@@ -42,13 +41,10 @@ class Tether
 
             $transaction = json_decode($transaction->getBody()->getContents(), true);
         } catch (Exception $e) {
-            ErrorLog::query()->create([
-                'user_id' => auth()?->user()?->id ?? null,
-                'application_id' => auth()?->user()?->application_id ?? null,
-                'table_name' => 'Tether Class: getTransaction',
-                'error' => $e,
-                'ip_address' => ip_address(),
-            ]);
+            report_error(
+                ['table_name' => 'Tether Class: getTransaction'],
+                $e
+            );
 
             $transaction = [];
         }

@@ -3,7 +3,6 @@
 namespace App\Jobs;
 
 use App\Models\MtGroup;
-use App\Models\ErrorLog;
 use App\Models\UserExtra;
 use App\Models\Application;
 use App\Models\AppRelation;
@@ -187,13 +186,9 @@ class MigrateCellxpertAffiliate implements ShouldQueue
                     }
                 }
             } else {
-                ErrorLog::query()->create([
-                    'user_id' => $this->application_id,
-                    'application_id' => $this->application_id,
+                report_error([
                     'table_name' => 'MigrationCellxpertController',
                     'error' => $create_aff['message'] ?? null,
-                    'ip_address' => ip_address(),
-                    'request' => json_encode(request()->request->all() ?? []),
                 ]);
             }
         }

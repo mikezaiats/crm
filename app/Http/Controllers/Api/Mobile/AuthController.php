@@ -238,6 +238,8 @@ class AuthController extends Controller
                 UserOTPSent::dispatch($app);
             }
         } catch (Throwable $e) {
+            report_error(['table_name' => 'mobile_register_user'], $e);
+
             return response()->json([
                 'succeeded' => false,
                 'message' => 'An unexpected error occurred while register',

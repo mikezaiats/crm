@@ -9,7 +9,6 @@ use App\Models\Order;
 use App\Models\Ticket;
 use App\Models\Comment;
 use App\Enums\OrderEnum;
-use App\Models\ErrorLog;
 use App\Enums\TicketEnum;
 use App\Models\Complaint;
 use App\Models\Transaction;
@@ -136,14 +135,7 @@ class CommentController extends Controller
                     Mail::to($receivers)->locale('en')->send(new NewCommentAdded($new_comment));
                 }
             } catch (Exception $e) {
-                ErrorLog::query()->create([
-                    'user_id' => $auth_user->id ?? null,
-                    'application_id' => $auth_user->application_id ?? null,
-                    'table_name' => 'Comment',
-                    'error' => $e->getMessage() ?? '-',
-                    'ip_address' => ip_address(),
-                    'request' => json_encode(request()->all()),
-                ]);
+                report_error(['table_name' => 'Comment'], $e);
             }
         }
 

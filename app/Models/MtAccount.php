@@ -1075,6 +1075,7 @@ class MtAccount extends Model
                         $mt4->updateAccountInformation($prepared_array, $account->mtGroup);
                     }
                 } catch (Throwable $th) {
+                    report_error(['table_name' => 'mt_account_information_update'], $th);
                 }
             }
         }
@@ -1092,6 +1093,8 @@ class MtAccount extends Model
 
             return $accountLeverage > self::MAX_LIMIT_DYNAMIC_LEVERAGE;
         } catch (Exception $exception) {
+            report_error(['table_name' => 'mt_account_leverage_check'], $exception);
+
             return false;
         }
     }

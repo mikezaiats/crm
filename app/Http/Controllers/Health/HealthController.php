@@ -339,7 +339,9 @@ final class HealthController extends Controller
             // For redis sessions: do NOT SCAN in health endpoints (expensive).
             // Use status as "unknown" (-1) unless you implement a counter elsewhere.
             return null;
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            report_error(['table_name' => 'health_session_count'], $e);
+
             return null;
         }
     }

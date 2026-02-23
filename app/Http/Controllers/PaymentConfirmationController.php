@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Helpers\TransactionHelper;
 use App\Models\Currency;
-use App\Models\ErrorLog;
 use App\Models\PaymentGateway;
 use App\Models\Order;
 use App\Models\PaymentGatewayConfig;
@@ -251,14 +250,7 @@ class PaymentConfirmationController extends Controller
         ]);
 
         if (!$paymentGateway) {
-            ErrorLog::query()->create([
-                'user_id' => $user?->id ?? null,
-                'application_id' => $user?->application_id ?? null,
-                'table_name' => 'transactions',
-                'error' => 'Network Pay : Payment Method not found',
-                'ip_address' => ip_address(),
-                'request' => json_encode($data),
-            ]);
+            report_error(['table_name' => 'transactions']);
 
             return redirect()->route('view-failed-deposit');
         }
@@ -274,14 +266,7 @@ class PaymentConfirmationController extends Controller
         ->first();
 
         if (!$tempFundsObj) {
-            ErrorLog::query()->create([
-                'user_id' => $user?->id ?? null,
-                'application_id' => $user?->application_id ?? null,
-                'table_name' => 'transactions',
-                'error' => 'Network Pay : Temporary Fund not found',
-                'ip_address' => ip_address(),
-                'request' => json_encode($data),
-            ]);
+            report_error(['table_name' => 'transactions']);
 
             return redirect()->route('view-failed-deposit');
         }
@@ -289,14 +274,7 @@ class PaymentConfirmationController extends Controller
         $success_indicator = $request->session()->pull('network_success_indicator');
 
         if (!array_key_exists('resultIndicator', $data) || !$success_indicator) {
-            ErrorLog::query()->create([
-                'user_id' => $user?->id ?? null,
-                'application_id' => $user?->application_id ?? null,
-                'table_name' => 'transactions',
-                'error' => 'Network Pay : Result Indicator not found',
-                'ip_address' => ip_address(),
-                'request' => json_encode($data),
-            ]);
+            report_error(['table_name' => 'transactions']);
 
             return redirect()->route('view-failed-deposit');
         }
@@ -304,14 +282,7 @@ class PaymentConfirmationController extends Controller
         $result_indicator = $data['resultIndicator'];
 
         if ($success_indicator !== $result_indicator) {
-            ErrorLog::query()->create([
-                'user_id' => $user?->id ?? null,
-                'application_id' => $user?->application_id ?? null,
-                'table_name' => 'transactions',
-                'error' => 'Network Pay : Result Indicator mismatch',
-                'ip_address' => ip_address(),
-                'request' => json_encode($data),
-            ]);
+            report_error(['table_name' => 'transactions']);
 
             return redirect()->route('view-failed-deposit');
         }

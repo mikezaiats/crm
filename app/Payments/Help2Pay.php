@@ -5,7 +5,6 @@ namespace App\Payments;
 use Exception;
 use SimpleXMLElement;
 use App\Models\Currency;
-use App\Models\ErrorLog;
 use App\Models\PaymentGatewayConfig;
 use Illuminate\Support\Facades\Http;
 
@@ -293,25 +292,16 @@ class Help2Pay
                         $status = 'success';
                     }
                 } else {
-                    ErrorLog::query()->create([
-                        'user_id' => $user->id,
-                        'application_id' => $user->application_id,
+                    report_error([
                         'table_name' => 'help2pay',
-                        'ip_address' => ip_address(),
-                        'request' => json_encode($request->request->all()),
                         'debug' => $response,
                     ]);
                 }
             } catch (Exception $e) {
-                ErrorLog::query()->create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application_id,
-                    'table_name' => 'help2pay',
-                    'error' => $e,
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                    'debug' => $body,
-                ]);
+                report_error(
+                    ['table_name' => 'help2pay', 'debug' => $body],
+                    $e
+                );
             }
         }
 

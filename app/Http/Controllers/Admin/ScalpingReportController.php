@@ -12,7 +12,6 @@ use ReflectionClass;
 use App\Models\Comment;
 use App\Models\Country;
 use App\Models\EmailTag;
-use App\Models\ErrorLog;
 use App\Models\MtAction;
 use App\Models\MtAccount;
 use App\Models\WatchList;
@@ -266,6 +265,7 @@ class ScalpingReportController extends Controller
                 }
             }
         } catch (Exception $e) {
+            report_error(['table_name' => 'scalping_report_deals'], $e);
         }
 
         if ($export) {
@@ -385,6 +385,7 @@ class ScalpingReportController extends Controller
                 $MtActionsCount = count($MtActions);
             }
         } catch (Exception $e) {
+            report_error(['table_name' => 'scalping_report_show'], $e);
         }
 
         $email_keys = EmailTag::query()->where('type', 'trade')->pluck('key', 'id')->toArray();
@@ -473,6 +474,8 @@ class ScalpingReportController extends Controller
 
             return redirect()->back()->with('success', __('content.updated_successfully'));
         } catch (Exception $e) {
+            report_error(['table_name' => 'store_comment_scalping'], $e);
+
             return redirect()->back()->with('fail', __('content.something_went_wrong'));
         }
     }
@@ -510,6 +513,8 @@ class ScalpingReportController extends Controller
 
             return redirect()->back()->with('success', __('content.updated_successfully'));
         } catch (Exception $e) {
+            report_error(['table_name' => 'store_resolved_scalping'], $e);
+
             return redirect()->back()->with('fail', __('content.something_went_wrong'));
         }
     }
@@ -531,14 +536,7 @@ class ScalpingReportController extends Controller
         } catch (Exception $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();

@@ -2,7 +2,6 @@
 
 namespace App\Payments;
 
-use App\Models\ErrorLog;
 use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\Http;
@@ -147,14 +146,10 @@ class NewMepsPay
 
             return new Fluent($response->json());
         } catch (Exception $e) {
-            ErrorLog::query()->create([
-                'user_id' => $user?->id,
-                'application_id' => $user?->application_id,
-                'table_name' => 'MepsPay',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($requestBody),
-            ]);
+            report_error(
+                ['table_name' => 'MepsPay', 'request' => json_encode($requestBody)],
+                $e
+            );
         }
 
         return false;

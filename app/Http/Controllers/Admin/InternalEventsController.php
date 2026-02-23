@@ -89,6 +89,7 @@ class InternalEventsController extends Controller
 
                 Mail::to(Role::$partnership)->send(new NotifyNewRequest($new_order));
             } catch (Throwable $e) {
+                report_error(['table_name' => 'orders'], $e);
             }
 
             $request->session()->flash('success', trans('content.request_was_sent_for_review'));

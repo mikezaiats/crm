@@ -6,7 +6,6 @@ use Exception;
 use Carbon\Carbon;
 use App\Models\User;
 use App\Models\Country;
-use App\Models\ErrorLog;
 use App\Models\AmlResult;
 use App\Models\MtAccount;
 use App\Models\Application;
@@ -189,14 +188,7 @@ class AmlReportController extends Controller
         } catch (Exception $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();

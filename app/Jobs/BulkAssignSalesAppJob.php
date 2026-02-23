@@ -246,6 +246,8 @@ class BulkAssignSalesAppJob implements ShouldQueue
                         Mail::to($manager_email)->locale('en')->send(new NewAssignedUser($assigned_users));
                     }
                 } catch (Throwable $e) {
+                    report_error(['table_name' => 'bulk_assign_sales_app_mail'], $e);
+
                     return;
                 }
             }
@@ -254,6 +256,8 @@ class BulkAssignSalesAppJob implements ShouldQueue
                 # Notify finished assign for assigner
                 Mail::to($auth_user->email)->locale('en')->send(new BulkAssignFinished($auth_user));
             } catch (Throwable $e) {
+                report_error(['table_name' => 'bulk_assign_sales_finish_mail'], $e);
+
                 return;
             }
         }

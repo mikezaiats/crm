@@ -194,6 +194,8 @@ class AccountController extends Controller
                 'errors' => [],
             ], Response::HTTP_OK);
         } catch (Exception $e) {
+            report_error(['table_name' => 'mobile_update_profile'], $e);
+
             return response()->json([
                 'succeeded' => false,
                 'message' => 'An error occurred while updating the profile information.',
@@ -441,6 +443,7 @@ class AccountController extends Controller
                             $walletCurrency = $mt_wallet->mtGroup?->currency?->code;
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'mobile_get_wallet_balance'], $e);
                     }
                 }
             }
@@ -504,6 +507,8 @@ class AccountController extends Controller
                 'errors' => [],
             ], Response::HTTP_OK);
         } catch (Throwable $e) {
+            report_error(['table_name' => 'mobile_get_kyc_status'], $e);
+
             return response()->json([
                 'succeeded' => false,
                 'message' => 'An error occurred while retrieving KYC status.',
@@ -667,6 +672,7 @@ class AccountController extends Controller
 
                 MailHelper::sendOrderNotification($order);
             } catch (Exception $e) {
+                report_error(['table_name' => 'mobile_create_demo_account'], $e);
             }
 
             // Return success response
@@ -971,6 +977,7 @@ class AccountController extends Controller
 
                 MailHelper::sendOrderNotification($order);
             } catch (Exception $e) {
+                report_error(['table_name' => 'mobile_create_real_account_mail'], $e);
             }
 
             return response()->json([
@@ -1007,6 +1014,7 @@ class AccountController extends Controller
                         ));
                 }
             } catch (Exception $e) {
+                report_error(['table_name' => 'mobile_create_real_account_job'], $e);
             }
 
             return response()->json([
@@ -1147,6 +1155,7 @@ class AccountController extends Controller
                         $affiliate_website_name
                     ));
             } catch (Exception $e) {
+                report_error(['table_name' => 'mobile_change_mt_password_mail'], $e);
             }
 
             return response()->json([
@@ -1346,6 +1355,8 @@ class AccountController extends Controller
                 'errors' => [],
             ], Response::HTTP_OK);
         } catch (Exception $e) {
+            report_error(['table_name' => 'mobile_change_leverage'], $e);
+
             return response()->json([
                 'succeeded' => false,
                 'message' => 'failed to change account leverage',
@@ -1394,6 +1405,8 @@ class AccountController extends Controller
                 'errors' => [],
             ], Response::HTTP_OK);
         } catch (Exception $e) {
+            report_error(['table_name' => 'mobile_change_mt_label'], $e);
+
             return response()->json([
                 'succeeded' => false,
                 'message' => trans('content.request_failed'),
@@ -1553,6 +1566,8 @@ class AccountController extends Controller
                 'errors' => [],
             ], Response::HTTP_OK);
         } catch (Exception $e) {
+            report_error(['table_name' => 'mobile_change_password'], $e);
+
             return response()->json([
                 'succeeded' => false,
                 'message' => 'An error occurred while changing the password.',
@@ -1692,6 +1707,8 @@ class AccountController extends Controller
                 'errors' => [],
             ], Response::HTTP_OK);
         } catch (Exception $e) {
+            report_error(['table_name' => 'mobile_send_phone_otp'], $e);
+
             return response()->json([
                 'succeeded' => false,
                 'message' => 'An unexpected error occurred while sending the OTP.',
@@ -1767,6 +1784,8 @@ class AccountController extends Controller
 
             UserPhoneVerified::dispatch($user);
         } catch (Exception $e) {
+            report_error(['table_name' => 'mobile_verify_phone_otp'], $e);
+
             return response()->json([
                 'succeeded' => false,
                 'message' => 'An unexpected error occurred while verifying the OTP.',
@@ -1852,6 +1871,8 @@ class AccountController extends Controller
                     entityId: $entityId,
                 ));
         } catch (Exception $e) {
+            report_error(['table_name' => 'mobile_send_email_verification_code'], $e);
+
             return response()->json([
                 'succeeded' => false,
                 'message' => 'An unexpected error occurred while sending the OTP.',
@@ -1932,6 +1953,8 @@ class AccountController extends Controller
 
             UserEmailVerified::dispatch($user);
         } catch (Exception $e) {
+            report_error(['table_name' => 'mobile_verify_email_otp'], $e);
+
             return response()->json([
                 'succeeded' => false,
                 'message' => 'An unexpected error occurred while sending the OTP.',

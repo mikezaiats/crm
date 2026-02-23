@@ -673,6 +673,7 @@ trait KYCSubmission
                 }
             }
         } catch (Throwable $e) {
+            report_error(['table_name' => 'users'], $e);
         }
     }
 }

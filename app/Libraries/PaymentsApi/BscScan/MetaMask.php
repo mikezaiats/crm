@@ -3,7 +3,6 @@
 namespace App\Libraries\PaymentsApi\BscScan;
 
 use App\Libraries\PaymentsApi\Etherscan\Helper\UtilityHelper;
-use App\Models\ErrorLog;
 use http\Exception\InvalidArgumentException;
 use Illuminate\Support\Collection;
 
@@ -82,11 +81,8 @@ class MetaMask
     public function trackError(string $message, array $data): void
     {
         // store error to database.
-        ErrorLog::query()->create([
-            'user_id' => auth()?->id() ?? null,
-            'application_id' => auth()?->application_id ?? null,
+        report_error([
             'error' => $message,
-            'ip_address' => ip_address(),
             'request' => json_encode($data),
         ]);
     }

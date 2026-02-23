@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessDataExportJob;
 use App\Mail\ExpoBookingConfirmation;
-use App\Models\ErrorLog;
 use App\Models\ExpoCampaignLead;
 use App\Models\ExpoCampaignSlot;
 use Illuminate\Http\Request;
@@ -193,14 +192,7 @@ class ExpoCampaignLeadController extends Controller
         } catch (Exception $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'expo_campaign_leads',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'expo_campaign_leads'], $e);
         }
 
         return redirect()->back();

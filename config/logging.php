@@ -77,7 +77,7 @@ return [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
-            'permission' => '0755',
+            'permission' => 0664,
         ],
 
         'daily' => [
@@ -85,7 +85,7 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => 15,
-            'permission' => '0755',
+            'permission' => 0664,
         ],
 
         'slack' => [
@@ -139,7 +139,7 @@ return [
             'path' => storage_path('logs/debug.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => 7,
-            'permission' => '0755',
+            'permission' => 0664,
         ],
 
         'metatrader' => [
@@ -147,7 +147,7 @@ return [
             'path' => storage_path('logs/metatrader/log.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => 7,
-            'permission' => '0755',
+            'permission' => 0664,
         ],
 
         'tx_automation' => [
@@ -155,7 +155,29 @@ return [
             'path' => storage_path('logs/tx_automation/log.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => 7,
-            'permission' => '0755',
+            'permission' => 0664,
+        ],
+
+        'errors' => [
+            'driver' => 'stack',
+            'channels' => array_map(
+                fn ($ch) => match (trim($ch)) {
+                    'file' => 'errors_file',
+                    'graylog' => 'graylog',
+                    default => trim($ch),
+                },
+                explode(',', env('ERROR_LOG_CHANNELS', 'file,graylog'))
+            ),
+            'ignore_exceptions' => true,
+        ],
+
+        'errors_file' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/errors/errors.log'),
+            'level' => 'error',
+            'days' => 30,
+            'permission' => 0664,
+            'tap' => [App\Logging\ErrorLogCustomizer::class],
         ],
     ],
 ];

@@ -56,6 +56,7 @@ class SendInternalTransferRequestMailJob implements ShouldQueue
                 // Send transfer fund request email
                 Mail::to($recipients)->send(new RequestTransferFund($transferDetails));
             } catch (Throwable $e) {
+                report_error(['table_name' => 'send_transfer_request_mail'], $e);
             }
         }
     }

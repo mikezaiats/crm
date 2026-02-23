@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Models\ErrorLog;
 use App\Rules\LoginNumberBelongsToAgent;
 use App\Rules\ValidAgentNumber;
 use Exception;
@@ -961,13 +960,7 @@ class UserRequestsController extends Controller
 
             $request->session()->flash('success', __('content.request_was_sent_for_review'));
         } catch (Exception $e) {
-            ErrorLog::create([
-                'user_id' => $user->id,
-                'application_id' => $user->application_id,
-                'table_name' => 'orders->request_dynamic_leverage',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-            ]);
+            report_error(['table_name' => 'orders->request_dynamic_leverage'], $e);
 
             $request->session()->flash('fail', __('content.something_went_wrong'));
         }

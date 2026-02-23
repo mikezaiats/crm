@@ -81,7 +81,6 @@ use App\Models\Country;
 use App\Models\Currency;
 use App\Models\DocumentType;
 use App\Models\EmailTagSubType;
-use App\Models\ErrorLog;
 use App\Models\Gender;
 use App\Models\IbOffer;
 use App\Models\IngotAe\Registration as IngotAeRegistration;
@@ -277,14 +276,7 @@ class OrderManagementController extends Controller
         } catch (Throwable $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();
@@ -786,6 +778,7 @@ class OrderManagementController extends Controller
                         $mt_account_details = $mt_account->metaTraderDemoAccount;
                     }
                 } catch (Throwable $e) {
+                    report_error(['table_name' => 'mt_accounts'], $e);
                 }
 
                 if ($extra_data && !empty($extra_data) && array_key_exists('agent_number', $extra_data)) {
@@ -868,6 +861,7 @@ class OrderManagementController extends Controller
                             }
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
                 }
 
@@ -1307,6 +1301,7 @@ class OrderManagementController extends Controller
                             CellxpertLead::LeadRegister($is_cellxpert_lead);
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     if ($order->user->can('access-jsc-regulation') || $order->user->can('access-africa-regulation')) {
@@ -1338,6 +1333,7 @@ class OrderManagementController extends Controller
                             Mail::to($notify_roles)->send(new CsOrderApprove($order, $auth_user));
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     if ($request['send_mail'] && !$order->user->can('access-africa-regulation')) {
@@ -1355,6 +1351,7 @@ class OrderManagementController extends Controller
                                 }
                             }
                         } catch (Throwable $e) {
+                            report_error(['table_name' => 'orders'], $e);
                         }
                     }
 
@@ -1395,6 +1392,7 @@ class OrderManagementController extends Controller
                             }
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     KYCVerified::dispatch($order->application);
@@ -1543,19 +1541,13 @@ class OrderManagementController extends Controller
                                         ->locale($user_locale)
                                         ->send(new RegisterWelcomeAffiliate($order->user, $celxpert_username, $celxpert_password));
                                 } catch (Throwable $e) {
+                                    report_error(['table_name' => 'orders'], $e);
                                 }
                             } else {
                                 $status_message = 'Cellxpert: ' . $create_aff['message'] ?? null;
                                 $status = 'failed';
 
-                                ErrorLog::query()->create([
-                                    'user_id' => auth()->user()?->id,
-                                    'application_id' => auth()->user()?->application_id,
-                                    'table_name' => 'cellxpert',
-                                    'error' => $status_message,
-                                    'ip_address' => ip_address(),
-                                    'request' => json_encode($request->request->all()),
-                                ]);
+                                report_error(['table_name' => 'cellxpert', 'error' => $status_message]);
                             }
                         }
 
@@ -1589,6 +1581,7 @@ class OrderManagementController extends Controller
                             Mail::to($user_order->email)->locale($user_locale)->send(new ApproveNewIBOffer($user_order, $user_locale, $request['comment']));
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -1777,6 +1770,7 @@ class OrderManagementController extends Controller
                             Mail::to($user_order->email)->locale($user_locale)->send(new ApproveUpdateProfileInformation($user_order, $user_locale, $request['comment']));
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -1804,6 +1798,7 @@ class OrderManagementController extends Controller
                             Mail::to($user_order->email)->locale($user_locale)->send(new ApproveUpdateProfileDocument($user_order, $user_locale, $request['comment']));
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -1854,6 +1849,7 @@ class OrderManagementController extends Controller
                                 Mail::to($notify_roles)->locale($user_locale)->send(new ApproveUpdateAccountLeverageCs($user_full_name, $login, $leverage, $user_locale));
                             }
                         } catch (Throwable $e) {
+                            report_error(['table_name' => 'orders'], $e);
                         }
                     } else {
                         $request->session()->flash('fail', $update_leverage['message']);
@@ -1888,6 +1884,7 @@ class OrderManagementController extends Controller
                                 ->send(new TradingSymbolNowAvailable($order, $user_locale, $request['comment']));
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -1898,6 +1895,7 @@ class OrderManagementController extends Controller
                             ->locale($user_locale)
                             ->send(new ApproveRequestReport($user_order, $order, $report_link, $user_locale, $request['comment']));
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -1950,6 +1948,7 @@ class OrderManagementController extends Controller
                                 ->locale($user_locale)
                                 ->send(new ApproveRequestMamAccount($user_order, $new_mam_login, $account_password, $user_locale, $request['comment']));
                         } catch (Throwable $e) {
+                            report_error(['table_name' => 'orders'], $e);
                         }
                     }
 
@@ -2006,6 +2005,7 @@ class OrderManagementController extends Controller
                             ->locale($user_locale)
                             ->send(new AdminApproveClientDetach($user_order, $order, $mam_account, $client_account, $user_locale, $request['comment']));
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -2030,6 +2030,7 @@ class OrderManagementController extends Controller
                             }
                             $mail->send(new CsOrderApprove($order, $auth_user, $request['comment']));
                         } catch (Throwable $e) {
+                            report_error(['table_name' => 'orders'], $e);
                         }
                     } else {
                         $request->session()->flash('fail', trans('content.classification_rejected_order'));
@@ -2059,6 +2060,7 @@ class OrderManagementController extends Controller
                             }
                             $mail->send(new ApproveBecomeWholesale($user, $user_locale));
                         } catch (Throwable $e) {
+                            report_error(['table_name' => 'orders'], $e);
                         }
                     } else {
                         $request->session()->flash('fail', trans('content.classification_rejected_order'));
@@ -2086,6 +2088,7 @@ class OrderManagementController extends Controller
                         }
                         $mail->send(new ApproveRequestCard($order, $user_locale, $request['comment']));
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -2104,6 +2107,7 @@ class OrderManagementController extends Controller
                             $mail->send(new ApproveSwapFreeRequest($order, $request['comment'], $user_locale));
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -2177,6 +2181,7 @@ class OrderManagementController extends Controller
 
                         $mail->send(new ApprovalFinancialInformation($order, $request['comment'], $user_locale));
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -2248,6 +2253,7 @@ class OrderManagementController extends Controller
                                 ->send(new RejectAccountApplication($user_order, $request['comment'], $user_locale));
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -2273,6 +2279,7 @@ class OrderManagementController extends Controller
                                 ->send(new RejectUpdateProfileInformation($user_order, $request['comment'], $user_locale));
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -2284,6 +2291,7 @@ class OrderManagementController extends Controller
                                 ->send(new RejectUpdateProfileDocument($user_order, $request['comment'], $user_locale));
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -2295,6 +2303,7 @@ class OrderManagementController extends Controller
                                 ->send(new RejectOpenMtAccount($user_order, $request['comment'], $user_locale));
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -2315,6 +2324,7 @@ class OrderManagementController extends Controller
                                 ->send(new RejectUpdateAccountLeverageCs($user_full_name, $request['comment'], $user_locale));
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -2336,6 +2346,7 @@ class OrderManagementController extends Controller
                                 ->send(new NotifyRejectRequest($order, $auth_user, $request['comment']));
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -2346,6 +2357,7 @@ class OrderManagementController extends Controller
                             ->locale($user_locale)
                             ->send(new RejectRequestReport($user_order, $request['comment'], $user_locale));
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -2356,6 +2368,7 @@ class OrderManagementController extends Controller
                             ->locale($user_locale)
                             ->send(new RejectRequestMamAccount($user_order, $request['comment'], $user_locale));
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -2366,6 +2379,7 @@ class OrderManagementController extends Controller
                             ->locale($user_locale)
                             ->send(new AdminRejectClientAttach($user_order, $request['comment'], $user_locale));
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -2375,6 +2389,7 @@ class OrderManagementController extends Controller
                             ->locale($user_locale)
                             ->send(new RejectRequestDetach($user_order, $request['comment'], $user_locale));
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
                 case 'g2p_card_request':
                     $user = $order->user;
@@ -2389,6 +2404,7 @@ class OrderManagementController extends Controller
                         }
                         $mail->send(new RejectRequestCard($order, $user_locale));
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -2402,6 +2418,7 @@ class OrderManagementController extends Controller
                             ->locale($user_locale)
                             ->send(new JoComplianceRejectApplication($user_order, $request['comment'], $user_locale));
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -2450,6 +2467,7 @@ class OrderManagementController extends Controller
                             $mail->send(new RejectSwapFreeRequest($order, $request['comment'], $user_locale));
                         }
                     } catch (Throwable $e) {
+                        report_error(['table_name' => 'orders'], $e);
                     }
 
                     break;
@@ -2477,6 +2495,7 @@ class OrderManagementController extends Controller
                     ->locale($user_locale)
                     ->send(new ApplicationSuspended($user_order, $request['comment'], $user_locale));
             } catch (Throwable $e) {
+                report_error(['table_name' => 'orders'], $e);
             }
 
             SuspendedApplication::updateOrCreate([
@@ -2516,6 +2535,7 @@ class OrderManagementController extends Controller
                     Mail::to($newAssignEmail)->send(new NotifyActionAssignUpdate($order));
                 }
             } catch (Throwable $e) {
+                report_error(['table_name' => 'orders'], $e);
             }
         }
 
@@ -2791,6 +2811,7 @@ class OrderManagementController extends Controller
                         ->send(new ApproveOpenMtAccount($account_data, $user_locale));
                 }
             } catch (Throwable $e) {
+                report_error(['table_name' => 'orders'], $e);
             }
         } else {
             try {
@@ -2800,16 +2821,7 @@ class OrderManagementController extends Controller
                 $status = 'failed';
                 $comment = "Im Trying to approve a open an account order request, order ID is {$order->id}, account number is {$login}, but it fails";
 
-                ErrorLog::query()->create([
-                    'user_id' => $auth_user->id,
-                    'application_id' => $auth_user->application_id,
-                    'table_name' => 'mt_accounts',
-                    'error' => $status_message,
-                    'ip_address' => ip_address(),
-                    'request' => json_encode($request->request->all()),
-                    'comment' => $comment,
-                    'debug' => json_encode($debug ?? []),
-                ]);
+                report_error(['table_name' => 'mt_accounts', 'comment' => $comment, 'debug' => json_encode($debug ?? [])]);
 
                 Session::flash('debug', $debug);
 
@@ -2826,6 +2838,7 @@ class OrderManagementController extends Controller
                     ));
                 }
             } catch (Throwable $e) {
+                report_error(['table_name' => 'orders'], $e);
             }
         }
 

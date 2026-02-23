@@ -48,6 +48,8 @@ class LocationHelper
                 return json_decode(json_encode($data));
             });
         } catch (Throwable $e) {
+            report_error(['table_name' => 'location_ip_geolocation'], $e);
+
             return;
         }
     }
@@ -65,6 +67,8 @@ class LocationHelper
                 return;
             }
         } catch (Throwable $e) {
+            report_error(['table_name' => 'location_scamalytics_analysis'], $e);
+
             return;
         }
     }

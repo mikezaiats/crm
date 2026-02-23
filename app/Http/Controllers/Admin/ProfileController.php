@@ -274,6 +274,7 @@ class ProfileController extends Controller
                         Mail::to($notify_roles)->locale('en')->send(new UserInformationUpdated($user, authUser: auth()->user(), lang: 'en'));
                     }
                 } catch (Throwable $e) {
+                    report_error(['table_name' => 'users'], $e);
                 }
 
                 $request->session()->flash('info', trans('content.request_was_sent_for_review'));
@@ -362,6 +363,7 @@ class ProfileController extends Controller
         try {
             Mail::to($user->getRawOriginal('email'))->send(new ChangePasswordNotifyClient($user));
         } catch (Throwable $e) {
+            report_error(['table_name' => 'users'], $e);
         }
 
         $request->session()->flash('success', trans('content.password_updated_successfully'));
@@ -596,6 +598,7 @@ class ProfileController extends Controller
                         Mail::to($notify_roles)->locale('en')->send(new DocumentUpdated($user, $doc_type, 'en'));
                     }
                 } catch (Throwable $e) {
+                    report_error(['table_name' => 'users'], $e);
                 }
             }
         }
@@ -826,6 +829,8 @@ class ProfileController extends Controller
                 'message' => 'Unable to save user data.',
             ], Response::HTTP_INTERNAL_SERVER_ERROR);
         } catch (Exception $e) {
+            report_error(['table_name' => 'users'], $e);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Something went wrong. Please try again.',

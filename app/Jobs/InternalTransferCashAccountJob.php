@@ -4,7 +4,6 @@ namespace App\Jobs;
 
 use App\Helpers\ExchangeRateHelper;
 use App\Models\Comment;
-use App\Models\ErrorLog;
 use App\Models\Transaction;
 use App\Services\HedgingAutomation\HedgingAutomationService;
 use App\Services\TransactionService;
@@ -122,14 +121,10 @@ class InternalTransferCashAccountJob implements ShouldQueue
                 currencyId: $recCurrency->id,
             );
         } catch (Throwable $exception) {
-            ErrorLog::query()->create([
-                'user_id' => $this->transaction->application->user_id,
-                'application_id' => $this->transaction->application_id,
-                'table_name' => 'InternalTransferCashAccountJob > HedgingAutomationService',
-                'error' => $exception->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($this->transaction->toArray(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            ]);
+            report_error(
+                ['table_name' => 'InternalTransferCashAccountJob > HedgingAutomationService'],
+                $exception
+            );
 
             $this->failTransaction('Automation evaluation failed.');
 

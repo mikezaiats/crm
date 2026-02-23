@@ -11,7 +11,6 @@ use App\Models\AppType;
 use App\Models\IbOffer;
 use App\Models\MtGroup;
 use App\Models\Currency;
-use App\Models\ErrorLog;
 use App\Models\MtAccount;
 use App\Models\OrderType;
 use App\Models\AsicAnswer;
@@ -317,6 +316,7 @@ class IngoteersClubController extends Controller
             }
             $mail->send(new ExtraDocumentsUpload($this->user, 'wholesale'));
         } catch (Exception $e) {
+            report_error(['table_name' => 'orders'], $e);
         }
 
         $request->session()->flash('info', trans('content.request_was_sent_for_review'));
@@ -386,6 +386,7 @@ class IngoteersClubController extends Controller
                 }
                 $mail->send(new ExtraDocumentsUpload($this->user, 'sophisticated'));
             } catch (Exception $e) {
+                report_error(['table_name' => 'orders'], $e);
             }
 
             $request->session()->flash('info', trans('content.request_was_sent_for_review'));
@@ -596,14 +597,7 @@ class IngoteersClubController extends Controller
         } catch (Exception $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();
@@ -764,14 +758,7 @@ class IngoteersClubController extends Controller
         } catch (Exception $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();

@@ -3,7 +3,6 @@
 namespace App\Listeners;
 
 use App\Events\User\UserApplicationApproved;
-use App\Models\ErrorLog;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
@@ -42,16 +41,10 @@ class SendMobileWebhookEventListener
                 ->withHeader('X-Api-Key', $config['api_key'])
                 ->post('/webhooks/crm/push-event', $data);
         } catch (Throwable $e) {
-            $message = $e->getMessage() ?? null;
-
-            ErrorLog::create([
-                'user_id' => $user->id,
-                'application_id' => $user->application_id,
-                'table_name' => 'mobile_webhook',
-                'error' => "Failed to send webhook: {$message}",
-                'ip_address' => ip_address(),
-                'request' => json_encode($data),
-            ]);
+            report_error(
+                ['table_name' => 'mobile_webhook', 'request' => json_encode($data)],
+                $e
+            );
         }
     }
 }

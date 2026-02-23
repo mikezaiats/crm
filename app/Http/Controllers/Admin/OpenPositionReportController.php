@@ -9,7 +9,6 @@ use App\Jobs\ProcessDataExportJob;
 use App\Models\Application;
 use App\Models\ClassificationOption;
 use App\Models\Country;
-use App\Models\ErrorLog;
 use App\Models\MtAccount;
 use App\Models\MTSync\Real\MT4Trade as MT4_POSITIONS;
 use App\Models\MTSync\Real\MT5Position;
@@ -215,6 +214,7 @@ class OpenPositionReportController extends Controller
                     try {
                         $mt_positions_obj = MT4_POSITIONS::getTransactions($where_condition);
                     } catch (Exception $e) {
+                        report_error(['table_name' => 'mt_positions'], $e);
                     }
                 } else {
                     $where_condition['select_arr'] = [
@@ -263,6 +263,7 @@ class OpenPositionReportController extends Controller
                     try {
                         $mt_positions_obj = MT5Position::getPositions($where_condition);
                     } catch (Exception $e) {
+                        report_error(['table_name' => 'mt_positions'], $e);
                     }
                 }
 
@@ -321,14 +322,7 @@ class OpenPositionReportController extends Controller
         } catch (Exception $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();

@@ -66,6 +66,7 @@ class SumsubController extends Controller
             ]);
         } catch (Throwable $e) {
             Log::error($e->getMessage());
+            report_error(['table_name' => 'webhook_logs', 'error' => 'Sumsub webhook log creation failed'], $e);
         }
     }
 

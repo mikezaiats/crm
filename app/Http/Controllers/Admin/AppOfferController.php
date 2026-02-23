@@ -12,7 +12,6 @@ use App\Models\Application;
 use App\Models\AppOffer;
 use App\Models\AppOfferScenarioGroup;
 use App\Models\AppRelation;
-use App\Models\ErrorLog;
 use App\Models\IbOfferScenario;
 use App\Models\IbOfferScenarioDetails;
 use App\Models\OfferScenarioDetail;
@@ -88,14 +87,7 @@ class AppOfferController extends Controller
         } catch (Exception $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();
@@ -438,6 +430,7 @@ class AppOfferController extends Controller
                     ->cc($offer->application->mainUser->email)
                     ->send(new SendOfferNotification($offer, $data, $source));
                 } catch (Exception $e) {
+                    report_error(['table_name' => 'offers'], $e);
                 }
 
                 return session()->flash('success', trans('content.offer_sent_successfully'));
@@ -465,6 +458,7 @@ class AppOfferController extends Controller
             ->cc([$account_manager, 'info@ingotbrokers.com'])
             ->send(new OfferDeactivatedNotification($offer));
         } catch (Exception $e) {
+            report_error(['table_name' => 'offers'], $e);
         }
 
         return session()->flash('success', trans('content.offer_deactivated'));

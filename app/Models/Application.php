@@ -361,6 +361,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
                 MailHelper::sendApplicationCompletionNotification($order);
             } catch (Throwable $e) {
+                report_error(['table_name' => 'applications'], $e);
             }
         }
 
@@ -1352,6 +1353,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
                 }
             }
         } catch (Throwable $e) {
+            report_error(['table_name' => 'applications'], $e);
         }
 
         return $userObj;
@@ -1714,6 +1716,8 @@ class Application extends Model implements RecipientInterface, CommentInterface
                 }
             }
         } catch (Throwable $e) {
+            report_error(['table_name' => 'applications'], $e);
+
             return false;
         }
     }
@@ -3112,6 +3116,8 @@ class Application extends Model implements RecipientInterface, CommentInterface
                 }
             }
         } catch (Throwable $e) {
+            report_error(['table_name' => 'applications'], $e);
+
             return;
         }
     }

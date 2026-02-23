@@ -2,7 +2,7 @@
 
 use App\Models\User;
 use App\Models\Country;
-use App\Models\ErrorLog;
+use Illuminate\Support\Facades\Log;
 use App\Models\Language;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
@@ -307,19 +307,26 @@ if (!function_exists('direction')) {
 }
 
 if (!function_exists('report_error')) {
-    function report_error($data = null)
+    function report_error(array $data = [], ?Throwable $exception = null): void
     {
-        ErrorLog::query()->create([
-            'user_id' => ($data['user_id'] ?? auth()?->id()) ?? null,
-            'application_id' => ($data['application_id'] ?? auth()?->user()?->application_id) ?? null,
-            'ip_address' => ($data['ip_address'] ?? request()->ip()) ?? null,
-            'request' => json_encode($data['request'] ?? request()->request->all()),
+        // hasUser() checks if the user is already resolved — no DB query, no exception
+        $user = auth()->hasUser() ? auth()->user() : null;
+
+        $context = [
+            'user_id' => $data['user_id'] ?? $user?->id,
+            'application_id' => $data['application_id'] ?? $user?->application_id,
+            'ip_address' => $data['ip_address'] ?? ip_address(),
+            'url' => $data['url'] ?? request()?->fullUrl(),
+            'request' => $data['request'] ?? request()?->except(['password', 'password_confirmation', 'token']),
             'table_name' => $data['table_name'] ?? null,
-            'error' => $data['error'] ?? null,
-            'line' => $data['line'] ?? null,
-            'url' => $data['url'] ?? null,
             'debug' => $data['debug'] ?? null,
-        ]);
+            'exception' => $exception,
+        ];
+
+        $message = $data['error'] ?? $exception?->getMessage() ?? 'Unknown error';
+
+        // rescue() silently handles failures — prevents cascading when log targets are also down
+        rescue(fn () => Log::channel('errors')->error($message, $context));
     }
 }
 

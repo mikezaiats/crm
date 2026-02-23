@@ -2,7 +2,6 @@
 
 namespace App\Payments;
 
-use App\Models\ErrorLog;
 use App\Models\User;
 use Carbon\Carbon;
 use Exception;
@@ -1187,11 +1186,8 @@ class Cellulant
     private function trackError(string $message, array $data): void
     {
         // store error to database.
-        ErrorLog::query()->create([
-            'user_id' => auth()?->id() ?? null,
-            'application_id' => auth()?->application_id ?? null,
+        report_error([
             'error' => $message,
-            'ip_address' => ip_address(),
             'request' => json_encode($data),
         ]);
 

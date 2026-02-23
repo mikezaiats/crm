@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\ErrorLog;
 use Closure;
 use Throwable;
 
@@ -35,14 +34,7 @@ class ClientOriginalIpMiddleware
                 $_SERVER['REMOTE_ADDR'] = $chosen;
             }
         } catch (Throwable $e) {
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'ClientOriginalIp',
-                'error' => $e->getMessage(),
-                'ip_address' => $request->ip(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'ClientOriginalIp'], $e);
         }
 
         return $next($request);

@@ -115,6 +115,7 @@ class OffersController extends Controller
                 try {
                     Mail::to($recipients_emails)->send(new OfferActionNotification($app_offer, $user_account_manager, 'Approve'));
                 } catch (Exception $e) {
+                    report_error(['table_name' => 'offers'], $e);
                 }
             }
 
@@ -157,6 +158,7 @@ class OffersController extends Controller
                 try {
                     Mail::to($recipients_emails)->send(new OfferActionNotification($app_offer, $user_account_manager, 'Reject'));
                 } catch (Exception $e) {
+                    report_error(['table_name' => 'offers'], $e);
                 }
             }
 

@@ -8,7 +8,6 @@ use App\Jobs\ProcessDataExportJob;
 use App\Mail\SeminarLead;
 use App\Models\Application;
 use App\Models\Country;
-use App\Models\ErrorLog;
 use App\Models\Role;
 use App\Models\SeminarUser;
 use App\Models\User;
@@ -172,14 +171,7 @@ class SeminarLeadController extends Controller
         } catch (Exception $e) {
             session()->flash('info', __('content.request_failed'));
 
-            ErrorLog::query()->create([
-                'user_id' => auth()->user()?->id,
-                'application_id' => auth()->user()?->application_id,
-                'table_name' => 'export',
-                'error' => $e->getMessage(),
-                'ip_address' => ip_address(),
-                'request' => json_encode($request->request->all()),
-            ]);
+            report_error(['table_name' => 'export'], $e);
         }
 
         return redirect()->back();

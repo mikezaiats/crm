@@ -299,6 +299,8 @@ class MetaTrader5
 
             return json_encode($result);
         } catch (Exception $e) {
+            report_error(['table_name' => 'metatrader_deposit'], $e);
+
             return json_encode([
                 'status' => 'failed',
                 'message' => $e->getMessage(),
@@ -803,6 +805,8 @@ class MetaTrader5
                 return json_encode($result);
             }
         } catch (Exception $e) {
+            report_error(['table_name' => 'metatrader_withdraw'], $e);
+
             return json_encode([
                 'status' => 'failed',
                 'message' => $e->getMessage(),
@@ -838,6 +842,8 @@ class MetaTrader5
 
             return json_encode($result);
         } catch (Exception $e) {
+            report_error(['table_name' => 'metatrader_get_account_info'], $e);
+
             return json_encode([
                 'status' => 'failed',
                 'message' => $e->getMessage(),
@@ -1001,6 +1007,8 @@ class MetaTrader5
                 'message' => MTRetCode::GetError('1'),
             ]);
         } catch (Exception $e) {
+            report_error(['table_name' => 'metatrader_symbol_details'], $e);
+
             return json_encode([
                 'status' => 'failed',
                 'message' => $e->getMessage(),
@@ -1080,6 +1088,8 @@ class MetaTrader5
 
             $this->conn = $conn;
         } catch (Throwable $e) {
+            report_error(['table_name' => 'metatrader_connect'], $e);
+
             return [
                 'status' => 'failed',
                 'message' => $e->getMessage(),

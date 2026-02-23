@@ -145,6 +145,7 @@ class UserTicketsController extends Controller
 
             MailHelper::sendTicketNotification($ticket);
         } catch (Exception $e) {
+            report_error(['table_name' => 'tickets'], $e);
         }
 
         $lock->release();
@@ -232,6 +233,7 @@ class UserTicketsController extends Controller
                 }
             }
         } catch (Exception $e) {
+            report_error(['table_name' => 'tickets'], $e);
         }
 
         $ticket->save();
