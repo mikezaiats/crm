@@ -895,7 +895,6 @@ class KycProfileAfrica extends Component
 
             case 'affidavit':
                 $this->show_kra = false;
-               
                 unset($this->user_identity_documents['kra']);
                 $this->show_affidavit = true;
                 $this->kra = null;
