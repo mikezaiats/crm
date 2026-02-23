@@ -9,15 +9,12 @@ use Livewire\Component;
 use App\Services\OtpService;
 use App\Services\TwilioService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Foundation\Auth\ThrottlesLogins;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 
 class AuthLogin extends Component
 {
     use AuthenticatesUsers;
-    use ThrottlesLogins;
 
     public string $email = '';
 
@@ -52,7 +49,7 @@ class AuthLogin extends Component
         return 'email';
     }
 
-    public function submit(Request $request)
+    public function submit(Request $request): mixed
     {
         $this->validate();
 
@@ -78,7 +75,7 @@ class AuthLogin extends Component
 
         // Now we know password is correct; safely retrieve user and do extra checks
         /** @var User|null $user */
-        $user = app('auth')->getProvider()->retrieveByCredentials($credentials);
+        $user = auth()->getProvider()->retrieveByCredentials($credentials);
 
         if ($user) {
             if (!$user->application?->canLoginByAffiliateWebsite()) {
@@ -96,7 +93,7 @@ class AuthLogin extends Component
 
             $restriction = $user->restriction;
             if (!$user->isIpAllowed($restriction) || ($restriction && !$user->isActionAllowed($restriction, 'login'))) {
-                $this->logFailedLoginAttempt($request, 'IP Address is restrictions');
+                $this->logFailedLoginAttempt($request, 'IP address is restricted');
 
                 return back()->with('status', trans('auth.action_not_allowed'));
             }
@@ -121,7 +118,6 @@ class AuthLogin extends Component
 
         // Edge-case failure: log ONCE
         $this->incrementLoginAttempts($request);
-
         $this->logFailedLoginAttempt($request, 'Login attempt failed');
 
         return $this->sendFailedLoginResponse($request);
@@ -136,17 +132,21 @@ class AuthLogin extends Component
         try {
             $user = User::query()->where('email', $this->email)->first();
 
-            activity()
-                ->causedBy($user ?? new User())
-                ->performedOn($user)
+            $logger = activity()
+                ->causedBy($user)
                 ->withProperties([
                     'email' => $this->email ?: null,
                     'user_id' => $user?->id,
                     'ip' => $request->ip(),
                     'user_agent' => $request->userAgent(),
                 ])
-                ->useLog('AuthLogin')
-                ->log($message);
+                ->useLog('AuthLogin');
+
+            if ($user) {
+                $logger->performedOn($user);
+            }
+
+            $logger->log($message);
         } catch (Throwable $e) {
             report_error(['table_name' => 'auth_login_activity_log'], $e);
         }
@@ -155,13 +155,13 @@ class AuthLogin extends Component
     /**
      * Send OTP and redirect to the OTP verification route.
      */
-    private function sendOtpAndRedirect(User $user)
+    private function sendOtpAndRedirect(User $user): mixed
     {
         // must have confirmed devices
         $hasConfirmedDevices = $user->twoFactorDevices()->confirmed(true)->exists();
         if (!$hasConfirmedDevices) {
             // no confirmed device: proceed with normal login path (submit will continue)
-            return;
+            return null;
         }
 
         // Choose default method from confirmed+primary
@@ -177,13 +177,13 @@ class AuthLogin extends Component
 
         $user->is_sms_failed = false;
 
-        $otpService = new OtpService();
+        $otpService = app(OtpService::class);
         $otp = $otpService->generateOtp($user->id);
 
         try {
             if ($default_method === 'sms') {
-                $twilio_service = new TwilioService();
-                $smsResponse = $twilio_service->sendVerificationCode($user->phone);
+                $twilioService = app(TwilioService::class);
+                $smsResponse = $twilioService->sendVerificationCode($user->phone);
 
                 if (empty($smsResponse['status'])) {
                     // SMS failed -> fallback to email
@@ -285,24 +285,18 @@ class AuthLogin extends Component
      * Handle post-login actions such as session cleanup and password expiration checks.
      * Return a response if we need to interrupt normal flow.
      */
-    private function handlePostLoginActions(User $user)
+    private function handlePostLoginActions(User $user): mixed
     {
         if ($user->isPasswordExpired()) {
-            // Safer to logout and force change
-            Auth::logout();
-
-            request()->session()->invalidate();
-            request()->session()->regenerateToken();
-
             return redirect()
                 ->route('password.change')
                 ->with('status', __('content.your_password_has_expired'));
         }
 
-        return;
+        return null;
     }
 
-    public function render()
+    public function render(): \Illuminate\Contracts\View\View
     {
         return view('components.auth-login');
     }

@@ -356,11 +356,13 @@ class IngotHelper
     public static function roadMap()
     {
         $user = auth()->user();
+        $canOpenRealAccount = $user->can('auth-open-trading-account');
+        $canAccessDepositAccount = $user->can('access-deposit-account');
 
         $mapItems = [
             '0' => [
                 'title' => trans('content.fill_the_short_form'),
-                'href' => '',
+                'href' => null,
                 'icon' => 'la-id-card',
                 'isDone' => true,
             ],
@@ -368,23 +370,23 @@ class IngotHelper
                 'title' => trans('content.verify_your_profile'),
                 'href' => route('verification'),
                 'icon' => 'la-shield-alt',
-                'isDone' => $user->can('approved-account') || $user->can('completed-account') || $user->can('pre-approved-account'),
+                'isDone' => $user->canAny(['approved-account', 'completed-account', 'pre-approved-account']),
             ],
             '1' => [
                 'title' => trans('content.open_a_trading_account'),
-                'href' => route('real-account'),
+                'href' => $canOpenRealAccount ? route('real-account') : null,
                 'icon' => 'la-chalkboard',
                 'isDone' => $user->can('has-real-mt-account'),
             ],
             '2' => [
                 'title' => trans('content.deposit_fund'),
-                'href' => route('deposit-fund'),
+                'href' => $canAccessDepositAccount ? route('deposit-fund') : null,
                 'icon' => 'la-donate',
                 'isDone' => $user->can('is-deposit'),
             ],
             '3' => [
                 'title' => trans('content.start_trading'),
-                'href' => '#',
+                'href' => null,
                 'icon' => 'la-map-marked-alt',
                 'isDone' => false,
             ],

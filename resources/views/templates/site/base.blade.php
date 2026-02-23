@@ -43,7 +43,7 @@
             <script defer src="{{ mix('templates/site/default/js/auth-script.min.js') }}"></script>
         @endif
         @yield('footer')
-        @if (!is_local_env())
+        @if (!is_local_env())       
             @guest @include('templates.site.partials.livechat') @endguest
             @include('templates.pub.body-analytics')
         @endif

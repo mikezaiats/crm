@@ -101,8 +101,12 @@ class RequestCardController extends Controller
             'birthdate' => ['required', 'date', 'date_format:Y-m-d', new ValidBirthdate()],
             'id_number' => [
                 'required',
-                'max:191',
-                'regex:/^(?:\d{10}|[A-Z0-9]{8,9})$/i'
+                'max:20',
+                Rule::when(
+                    $country_code === 'JO',
+                    ['regex:/^\d{10}$/'],
+                    ['regex:/^[A-Z0-9]{6,20}$/i']
+                ),
             ],
             'nationality' => 'required|string|exists:countries,nationality_code,deleted_at,NULL',
             'email' => 'required|string|max:191|email:rfc,spoof,filter',

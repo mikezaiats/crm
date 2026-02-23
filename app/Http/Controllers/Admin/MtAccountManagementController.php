@@ -574,71 +574,73 @@ class MtAccountManagementController extends Controller
         $isMt5 = $account_info_obj->isMt5();
 
         $isAgentAccount = in_array($account_type, $mt_account->mtGroup::AGENT_ACCOUNT_TYPES ?? []);
-        $isTradeableAccount = !in_array($account_type, array_merge(['demo'], $mt_account->mtGroup::AGENT_ACCOUNT_TYPES ?? []));
+        $isTradeableAccount = !in_array($account_type, $mt_account->mtGroup::AGENT_ACCOUNT_TYPES ?? []);
 
         // Parallel data fetching using cached/batch queries
         $summaryData = $this->fetchAccountSummaryData(
             $account_info_obj,
             $isMt5,
-            $isTradeableAccount,
-            now()->subDays(28)->toDateString(),
-            now()->subDays(5)->toDateString()
+            $isTradeableAccount
         );
 
         $this->assignAccountProperties($account_info_obj, $summaryData, $isAgentAccount);
 
-        $path = $is_client
-        ? 'templates.crm.members.mt-advanced-report'
-        : 'templates.crm.admin.mt_account_management.account_summary';
-
-        return view($path, compact('platform', 'account_type', 'mt_account', 'account_info_obj'));
+        return view('templates.crm.admin.mt_account_management.account_summary', compact(
+            'platform',
+            'account_type',
+            'mt_account',
+            'account_info_obj'
+        ));
     }
 
-    private function fetchAccountSummaryData($account_info_obj, bool $isMt5, bool $isTradeableAccount, string $date30, string $date7): array
+    private function fetchAccountSummaryData($accountInfo, bool $isMt5, bool $isTradeableAccount): array
     {
-        $data = [
-            'thirty_days_equity' => 0,
-            'seven_days_equity' => 0,
-            'commission_summary' => null,
-            'trades_summary' => null,
-            'transaction_summary' => null,
-            'profit_summary' => null,
-            'expert_obj' => null,
-            'highest_profit' => null,
-            'highest_loss' => null,
+        $date30 = now()->subDays(28)->toDateString();
+        $date7 = now()->subDays(5)->toDateString();
+
+        $equityBatch = $accountInfo->historicalEquityBatch([$date30, $date7]);
+
+        $profitSummary = $isMt5
+            ? $accountInfo->mt5ProfitSummary(['all'])
+            : $accountInfo->mt4ProfitSummary(['all']);
+
+        $summary = [
+            'thirty_days_equity' => (float) ($equityBatch[$date30]->equity ?? 0),
+            'seven_days_equity' => (float) ($equityBatch[$date7]->equity ?? 0),
+            'profit_summary' => $profitSummary,
+            'last_credit' => $accountInfo->lastCreditDateCalculated(),
+            'total_deposits' => (float) ($accountInfo->totalDepositsCalculated() ?? 0),
+            'total_withdraws' => abs((float) ($accountInfo->totalWithdrawsCalculated() ?? 0)),
         ];
 
-        // Batch equity queries
-        $equityData = $account_info_obj->historicalEquityBatch([$date30, $date7]);
-        $data['thirty_days_equity'] = $equityData[$date30]->equity ?? 0;
-        $data['seven_days_equity'] = $equityData[$date7]->equity ?? 0;
+        if (!$isTradeableAccount) {
+            $summary = array_merge($summary, [
+                'commission_summary' => null,
+                'trades_summary' => null,
+                'transaction_summary' => null,
+                'expert_obj' => null,
+                'highest_profit' => null,
+                'highest_loss' => null,
+            ]);
 
-        // Fetch trade-related data only for tradeable accounts
-        if ($isTradeableAccount) {
-            if ($isMt5) {
-                $data['commission_summary'] = $account_info_obj->mt5CommissionSummary(['all']);
-                $data['trades_summary'] = $account_info_obj->mt5AccountTradesSummary(['all']);
-                $data['transaction_summary'] = $account_info_obj->mt5clientTransactionSummary(['all']);
-            } else {
-                $data['commission_summary'] = $account_info_obj->mt4CommissionSummary(['all']);
-                $data['trades_summary'] = $account_info_obj->mt4AccountTradesSummary(['all']);
-                $data['transaction_summary'] = $account_info_obj->mt4clientTransactionSummary(['all']);
-            }
-
-            $data['expert_obj'] = $account_info_obj->mtProfitExpert();
-            $data['highest_profit'] = $account_info_obj->highestProfitableTrade();
-            $data['highest_loss'] = $account_info_obj->accountHighestLosingTrade();
+            return $summary;
         }
 
-        $data['profit_summary'] = $isMt5
-            ? $account_info_obj->mt5ProfitSummary(['all'])
-            : $account_info_obj->mt4ProfitSummary(['all']);
+        $summary = array_merge($summary, $isMt5 ? [
+            'commission_summary' => $accountInfo->mt5CommissionSummary(['all']),
+            'trades_summary' => $accountInfo->mt5AccountTradesSummary(['all']),
+            'transaction_summary' => $accountInfo->mt5clientTransactionSummary(['all']),
+        ] : [
+            'commission_summary' => $accountInfo->mt4CommissionSummary(['all']),
+            'trades_summary' => $accountInfo->mt4AccountTradesSummary(['all']),
+            'transaction_summary' => $accountInfo->mt4clientTransactionSummary(),
+        ]);
 
-        $data['last_credit'] = $account_info_obj->lastCreditDateCalculated();
-        $data['total_deposits'] = $account_info_obj->totalDepositsCalculated() ?? 0;
-        $data['total_withdraws'] = abs($account_info_obj->totalWithdrawsCalculated() ?? 0);
+        $summary['expert_obj'] = $accountInfo->mtProfitExpert();
+        $summary['highest_profit'] = $accountInfo->highestProfitableTrade();
+        $summary['highest_loss'] = $accountInfo->accountHighestLosingTrade();
 
-        return $data;
+        return $summary;
     }
 
     private function assignAccountProperties(&$account_info_obj, array $data, bool $isAgentAccount): void
@@ -741,6 +743,7 @@ class MtAccountManagementController extends Controller
         // Highest trades
         $account_info_obj->highest_profit_value = $data['highest_profit']?->profit ?? null;
         $account_info_obj->highest_profit_symbol = $data['highest_profit']?->symbol ?? null;
+
         $account_info_obj->highest_losing_trade = $data['highest_loss']?->profit ?? null;
         $account_info_obj->highest_losing_symbol = $data['highest_loss']?->symbol ?? null;
 
@@ -984,7 +987,8 @@ class MtAccountManagementController extends Controller
 
     public function exportOrders(Request $request, $login_id)
     {
-        $mt_account = MtAccount::query()->where('id', $login_id)
+        $mt_account = MtAccount::query()
+            ->where('id', $login_id)
             ->with(['mtGroup.tradingPlatform'])
             ->firstOrFail();
 
@@ -1225,7 +1229,7 @@ class MtAccountManagementController extends Controller
                 ->when(!empty($symbol_selected), function ($q) use ($symbol_selected) {
                     $q->where('symbol', $symbol_selected);
                 })
-                ->get();
+                ->get() ?? [];
 
             $history = [
                 'transaction' => [],

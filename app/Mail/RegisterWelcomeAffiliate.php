@@ -24,8 +24,6 @@ class RegisterWelcomeAffiliate extends Mailable
 
     public $cellxpert_link;
 
-    public $expo_dubai_referral = false;
-
     /**
      * Create a new message instance.
      *
@@ -41,13 +39,7 @@ class RegisterWelcomeAffiliate extends Mailable
 
         $this->password = $userPassword;
 
-        $this->expo_dubai_referral = $user->application->isEligibleForDubaiExpo();
-
-        if ($this->expo_dubai_referral) {
-            $this->subject = trans('emails.welcome_message_expo_dubai', [], $lang);
-        } else {
-            $this->subject = trans('emails.welcome_s', [], $lang);
-        }
+        $this->subject = trans('emails.welcome_s', [], $lang);
 
         $this->source = source_host($user->application->getLeadSource());
 
@@ -66,10 +58,6 @@ class RegisterWelcomeAffiliate extends Mailable
      */
     public function build()
     {
-        if ($this->expo_dubai_referral) {
-            return $this->view('emails.register.welcome_affiliate_expo_dubai');
-        }
-
         return $this->view('emails.register.welcome_affiliate');
     }
 }

@@ -116,6 +116,7 @@ class Transaction extends Model implements CommentInterface
         'admin',
         'ceo',
         'cco',
+        'cto',
         'jr-customer-service',
         'sr-customer-service',
         'mg-customer-service',

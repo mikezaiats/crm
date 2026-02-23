@@ -46,7 +46,7 @@ trait KYCSubmission
     public function submit(): mixed
     {
         // Case 1: no changes made
-        if (!$this->isDirty) {
+        if (auth()->user()->isNot($this->user) && !$this->isDirty) {
             session()->flash('info', trans('content.no_changes_were_made'));
 
             return $this->redirectToRightLocation();
@@ -220,7 +220,7 @@ trait KYCSubmission
     {
         if (in_array(auth()->user()?->role?->name, Role::$client_roles)) {
             if (has_mobile_token()) {
-                $this->dispatch('onboardingCompleted');
+                $this->dispatchBrowserEvent('onboardingCompleted');
 
                 return null;
             }

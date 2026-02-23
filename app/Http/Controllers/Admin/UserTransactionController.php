@@ -306,7 +306,8 @@ class UserTransactionController extends Controller
                         'bank_name' => $validated_data['bank_name'],
                         'iban' => $validated_data['iban'],
                         'swift_code' => $validated_data['swift_code'] ?? null,
-                        'bank_statement' => $validated_data['bank_statement'] ?? null
+                        'bank_statement' => $validated_data['bank_statement'] ?? null,
+                        'bsb_code' => $validated_data['bsb_code'] ?? null
                     ],
                 ]);
 
@@ -4170,7 +4171,7 @@ class UserTransactionController extends Controller
         }
 
         if ($request->has('transaction_type')) {
-            $wallet_transactions->whereIn('transaction_type_id', $request->get('transaction_type'));
+            $wallet_transactions->whereIn('transaction_type_id', (array) $request->get('transaction_type'));
         }
 
         if ($request->has('reference_id')) {
@@ -4178,7 +4179,7 @@ class UserTransactionController extends Controller
         }
 
         if ($request->has('payment_gateway_ids')) {
-            $wallet_transactions->whereIn('source', $request->get('payment_gateway_ids'));
+            $wallet_transactions->whereIn('source', (array) $request->get('payment_gateway_ids'));
         }
 
         if ($request->has('ignore_rejected')) {

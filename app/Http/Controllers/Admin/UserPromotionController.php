@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Libraries\Manaf\Customers;
 use App\Mail\MembersStorePromotionAccount;
+use App\Models\ErrorLog;
 use App\Models\MtAccount;
 use App\Models\MtGroup;
 use App\Models\Order;
@@ -128,6 +130,55 @@ class UserPromotionController extends Controller
                     $mt_account_no = $mt_account['data']['login'];
                     $master_password = $mt_account['data']['master_password'];
                     $inv_password = $mt_account['data']['inv_password'];
+
+                    if ($user->can('access-jsc-regulation') && !$user->application->appMtWallet) {
+                        $walletGroup = MtGroup::query()
+                            ->where('account_type', 'wallet')
+                            ->where('trading_server_id', $group->trading_server_id)
+                            ->with([
+                                'tradingPlatform:id,name',
+                                'mtAccount:id,login',
+                            ])
+                            ->first();
+
+                        if ($walletGroup) {
+                            $wallet_account = MtAccount::createUserMtAccount($user, $walletGroup, mt_login: $mt_account_no);
+                            $wallet_account = json_decode((string) $wallet_account, true);
+                            if ($wallet_account['status'] == 'success') {
+                                $wallet_no = $wallet_account['data']['login'];
+
+                                // add a new account
+                                $mt_wallet = MtAccount::insertNewMtAccount('wallet', [
+                                    'login' => $wallet_no,
+                                    'application_id' => $user->application_id,
+                                    'mt_group_id' => $walletGroup->id,
+                                    'send_reports' => 1,
+                                ]);
+
+                                if ($mt_wallet->application->isEligibleForManaf()) {
+                                    $this->integrationWithManaf(
+                                        class: Customers::class,
+                                        object: $mt_wallet,
+                                        method: 'addspecificaccounttypesbyaccountnumber',
+                                        determine_by_method: true
+                                    );
+                                }
+                            } else {
+                                $comment = "The client is trying to open a new wallet account #{$mt_account_no} but it fails";
+
+                                ErrorLog::query()->create([
+                                    'user_id' => $user->id,
+                                    'application_id' => $user->application_id,
+                                    'table_name' => 'mt_accounts',
+                                    'error' => $wallet_account['message'] ?? 'MT wallet not created!',
+                                    'debug' => json_encode($wallet_account['errors'] ?? []),
+                                    'ip_address' => ip_address(),
+                                    'request' => json_encode($request->request->all()),
+                                    'comment' => $comment,
+                                ]);
+                            }
+                        }
+                    }
 
                     $new_account = MtAccount::insertNewMtAccount($group->account_type, [
                         'login' => $mt_account_no,

@@ -69,14 +69,29 @@ class UserRequestsController extends Controller
         try {
             $role = Role::assigneeBasedWorkflow('order', 'request_new_instrument', $user->application->affiliate_website_id);
 
-            $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
+            $order_type_id = OrderType::query()->where('key', 'request_new_instrument')->value('id');
+
+            $existing_pending_order = Order::query()
+                ->where([
+                    'user_id' => $user->id,
+                    'application_id' => $user->application_id,
+                    'order_type_id' => $order_type_id,
+                    'status' => Order::STATUS_PENDING,
+                ])
+                ->exists();
+
+            if ($existing_pending_order) {
+                $request->session()->flash('info', trans('content.already_have_pending_request'));
+
+                return back();
+            }
 
             // create new order
             $new_order = Order::query()->create([
                 'user_id' => $user->id,
                 'application_id' => $user->application_id,
+                'order_type_id' => $order_type_id,
                 'role_id' => $role->id,
-                'order_type_id' => OrderType::query()->where('key', 'request_new_instrument')->value('id'),
                 'status' => Order::STATUS_PENDING,
                 'extra_data' => [
                     'symbol' => $request->symbol,
@@ -88,7 +103,9 @@ class UserRequestsController extends Controller
             ]);
 
             // send a notification email and cc the account manager
-            if ($new_order && $role->department_email) {
+            if ($new_order && $new_order->wasRecentlyCreated() && $role->department_email) {
+                $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
+
                 $mail = Mail::to($role->department_email);
                 if ($account_manager) {
                     $mail->cc($account_manager);
@@ -102,7 +119,7 @@ class UserRequestsController extends Controller
             $request->session()->flash('fail', trans('content.something_went_wrong'));
         }
 
-        return redirect()->route('dashboard');
+        return back();
     }
 
     public function report()

@@ -82,7 +82,7 @@ class SumsubController extends Controller
         if ($externalUserId && $reviewStatus) {
             if ($reviewStatus == 'completed' && count((array) $reviewResult) > 0) {
                 $sumsubService = new Sumsub();
-                if (Str::contains($externalUserId, $sumsubService->prefex)) {
+                if (Str::contains($externalUserId, $sumsubService->prefix)) {
                     $userId = $sumsubService->getUserId($externalUserId);
                     if ($userId) {
                         $userObj = User::find($userId);

@@ -812,7 +812,6 @@ class KycCorporateProfileAsic extends Component
             $company_details = $this->user->application->company()->first();
             $this->company_types = CompanyType::getCompanyTypes();
             $this->company_type_other_id = $this->company_types->where('key', 'other')->value('id');
-
             $this->company_name = $company_details->company_name;
             $this->company_type = $company_details->company_type;
             $this->company_type_id = $company_details->company_type_id;

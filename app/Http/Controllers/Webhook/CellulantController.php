@@ -94,6 +94,17 @@ class CellulantController
                 return response()->json($webhookResponse);
             }
 
+            // Status 99 is an intermediate failure notification (e.g. M-Pesa timeout).
+            // Don't reject — a success webhook (178) may follow.
+            if ($data['requestStatusCode'] == 99) {
+                $failedPayments = $data['failedPayments'][0] ?? [];
+                $tempFundsObj->comment = $failedPayments['payerNarration'] ?? null;
+                $tempFundsObj->extra_transaction_id = $failedPayments['cpgTransactionID'] ?? null;
+                $tempFundsObj->save();
+
+                return response()->json($webhookResponse);
+            }
+
             $tempFundsObj?->increment('attempts');
 
             if ($tempFundsObj->attempts == 1) {
