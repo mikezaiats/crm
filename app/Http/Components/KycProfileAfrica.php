@@ -385,6 +385,12 @@ class KycProfileAfrica extends Component
                 }
             }
 
+            $order = ['checkbox', 'radio', 'number', 'text', 'dropdown', 'file'];
+
+            usort($this->source_of_fund_questions, function ($a, $b) use ($order) {
+                return array_search($a['type'], $order) - array_search($b['type'], $order);
+            });
+
             $user_answers = $this->user->userSourceOfFundAnswers()
                 ->with(['sourceOfFundQuestion'])
                 ->get()
