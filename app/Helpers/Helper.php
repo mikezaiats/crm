@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Campaign;
 use App\Models\User;
 use App\Models\Country;
 use App\Models\ErrorLog;
