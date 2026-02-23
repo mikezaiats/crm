@@ -1233,7 +1233,10 @@ class KycProfileAfrica extends Component
                 'address_confirm' => 'nullable|' . Rule::requiredIf($this->multiSteps && $this->proof_of_residence_type == 'affidavit'),
             ],
             'africa-terms-and-conditions' => [
-                'citizenship_confirmed_at' => 'nullable',
+                'citizenship_confirmed_at' => [
+                    'nullable',
+                    Rule::when($this->multiSteps && $this->us_citizen == '0', ['required', 'accepted']),
+                ],
                 'politically_person' => 'nullable|in:0,1|' . Rule::requiredIf($this->multiSteps),
                 'political_position' => 'nullable|' . Rule::requiredIf($this->multiSteps && $this->politically_person == '1'),
                 'politically_exposed_confirm' => 'nullable',
@@ -1303,10 +1306,6 @@ class KycProfileAfrica extends Component
         if ($this->form == 'africa-terms-and-conditions') {
             if ($this->politically_person == '0') {
                 $rules['africa-terms-and-conditions']['politically_exposed_confirm'] = 'required|in:1';
-            }
-
-            if ($this->us_citizen == '0') {
-                $rules['africa-terms-and-conditions']['citizenship_confirmed_at'] = 'required';
             }
         }
 

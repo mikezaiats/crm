@@ -4276,4 +4276,5 @@ return [
     'assigned_to_disabled_manager' => 'Assigned to Disabled Manager',
     'app_relations' => 'Application Relations',
     'no_internal_comments' => 'Do not have any internal comments',
+    'back_of_the_proof_of_identification_holders' => 'Back of the Proof of Identification Holders',
 ];

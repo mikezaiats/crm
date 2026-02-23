@@ -696,6 +696,14 @@ class ProfileController extends Controller
             $company_holders_owners = $user->application->company->companyHoldersOwners()->with('user', 'userDocument')->whereNull('user_id')->get();
         }
 
+        $company = $user->application->company;
+
+        $all_company_documents = $company?->companyDocuments->pluck('path', 'type')->toArray();
+
+        if (!empty($all_company_documents)) {
+            $user_documents = array_merge($user_documents, $all_company_documents);
+        }
+
         return view('templates.crm.members.update-documents', compact('user', 'user_documents', 'company_holders_owners'));
     }
 
