@@ -42,41 +42,9 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
 
         $this->formKeys = $formKeys;
 
-        Log::info('RegisterWithLegalDocumentsJob', [
-            'user_id' => $userObj?->id,
-        ]);
-
-        Log::info('Job environment check', [
-            'sapi' => PHP_SAPI,
-            'php' => PHP_VERSION,
-            'ext' => [
-                'iconv' => extension_loaded('iconv'),
-                'zlib' => extension_loaded('zlib'),
-                'xml' => extension_loaded('xml'),
-                'fileinfo' => extension_loaded('fileinfo'),
-                'mbstring' => extension_loaded('mbstring'),
-                'gd' => extension_loaded('gd'),
-            ],
-            'paths' => [
-                'public_writable' => is_writable(public_path()),
-                'storage_writable' => is_writable(storage_path()),
-                'sys_tmp' => sys_get_temp_dir(),
-                'sys_tmp_writable' => is_writable(sys_get_temp_dir()),
-            ],
-        ]);
-
         // if legal docs not signed or you have custom keys to sign
         if (!$userObj->isLegalDocumentsSent() || count($this->formKeys) > 0) {
             $this->attachLegalForms = true;
-
-            Log::info('Legal documents will be attached to email', [
-                'user_id' => $userObj?->id,
-                'count' => count($this->formKeys) > 0 ? count($this->formKeys) : 'all docs',
-            ]);
-        } else {
-            Log::info('Legal documents will NOT be attached to email', [
-                'user_id' => $userObj?->id,
-            ]);
         }
     }
 
@@ -99,21 +67,9 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
                 formKeys: $this->formKeys
             );
 
-            Log::info('Signed legal documents for user', [
-                'user_id' => $this->userObj?->id,
-                'mailer' => get_class($this->mailer),
-                'count' => count($signedForms),
-            ]);
-
             // attach legal forms to mail
             $this->mailer = DocumentHelper::addPDFAttachments($this->mailer, $signedForms);
         }
-
-        Log::info('Sending email with legal documents', [
-            'user_id' => $this->userObj?->id,
-            'mailer' => get_class($this->mailer),
-            'attachLegalForms' => $this->attachLegalForms,
-        ]);
 
         // send an email with legal documents attached if there are any, otherwise send regular email
         try {
@@ -133,11 +89,6 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
         // store signed legal documents to s3 with English names
         if (!blank($signedForms)) {
             // Get English names for storage only if locale is not English
-            Log::info('Preparing to store signed legal documents', [
-                'user_id' => $this->userObj?->id,
-                'application_id' => $this->userObj?->application_id,
-                'locale' => $this->lang,
-            ]);
 
             $englishNames = [];
             if ($this->lang !== 'en') {
@@ -178,11 +129,6 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
         }
 
         if ($this->attachLegalForms) {
-            Log::info('Cleaning up temporary signed legal documents', [
-                'user_id' => $this->userObj?->id,
-                'application_id' => $this->userObj?->application_id,
-            ]);
-
             $tempDir = public_path('legal-forms-temp/signed/' . $this->userObj->application_id);
             if ($tempDir && File::exists($tempDir)) {
                 File::deleteDirectory($tempDir);
