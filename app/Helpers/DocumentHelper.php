@@ -20,12 +20,10 @@ class DocumentHelper
 
     public static function getUserSignedForms($user, $websiteId, $locale = 'en', $formKeys = [])
     {
-        Log::info("Getting user signed forms", [
+        Log::info('Getting user signed forms', [
             'user_id' => $user?->id,
-            'application_id' => $user?->application_id,
             'website_id' => $websiteId,
             'locale' => $locale,
-            'form_keys_count' => count($formKeys),
         ]);
 
         self::$signed_time = now()->format('Y-m-d H:i:s');
@@ -37,10 +35,10 @@ class DocumentHelper
             'host' => $user->application->affiliateWebsite->name ?? null,
         ]), $locale);
 
-        Log::info("Retrieved account forms data", [
+        Log::info('Retrieved account forms data', [
             'user_id' => $user?->id,
-            'application_id' => $user?->application_id,
             'forms_count' => count($accountFormsData),
+            'host' => $user->application->affiliateWebsite->name ?? null,
         ]);
 
         $accountForms = $accountFormsData->pluck('file', 'key')->toArray();
@@ -49,25 +47,49 @@ class DocumentHelper
         $tempDirPath = public_path('legal-forms-temp/origin/' . $user->application_id);
         if (!file_exists($tempDirPath)) {
             mkdir($tempDirPath, 0775, true);
+
+            Log::info('Created temporary directory for legal documents', [
+                'user_id' => $user?->id,
+                'temp_dir_path' => $tempDirPath,
+            ]);
         }
 
         $updatedForms = [];
-        foreach ($accountForms as $name => $fileID) {
-            $tempFilePath = $tempDirPath . '/' . $name . '.pdf';
+        foreach ($accountForms as $fileName => $fileID) {
+            $tempFilePath = $tempDirPath . '/' . $fileName . '.pdf';
+
+            Log::info('Processing legal document for user', [
+                'user_id' => $user?->id,
+                'file_id' => $fileID,
+                'name' => $fileName,
+                'temp_file_path' => $tempFilePath,
+            ]);
 
             $fileContent = Storage::get('storage/account-forms/' . $fileID);
             if (!$fileContent) {
+                Log::warning('Legal document file content not found', [
+                    'user_id' => $user?->id,
+                    'file_id' => $fileID,
+                    'file_name' => $fileName,
+                ]);
+
                 continue;
             }
 
             File::put($tempFilePath, $fileContent);
 
-            $updatedForms[$accountFormsDisplayNames[$name]] = static::appendSignatureToPDF($name, $tempFilePath, $user, $websiteId, $locale);
+            $updatedForms[$accountFormsDisplayNames[$fileName]] = static::appendSignatureToPDF($fileName, $tempFilePath, $user, $websiteId, $locale);
+
+            Log::info('Updated legal document with signature', [
+                'user_id' => $user?->id,
+                'file_id' => $fileID,
+                'file_name' => $fileName,
+                'updated_file_path' => $updatedForms[$accountFormsDisplayNames[$fileName]],
+            ]);
         }
 
-        Log::info("Prepared signed legal documents for storage", [
+        Log::info('Prepared signed legal documents for storage', [
             'user_id' => $user?->id,
-            'application_id' => $user?->application_id,
             'updated_forms_count' => count($updatedForms),
         ]);
 
