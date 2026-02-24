@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
@@ -153,34 +154,76 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
 
     private function processDocument(TemporaryUserDocument $document): ?DocumentAttachment
     {
+//        if ($document->documentType === null) {
+//            return null;
+//        }
+//
+//        $imagePath = $this->buildDocumentPath($document->path);
+//
+//        if (!Storage::exists($imagePath)) {
+//            return null;
+//        }
+//
+//        $imageData = Storage::get($imagePath);
+//        $mimeType = Storage::mimeType($imagePath);
+//
+//        if (!$this->isSupportedMimeType($mimeType)) {
+//            return null;
+//        }
+//
+//        $filename = pathinfo($imagePath, PATHINFO_BASENAME);
+//        $processedImage = $this->resizeDocumentImage($imageData, $mimeType, $filename);
+//        $fieldName = $this->determineFieldName($document->documentType->key);
+//
+//        return DocumentAttachment::create(
+//            fieldName: $fieldName,
+//            data: $processedImage['data'],
+//            filename: $processedImage['filename'],
+//            mime: $processedImage['mime'],
+//            path: $imagePath
+//        );
+
         if ($document->documentType === null) {
             return null;
         }
 
         $imagePath = $this->buildDocumentPath($document->path);
 
-        if (!Storage::exists($imagePath)) {
+        // Generate internal media route URL
+        $url = route('media-resources.show', ['f' => $imagePath]);
+
+        try {
+            $response = Http::withHeaders([
+                'Accept' => '*/*',
+            ])->get($url);
+
+            if (!$response->successful()) {
+                return null;
+            }
+
+            $imageData = $response->body();
+            $mimeType = $response->header('Content-Type');
+
+            if (!$this->isSupportedMimeType($mimeType)) {
+                return null;
+            }
+
+            $filename = pathinfo($imagePath, PATHINFO_BASENAME);
+            $processedImage = $this->resizeDocumentImage($imageData, $mimeType, $filename);
+            $fieldName = $this->determineFieldName($document->documentType->key);
+
+            return DocumentAttachment::create(
+                fieldName: $fieldName,
+                data: $processedImage['data'],
+                filename: $processedImage['filename'],
+                mime: $processedImage['mime'],
+                path: $imagePath
+            );
+
+        } catch (\Throwable $e) {
+            dd($e);
             return null;
         }
-
-        $imageData = Storage::get($imagePath);
-        $mimeType = Storage::mimeType($imagePath);
-
-        if (!$this->isSupportedMimeType($mimeType)) {
-            return null;
-        }
-
-        $filename = pathinfo($imagePath, PATHINFO_BASENAME);
-        $processedImage = $this->resizeDocumentImage($imageData, $mimeType, $filename);
-        $fieldName = $this->determineFieldName($document->documentType->key);
-
-        return DocumentAttachment::create(
-            fieldName: $fieldName,
-            data: $processedImage['data'],
-            filename: $processedImage['filename'],
-            mime: $processedImage['mime'],
-            path: $imagePath
-        );
     }
 
     private function buildDocumentPath(string $path): string
