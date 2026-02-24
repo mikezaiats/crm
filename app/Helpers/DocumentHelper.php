@@ -4,28 +4,20 @@ namespace App\Helpers;
 
 use App\Models\AccountForm;
 use App\Models\AppType;
+use App\Models\User;
 use App\Models\UserExtra;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use TCPDI;
+use Throwable;
 
 class DocumentHelper
 {
     public static $signed_time;
 
-    public function __construct()
+    public static function getUserSignedForms(User $user, int $websiteId, string $locale = 'en', array $formKeys = [])
     {
-    }
-
-    public static function getUserSignedForms($user, $websiteId, $locale = 'en', $formKeys = [])
-    {
-        Log::info('Getting user signed forms', [
-            'user_id' => $user?->id,
-            'website_id' => $websiteId,
-            'locale' => $locale,
-        ]);
-
         self::$signed_time = now()->format('Y-m-d H:i:s');
 
         $accountFormsData = AccountForm::getTranslatedContent(AccountForm::getData(new AccountForm(), [
@@ -35,63 +27,36 @@ class DocumentHelper
             'host' => $user->application->affiliateWebsite->name ?? null,
         ]), $locale);
 
-        Log::info('Retrieved account forms data', [
-            'user_id' => $user?->id,
-            'forms_count' => count($accountFormsData),
-            'host' => $user->application->affiliateWebsite->name ?? null,
-        ]);
-
         $accountForms = $accountFormsData->pluck('file', 'key')->toArray();
         $accountFormsDisplayNames = $accountFormsData->pluck('name', 'key')->toArray();
 
         $tempDirPath = public_path('legal-forms-temp/origin/' . $user->application_id);
         if (!file_exists($tempDirPath)) {
             mkdir($tempDirPath, 0775, true);
-
-            Log::info('Created temporary directory for legal documents', [
-                'user_id' => $user?->id,
-                'temp_dir_path' => $tempDirPath,
-            ]);
         }
 
         $updatedForms = [];
         foreach ($accountForms as $fileName => $fileID) {
             $tempFilePath = $tempDirPath . '/' . $fileName . '.pdf';
 
-            Log::info('Processing legal document for user', [
-                'user_id' => $user?->id,
-                'file_id' => $fileID,
-                'name' => $fileName,
-                'temp_file_path' => $tempFilePath,
-            ]);
-
             $fileContent = Storage::get('storage/account-forms/' . $fileID);
             if (!$fileContent) {
-                Log::warning('Legal document file content not found', [
-                    'user_id' => $user?->id,
-                    'file_id' => $fileID,
-                    'file_name' => $fileName,
-                ]);
-
                 continue;
             }
 
             File::put($tempFilePath, $fileContent);
 
-            $updatedForms[$accountFormsDisplayNames[$fileName]] = static::appendSignatureToPDF($fileName, $tempFilePath, $user, $websiteId, $locale);
-
-            Log::info('Updated legal document with signature', [
-                'user_id' => $user?->id,
-                'file_id' => $fileID,
-                'file_name' => $fileName,
-                'updated_file_path' => $updatedForms[$accountFormsDisplayNames[$fileName]],
-            ]);
+            try {
+                $updatedForms[$accountFormsDisplayNames[$fileName]] = static::appendSignatureToPDF($fileName, $tempFilePath, $user, $websiteId, $locale);
+            } catch (Throwable $e) {
+                Log::error('Failed to append signature to PDF', [
+                    'user_id' => $user->id,
+                    'file_id' => $fileID,
+                    'file_name' => $fileName,
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
-
-        Log::info('Prepared signed legal documents for storage', [
-            'user_id' => $user?->id,
-            'updated_forms_count' => count($updatedForms),
-        ]);
 
         // we only need to update the legal_docs_signed_at on registration with default forms
         if (count($updatedForms) > 0 && empty($formKeys)) {
@@ -140,7 +105,8 @@ class DocumentHelper
                     'best-execution-policy',
                     'complaint-handling-policy',
                     'client-service-agreement',
-                ]
+                ],
+                default => [],
             };
         } else {
             // individual registration keys
@@ -222,7 +188,7 @@ class DocumentHelper
         return array_unique($keys);
     }
 
-    private static function appendSignatureToPDF(string $fileName, string $filePath, $user, int $websiteId, string $locale): string
+    private static function appendSignatureToPDF(string $fileName, string $filePath, User $user, int $websiteId, string $locale): string
     {
         $pdf = new TCPDI();
         $pdf->SetAutoPageBreak(false);
@@ -281,6 +247,7 @@ class DocumentHelper
 
         $outputPath = "{$outputDir}/{$fileName}.pdf";
         $pdf->Output($outputPath, 'F');
+        $pdf->Close();
 
         return $outputPath;
     }
@@ -311,7 +278,10 @@ class DocumentHelper
         return $x;
     }
 
-    public static function addPDFAttachments($email, $attachmentPaths)
+    /**
+     * @param  array<string, string>  $attachmentPaths
+     */
+    public static function addPDFAttachments($email, array $attachmentPaths)
     {
         foreach ($attachmentPaths as $name => $path) {
             $email->attach($path, ['as' => "$name.pdf", 'mime' => 'application/pdf']);
