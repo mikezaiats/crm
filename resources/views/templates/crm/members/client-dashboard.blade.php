@@ -93,7 +93,11 @@
                                                         @endif
                                                     </a>
                                                 @elsecan ('rejected-account')
-                                                    {{ __('content.account_rejected_message') }}
+                                                    @can('access-asic-regulation')
+                                                        {{ __('content.account_rejected_message_au') }}
+                                                    @else
+                                                        {{ __('content.account_rejected_message') }}
+                                                    @endcan
 
                                                     @if($reject_comment)
                                                         <i class="las la-info-circle" data-title="tooltip" data-placement="top"
