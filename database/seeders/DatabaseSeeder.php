@@ -16,7 +16,6 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PermissionsTableSeeder::class,
             FixDataSeeder::class,
-            // MigrateClientsToNewCfdTmdTestsSeeder::class,
         ]);
     }
 }
