@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
+use Exception;
 
 class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
 {
@@ -27,6 +28,8 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
     protected $lang;
 
     protected $attachLegalForms = false;
+
+    public $tries = 1;
 
     /**
      * Create a new job instance.
@@ -113,10 +116,19 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
         ]);
 
         // send an email with legal documents attached if there are any, otherwise send regular email
-        Mail::to($this->userObj->email)
+        try {
+            Mail::to($this->userObj->email)
             ->locale($this->lang)
             ->bcc($this->bcc)
             ->send($this->mailer);
+        } catch (Exception $e) {
+            Log::error('Error sending email with legal documents', [
+                'user_id' => $this->userObj?->id,
+                'mailer' => get_class($this->mailer),
+                'attachLegalForms' => $this->attachLegalForms,
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         // store signed legal documents to s3 with English names
         if (!blank($signedForms)) {
