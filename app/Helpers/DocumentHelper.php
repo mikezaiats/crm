@@ -8,7 +8,7 @@ use App\Models\UserExtra;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use setasign\Fpdi\Tcpdf\Fpdi;
+use TCPDI;
 
 class DocumentHelper
 {
@@ -224,9 +224,8 @@ class DocumentHelper
 
     private static function appendSignatureToPDF(string $fileName, string $filePath, $user, int $websiteId, string $locale): string
     {
-        $pdf = new Fpdi();
+        $pdf = new TCPDI();
         $pdf->SetAutoPageBreak(false);
-
         $pageCount = $pdf->setSourceFile($filePath);
 
         $fullName = trim("{$user->first_name} {$user->last_name}");
@@ -254,7 +253,7 @@ class DocumentHelper
             $template = $pdf->importPage($page);
             $size = $pdf->getTemplateSize($template);
 
-            $pdf->AddPage('P', [$size['width'], $size['height']]);
+            $pdf->AddPage('P', [$size['w'], $size['h']]);
             $pdf->useTemplate($template);
 
             // Prepare text formatting
@@ -262,10 +261,10 @@ class DocumentHelper
             $pdf->SetTextColor(0, 0, 0);
 
             $textWidth = $pdf->GetStringWidth($fullName);
-            $yPosition = $size['height'] - 13;
+            $yPosition = $size['h'] - 13;
 
             // Calculate X position based on locale and language direction
-            $xPosition = self::calculateSignatureX($size['width'], $textWidth, $locale, $isArabic, $xOffset, $websiteId);
+            $xPosition = self::calculateSignatureX($size['w'], $textWidth, $locale, $isArabic, $xOffset, $websiteId);
 
             // Write name
             $pdf->SetXY($xPosition, $yPosition);
