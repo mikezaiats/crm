@@ -3,11 +3,9 @@
 namespace App\Jobs;
 
 use App\Helpers\DocumentHelper;
-use App\Jobs\MailingJob;
 use App\Mail\NotifyJobFailed;
 use App\Models\AccountForm;
 use App\Models\Role;
-use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -17,8 +15,8 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
-use ReflectionException;
 use Throwable;
+use Exception;
 
 class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
 {
@@ -31,6 +29,8 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
 
     protected $attachLegalForms = false;
 
+    public $tries = 1;
+
     /**
      * Create a new job instance.
      *
@@ -42,22 +42,9 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
 
         $this->formKeys = $formKeys;
 
-        Log::info("RegisterWithLegalDocumentsJob", [
-            'user_id' => $userObj?->id,
-        ]);
-
         // if legal docs not signed or you have custom keys to sign
         if (!$userObj->isLegalDocumentsSent() || count($this->formKeys) > 0) {
             $this->attachLegalForms = true;
-
-            Log::info("Legal documents will be attached to email", [
-                'user_id' => $userObj?->id,
-                'count' => count($this->formKeys),
-            ]);
-        }else{
-            Log::info("Legal documents will NOT be attached to email", [
-                'user_id' => $userObj?->id,
-            ]);
         }
     }
 
@@ -65,9 +52,6 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
      * Execute the job.
      *
      * @return void
-     *
-     * @throws ReflectionException
-     * @throws Exception
      */
     public function handle()
     {
@@ -83,36 +67,28 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
                 formKeys: $this->formKeys
             );
 
-            Log::info("Signed legal documents for user", [
-                'user_id' => $this->userObj?->id,
-                'mailer' => get_class($this->mailer),
-                'count' => count($signedForms),
-            ]);
-
             // attach legal forms to mail
             $this->mailer = DocumentHelper::addPDFAttachments($this->mailer, $signedForms);
         }
 
-        Log::info("Sending email with legal documents", [
-            'user_id' => $this->userObj?->id,
-            'mailer' => get_class($this->mailer),
-            'attachLegalForms' => $this->attachLegalForms,
-        ]);
-
         // send an email with legal documents attached if there are any, otherwise send regular email
-        Mail::to($this->userObj->email)
+        try {
+            Mail::to($this->userObj->email)
             ->locale($this->lang)
             ->bcc($this->bcc)
             ->send($this->mailer);
+        } catch (Exception $e) {
+            Log::error('Error sending email with legal documents', [
+                'user_id' => $this->userObj?->id,
+                'mailer' => get_class($this->mailer),
+                'attachLegalForms' => $this->attachLegalForms,
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         // store signed legal documents to s3 with English names
         if (!blank($signedForms)) {
             // Get English names for storage only if locale is not English
-            Log::info("Preparing to store signed legal documents", [
-                'user_id' => $this->userObj?->id,
-                'application_id' => $this->userObj?->application_id,
-                'locale' => $this->lang,
-            ]);
 
             $englishNames = [];
             if ($this->lang !== 'en') {
@@ -153,11 +129,6 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
         }
 
         if ($this->attachLegalForms) {
-            Log::info("Cleaning up temporary signed legal documents", [
-                'user_id' => $this->userObj?->id,
-                'application_id' => $this->userObj?->application_id,
-            ]);
-
             $tempDir = public_path('legal-forms-temp/signed/' . $this->userObj->application_id);
             if ($tempDir && File::exists($tempDir)) {
                 File::deleteDirectory($tempDir);
