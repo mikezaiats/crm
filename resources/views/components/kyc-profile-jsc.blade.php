@@ -345,7 +345,7 @@
                                 data-live-search-placeholder="{{ __('content.place_of_birth') }}"
                                 title="{{ __('content.place_of_birth') }}">
                                 <option value='' selected>{{ __('content.place_of_birth') }}</option>
-                                @foreach ($countries as $countryId => $countryName)
+                                @foreach ($place_of_birth_countries as $countryId => $countryName)
                                     <option value="{{ $countryId }}"> {{ $countryName }} </option>
                                 @endforeach
                             </select>

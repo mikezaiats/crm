@@ -67,6 +67,8 @@ class KycProfileJsc extends Component
 
     public $countries;
 
+    public $place_of_birth_countries;
+
     public $nationalities;
 
     public $genders;
@@ -414,6 +416,8 @@ class KycProfileJsc extends Component
             $this->countries = resolve(CountryRepositoryInterface::class)->getAllActiveCountriesPluckNameAndId(
                 all: !$this->multiSteps
             );
+
+            $this->place_of_birth_countries = collect(resolve(CountryRepositoryInterface::class)->getAllCountries())->pluck('name', 'id')->toArray();
 
             $this->nationalities = resolve(CountryRepositoryInterface::class)->getAllActiveCitizenshipsPluckNameAndId(
                 all: !$this->multiSteps
