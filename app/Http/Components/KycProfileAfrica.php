@@ -828,7 +828,7 @@ class KycProfileAfrica extends Component
                         user: $this->user,
                         websiteId: $this->user?->application?->affiliate_website_id,
                         locale: locale() ?? 'en',
-                        formKeys: 'risk-warning-disclosure-2',
+                        formKeys: ['risk-warning-disclosure-2'],
                     );
 
                     if ($signedForms) {
