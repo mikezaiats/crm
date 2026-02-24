@@ -1327,7 +1327,8 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
             // we are sending the welcome email with legal documents only if the client has first and last name and agree the legal documents in the first step
             // get legal files and sign it
-            $hasFullName = array_key_exists('first_name', $appData) && !empty($appData['first_name']) && array_key_exists('last_name', $appData) && !empty($appData['last_name']);
+            $hasFullName = array_key_exists('first_name', $appData) && !empty($appData['first_name'])
+                && array_key_exists('last_name', $appData) && !empty($appData['last_name']);
             // clients has step 2, all account types except registered from Expo
             // Registered from Expo has ib_offer in the appData
             $hasIbOfferSigned = isset($appData['ib_offer']);
