@@ -151,7 +151,7 @@ return [
         ],
 
         'tx_automation' => [
-            'driver' => 'daily',
+            'driver' => 'graylog',
             'path' => storage_path('logs/tx_automation/log.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => 7,
@@ -174,7 +174,7 @@ return [
         'errors_file' => [
             'driver' => 'daily',
             'path' => storage_path('logs/errors/errors.log'),
-            'level' => 'error',
+            'level' => 'debug',
             'days' => 30,
             'permission' => 0664,
             'tap' => [App\Logging\ErrorLogCustomizer::class],

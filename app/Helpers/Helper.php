@@ -330,6 +330,28 @@ if (!function_exists('report_error')) {
     }
 }
 
+if (!function_exists('report_trace')) {
+    /**
+     * Log a trace message to the errors channel (Graylog + file) at info level.
+     *
+     * @param array{message?: string, user_id?: int, application_id?: int, ip_address?: string, url?: string, debug?: mixed} $data
+     */
+    function report_trace(string $message, array $data = []): void
+    {
+        $user = auth()->hasUser() ? auth()->user() : null;
+
+        $context = [
+            'user_id' => $data['user_id'] ?? $user?->id,
+            'application_id' => $data['application_id'] ?? $user?->application_id,
+            'ip_address' => $data['ip_address'] ?? ip_address(),
+            'url' => $data['url'] ?? request()?->fullUrl(),
+            'debug' => $data['debug'] ?? null,
+        ];
+
+        rescue(fn () => Log::channel('errors')->info($message, $context));
+    }
+}
+
 if (!function_exists('layout')) {
     function layout($view = null, $data = [], $mergeData = [])
     {
