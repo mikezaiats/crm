@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'accepted' => 'O campo :attribute deverá ser aceite',
+    'accepted' => 'O campo deverá ser aceite',
     'active_url' => 'O campo :attribute não contém um URL válido',
     'after' => 'O campo :attribute deverá conter uma data posterior a :date',
     'alpha' => 'O campo :attribute deverá conter apenas letras',

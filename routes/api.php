@@ -292,6 +292,7 @@ Route::group([
     Route::get('/get-map-data', 'DashboardController@getMapData')->name('get-map-data');
     Route::get('/get-transaction-types/{user_id}', 'UserTransactionController@getTransactionTypes')->name('get-transaction-types');
     Route::post('/change-stop-out-level', 'InternalEventsController@storeChangeStopOutLevel')->name('change-stop-out-level');
+    Route::post('/subscribe-global-ramadan-campaign', 'InternalEventsController@subscribeGlobalRamadanCampaign')->name('subscribe-global-ramadan-campaign');
     Route::get('/get-user-internal-events/{applicationId}', 'InternalEventsController@getInternalEvents')->name('get-user-internal-events');
     Route::get('/get-user-aml-results/{applicationId}', 'AmlReportController@getAmlResults')->name('get-user-aml-results');
     Route::get('/get-model-viewers-results/{model}/{id}', 'GenericApiController@getModelViewersResults')->name('get-model-viewers-results');

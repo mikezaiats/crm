@@ -263,11 +263,22 @@ class AppServiceProvider extends ServiceProvider
         // Always included
         $formKeys[] = 'stop-out-five-percent';
 
+
+
         $formKeys = array_unique($formKeys);
 
         $cacheKey = 'lf:' . substr(hash('sha256', implode('|', [
             $siteId, $countryId, $lang, $hasStepCompleted, $secureStart, $isAe
         ])), 0, 42);
+
+        if ($user?->application?->isEligibleForGlobalCampaign()) {
+            $formKeys = array_merge($formKeys, [
+                'global-ramadan-campaign-agreement-2026',
+                'global-ramadan-campaign-agreement-2026-2',
+            ]);
+
+            $cacheKey .= '_global_ramadan_campaign';
+        }
 
         $ingotForms = app(CacheHelper::class)->remember(
             key: $cacheKey,
