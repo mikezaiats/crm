@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\InternalEvent;
 use App\Models\Order;
 use App\Models\OrderType;
 use stdClass;
@@ -370,6 +371,14 @@ class ApplicationManagementController extends Controller
 
         if ($request->has('doesnt_sign_docs')) {
             $applications->doesntSignLegalDocs();
+        }
+
+        if ($request->has('signed_pips_and_power_terms')) {
+            $applications->signedPipsAndPowerTerms();
+        }
+
+        if ($request->has('signed_internal_event')) {
+            $applications->singedInternalEvent($request->get('signed_internal_event'));
         }
 
         if ($request->has('device_token')) {
@@ -847,6 +856,12 @@ class ApplicationManagementController extends Controller
             ->pluck('name', 'id')
             ->toArray();
 
+        $internalEvents = InternalEvent::query()
+            ->select('event_name')
+            ->distinct()
+            ->pluck('event_name')
+            ->toArray();
+
         return view(
             'templates.crm.admin.applications_management.index',
             compact(
@@ -869,6 +884,7 @@ class ApplicationManagementController extends Controller
                 'countries',
                 'trading_platforms',
                 'languages',
+                'internalEvents',
             )
         );
     }

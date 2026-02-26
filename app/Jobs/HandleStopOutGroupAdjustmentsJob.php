@@ -62,7 +62,7 @@ class HandleStopOutGroupAdjustmentsJob extends MailingJob implements ShouldQueue
             user: $this->userObj,
             websiteId: $this->userObj?->application?->affiliate_website_id,
             locale: $this->lang,
-            formKeys: 'stop-out-five-percent'
+            formKeys: ['stop-out-five-percent']
         );
 
         $mailer = new StopOutLevelChangedMail(

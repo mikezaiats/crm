@@ -20,7 +20,13 @@ $(function () {
     }else if ($("#legal-versions-modal").length != 0) {
         $('#legal-versions-modal').modal('show');
     }else if (current_url.includes('dashboard')){
-        if ($("#expo-dubai-modal").length != 0) {
+        if ($("#global-ramadan-campaign-modal").length != 0) {
+            setTimeout(function () {
+                if ($('.modal.show').length == false) {
+                    $('#global-ramadan-campaign-modal').modal('show');
+                }
+            }, 5000);
+        }else if ($("#expo-dubai-modal").length != 0) {
             setTimeout(function () {
                 if ($('.modal.show').length == false) {
                     $('#expo-dubai-modal').modal('show');
@@ -193,6 +199,90 @@ $(function () {
         submitStopOutForm('reject');
     });
 
+
+    function submitGlobalRamadanCampaign(action) {
+        const isApproved = $('#legal_forms_approved').is(':checked');
+        const isApproved2 = $('#legal_forms_approved_2').is(':checked');
+        var base_url = $('meta[name=base-url]').attr("content");
+
+        if (action === 'approve') {
+            let $form = $('#global-ramadan-campaign');
+
+            $form.find('.is-invalid').removeClass('is-invalid');
+            $form.find('.text-danger').removeClass('text-danger');
+            $form.find('.has-error').remove();
+
+            let hasErrors = false;
+
+            if (!isApproved) {
+                let $input = $form.find('[name="legal_forms_approved"]');
+                $input.addClass('is-invalid');
+                $input.closest('.custom-control').find('label').addClass('text-danger');
+                $input.closest('.custom-control').append('<div class="has-error small">' + $('meta[name=validation-accepted]').attr('content') + '</div>');
+                hasErrors = true;
+            }
+
+            if (!isApproved2) {
+                let $input2 = $form.find('[name="legal_forms_approved_2"]');
+                $input2.addClass('is-invalid');
+                $input2.closest('.custom-control').find('label').addClass('text-danger');
+                $input2.closest('.custom-control').append('<div class="has-error small">' + $('meta[name=validation-accepted]').attr('content') + '</div>');
+                hasErrors = true;
+            }
+
+            if (hasErrors) {
+                return;
+            }
+        }
+
+        $.ajax({
+            url: base_url + "/api/subscribe-global-ramadan-campaign" ,
+            method: "POST",
+            headers: {
+                'X-CSRF-TOKEN': $('input[name="_token"]').val(),
+                'Accept': 'application/json'
+            },
+            data: {
+                action: action,
+                legal_forms_approved: isApproved ? 1 : 0,
+                legal_forms_approved_2: isApproved2 ? 1 : 0
+            },
+            success: function (response) {
+                if (response.status === true) {
+                    location.reload();
+                }
+            },
+            error: function (xhr) {
+                if (!xhr.responseJSON || !xhr.responseJSON.errors) {
+                    return;
+                }
+
+                let errors = xhr.responseJSON.errors;
+                let $form = $('#global-ramadan-campaign');
+
+                // Clear previous errors
+                $form.find('.is-invalid').removeClass('is-invalid');
+                $form.find('.text-danger').removeClass('text-danger');
+                $form.find('.has-error').remove();
+
+                // Loop and display errors
+                $.each(errors, function (key, messages) {
+                    let $input = $form.find('[name="' + key + '"]');
+                    $input.addClass('is-invalid');
+                    $input.closest('.custom-control').find('label').addClass('text-danger');
+                    $input.closest('.custom-control').append('<div class="has-error small">' + messages[0] + '</div>');
+                });
+            }
+        });
+    }
+
+    $('#global-ramadan-approve-btn').on('click', function () {
+        submitGlobalRamadanCampaign('approve');
+    });
+
+    $('#global-ramadan-reject-btn').on('click', function () {
+        submitGlobalRamadanCampaign('reject');
+    });
     $("img").on("contextmenu", function (e) {
         return false;
     });

@@ -568,6 +568,8 @@ class ProfileController extends Controller
             $temp_data->ip_address = $request->ip();
             $temp_data->order_id = $order->id;
 
+            $old_diff = [];
+            $new_diff = [];
             foreach ($old as $key => $value) {
                 $old_diff[$key] = json_encode(array_diff_assoc($value, $new[$key]));
                 $new_diff[$key] = json_encode(array_diff_assoc($new[$key], $value));
@@ -724,7 +726,7 @@ class ProfileController extends Controller
         return view('templates.crm.members.security-preferences');
     }
 
-    public function storeStepTowRegistration(Request $request)
+    public function storeStepTwoRegistration(Request $request)
     {
         try {
             $user = User::query()
