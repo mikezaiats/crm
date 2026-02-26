@@ -6,7 +6,7 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
-                        <h4 class="card-title">@isset($readonly) {{__('content.show_answer_details') }} @else {{__('content.edit_ASIC_answers') }}  @endisset</h4>
+                        <h4 class="card-title">@isset($readonly) {{__('content.show_answer_details') }} @else {{__('content.edit_asic_answers') }}  @endisset</h4>
                         <div class="heading-elements">
                             <x-language-translatable-switcher :model="$asicAnswers"/>
                         </div>
@@ -21,10 +21,10 @@
 
                                     @if(in_array('asic_question_id', $translatable_fields) || $asicAnswers->locale == 'en')
                                         <div class="form-group row {{ $errors->has('asic_question_id') ? ' has-error' : '' }}">
-                                            <label class="col-md-3 label-control" for="asic_question_id">{{__('content.ASIC_questions_id') }} </label>
+                                            <label class="col-md-3 label-control" for="asic_question_id">{{__('content.asic_questions_id') }} </label>
                                             <div class="col-md-9">
-                                                <select {{ $readonly ?? '' }} id="asic_question_id" name="asic_question_id" class="form-control selectpicker" data-live-search="true" data-live-search-placeholder="{{__('content.ASIC_questions_id')}}" title="{{__('content.ASIC_questions_id')}}">
-                                                    <option value="">{{__('content.ASIC_questions_id')}}</option>
+                                                <select {{ $readonly ?? '' }} id="asic_question_id" name="asic_question_id" class="form-control selectpicker" data-live-search="true" data-live-search-placeholder="{{__('content.asic_questions_id')}}" title="{{__('content.asic_questions_id')}}">
+                                                    <option value="">{{__('content.asic_questions_id')}}</option>
                                                     @foreach($asic_questions as $asic_question)
                                                     <option value="{{$asic_question->id}}"
                                                         @if(old('asic_question_id')==$asic_question->id
@@ -108,14 +108,14 @@
 
                                     @if(in_array('select_question_id', $translatable_fields) || $asicAnswers->locale == 'en')
                                         <div class="form-group row select_question_id {{ $errors->has('select_question_id') ? ' has-error' : '' }}" style="display: none">
-                                            <label class="col-md-3 label-control" for="select_question_id">{{__('content.ASIC_questions_id')}}</label>
+                                            <label class="col-md-3 label-control" for="select_question_id">{{__('content.asic_questions_id')}}</label>
                                                 <div class="col-md-9">
                                                 <select {{ $readonly ?? '' }} id="select_question_id" name="select_question_id" 
-                                                        class="form-control selectpicker" data-live-search="true" data-live-search-placeholder="{{__('content.ASIC_questions_id')}}" 
-                                                        title="{{__('content.ASIC_questions_id')}}"
+                                                        class="form-control selectpicker" data-live-search="true" data-live-search-placeholder="{{__('content.asic_questions_id')}}" 
+                                                        title="{{__('content.asic_questions_id')}}"
                                                         data-answer-id="{{ $asicAnswers->asic_answer ?? null }}"
                                                         >
-                                                    <option value="">{{ __('content.ASIC_questions_id') }}</option>
+                                                    <option value="">{{ __('content.asic_questions_id') }}</option>
                                                     @foreach($asic_questions as $asic_question)
                                                         <option value="{{$asic_question->id}}" @if(old('select_question_id')==$asic_question->id
                                                         || empty(old('select_question_id')) && $asicAnswers->select_question_id ==

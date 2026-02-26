@@ -313,7 +313,7 @@
                             @can('export-transaction')
                                 <div class="custom-control custom-checkbox">
                                     <input type="checkbox" value="1" id="include_comments" name="include_comments" class="custom-control-input" @if($request->include_comments) checked @endif>
-                                    <label for="include_comments" class="custom-control-label text-capitalize">{{ __('content.include_comments') }}</label>
+                                    <label for="include_comments" class="custom-control-label text-capitalize">{{ __('content.include_comments_in_export') }}</label>
                                 </div>
                             @endcan
 
@@ -321,6 +321,13 @@
                                 <input type="checkbox" value="1" id="retrieved_after_execution" name="retrieved_after_execution" class="custom-control-input" @if($request->retrieved_after_execution) checked @endif>
                                 <label for="retrieved_after_execution" class="custom-control-label text-capitalize">{{ __('content.retrieved_after_execution') }}</label>
                             </div>
+
+                            @can('view-comment')
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" value="1" id="no_internal_comments" name="no_internal_comments" class="custom-control-input" @if($request->no_internal_comments) checked @endif>
+                                    <label for="no_internal_comments" class="custom-control-label text-capitalize">{{ __('content.no_internal_comments') }}</label>
+                                </div>
+                            @endcan
                         </div>
                     </div>
 
@@ -451,8 +458,8 @@
                                                 {{ $transaction->reqCurrency?->code ?? '' }}
                                             @endif
                                         </td>
-                                        <td>{{ $transaction->senderMtAccount->login ?? '-' }}</td>
-                                        <td>{{ $transaction->recMtAccount->login ?? '-' }}</td>
+                                        <td>{{ $transaction->trashedSenderMtAccount->login ?? '-' }}</td>
+                                        <td>{{ $transaction->trashedRecMtAccount->login ?? '-' }}</td>
                                         <td>{{ $transaction->source ? $transaction->paymentGateway->name : '-' }}</td>
                                         <td>{{ $transaction->accountManager->mainUser->full_name ?? __('content.not_assigned') }}</td></td>
                                         <td>{{ $transaction->role->display_name ?? '-' }}</td>

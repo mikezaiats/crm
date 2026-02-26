@@ -199,11 +199,15 @@
                             @if (count($complaints) > 0)
                                 @foreach ($complaints as $c)
                                     <tr>
-                                        <td>{{ $c->number }}</td>
                                         <td>
-                                            <a target="_blank" class="border-dashed" href="{{ route('manage-applications.show', $c->user->application_id) }}">
-                                                {{ $c->user->getUserHolderName() }}
+                                            <a href="{{ route('complaints.show', $c->id) }}" target="_blank" class="border-dashed">
+                                                {{ $c->number }}
                                             </a>
+                                        </td>
+                                        <td>
+                                            <x-permission-link permission="view-manage_application" href="{{ route('manage-applications.show', $c->user->application_id) }}">
+                                                {{ $c->user->getUserHolderName() }}
+                                            </x-permission-link>
                                         </td>
                                         <td>{{ $c->user->getUserCountry() }}</td>
                                         <td>{{ $c->subject_subject ?? $c->subject_id }}</td>
@@ -221,12 +225,14 @@
                                                 {{ is_null($c->satisfyingKpiFRT()) ? '-' : ($c->satisfyingKpiFRT() ? __('content.yes') : __('content.no'))  }}
                                             </td>
                                         @endif
-                                        <td>{{ $c->created_at }}</td>
+                                        <td>{{ $c->created_at ?? '-' }}</td>
                                         <td>
-                                            {{ isset($c->complaint_rate_rate) && isset($rates[$c->complaint_rate_rate])? $c->complaintRate::$rates[$c->complaint_rate_rate] : __('content.not_rated') }}
+                                            {{ isset($c->complaint_rate_rate) && isset($rates[$c->complaint_rate_rate]) 
+                                                ? $c->complaintRate::$rates[$c->complaint_rate_rate] 
+                                                : __('content.not_rated') }}
                                         </td>
                                         <td>
-                                            <div class="status badge @if (isset($statuses[$c->status]) && ($statuses[$c->status] == 'waiting_client_feedback' || $statuses[$c->status] == 'pending')) badge-outline-warning
+                                            <div class="status badge @if (isset($statuses[$c->status]) && ($statuses[$c->status] == 'waiting_client_feedback' || $statuses[$c->status] == 'pending'))       badge-outline-warning
                                                 @elseif(isset($statuses[$c->status]) && $statuses[$c->status] == 'under_review')
                                                     badge-outline-secondary
                                                 @elseif(isset($statuses[$c->status]) && $statuses[$c->status] == 'on_hold')

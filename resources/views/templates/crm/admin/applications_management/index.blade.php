@@ -593,6 +593,18 @@
                         </div>
 
                         <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
+                            <select name="signed_internal_event" class="form-control selectpicker"
+                                    data-live-search="true" data-live-search-placeholder="{{ __('content.signed_internal_event') }}"
+                                    title="{{ __('content.signed_internal_event') }}">
+                                <option value="">{{ __('content.signed_internal_event') }}</option>
+                                @foreach ($internalEvents as $eventName)
+                                    <option class="text-uppercase" @if ($eventName == $request->get('signed_internal_event')) selected @endif
+                                    value="{{ $eventName }}">{{ str($eventName)->headline()->toString() }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
                             <input type="text" value="{{ $request->app_available_group ?? '' }}" name="app_available_group"
                                 placeholder="{{ __('content.app_available_group') }}" class="form-control" />
                         </div>
@@ -810,7 +822,7 @@
                                             <input type="checkbox" value="1" class="custom-control-input" id="include_comments"
                                                 name="include_comments" @if ($request->get('include_comments')) checked @endif>
                                             <label class="custom-control-label text-capitalize"
-                                                for="include_comments">{{ __('content.include_comments') }}</label>
+                                                for="include_comments">{{ __('content.include_comments_in_export') }}</label>
                                         </div>
 
                                         <div class="custom-control custom-checkbox">

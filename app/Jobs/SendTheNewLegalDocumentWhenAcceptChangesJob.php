@@ -41,7 +41,7 @@ class SendTheNewLegalDocumentWhenAcceptChangesJob implements ShouldQueue
             user: $this->user,
             websiteId: $this->user->application->affiliate_website_id,
             locale: $this->accountFormVersion->language,
-            formKeys: $this->accountFormVersion->accountForm->key
+            formKeys: [$this->accountFormVersion->accountForm->key]
         );
 
         $userLocale = $this->user->language->abbreviation ?? 'en';

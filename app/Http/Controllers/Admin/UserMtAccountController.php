@@ -409,7 +409,9 @@ class UserMtAccountController extends MtAccountManagementController
         }
 
         if (!$agent) {
-            $app_available_offer = AppAvailableOffer::query()->where('application_id', $user->application_id)->with([
+            $app_available_offer = AppAvailableOffer::query()
+            ->where('application_id', $user->application_id)
+            ->with([
                 'appOffer.application',
                 'appOfferScenarioGroup.appOffer.application',
             ])->first();
@@ -439,7 +441,8 @@ class UserMtAccountController extends MtAccountManagementController
         // check to open account as pending order if :
         //  1. the execution type of the mt group is 'request'
         //  2. the user in jsc entity and has reached the max number of allowed accounts before open order.
-        if (($executionType && $executionType == 'request') || ($user->application->affiliateWebsite?->iso === 'jo' && $realAccountsCount >= MtAccount::MAX_ACCOUNTS_BEFORE_ORDER_OPEN)) {
+        if (($executionType && $executionType == 'request')
+            || ($user->application->affiliateWebsite?->iso === 'jo' && $realAccountsCount >= MtAccount::MAX_ACCOUNTS_BEFORE_ORDER_OPEN)) {
             $this->storeRealAccountPendingOrder($request);
 
             return back();
@@ -720,7 +723,7 @@ class UserMtAccountController extends MtAccountManagementController
             ->exists();
 
         if ($existing_pending_order) {
-            $request->session()->flash('info', trans('content.already_have_open_real_account_request'));
+            $request->session()->flash('info', trans('content.already_have_pending_request'));
 
             return false;
         }
@@ -1120,11 +1123,11 @@ class UserMtAccountController extends MtAccountManagementController
         }
 
         if ($request->has('transaction_type')) {
-            $wallet_transactions->whereIn('transaction_type_id', $request->get('transaction_type'));
+            $wallet_transactions->whereIn('transaction_type_id', (array) $request->get('transaction_type'));
         }
 
         if ($request->has('payment_gateway_ids')) {
-            $wallet_transactions->whereIn('source', $request->get('payment_gateway_ids'));
+            $wallet_transactions->whereIn('source', (array) $request->get('payment_gateway_ids'));
         }
 
         if ($request->has('ignore_rejected')) {

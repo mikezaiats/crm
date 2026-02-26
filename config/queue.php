@@ -35,6 +35,7 @@ return [
             'notify' => env('QUEUE_NOTIFY_NAME', 'Web_Notification'),
             'transaction' => env('QUEUE_TRANSACTION_NAME', 'Web_Transaction'),
             'long_run' => env('QUEUE_LONG_RUN_NAME', 'Web_LongRun'),
+            'auditing' => env('QUEUE_AUDITING_NAME', 'Web_Auditing'),
         ],
         'cron' => [
             'default' => env('CRON_QUEUE_DEFAULT_NAME', 'Cron_Default'),
