@@ -16,6 +16,7 @@
 <meta name="environment" content="{{ config('app.env') }}">
 <meta name="content-language" content="{{ locale() }}">
 <meta name="device-mode" content="{{ is_mobile_user() ? 'mobile' : 'desktop' }}">
+<meta name="validation-accepted" content="{{ __('validation.accepted') }}">
 
 <!-- Branding & Accessibility -->
 <meta name="theme-color" content="#ffffff">
