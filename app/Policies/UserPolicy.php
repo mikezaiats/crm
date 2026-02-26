@@ -16,6 +16,7 @@ use App\Models\InternalEvent;
 use App\Models\InternalRequest;
 use App\Models\MtAccount;
 use App\Models\MtAgentRestriction;
+use App\Models\MtCampaignParticipant;
 use App\Models\MtGroup;
 use App\Models\MtGroupShared;
 use App\Models\NewLicenseConfirmation;
@@ -1279,4 +1280,49 @@ class UserPolicy
 
         return false;
     }
+    public function subscribe_global_ramadan_campaign(User $user): bool
+    {
+        $ramadanDates = ramadan_dates();
+
+        $now = Carbon::now();
+
+        $hasNotRespondedToEvent = !$user->application?->subscribeGlobalRamadanCampaign;
+
+        if (!$hasNotRespondedToEvent) {
+            return false;
+        }
+
+        if ($now->lt(Carbon::parse($ramadanDates['start_date']))) {
+            return false;
+        }
+
+        if ($now->gt(Carbon::parse($ramadanDates['end_date']))) {
+            return false;
+        }
+
+        if ($user->application?->affiliateWebsite?->iso !== 'global') {
+            return false;
+        }
+
+        if (in_array($user->country_id, array_keys(MtCampaignParticipant::notEligibleCountriesForGlobalRamadanCampaign()))) {
+            return false;
+        }
+
+        $hasMtAccount = $user->application->mtAccount()->exists();
+
+        // if no mt account => eligible
+        if (!$hasMtAccount) {
+            return true;
+        }
+
+        // if has mt account but NOT Kurdistan allocation => eligible
+        $hasMtAccountInKurdistan = $user->application->mtAccount()
+            ->whereHas('mtGroup.mtGroupAllocation', function ($q) {
+                $q->whereIn('name', ['FSA Kurdistan Welcoming Bonus', 'FSA IB Kurdistan USD']);
+            })
+            ->exists();
+
+        return !$hasMtAccountInKurdistan;
+    }
+
 }

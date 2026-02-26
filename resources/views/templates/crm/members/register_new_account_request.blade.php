@@ -6,7 +6,7 @@
             @include('templates.crm.partials.view-user-request-tabs')
         @endslot
 
-       @livewire('user-requests.register-new-account-form')
+       @livewire('register-new-account-form')
     </x-page-card>
 
 @endsection

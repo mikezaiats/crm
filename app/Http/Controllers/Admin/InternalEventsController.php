@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Jobs\HandleSubscribeGlobalRamadanCampaignJob;
 use Throwable;
 use App\Models\Role;
 use App\Models\Order;
@@ -109,6 +110,42 @@ class InternalEventsController extends Controller
         InternalEvent::query()->create([
             'application_id' => $this->user->application_id,
             'event_name' => InternalEvent::STOP_OUT_EVENT,
+            'status' => 'approved',
+        ]);
+
+        return response()->json(['status' => true]);
+    }
+
+    public function subscribeGlobalRamadanCampaign(Request $request)
+    {
+        $action = $request->input('action');
+
+        if (!$action || !in_array($action, ['approve', 'reject'])) {
+            return response()->json(['status' => false, 'message' => 'Invalid action']);
+        }
+
+        if ($action === 'reject') {
+            InternalEvent::query()->create([
+                'application_id' => $this->user->application_id,
+                'event_name' => InternalEvent::SUBSCRIBE_GLOBAL_RAMADAN_CAMPAIGN_2026,
+                'status' => 'rejected',
+            ]);
+
+            $request->session()->flash('success', trans('content.response_submitted_successfully'));
+
+            return response()->json(['status' => true]);
+        }
+
+        $request->validate([
+            'legal_forms_approved' => ['required', 'accepted'],
+            'legal_forms_approved_2' => ['required', 'accepted'],
+        ]);
+
+        dispatch(new HandleSubscribeGlobalRamadanCampaignJob($this->user));
+
+        InternalEvent::query()->create([
+            'application_id' => $this->user->application_id,
+            'event_name' => InternalEvent::SUBSCRIBE_GLOBAL_RAMADAN_CAMPAIGN_2026,
             'status' => 'approved',
         ]);
 

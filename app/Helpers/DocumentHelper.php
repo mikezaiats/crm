@@ -2,22 +2,21 @@
 
 namespace App\Helpers;
 
-use setasign\Fpdi\Tcpdf\Fpdi;
-use App\Models\AppType;
-use App\Models\UserExtra;
 use App\Models\AccountForm;
+use App\Models\AppType;
+use App\Models\User;
+use App\Models\UserExtra;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use TCPDI;
+use Throwable;
 
 class DocumentHelper
 {
     public static $signed_time;
 
-    public function __construct()
-    {
-    }
-
-    public static function getUserSignedForms($user, $websiteId, $locale = 'en', $formKeys = [])
+    public static function getUserSignedForms(User $user, int $websiteId, string $locale = 'en', $formKeys = [])
     {
         self::$signed_time = now()->format('Y-m-d H:i:s');
 
@@ -35,9 +34,10 @@ class DocumentHelper
         if (!file_exists($tempDirPath)) {
             mkdir($tempDirPath, 0775, true);
         }
+
         $updatedForms = [];
-        foreach ($accountForms as $name => $fileID) {
-            $tempFilePath = $tempDirPath . '/' . $name . '.pdf';
+        foreach ($accountForms as $fileName => $fileID) {
+            $tempFilePath = $tempDirPath . '/' . $fileName . '.pdf';
 
             $fileContent = Storage::get('storage/account-forms/' . $fileID);
             if (!$fileContent) {
@@ -46,7 +46,16 @@ class DocumentHelper
 
             File::put($tempFilePath, $fileContent);
 
-            $updatedForms[$accountFormsDisplayNames[$name]] = static::appendSignatureToPDF($name, $tempFilePath, $user, $websiteId, $locale);
+            try {
+                $updatedForms[$accountFormsDisplayNames[$fileName]] = static::appendSignatureToPDF($fileName, $tempFilePath, $user, $websiteId, $locale);
+            } catch (Throwable $e) {
+                Log::error('Failed to append signature to PDF', [
+                    'user_id' => $user->id,
+                    'file_id' => $fileID,
+                    'file_name' => $fileName,
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
 
         // we only need to update the legal_docs_signed_at on registration with default forms
@@ -96,7 +105,8 @@ class DocumentHelper
                     'best-execution-policy',
                     'complaint-handling-policy',
                     'client-service-agreement',
-                ]
+                ],
+                default => [],
             };
         } else {
             // individual registration keys
@@ -178,11 +188,10 @@ class DocumentHelper
         return array_unique($keys);
     }
 
-    private static function appendSignatureToPDF(string $fileName, string $filePath, $user, int $websiteId, string $locale): string
+    private static function appendSignatureToPDF(string $fileName, string $filePath, User $user, int $websiteId, string $locale): string
     {
-        $pdf = new Fpdi();
+        $pdf = new TCPDI();
         $pdf->SetAutoPageBreak(false);
-
         $pageCount = $pdf->setSourceFile($filePath);
 
         $fullName = trim("{$user->first_name} {$user->last_name}");
@@ -210,7 +219,7 @@ class DocumentHelper
             $template = $pdf->importPage($page);
             $size = $pdf->getTemplateSize($template);
 
-            $pdf->AddPage('P', [$size['width'], $size['height']]);
+            $pdf->AddPage('P', [$size['w'], $size['h']]);
             $pdf->useTemplate($template);
 
             // Prepare text formatting
@@ -218,10 +227,10 @@ class DocumentHelper
             $pdf->SetTextColor(0, 0, 0);
 
             $textWidth = $pdf->GetStringWidth($fullName);
-            $yPosition = $size['height'] - 13;
+            $yPosition = $size['h'] - 13;
 
             // Calculate X position based on locale and language direction
-            $xPosition = self::calculateSignatureX($size['width'], $textWidth, $locale, $isArabic, $xOffset, $websiteId);
+            $xPosition = self::calculateSignatureX($size['w'], $textWidth, $locale, $isArabic, $xOffset, $websiteId);
 
             // Write name
             $pdf->SetXY($xPosition, $yPosition);
@@ -238,6 +247,7 @@ class DocumentHelper
 
         $outputPath = "{$outputDir}/{$fileName}.pdf";
         $pdf->Output($outputPath, 'F');
+        $pdf->Close();
 
         return $outputPath;
     }
@@ -268,7 +278,10 @@ class DocumentHelper
         return $x;
     }
 
-    public static function addPDFAttachments($email, $attachmentPaths)
+    /**
+     * @param  array<string, string>  $attachmentPaths
+     */
+    public static function addPDFAttachments($email, array $attachmentPaths)
     {
         foreach ($attachmentPaths as $name => $path) {
             $email->attach($path, ['as' => "$name.pdf", 'mime' => 'application/pdf']);

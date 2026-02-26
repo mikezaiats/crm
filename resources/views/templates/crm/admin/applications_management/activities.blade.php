@@ -125,9 +125,8 @@
                                                 </span>
 
                                                 <span class="text-muted">
-                                                    <i class="la la-clock"></i>
-                                                    {{ $log->created_at->diffForHumans() }}
-                                                    ({{ $log->created_at->format('M d, Y h:i A') }})
+                                                    {{ $log->created_at ?? '' }}
+                                                    ({{ $log->created_at?->diffForHumans() ?? '' }})
                                                 </span>
                                             </div>
                                         </div>

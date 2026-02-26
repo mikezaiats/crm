@@ -36,7 +36,7 @@
                             <tr class="{{ $group->trashed() ? 'bg-danger text-white' : '' }}">
                                 <td>{{ $counter++ }}</td>
                                 <td>
-                                    <x-permission-link permission="view-mt_group" :href="route('mt-groups.show', $group->mt_group_id)">
+                                    <x-permission-link permission="view-mt_group" href="{{ route('mt-groups.show', $group->mt_group_id) }}">
                                         {{ $group->mtGroup?->name ?? '-' }}
                                     </x-permission-link>
                                 </td>

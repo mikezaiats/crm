@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Models\ErrorLog;
 use App\Rules\LoginNumberBelongsToAgent;
 use App\Rules\ValidAgentNumber;
-use Exception;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Order;
@@ -40,6 +39,7 @@ use App\Models\MTSync\Real\MTRealAccount;
 use App\Jobs\InternalTransferCashAccountJob;
 use App\Jobs\SendInternalTransferRequestMailJob;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 class UserRequestsController extends Controller
 {
@@ -67,29 +67,46 @@ class UserRequestsController extends Controller
             'category_id' => 'required|exists:product_categories,id,deleted_at,NULL',
         ]);
 
-        try {
-            $role = Role::assigneeBasedWorkflow('order', 'request_new_instrument', $user->application->affiliate_website_id);
+        $role = Role::assigneeBasedWorkflow('order', 'request_new_instrument', $user->application->affiliate_website_id);
 
-            $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
+        $order_type_id = OrderType::query()->where('key', 'request_new_instrument')->value('id');
 
-            // create new order
-            $new_order = Order::query()->create([
+        $existing_pending_order = Order::query()
+            ->where([
                 'user_id' => $user->id,
                 'application_id' => $user->application_id,
-                'role_id' => $role->id,
-                'order_type_id' => OrderType::query()->where('key', 'request_new_instrument')->value('id'),
+                'order_type_id' => $order_type_id,
                 'status' => Order::STATUS_PENDING,
-                'extra_data' => [
-                    'symbol' => $request->symbol,
-                    'symbol_name' => $request->name,
-                    'product_category_id' => $request->category_id,
-                ],
-                'executed_by' => $user->id,
-                'ip_address' => ip_address(),
-            ]);
+            ])
+            ->exists();
 
+        if ($existing_pending_order) {
+            $request->session()->flash('info', trans('content.already_have_pending_request'));
+
+            return back();
+        }
+
+        // create new order
+        $new_order = Order::query()->create([
+            'user_id' => $user->id,
+            'application_id' => $user->application_id,
+            'order_type_id' => $order_type_id,
+            'role_id' => $role->id,
+            'status' => Order::STATUS_PENDING,
+            'extra_data' => [
+                'symbol' => $request->symbol,
+                'symbol_name' => $request->name,
+                'product_category_id' => $request->category_id,
+            ],
+            'executed_by' => $user->id,
+            'ip_address' => ip_address(),
+        ]);
+
+        try {
             // send a notification email and cc the account manager
-            if ($new_order && $role->department_email) {
+            if ($new_order && $new_order->wasRecentlyCreated() && $role->department_email) {
+                $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
+
                 $mail = Mail::to($role->department_email);
                 if ($account_manager) {
                     $mail->cc($account_manager);
@@ -97,13 +114,12 @@ class UserRequestsController extends Controller
 
                 $mail->send(new NotifyNewRequest($new_order));
             }
-
-            $request->session()->flash('info', trans('content.request_was_sent_for_review'));
-        } catch (Exception $e) {
-            $request->session()->flash('fail', trans('content.something_went_wrong'));
+        } catch (Throwable $e) {
         }
 
-        return redirect()->route('dashboard');
+        $request->session()->flash('info', trans('content.request_was_sent_for_review'));
+
+        return back();
     }
 
     public function report()
@@ -129,29 +145,29 @@ class UserRequestsController extends Controller
             'details' => 'nullable|string|max:500',
         ]);
 
+        $role = Role::assigneeBasedWorkflow('order', 'request_new_report', $user->application->affiliate_website_id);
+
+        $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
+
+        // create new order
+        $new_order = Order::query()->create([
+            'user_id' => $user->id,
+            'application_id' => $user->application_id,
+            'role_id' => $role->id,
+            'order_type_id' => OrderType::query()->where('key', 'request_new_report')->value('id'),
+            'status' => Order::STATUS_PENDING,
+            'extra_data' => [
+                'trading_platform' => $request->trading_platform,
+                'instrument_ids' => $request->instrument_ids,
+                'timeline' => $request->timeline,
+                'language' => $request->language,
+                'details' => $request->details,
+            ],
+            'executed_by' => $user->id,
+            'ip_address' => ip_address(),
+        ]);
+
         try {
-            $role = Role::assigneeBasedWorkflow('order', 'request_new_report', $user->application->affiliate_website_id);
-
-            $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
-
-            // create new order
-            $new_order = Order::query()->create([
-                'user_id' => $user->id,
-                'application_id' => $user->application_id,
-                'role_id' => $role->id,
-                'order_type_id' => OrderType::query()->where('key', 'request_new_report')->value('id'),
-                'status' => Order::STATUS_PENDING,
-                'extra_data' => [
-                    'trading_platform' => $request->trading_platform,
-                    'instrument_ids' => $request->instrument_ids,
-                    'timeline' => $request->timeline,
-                    'language' => $request->language,
-                    'details' => $request->details,
-                ],
-                'executed_by' => $user->id,
-                'ip_address' => ip_address(),
-            ]);
-
             // send a notification email and cc the account manager
             if ($new_order && $role->department_email) {
                 $mail = Mail::to($role->department_email);
@@ -161,11 +177,10 @@ class UserRequestsController extends Controller
 
                 $mail->send(new NotifyNewRequest($new_order));
             }
-
-            $request->session()->flash('info', trans('content.request_was_sent_for_review'));
-        } catch (Exception $e) {
-            $request->session()->flash('fail', trans('content.something_went_wrong'));
+        } catch (Throwable $e) {
         }
+
+        $request->session()->flash('info', trans('content.request_was_sent_for_review'));
 
         return redirect()->route('dashboard');
     }
@@ -188,7 +203,9 @@ class UserRequestsController extends Controller
 
         $agent_account_ids = $user->application->mtAccount()->whereHas('mtGroup', function ($q) {
             $q->whereIn('account_type', MtGroup::AGENT_ACCOUNT_TYPES);
-        })->pluck('id')->toArray();
+        })
+        ->pluck('id')
+        ->toArray();
 
         $rules = [
             'login_number' => 'required|exists:mt_accounts,id,deleted_at,NULL|in:' . implode(',', (array) $agent_account_ids),
@@ -205,44 +222,44 @@ class UserRequestsController extends Controller
 
         $this->validate($request, $rules);
 
+        $role = Role::assigneeBasedWorkflow('order', 'request_open_mam_account', $user->application->affiliate_website_id);
+
+        $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
+
+        if ($account_manager) {
+            $account_manager_email = $account_manager;
+        }
+
+        $login_id = $request->login_number;
+
+        $extra_data = [
+            'login_number' => $login_id,
+            'performance_fees' => $request->performance_fees,
+            'commission_fees' => $request->commission_fees,
+            'frequency' => $request->frequency,
+        ];
+
+        if ($request->hasFile('certificate')) {
+            $certificate = $request->file('certificate');
+            $file_name = file_upload('/storage/agent-mam-certificates/', $certificate);
+            $extra_data['certificate'] = $file_name;
+        }
+
+        $order_type_id = OrderType::query()->where('key', 'request_open_mam_account')->value('id');
+        if ($order_type_id) {
+            $new_order = Order::query()->create([
+                'user_id' => $user->id,
+                'application_id' => $user->application->id,
+                'role_id' => $role->id,
+                'order_type_id' => $order_type_id,
+                'status' => Order::STATUS_PENDING,
+                'extra_data' => $extra_data,
+                'executed_by' => $user->id,
+                'ip_address' => ip_address(),
+            ]);
+        }
+
         try {
-            $role = Role::assigneeBasedWorkflow('order', 'request_open_mam_account', $user->application->affiliate_website_id);
-
-            $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
-
-            if ($account_manager) {
-                $account_manager_email = $account_manager;
-            }
-
-            $login_id = $request->login_number;
-
-            $extra_data = [
-                'login_number' => $login_id,
-                'performance_fees' => $request->performance_fees,
-                'commission_fees' => $request->commission_fees,
-                'frequency' => $request->frequency,
-            ];
-
-            if ($request->hasFile('certificate')) {
-                $certificate = $request->file('certificate');
-                $file_name = file_upload('/storage/agent-mam-certificates/', $certificate);
-                $extra_data['certificate'] = $file_name;
-            }
-
-            $order_type_id = OrderType::query()->where('key', 'request_open_mam_account')->value('id');
-            if ($order_type_id) {
-                $new_order = Order::query()->create([
-                    'user_id' => $user->id,
-                    'application_id' => $user->application->id,
-                    'role_id' => $role->id,
-                    'order_type_id' => $order_type_id,
-                    'status' => Order::STATUS_PENDING,
-                    'extra_data' => $extra_data,
-                    'executed_by' => $user->id,
-                    'ip_address' => ip_address(),
-                ]);
-            }
-
             if ($new_order && $role->department_email) {
                 $mail = Mail::to($role->department_email);
                 if ($account_manager_email) {
@@ -251,11 +268,10 @@ class UserRequestsController extends Controller
 
                 $mail->send(new NotifyNewRequest($new_order));
             }
-
-            $request->session()->flash('info', trans('content.request_was_sent_for_review'));
-        } catch (Exception $e) {
-            $request->session()->flash('fail', trans('content.something_went_wrong'));
+        } catch (Throwable $e) {
         }
+
+        $request->session()->flash('info', trans('content.request_was_sent_for_review'));
 
         return redirect()->route('dashboard');
     }
@@ -292,39 +308,39 @@ class UserRequestsController extends Controller
 
         $this->validate($request, $rules);
 
+        $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
+
+        $assign_role = Role::assigneeBasedWorkflow('order', 'request_mam_attach', $user->application->affiliate_website_id);
+
+        $file_name_trading_poa = null;
+        if ($request->hasFile('trading_poa')) {
+            $file = $request->file('trading_poa');
+            $file_name_trading_poa = file_upload('/storage/mam-attaches/', $file);
+        }
+
+        $file_name_profit = null;
+        if ($request->hasFile('profit_tranfer')) {
+            $file = $request->file('profit_tranfer');
+            $file_name_profit = file_upload('/storage/mam-attaches/', $file);
+        }
+
+        $new_order = Order::query()->create([
+            'user_id' => $user->id,
+            'application_id' => $user->application->id,
+            'role_id' => $assign_role->id,
+            'order_type_id' => OrderType::query()->where('key', 'request_mam_attach')->value('id'),
+            'status' => Order::STATUS_PENDING,
+            'mt_account_id' => $request->login,
+            'extra_data' => [
+                'mam_account_id' => $request->mam_login,
+                'trading_poa' => $file_name_trading_poa,
+                'profit_tranfer' => $file_name_profit,
+            ],
+            'executed_by' => $user->id,
+            'ip_address' => ip_address(),
+        ]);
+
         try {
-            $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
-
-            $assign_role = Role::assigneeBasedWorkflow('order', 'request_mam_attach', $user->application->affiliate_website_id);
-
-            $file_name_trading_poa = null;
-            if ($request->hasFile('trading_poa')) {
-                $file = $request->file('trading_poa');
-                $file_name_trading_poa = file_upload('/storage/mam-attaches/', $file);
-            }
-
-            $file_name_profit = null;
-            if ($request->hasFile('profit_tranfer')) {
-                $file = $request->file('profit_tranfer');
-                $file_name_profit = file_upload('/storage/mam-attaches/', $file);
-            }
-
-            $new_order = Order::query()->create([
-                'user_id' => $user->id,
-                'application_id' => $user->application->id,
-                'role_id' => $assign_role->id,
-                'order_type_id' => OrderType::query()->where('key', 'request_mam_attach')->value('id'),
-                'status' => Order::STATUS_PENDING,
-                'mt_account_id' => $request->login,
-                'extra_data' => [
-                    'mam_account_id' => $request->mam_login,
-                    'trading_poa' => $file_name_trading_poa,
-                    'profit_tranfer' => $file_name_profit,
-                ],
-                'executed_by' => $user->id,
-                'ip_address' => ip_address(),
-            ]);
-
             if ($new_order && $assign_role->department_email) {
                 $account_referral = User::getAccountReferral($user->application_id);
 
@@ -342,11 +358,10 @@ class UserRequestsController extends Controller
                 Mail::to($assign_role->department_email)
                     ->send(new NotifyAgentAttachRequest($new_order, $mt_account, $mam_account, $account_referral));
             }
-
-            $request->session()->flash('info', trans('content.request_was_sent_for_review'));
-        } catch (Exception $e) {
-            $request->session()->flash('fail', trans('content.something_went_wrong'));
+        } catch (Throwable $e) {
         }
+
+        $request->session()->flash('info', trans('content.request_was_sent_for_review'));
 
         return redirect()->route('dashboard');
     }
@@ -374,46 +389,46 @@ class UserRequestsController extends Controller
         ];
         $this->validate($request, $rules);
 
+        $recipient_email = null;
+        $account_referral = User::getAccountReferral($user->application_id);
+
+        $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
+
+        $assign_role = Role::assigneeBasedWorkflow('order', 'request_mam_detach', $user->application->affiliate_website_id);
+
+        $new_order = Order::query()->create([
+            'user_id' => $user->id,
+            'application_id' => $user->application->id,
+            'role_id' => $assign_role->id,
+            'order_type_id' => OrderType::query()->where('key', 'request_mam_detach')->value('id'),
+            'status' => Order::STATUS_PENDING,
+            'mt_account_id' => $request->login,
+            'extra_data' => [
+                'mam_account_id' => $mam_account_ids[$request->mam_login],
+            ],
+            'executed_by' => $user->id,
+            'ip_address' => ip_address(),
+        ]);
+
         try {
-            $recipient_email = $account_manager_email = null;
-            $account_referral = User::getAccountReferral($user->application_id);
-
-            $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
-
-            $assign_role = Role::assigneeBasedWorkflow('order', 'request_mam_detach', $user->application->affiliate_website_id);
-
-            $new_order = Order::query()->create([
-                'user_id' => $user->id,
-                'application_id' => $user->application->id,
-                'role_id' => $assign_role->id,
-                'order_type_id' => OrderType::query()->where('key', 'request_mam_detach')->value('id'),
-                'status' => Order::STATUS_PENDING,
-                'mt_account_id' => $request->login,
-                'extra_data' => [
-                    'mam_account_id' => $mam_account_ids[$request->mam_login],
-                ],
-                'executed_by' => $user->id,
-                'ip_address' => ip_address(),
-            ]);
-
-            $client_email = $new_order->user->email;
-
             if ($new_order && $recipient_email) {
+                $client_email = $new_order->user->email;
+
                 $mail = Mail::to($recipient_email);
                 if ($account_manager) {
                     $mail->cc($account_manager);
                 }
+
                 $mt_account = MtAccount::findOrFail($request->login);
                 $mam_account = $request->mam_login;
 
                 Mail::to($recipient_email)->locale(locale())->send(new NotifyAgentDetachRequest($new_order, $mt_account, $mam_account, $account_referral, locale()));
                 Mail::to($client_email)->send(new NotifyClientDetachRequest($new_order));
             }
-
-            $request->session()->flash('info', trans('content.request_was_sent_for_review'));
-        } catch (Exception $e) {
-            $request->session()->flash('fail', trans('content.something_went_wrong'));
+        } catch (Throwable $e) {
         }
+
+        $request->session()->flash('info', trans('content.request_was_sent_for_review'));
 
         return redirect()->route('dashboard');
     }
@@ -475,7 +490,7 @@ class UserRequestsController extends Controller
 
                 $order->save();
             }
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             Session::flash('fail', trans('content.something_went_wrong'));
         }
     }
@@ -525,7 +540,7 @@ class UserRequestsController extends Controller
                         $order->status = '-2';
                         $order->save();
                     }
-                } catch (Exception $e) {
+                } catch (Throwable $e) {
                     Session::flash('fail', trans('content.something_went_wrong'));
                 }
 
@@ -943,7 +958,7 @@ class UserRequestsController extends Controller
             }
 
             $request->session()->flash('success', __('content.request_was_sent_for_review'));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             ErrorLog::create([
                 'user_id' => $user->id,
                 'application_id' => $user->application_id,
