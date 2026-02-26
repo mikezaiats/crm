@@ -1367,7 +1367,7 @@
                             <label class="col-md-3 label-control"
                                 for="company_objectives">{{ __('content.company_objectives') }}</label>
                             <div class="col-md-9">
-                                <textarea id="company_objectives" rows="6" name="company_objectives" class="form-control wysiwyg-no-tool"
+                                <textarea id="company_objectives" rows="6" name="company_objectives" class="form-control"
                                     wire:model.blur="company_objectives" placeholder="{{ __('content.company_objectives') }}"></textarea>
                                 @if ($errors->has('company_objectives'))
                                     <span class="help-block">

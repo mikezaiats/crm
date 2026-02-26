@@ -886,7 +886,7 @@
                     </div>
                 @enderror
 
-                <a wire:click="toggle('holder')" class="font-weight-bold float-lg-right mb-1">
+                <a wire:click="toggle('holder')" class="font-weight-bold float-lg-right mb-1 add-new-item">
                     <i class="las la-plus"></i> {{ __('content.add') }}
                 </a>
 
@@ -926,7 +926,7 @@
                                                     wire:click="editUser({{ $company_holder->application_id ? $company_holder->companyHolder->id : $company_holder->id }}, 'holder')">
                                                     {{ __('content.show') }}
                                                 </a>
-                                                <a class="dropdown-item"
+                                                <a class="dropdown-item delete-exist-item"
                                                     wire:click="deleteToggle({{ $company_holder->application_id ? $company_holder->companyHolder->id : $company_holder->id }}, 'holder')">
                                                     {{ __('content.delete') }}
                                                 </a>
