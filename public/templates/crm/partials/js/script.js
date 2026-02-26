@@ -6154,8 +6154,10 @@ document.addEventListener('livewire:init', () => {
         return allModals.some(id => $(id).hasClass('show') || $(id).css('display') === 'block');
     }
 
-Livewire.hook('morph.updated', ({ el, component }) => {
-        $(el).find('.selectpicker').selectpicker('refresh');
+    Livewire.hook('morph.updated', ({ el, component }) => {
+        $(el).find('.selectpicker').each(function () {
+            $(this).selectpicker('destroy').selectpicker();
+        });
         $(el).find("[data-title='tooltip']").tooltip();
 
         setTimeout(() => {
@@ -6168,7 +6170,9 @@ Livewire.hook('morph.updated', ({ el, component }) => {
                             .find('input, select, textarea, button')
                             .prop('disabled', false)
                             .removeAttr('disabled');
-                        $(id).find('.selectpicker').selectpicker('refresh');
+                        $(id).find('.selectpicker').each(function () {
+                            $(this).selectpicker('destroy').selectpicker(); 
+                        });
                     }
                 });
             }
