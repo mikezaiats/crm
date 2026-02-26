@@ -389,7 +389,7 @@ class UserRequestsController extends Controller
         ];
         $this->validate($request, $rules);
 
-        $recipient_email  = null;
+        $recipient_email = null;
         $account_referral = User::getAccountReferral($user->application_id);
 
         $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
@@ -409,7 +409,7 @@ class UserRequestsController extends Controller
             'executed_by' => $user->id,
             'ip_address' => ip_address(),
         ]);
-        
+
         try {
             if ($new_order && $recipient_email) {
                 $client_email = $new_order->user->email;
@@ -418,7 +418,7 @@ class UserRequestsController extends Controller
                 if ($account_manager) {
                     $mail->cc($account_manager);
                 }
-                
+
                 $mt_account = MtAccount::findOrFail($request->login);
                 $mam_account = $request->mam_login;
 

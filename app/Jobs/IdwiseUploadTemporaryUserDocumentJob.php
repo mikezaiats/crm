@@ -181,7 +181,6 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
             mime: $processedImage['mime'],
             path: $imagePath
         );
-
     }
 
     private function buildDocumentPath(string $path): string

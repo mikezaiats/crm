@@ -42,7 +42,7 @@
         <form method="POST" action="{{ route('sortAsicAnswers.sort') }}">
         @csrf
             <div class="card-header">
-                <h4 class="card-title">{{ __('content.ASIC_answers_list') }}</h4>
+                <h4 class="card-title">{{ __('content.asic_answers_list') }}</h4>
                 <div class="heading-elements">
                     @can('edit-asic_question')
                         <button class="btn btn-secondary btn-sm">{{ __('content.save_sort') }}</button>
