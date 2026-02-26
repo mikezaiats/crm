@@ -6023,18 +6023,10 @@ document.addEventListener('livewire:init', () => {
     Livewire.on('openModal', (params) => {
         const data = params?.data || params?.[0]?.data || 'holder';
         switch (data) {
-            case 'holder':
-                $("#add_holder_form").modal('show');
-                break;
-            case 'manager':
-                $("#add_manager_form").modal('show');
-                break;
-            case 'signatory':
-                $("#add_signatory_form").modal('show');
-                break;
-            case 'individual':
-                $("#add_individual_form").modal('show');
-                break;
+            case 'holder':   $("#add_holder_form").modal('show');   break;
+            case 'manager':  $("#add_manager_form").modal('show');  break;
+            case 'signatory':$("#add_signatory_form").modal('show');break;
+            case 'individual':$("#add_individual_form").modal('show');break;
         }
     });
 
@@ -6043,24 +6035,16 @@ document.addEventListener('livewire:init', () => {
         $("#add_manager_form").modal('hide');
         $("#add_signatory_form").modal('hide');
         $("#add_individual_form").modal('hide');
+        reapplyDisabledState();
     });
 
     Livewire.on('openDeleteModal', (params) => {
-        // Handle both with and without data parameter (ASIC doesn't send data)
         const data = params?.data || params?.[0]?.data || 'holder';
         switch (data) {
-            case 'holder':
-                $("#delete-holder-modal").modal('show');
-                break;
-            case 'manager':
-                $("#delete-manager-modal").modal('show');
-                break;
-            case 'signatory':
-                $("#delete-signatory-modal").modal('show');
-                break;
-            case 'individual':
-                $("#delete-individual-modal").modal('show');
-                break;
+            case 'holder':   $("#delete-holder-modal").modal('show');   break;
+            case 'manager':  $("#delete-manager-modal").modal('show');  break;
+            case 'signatory':$("#delete-signatory-modal").modal('show');break;
+            case 'individual':$("#delete-individual-modal").modal('show');break;
         }
     });
 
@@ -6071,14 +6055,63 @@ document.addEventListener('livewire:init', () => {
         $("#delete-individual-modal").modal('hide');
     });
 
-    // Re-initialize plugins after Livewire updates the DOM
-    Livewire.hook('morph.updated', ({ el, component }) => {
-        // Refresh selectpickers after morph
+    const allModals = [
+        '#add_holder_form', '#add_manager_form', '#add_signatory_form', '#add_individual_form',
+        '#delete-holder-modal', '#delete-manager-modal', '#delete-signatory-modal', '#delete-individual-modal'
+    ];
+
+    function isAnyModalOpen() {
+        return allModals.some(id => $(id).hasClass('show') || $(id).css('display') === 'block');
+    }
+
+Livewire.hook('morph.updated', ({ el, component }) => {
         $(el).find('.selectpicker').selectpicker('refresh');
-        // Refresh tooltips
         $(el).find("[data-title='tooltip']").tooltip();
+
+        setTimeout(() => {
+            if (!isAnyModalOpen()) {
+                reapplyDisabledState();
+            } else {
+                ['#add_holder_form', '#add_manager_form', '#add_signatory_form', '#add_individual_form'].forEach(id => {
+                    if ($(id).hasClass('show') || $(id).css('display') === 'block') {
+                        $(id)
+                            .find('input, select, textarea, button')
+                            .prop('disabled', false)
+                            .removeAttr('disabled');
+                        $(id).find('.selectpicker').selectpicker('refresh');
+                    }
+                });
+            }
+        }, 100);
+    });
+
+    allModals.forEach(id => {
+        $(id).on('hidden.bs.modal', function () {
+            reapplyDisabledState();
+        });
     });
 });
+
+function reapplyDisabledState() {
+    const $container = $('.check_verification');
+    if (!$container.length) return;
+
+    const appVerification = parseInt($container.data('check-verification-value'));
+    if (appVerification === 0) {
+        $container
+            .find('input, select, textarea, button:not(.pdf-viewer-modal):not(.img-viewer-modal):not(.modal-close-btn):not([data-dismiss="modal"])')
+            .not('#add_holder_form *')
+            .not('#add_manager_form *')
+            .not('#add_signatory_form *')
+            .not('#add_individual_form *')
+            .not('#delete-holder-modal *')
+            .not('#delete-manager-modal *')
+            .not('#delete-signatory-modal *')
+            .not('#delete-individual-modal *')
+            .prop('disabled', true)
+            .attr('disabled', 'disabled');
+    }
+}
 
 // Livewire 3 scrollTo event
 document.addEventListener('livewire:init', () => {
