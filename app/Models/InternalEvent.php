@@ -18,6 +18,7 @@ class InternalEvent extends Model
     protected $perPage = 50;
 
     public const STOP_OUT_EVENT = 'stop_out_five_percent';
+
     public const SUBSCRIBE_GLOBAL_RAMADAN_CAMPAIGN_2026 = 'subscribe_global_ramadan_campaign_2026';
 
     public const CLOSE_EXPO_DUBAI_CAMPAIGN = 'close_expo_dubai_campaign';

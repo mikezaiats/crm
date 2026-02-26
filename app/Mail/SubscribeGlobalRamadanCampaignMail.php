@@ -12,8 +12,11 @@ class SubscribeGlobalRamadanCampaignMail extends Mailable
     use SerializesModels;
 
     public $name;
+
     public $lang;
+
     public $source;
+
     public $metadata;
 
     public function __construct($user, $lang = 'en')

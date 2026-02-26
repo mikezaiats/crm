@@ -263,8 +263,6 @@ class AppServiceProvider extends ServiceProvider
         // Always included
         $formKeys[] = 'stop-out-five-percent';
 
-
-
         $formKeys = array_unique($formKeys);
 
         $cacheKey = 'lf:' . substr(hash('sha256', implode('|', [
