@@ -517,8 +517,16 @@
             <div class="form-group row {{ $errors->has("holder_documents.$holder->id.$doc->type") ? ' has-error' : '' }}">
                 <label class="col-md-3 label-control">
                     {{ __('content.' . $doc->type) }}
-                    <i class="la la-question-circle text-info small" data-title="tooltip" data-placement="top"
-                        data-original-title="{{ __('content.' . $doc->type . '_doc_note') }}"></i>
+                    @php
+                        $noteKey = 'content.' . $doc->type . '_doc_note';
+                    @endphp
+                    @if(__($noteKey) !== $noteKey)
+                        <i class="la la-question-circle text-info small"
+                        data-title="tooltip"
+                        data-placement="top"
+                        data-original-title="{{ __($noteKey) }}">
+                        </i>
+                    @endif
                 </label>
 
                 <div class="col-md-9">

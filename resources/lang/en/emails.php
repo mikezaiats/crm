@@ -837,4 +837,7 @@ return [
     'failed_rows' => 'Failed Rows',
     'failed_rows_details' => 'Details of Failed Rows',
     'user_information_updated_content' => 'This is to let you know that, a :role_name has updated the profile information for the following client.',
+    'global_ramadan_campaign_subject' => 'Global Ramadan Campaign 2026 – Registration Confirmed',
+    'global_ramadan_campaign_message' => 'We are pleased to confirm your registration for the Global Ramadan Campaign 2026. Please find the signed agreements attached to this email for your records. If you have any questions, please do not hesitate to contact us.',
+
 ];
