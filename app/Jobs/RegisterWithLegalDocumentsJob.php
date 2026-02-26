@@ -6,17 +6,17 @@ use App\Helpers\DocumentHelper;
 use App\Mail\NotifyJobFailed;
 use App\Models\AccountForm;
 use App\Models\Role;
-use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
-use ReflectionException;
 use Throwable;
+use Exception;
 
 class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
 {
@@ -28,6 +28,8 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
     protected $lang;
 
     protected $attachLegalForms = false;
+
+    public $tries = 1;
 
     /**
      * Create a new job instance.
@@ -50,9 +52,6 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
      * Execute the job.
      *
      * @return void
-     *
-     * @throws ReflectionException
-     * @throws Exception
      */
     public function handle()
     {
@@ -72,13 +71,25 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
             $this->mailer = DocumentHelper::addPDFAttachments($this->mailer, $signedForms);
         }
 
+        // send an email with legal documents attached if there are any, otherwise send regular email
         try {
-            Mail::to($this->userObj->email)->locale($this->lang)->bcc($this->bcc)->send($this->mailer);
-        } catch (Throwable $e) {
+            Mail::to($this->userObj->email)
+            ->locale($this->lang)
+            ->bcc($this->bcc)
+            ->send($this->mailer);
+        } catch (Exception $e) {
+            Log::error('Error sending email with legal documents', [
+                'user_id' => $this->userObj?->id,
+                'mailer' => get_class($this->mailer),
+                'attachLegalForms' => $this->attachLegalForms,
+                'error' => $e->getMessage(),
+            ]);
         }
 
+        // store signed legal documents to s3 with English names
         if (!blank($signedForms)) {
             // Get English names for storage only if locale is not English
+
             $englishNames = [];
             if ($this->lang !== 'en') {
                 $formKeys = array_map(fn ($filePath) => pathinfo($filePath, PATHINFO_FILENAME), $signedForms);

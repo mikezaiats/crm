@@ -919,8 +919,6 @@ class KycCorporateProfileAsic extends Component
 
             case 'affidavit':
                 $this->show_kra = false;
-                $this->kra = null;
-                $this->user->userDocument->where('type', 'kra')->first()?->delete();
                 unset($this->user_documents['kra']);
                 $this->show_affidavit = true;
                 $this->kra = null;
@@ -1180,6 +1178,7 @@ class KycCorporateProfileAsic extends Component
                 ($userExtra->address_confirm || $this->address_confirm) &&
                 ($userExtra->signature || $this->signature)) {
                 $this->affidavit_completed = true;
+                $this->user->userDocument->where('type', 'kra')->first()?->delete();
             }
         }
 

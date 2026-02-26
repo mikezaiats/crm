@@ -85,4 +85,5 @@ EXPOSE 9000
 
 # # drop to non-root
 USER www-data
+RUN php artisan storage:link
 
