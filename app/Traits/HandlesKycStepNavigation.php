@@ -17,6 +17,7 @@ trait HandlesKycStepNavigation
         'africa-client-eligibility' => 'client_eligibility',
         'africa-documents' => 'documents',
         'africa-terms-and-conditions' => 'terms_and_conditions',
+        'documents_corporate_jsc' => 'documents',
         'company_holders_jsc' => 'company_holders',
     ];
 
