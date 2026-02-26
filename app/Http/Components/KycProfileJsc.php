@@ -424,7 +424,9 @@ class KycProfileJsc extends Component
             );
 
             $this->genders = Gender::getGenders()->toArray();
+
             $this->marital_statuses = MaritalStatus::getStatuses()->toArray();
+            
             $this->userTitles = UserTitle::getTitles()->toArray();
         }
 
