@@ -579,7 +579,7 @@
                     </div>
                 @enderror
 
-                <a wire:click="toggle('individual')" class="font-weight-bold float-lg-right mb-1">
+                <a wire:click="toggle('individual')" class="font-weight-bold float-lg-right mb-1 add-new-item">
                     <i class="las la-plus"></i> {{ __('content.add') }}
                 </a>
 
@@ -618,7 +618,7 @@
                                                     {{ __('content.show') }}
                                                 </a>
 
-                                                <a class="dropdown-item"
+                                                <a class="dropdown-item delete-exist-item"
                                                     wire:click="deleteToggle({{ $company_individual->id }}, 'individual')">
                                                     {{ __('content.delete') }}
                                                 </a>
