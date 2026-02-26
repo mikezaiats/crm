@@ -2,14 +2,12 @@
 
 namespace App\Helpers;
 
-use App\Models\User;
-use Illuminate\Mail\Mailable;
-use TCPDI;
 use App\Models\AppType;
 use App\Models\UserExtra;
 use App\Models\AccountForm;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use TCPDI;
 
 class DocumentHelper
 {
@@ -19,12 +17,12 @@ class DocumentHelper
     {
     }
 
-    public static function getUserSignedForms($user, $websiteId, $locale = 'en', $formKeys = [])
+    public static function getUserSignedForms($user, $websiteId, $locale = 'en', $formKeys = [], $rawFiles = [], $store = false)
     {
         self::$signed_time = now()->format('Y-m-d H:i:s');
 
         $accountFormsData = AccountForm::getTranslatedContent(AccountForm::getData(new AccountForm(), [
-            'where_in_arr' => ['key' => empty($formKeys) ? static::getRegisterDocumentKeys($user) : (array) $formKeys],
+            'where_in_arr' => ['key' => empty($formKeys) && empty($rawFiles) ? static::getRegisterDocumentKeys($user) : (array) $formKeys],
             'where_json_contains' => ['countries' => ['all', $user->country_id]],
             'with_relations' => ['translations'],
             'host' => $user->application->affiliateWebsite->name ?? null,
@@ -51,8 +49,22 @@ class DocumentHelper
             $updatedForms[$accountFormsDisplayNames[$name]] = static::appendSignatureToPDF($name, $tempFilePath, $user, $websiteId, $locale);
         }
 
+        // Process raw files (e.g., promotion terms PDFs)
+        foreach ($rawFiles as $displayName => $storagePath) {
+            $fileContent = Storage::get($storagePath);
+            if (!$fileContent) {
+                continue;
+            }
+
+            $fileKey = str($displayName)->slug()->toString();
+            $tempFilePath = $tempDirPath . '/' . $fileKey . '.pdf';
+            File::put($tempFilePath, $fileContent);
+
+            $updatedForms[$displayName] = static::appendSignatureToPDF($fileKey, $tempFilePath, $user, $websiteId, $locale);
+        }
+
         // we only need to update the legal_docs_signed_at on registration with default forms
-        if (count($updatedForms) > 0 && empty($formKeys)) {
+        if (count($updatedForms) > 0 && empty($formKeys) && empty($rawFiles)) {
             if (!$user->userExtra) {
                 $user->userExtra = new UserExtra();
                 $user->userExtra->user_id = $user->id;
@@ -63,6 +75,17 @@ class DocumentHelper
         }
 
         File::deleteDirectory($tempDirPath);
+
+        if ($store && !blank($updatedForms)) {
+            $storagePath = 'storage/signed-legal-forms/' . $user->application_id;
+            foreach ($updatedForms as $name => $filePath) {
+                if (!File::exists($filePath)) {
+                    continue;
+                }
+                $sanitizedName = preg_replace('/[^\p{L}\p{N}_\-\(\) ]/u', '', $name);
+                Storage::put("{$storagePath}/{$sanitizedName}.pdf", File::get($filePath));
+            }
+        }
 
         return $updatedForms;
     }
@@ -179,7 +202,7 @@ class DocumentHelper
         return array_unique($keys);
     }
 
-    private static function appendSignatureToPDF(string $fileName, string $filePath, $user, int $websiteId, string $locale, ?string $outputBaseDir = null): string
+    private static function appendSignatureToPDF(string $fileName, string $filePath, $user, int $websiteId, string $locale): string
     {
         $pdf = new TCPDI();
         $pdf->SetAutoPageBreak(false);
@@ -234,7 +257,7 @@ class DocumentHelper
         }
 
         // Prepare output path
-        $outputDir = ($outputBaseDir ?? public_path('legal-forms-temp/signed')) . '/' . $user->application_id;
+        $outputDir = public_path('legal-forms-temp/signed') . '/' . $user->application_id;
         File::ensureDirectoryExists($outputDir, 0775, true);
 
         $outputPath = "{$outputDir}/{$fileName}.pdf";
@@ -267,118 +290,6 @@ class DocumentHelper
         }
 
         return $x;
-    }
-
-    /**
-     * Sign legal documents, store them permanently, and optionally attach to a Mailable.
-     *
-     * Supports two modes:
-     * 1. AccountForm mode: pass $formKeys to look up and sign account forms.
-     * 2. Raw file mode: pass $rawStoragePath and $displayName to sign a standalone PDF.
-     *
-     * @param User $user
-     * @param  int  $websiteId
-     * @param  string  $locale
-     * @param  string|array  $formKeys
-     * @param Mailable|null  $mailable
-     * @param  string|null  $rawStoragePath  Storage path to a raw PDF (e.g., 'storage/promotions/hash.pdf')
-     * @param  string|null  $displayName  Display name for the stored file when using raw file mode
-     * @return array{signed_forms: array<string, string>, mailable: Mailable|null}
-     */
-    public static function signStoreAndAttach(
-        $user,
-        int $websiteId,
-        string $locale = 'en',
-        string|array $formKeys = [],
-        $mailable = null,
-        ?string $rawStoragePath = null,
-        ?string $displayName = null
-    ): array {
-        if ($rawStoragePath && $displayName) {
-            $signedForms = self::signRawFile($user, $websiteId, $locale, $rawStoragePath, $displayName);
-        } else {
-            $signedForms = self::getUserSignedForms(
-                user: $user,
-                websiteId: $websiteId,
-                locale: $locale,
-                formKeys: $formKeys
-            );
-        }
-
-        if (!blank($signedForms)) {
-            $storagePath = 'storage/signed-legal-forms/' . $user->application_id;
-
-            foreach ($signedForms as $name => $filePath) {
-                if (!File::exists($filePath)) {
-                    continue;
-                }
-
-                $fileContent = File::get($filePath);
-                $extension = File::extension($filePath);
-                $sanitizedName = preg_replace('/[^\p{L}\p{N}_\-\(\) ]/u', '', $name);
-                $fileName = "{$sanitizedName}.{$extension}";
-
-                Storage::put("{$storagePath}/{$fileName}", $fileContent);
-
-                // Attach from permanent storage so temp cleanup won't break the mailable
-                if ($mailable) {
-                    $mailable->attachFromStorage("{$storagePath}/{$fileName}", "{$name}.pdf", [
-                        'mime' => 'application/pdf',
-                    ]);
-                }
-            }
-        }
-
-        // Clean up temp directories
-        $tempDirs = [
-            public_path('legal-forms-temp/signed/' . $user->application_id),
-            storage_path('app/legal-forms-temp/signed/' . $user->application_id),
-        ];
-
-        foreach ($tempDirs as $tempDir) {
-            if (File::exists($tempDir)) {
-                File::deleteDirectory($tempDir);
-            }
-        }
-
-        return [
-            'signed_forms' => $signedForms,
-            'mailable' => $mailable,
-        ];
-    }
-
-    /**
-     * Sign a raw PDF file from storage (not an AccountForm).
-     *
-     * @param User $user
-     * @param  int  $websiteId
-     * @param  string  $locale
-     * @param  string  $rawStoragePath  Storage path (e.g., 'storage/promotions/hash.pdf')
-     * @param  string  $displayName  Display name for the signed document
-     * @return array<string, string>
-     */
-    private static function signRawFile($user, int $websiteId, string $locale, string $rawStoragePath, string $displayName): array
-    {
-        self::$signed_time = now()->format('Y-m-d H:i:s');
-
-        $fileContent = Storage::get($rawStoragePath);
-        if (!$fileContent) {
-            return [];
-        }
-
-        $tempDirPath = storage_path('app/legal-forms-temp/origin/' . $user->application_id);
-        File::ensureDirectoryExists($tempDirPath, 0775, true);
-
-        $fileKey = str($displayName)->slug()->toString();
-        $tempFilePath = $tempDirPath . '/' . $fileKey . '.pdf';
-        File::put($tempFilePath, $fileContent);
-
-        $signedBaseDir = storage_path('app/legal-forms-temp/signed');
-        $signedPath = static::appendSignatureToPDF($fileKey, $tempFilePath, $user, $websiteId, $locale, $signedBaseDir);
-
-        File::deleteDirectory($tempDirPath);
-
-        return [$displayName => $signedPath];
     }
 
     public static function addPDFAttachments($email, $attachmentPaths)

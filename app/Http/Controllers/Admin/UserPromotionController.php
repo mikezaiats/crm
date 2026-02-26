@@ -140,22 +140,22 @@ class UserPromotionController extends Controller
                     ->first();
 
                 # add a new account
-                $mt_account = MtAccount::createUserMtAccount($user, $group, restrict_agent_group: true);
-                $mt_account = json_decode((string) $mt_account, true);
+//                $mt_account = MtAccount::createUserMtAccount($user, $group, restrict_agent_group: true);
+//                $mt_account = json_decode((string) $mt_account, true);
 
-                if ($mt_account && $mt_account['status'] == 'success') {
-                    $mt_account_no = $mt_account['data']['login'];
-                    $master_password = $mt_account['data']['master_password'];
-                    $inv_password = $mt_account['data']['inv_password'];
-
-                    $new_account = MtAccount::insertNewMtAccount($group->account_type, [
-                        'login' => $mt_account_no,
-                        'application_id' => $user->application_id,
-                        'mt_group_id' => $request->mt_group_id,
-                        'send_reports' => 1,
-                    ]);
-
-                    CellxpertAccount::createMtAccount($new_account);
+                if (true) {
+//                    $mt_account_no = $mt_account['data']['login'];
+//                    $master_password = $mt_account['data']['master_password'];
+//                    $inv_password = $mt_account['data']['inv_password'];
+//
+//                    $new_account = MtAccount::insertNewMtAccount($group->account_type, [
+//                        'login' => $mt_account_no,
+//                        'application_id' => $user->application_id,
+//                        'mt_group_id' => $request->mt_group_id,
+//                        'send_reports' => 1,
+//                    ]);
+//
+//                    CellxpertAccount::createMtAccount($new_account);
 
                     try {
                         // get server name
@@ -166,9 +166,9 @@ class UserPromotionController extends Controller
                         }
 
                         $mailer = new MembersStorePromotionAccount($user, [
-                            'login' => $mt_account_no,
-                            'password' => $master_password,
-                            'inv_password' => $inv_password,
+                            'login' => 123131321,
+                            'password' => 213231321,
+                            'inv_password' => 23132132,
                             'server_name' => $server_name,
                             'mt_group_name' => $group->display_name,
                             'platform_name' => $group->tradingPlatform->name,
@@ -176,14 +176,17 @@ class UserPromotionController extends Controller
                         ]);
 
                         if ($promotion->terms_and_conditions) {
-                            DocumentHelper::signStoreAndAttach(
+                            $signedForms = DocumentHelper::getUserSignedForms(
                                 user: $user,
                                 websiteId: $user->application->affiliate_website_id,
                                 locale: locale() ?? 'en',
-                                mailable: $mailer,
-                                rawStoragePath: 'storage/promotions/' . $promotion->terms_and_conditions,
-                                displayName: $promotion->name . ' - Terms and Conditions'
+                                rawFiles: [$promotion->name . ' - Terms and Conditions' => 'storage/promotions/' . $promotion->terms_and_conditions],
+                                store: true
                             );
+
+                            if (!blank($signedForms)) {
+                                $mailer = DocumentHelper::addPDFAttachments($mailer, $signedForms);
+                            }
                         }
 
                         Mail::to($user->email)

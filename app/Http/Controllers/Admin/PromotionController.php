@@ -383,14 +383,17 @@ class PromotionController extends Controller
             $mailer = new PromotionEnabledForAppMail($application, $promotion);
 
             if ($promotion->terms_and_conditions) {
-                DocumentHelper::signStoreAndAttach(
+                $signedForms = DocumentHelper::getUserSignedForms(
                     user: $user,
                     websiteId: $application->affiliate_website_id,
                     locale: $locale,
-                    mailable: $mailer,
-                    rawStoragePath: 'storage/promotions/' . $promotion->terms_and_conditions,
-                    displayName: $promotion->name . ' - Terms and Conditions'
+                    rawFiles: [$promotion->name . ' - Terms and Conditions' => 'storage/promotions/' . $promotion->terms_and_conditions],
+                    store: true
                 );
+
+                if (!blank($signedForms)) {
+                    $mailer = DocumentHelper::addPDFAttachments($mailer, $signedForms);
+                }
             }
 
             Mail::to($user->email)
