@@ -48,143 +48,28 @@
 @endsection
 
 @section('scripts')
-<script>
-    $(function () {
-        var pageSize = 100;
-        var currentStart = 0;
-        var loading = false;
-        var allLoaded = false;
-        var skipOrderEvent = false;
-        var firstLoadDone = false;
-        var recordsTotal = 0;
-
-        var table = $('#positions-table').DataTable({
-            scrollY: '65vh',
-            paging: false,
-            searching: false,
-            info: false,
-            ordering: true,
-            deferRender: true,
-            columns: [
-                { data: 'ticket' },
-                { data: 'symbol' },
-                { data: 'action' },
-                { data: 'volume' },
-                { data: 'reason' },
-                { data: 'swaps' },
-                { data: 'open_price' },
-                { data: 'time_created' },
-                {
-                    data: 'profit',
-                    render: function (data) {
-                        var cls = '';
-                        if (parseFloat(data) > 0) cls = 'text-success';
-                        else if (parseFloat(data) < 0) cls = 'text-danger';
-                        return '<span class="' + cls + '">' + (data || '') + '</span>';
-                    }
-                },
-            ],
-            order: [[7, 'desc']],
-            language: { emptyTable: '<i class="la la-spinner la-spin"></i> {{ __("content.loading") }}...' }
-        });
-
-        var $scrollBody = $('.dataTables_scrollBody');
-        $('#scroll-loading').appendTo($scrollBody);
-
-        function getCurrentSort() {
-            var order = table.order();
-            return order.length ? { column: order[0][0], dir: order[0][1] } : { column: 7, dir: 'desc' };
-        }
-
-        function loadMore() {
-            if (loading || allLoaded) return;
-            loading = true;
-            if (firstLoadDone) $('#scroll-loading').show();
-
-            var sort = getCurrentSort();
-            $.ajax({
-                url: '{{ url()->current() }}',
-                data: {
-                    start: currentStart,
-                    length: pageSize,
-                    'order[0][column]': sort.column,
-                    'order[0][dir]': sort.dir,
-                    draw: Math.floor(currentStart / pageSize) + 1
-                },
-                dataType: 'json',
-                success: function (response) {
-                    if (!firstLoadDone) {
-                        firstLoadDone = true;
-                        table.settings()[0].oLanguage.sEmptyTable = '{{ __("content.no_data_available") }}';
-                    }
-
-                    recordsTotal = response.recordsTotal || 0;
-
-                    if (!response.data || response.data.length === 0) {
-                        allLoaded = true;
-                        if (currentStart === 0) {
-                            skipOrderEvent = true;
-                            table.clear().draw();
-                            skipOrderEvent = false;
-                        }
-                    } else {
-                        skipOrderEvent = true;
-                        table.rows.add(response.data).draw(false);
-                        skipOrderEvent = false;
-                        currentStart += response.data.length;
-                        if (currentStart >= recordsTotal) {
-                            allLoaded = true;
-                        }
-                    }
-
-                    loading = false;
-                    $('#scroll-loading').hide();
-                    updateRecordCount();
-                },
-                error: function () {
-                    if (!firstLoadDone) {
-                        firstLoadDone = true;
-                        table.settings()[0].oLanguage.sEmptyTable = '{{ __("content.no_data_available") }}';
-                        skipOrderEvent = true;
-                        table.clear().draw();
-                        skipOrderEvent = false;
-                    }
-                    loading = false;
-                    $('#scroll-loading').hide();
-                }
-            });
-        }
-
-        function resetAndReload() {
-            skipOrderEvent = true;
-            currentStart = 0;
-            allLoaded = false;
-            recordsTotal = 0;
-            $('#record-count').text('');
-            table.clear().draw();
-            skipOrderEvent = false;
-            loadMore();
-        }
-
-        function updateRecordCount() {
-            var loaded = table.rows().count();
-            if (recordsTotal > 0) {
-                $('#record-count').text(loaded + ' / ' + recordsTotal);
+@include('templates.crm.admin.mt_account_management._datatable_scroll', [
+    'tableSelector' => '#positions-table',
+    'dtColumns' => '[
+        { data: "ticket" },
+        { data: "symbol" },
+        { data: "action" },
+        { data: "volume" },
+        { data: "reason" },
+        { data: "swaps" },
+        { data: "open_price" },
+        { data: "time_created" },
+        {
+            data: "profit",
+            render: function (data) {
+                var cls = "";
+                if (parseFloat(data) > 0) cls = "text-success";
+                else if (parseFloat(data) < 0) cls = "text-danger";
+                return \'<span class="\' + cls + \'">\' + (data || "") + \'</span>\';
             }
         }
-
-        loadMore();
-
-        $scrollBody.on('scroll', function () {
-            if (this.scrollTop + this.clientHeight >= this.scrollHeight - 200) {
-                loadMore();
-            }
-        });
-
-        table.on('order.dt', function () {
-            if (skipOrderEvent) return;
-            resetAndReload();
-        });
-    });
-</script>
+    ]',
+    'defaultSortCol' => 7,
+    'defaultSortDir' => 'desc',
+])
 @endsection

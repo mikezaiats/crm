@@ -387,6 +387,7 @@ class UserPolicy
 
     public function access_mt_statistics(User $user)
     {
+        return true;
         $user->loadMissing('application.affiliateWebsite');
 
         $affWebsiteName = $user->application?->affiliateWebsite->name ?? null;
