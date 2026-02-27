@@ -13,6 +13,7 @@ use App\Models\RegulationEntity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
@@ -32,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
 
         if (!empty($referrer)) {
             $parse = parse_url($referrer);
-            $websites = AffiliateWebsite::query()->pluck('name')->toArray();
+            $websites = Cache::remember('affiliate_website_names', now()->addMonth(), fn () => AffiliateWebsite::query()->pluck('name')->toArray());
         }
 
         return !empty($referrer) && $parse && in_array($parse['host'], $websites) ? $referrer : '';
@@ -133,16 +134,25 @@ class AppServiceProvider extends ServiceProvider
         $siteCurrent = null;
 
         $currentWebsiteIso = site_current()?->iso;
+        $locale = app()->getLocale();
 
-        $currentRegulationEntity = RegulationEntity::query()
-            ->translated()
-            ->whereRelation('affiliateWebsite', 'iso', $currentWebsiteIso)
-            ->first();
+        $currentRegulationEntity = Cache::remember(
+            "current_regulation_entity_{$currentWebsiteIso}_{$locale}",
+            now()->addHour(),
+            fn () => RegulationEntity::query()
+                ->translated()
+                ->whereRelation('affiliateWebsite', 'iso', $currentWebsiteIso)
+                ->first()
+        );
 
-        $regulationEntities = RegulationEntity::query()
-            ->translated()
-            ->withWhereHas('affiliateWebsite')
-            ->get();
+        $regulationEntities = Cache::remember(
+            "all_regulation_entities_{$locale}",
+            now()->addHour(),
+            fn () => RegulationEntity::query()
+                ->translated()
+                ->withWhereHas('affiliateWebsite')
+                ->get()
+        );
 
         foreach ($regulationEntities as $entity) {
             $entityAffiliateWebsite = $entity->affiliateWebsite;
