@@ -4279,5 +4279,5 @@ return [
     'global_ramadan_campaign_agreement_2_link' => 'الشروط والأحكام (2)',
     'global_ramadan_campaign_legal_confirm' => 'أقر بأنني قرأت وفهمت :link',
     'global_ramadan_campaign_risk_warning' => 'ينطوي تداول عقود الفروقات للسلع ذات الرافعة المالية على درجة عالية من المخاطر وقد لا يكون مناسباً لجميع المستثمرين.',
-
+    'signed_internal_event' => 'Signed Event',
 ];
