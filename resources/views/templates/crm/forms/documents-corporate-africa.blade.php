@@ -31,11 +31,11 @@
             @if ($all_company_documents && array_key_exists($company_doc, $all_company_documents))
                 @php
                     $path = $all_company_documents[$company_doc];
-                    $path_extention = substr($path, -3);
+                    $path_extension = substr($path, -3);
                     $path_src = asset('/storage/company-documents/' . $path);
                 @endphp
                 <div class="input-group-append">
-                    @if (strtolower($path_extention) == 'pdf')
+                    @if (strtolower($path_extension) == 'pdf')
                         <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                             href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                             <i class="las la-cloud-download-alt"></i>

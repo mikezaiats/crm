@@ -31,11 +31,11 @@
                 @if ($all_company_documents && array_key_exists('jo_parent_register_certificate', $all_company_documents))
                     @php
                         $path = $all_company_documents['jo_parent_register_certificate'];
-                        $path_extention = substr($path, -3);
+                        $path_extension = substr($path, -3);
                         $path_src = asset('/storage/company-documents/' . $path);
                     @endphp
                     <div class="input-group-append">
-                        @if (strtolower($path_extention) == 'pdf')
+                        @if (strtolower($path_extension) == 'pdf')
                             <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                 href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                 <i class="las la-cloud-download-alt"></i>
@@ -88,11 +88,11 @@
                 @if ($all_company_documents && array_key_exists('jo_parent_concern_certificate', $all_company_documents))
                     @php
                         $path = $all_company_documents['jo_parent_concern_certificate'];
-                        $path_extention = substr($path, -3);
+                        $path_extension = substr($path, -3);
                         $path_src = asset('/storage/company-documents/' . $path);
                     @endphp
                     <div class="input-group-append">
-                        @if (strtolower($path_extention) == 'pdf')
+                        @if (strtolower($path_extension) == 'pdf')
                             <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                 href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                 <i class="las la-cloud-download-alt"></i>
@@ -147,11 +147,11 @@
                 @if ($all_company_documents && array_key_exists('jo_parent_incorporation_certificate', $all_company_documents))
                     @php
                         $path = $all_company_documents['jo_parent_incorporation_certificate'];
-                        $path_extention = substr($path, -3);
+                        $path_extension = substr($path, -3);
                         $path_src = asset('/storage/company-documents/' . $path);
                     @endphp
                     <div class="input-group-append">
-                        @if (strtolower($path_extention) == 'pdf')
+                        @if (strtolower($path_extension) == 'pdf')
                             <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                 href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                 <i class="las la-cloud-download-alt"></i>
@@ -205,11 +205,11 @@
                 @if ($all_company_documents && array_key_exists('jo_parent_profession_license', $all_company_documents))
                     @php
                         $path = $all_company_documents['jo_parent_profession_license'];
-                        $path_extention = substr($path, -3);
+                        $path_extension = substr($path, -3);
                         $path_src = asset('/storage/company-documents/' . $path);
                     @endphp
                     <div class="input-group-append">
-                        @if (strtolower($path_extention) == 'pdf')
+                        @if (strtolower($path_extension) == 'pdf')
                             <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                 href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                 <i class="las la-cloud-download-alt"></i>
@@ -263,11 +263,11 @@
                 @if ($all_company_documents && array_key_exists('jo_parent_authorized_dealers', $all_company_documents))
                     @php
                         $path = $all_company_documents['jo_parent_authorized_dealers'];
-                        $path_extention = substr($path, -3);
+                        $path_extension = substr($path, -3);
                         $path_src = asset('/storage/company-documents/' . $path);
                     @endphp
                     <div class="input-group-append">
-                        @if (strtolower($path_extention) == 'pdf')
+                        @if (strtolower($path_extension) == 'pdf')
                             <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                 href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                 <i class="las la-cloud-download-alt"></i>
@@ -322,11 +322,11 @@
                 @if ($all_company_documents && array_key_exists('not_jo_parent_register_certificate', $all_company_documents))
                     @php
                         $path = $all_company_documents['not_jo_parent_register_certificate'];
-                        $path_extention = substr($path, -3);
+                        $path_extension = substr($path, -3);
                         $path_src = asset('/storage/company-documents/' . $path);
                     @endphp
                     <div class="input-group-append">
-                        @if (strtolower($path_extention) == 'pdf')
+                        @if (strtolower($path_extension) == 'pdf')
                             <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                 href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                 <i class="las la-cloud-download-alt"></i>
@@ -381,11 +381,11 @@
                 @if ($all_company_documents && array_key_exists('not_jo_parent_concern_certificate', $all_company_documents))
                     @php
                         $path = $all_company_documents['not_jo_parent_concern_certificate'];
-                        $path_extention = substr($path, -3);
+                        $path_extension = substr($path, -3);
                         $path_src = asset('/storage/company-documents/' . $path);
                     @endphp
                     <div class="input-group-append">
-                        @if (strtolower($path_extention) == 'pdf')
+                        @if (strtolower($path_extension) == 'pdf')
                             <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                 href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                 <i class="las la-cloud-download-alt"></i>
@@ -439,11 +439,11 @@
                 @if ($all_company_documents && array_key_exists('good_standing_certificate', $all_company_documents))
                     @php
                         $path = $all_company_documents['good_standing_certificate'];
-                        $path_extention = substr($path, -3);
+                        $path_extension = substr($path, -3);
                         $path_src = asset('/storage/company-documents/' . $path);
                     @endphp
                     <div class="input-group-append">
-                        @if (strtolower($path_extention) == 'pdf')
+                        @if (strtolower($path_extension) == 'pdf')
                             <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                 href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                 <i class="las la-cloud-download-alt"></i>
@@ -498,11 +498,11 @@
                 @if ($all_company_documents && array_key_exists('not_jo_parent_incorporation_certificate', $all_company_documents))
                     @php
                         $path = $all_company_documents['not_jo_parent_incorporation_certificate'];
-                        $path_extention = substr($path, -3);
+                        $path_extension = substr($path, -3);
                         $path_src = asset('/storage/company-documents/' . $path);
                     @endphp
                     <div class="input-group-append">
-                        @if (strtolower($path_extention) == 'pdf')
+                        @if (strtolower($path_extension) == 'pdf')
                             <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                 href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                 <i class="las la-cloud-download-alt"></i>
@@ -556,11 +556,11 @@
                 @if ($all_company_documents && array_key_exists('authorized_signatories', $all_company_documents))
                     @php
                         $path = $all_company_documents['authorized_signatories'];
-                        $path_extention = substr($path, -3);
+                        $path_extension = substr($path, -3);
                         $path_src = asset('/storage/company-documents/' . $path);
                     @endphp
                     <div class="input-group-append">
-                        @if (strtolower($path_extention) == 'pdf')
+                        @if (strtolower($path_extension) == 'pdf')
                             <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                 href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                 <i class="las la-cloud-download-alt"></i>
@@ -614,11 +614,11 @@
                 @if ($all_company_documents && array_key_exists('subsidiary_register_certificate', $all_company_documents))
                     @php
                         $path = $all_company_documents['subsidiary_register_certificate'];
-                        $path_extention = substr($path, -3);
+                        $path_extension = substr($path, -3);
                         $path_src = asset('/storage/company-documents/' . $path);
                     @endphp
                     <div class="input-group-append">
-                        @if (strtolower($path_extention) == 'pdf')
+                        @if (strtolower($path_extension) == 'pdf')
                             <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                 href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                 <i class="las la-cloud-download-alt"></i>
@@ -672,11 +672,11 @@
                 @if ($all_company_documents && array_key_exists('parent_register_certificate', $all_company_documents))
                     @php
                         $path = $all_company_documents['parent_register_certificate'];
-                        $path_extention = substr($path, -3);
+                        $path_extension = substr($path, -3);
                         $path_src = asset('/storage/company-documents/' . $path);
                     @endphp
                     <div class="input-group-append">
-                        @if (strtolower($path_extention) == 'pdf')
+                        @if (strtolower($path_extension) == 'pdf')
                             <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                 href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                 <i class="las la-cloud-download-alt"></i>
@@ -730,11 +730,11 @@
                 @if ($all_company_documents && array_key_exists('subsidiary_profession_license', $all_company_documents))
                     @php
                         $path = $all_company_documents['subsidiary_profession_license'];
-                        $path_extention = substr($path, -3);
+                        $path_extension = substr($path, -3);
                         $path_src = asset('/storage/company-documents/' . $path);
                     @endphp
                     <div class="input-group-append">
-                        @if (strtolower($path_extention) == 'pdf')
+                        @if (strtolower($path_extension) == 'pdf')
                             <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                 href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                 <i class="las la-cloud-download-alt"></i>
@@ -788,11 +788,11 @@
                 @if ($all_company_documents && array_key_exists('subsidiary_authorized_dealers', $all_company_documents))
                     @php
                         $path = $all_company_documents['subsidiary_authorized_dealers'];
-                        $path_extention = substr($path, -3);
+                        $path_extension = substr($path, -3);
                         $path_src = asset('/storage/company-documents/' . $path);
                     @endphp
                     <div class="input-group-append">
-                        @if (strtolower($path_extention) == 'pdf')
+                        @if (strtolower($path_extension) == 'pdf')
                             <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                 href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                 <i class="las la-cloud-download-alt"></i>

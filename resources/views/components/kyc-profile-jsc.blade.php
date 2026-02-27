@@ -561,7 +561,7 @@
                     @foreach ($docs as $key => $value)
                         @php
                             $path = $value;
-                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                             $path_src = asset('/storage/user-documents/' . $path);
                         @endphp
 
@@ -570,7 +570,7 @@
                                 <div class="input-group">
                                     <input class="form-control disabled" value="{{ $key }}">
                                     <div class="input-group-append">
-                                        @if (strtolower($path_extention) == 'pdf')
+                                        @if (strtolower($path_extension) == 'pdf')
                                             <x-button type="button" class='pdf-viewer-modal'
                                                 href='#pdf-viewer-modal' data-toggle='modal'
                                                 data-asset-url="{{ $path_src }}">

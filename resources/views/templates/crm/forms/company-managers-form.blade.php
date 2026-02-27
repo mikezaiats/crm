@@ -202,10 +202,10 @@
                                             @php
                                                 $path = $new_manager_documents_container['id_card_1']['path'];
                                                 $file_name = $new_manager_documents_container['id_card_1']['file_name'];
-                                                $path_extention = substr($path, -3);
+                                                $path_extension = substr($path, -3);
                                             @endphp
                                             <div class="input-group-append">
-                                                @if (strtolower($path_extention) == 'pdf')
+                                                @if (strtolower($path_extension) == 'pdf')
                                                     <x-button type="button" class='pdf-viewer-modal'
                                                         href='#pdf-viewer-modal' data-toggle='modal'
                                                         data-asset-url="{{ $path }}">
@@ -270,10 +270,10 @@
                                             @php
                                                 $path = $new_manager_documents_container['id_card_2']['path'];
                                                 $file_name = $new_manager_documents_container['id_card_2']['file_name'];
-                                                $path_extention = substr($path, -3);
+                                                $path_extension = substr($path, -3);
                                             @endphp
                                             <div class="input-group-append">
-                                                @if (strtolower($path_extention) == 'pdf')
+                                                @if (strtolower($path_extension) == 'pdf')
                                                     <x-button type="button" class='pdf-viewer-modal'
                                                         href='#pdf-viewer-modal' data-toggle='modal'
                                                         data-asset-url="{{ $path }}">
@@ -339,10 +339,10 @@
                                             @php
                                                 $path = $new_manager_documents_container['passport']['path'];
                                                 $file_name = $new_manager_documents_container['passport']['file_name'];
-                                                $path_extention = substr($path, -3);
+                                                $path_extension = substr($path, -3);
                                             @endphp
                                             <div class="input-group-append">
-                                                @if (strtolower($path_extention) == 'pdf')
+                                                @if (strtolower($path_extension) == 'pdf')
                                                     <x-button type="button" class='pdf-viewer-modal'
                                                         href='#pdf-viewer-modal' data-toggle='modal'
                                                         data-asset-url="{{ $path }}">
@@ -412,10 +412,10 @@
                                         @php
                                             $path = $new_manager_documents_container['utility_bill']['path'];
                                             $file_name = $new_manager_documents_container['utility_bill']['file_name'];
-                                            $path_extention = substr($path, -3);
+                                            $path_extension = substr($path, -3);
                                         @endphp
                                         <div class="input-group-append">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <x-button type="button" class='pdf-viewer-modal'
                                                     href='#pdf-viewer-modal' data-toggle='modal'
                                                     data-asset-url="{{ $path }}">

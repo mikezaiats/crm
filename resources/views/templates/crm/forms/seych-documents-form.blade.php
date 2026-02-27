@@ -287,11 +287,11 @@
                             @if ($user_documents && array_key_exists('id_card_1', $user_documents))
                                 @php
                                     $path = $user_documents['id_card_1'];
-                                    $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                    $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                     $path_src = asset('/storage/user-documents/' . $path);
                                 @endphp
                                 <div class="input-group-append">
-                                    @if (strtolower($path_extention) == 'pdf')
+                                    @if (strtolower($path_extension) == 'pdf')
                                         <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                             data-toggle='modal' data-asset-url="{{ $path_src }}">
                                             <i class="las la-cloud-download-alt"></i>
@@ -347,11 +347,11 @@
                             @if ($user_documents && array_key_exists('id_card_2', $user_documents))
                                 @php
                                     $path = $user_documents['id_card_2'];
-                                    $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                    $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                     $path_src = asset('/storage/user-documents/' . $path);
                                 @endphp
                                 <div class="input-group-append">
-                                    @if (strtolower($path_extention) == 'pdf')
+                                    @if (strtolower($path_extension) == 'pdf')
                                         <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                             data-toggle='modal' data-asset-url="{{ $path_src }}">
                                             <i class="las la-cloud-download-alt"></i>
