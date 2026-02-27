@@ -5,7 +5,7 @@
     "/templates/crm/default/css/rtl/bootstrap.min.css": "/templates/crm/default/css/rtl/bootstrap.min.css?id=dde4210767347df51c7f728357ad7297",
     "/templates/crm/default/css/ltr/admin-bootstrap.min.css": "/templates/crm/default/css/ltr/admin-bootstrap.min.css?id=65700bde3afc74244e000cb20c80d532",
     "/templates/crm/default/css/rtl/admin-bootstrap.min.css": "/templates/crm/default/css/rtl/admin-bootstrap.min.css?id=5b08b2163663287338f7c338e2975c9d",
-    "/templates/crm/default/css/theme.min.css": "/templates/crm/default/css/theme.min.css?id=12a239068bfa505d2adec132c4ddda06",
+    "/templates/crm/default/css/theme.min.css": "/templates/crm/default/css/theme.min.css?id=b774d911e4266eeaa37af7d35b3dcd5d",
     "/templates/crm/default/css/ltr/theme.min.css": "/templates/crm/default/css/ltr/theme.min.css?id=22c90637b5bf5e082bb1a2412e43f010",
     "/templates/crm/default/css/rtl/theme.min.css": "/templates/crm/default/css/rtl/theme.min.css?id=58c8f9410fc5752fa5e53c8515fde556",
     "/templates/pub/css/crm-default-plugins.min.css": "/templates/pub/css/crm-default-plugins.min.css?id=b98cc4c05f657c96223c4aae9dc4cff7",
@@ -16,8 +16,8 @@
     "/templates/site/default/css/app.min.css": "/templates/site/default/css/app.min.css?id=afaa14ebdf5b4bd1e4308588b817f3c3",
     "/templates/site/default/js/auth-script.min.js": "/templates/site/default/js/auth-script.min.js?id=45c06b1744b918ef6e6b5b01de993c42",
     "/templates/site/default/js/external-script.min.js": "/templates/site/default/js/external-script.min.js?id=8684c90b38da724bb79d473d1fc2892b",
-    "/templates/crm/client/css/ltr/theme.min.css": "/templates/crm/client/css/ltr/theme.min.css?id=d68e7e0721cf6c6001d9a4f44a213802",
-    "/templates/crm/client/css/rtl/theme.min.css": "/templates/crm/client/css/rtl/theme.min.css?id=474aff18fa1e3ea1cda9200ec4d1f467",
-    "/templates/crm/client/css/theme.min.css": "/templates/crm/client/css/theme.min.css?id=deb9f75fb8a0a192924ff017012ed843",
+    "/templates/crm/client/css/ltr/theme.min.css": "/templates/crm/client/css/ltr/theme.min.css?id=ea935e52492d6829037d24707d4a1295",
+    "/templates/crm/client/css/rtl/theme.min.css": "/templates/crm/client/css/rtl/theme.min.css?id=eff96a37926f3cdb6425ad28a49de0a5",
+    "/templates/crm/client/css/theme.min.css": "/templates/crm/client/css/theme.min.css?id=8d4971f9581beeae676c4569754b6a22",
     "/templates/crm/client/css/mobile.min.css": "/templates/crm/client/css/mobile.min.css?id=c21d65a083e79df45a8bcd7d64c29eda"
 }
