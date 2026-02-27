@@ -11,7 +11,10 @@ trait PromotionSliderScopes
 
     public function scopeCountries($query, $ids)
     {
-        return $query->whereJsonContains('countries', $ids)->orWhereJsonContains('countries', 'all');
+        return $query->where(function ($q) use ($ids) {
+            $q->whereJsonContains('countries', $ids)
+                ->orWhereJsonContains('countries', 'all');
+        });
     }
 
     public function scopeAppTypes($query, $ids)

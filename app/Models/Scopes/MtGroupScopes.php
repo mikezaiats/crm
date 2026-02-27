@@ -62,7 +62,7 @@ trait MtGroupScopes
 
     public function scopeEntity($query, $entity_id)
     {
-        if ($entity_id == 'others') {
+        if ($entity_id === 'others') {
             $entity_id = null;
         }
 

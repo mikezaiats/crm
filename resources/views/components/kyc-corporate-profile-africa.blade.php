@@ -258,7 +258,7 @@
                                                 <div wire:loading wire:target="front_id" style="display: none"
                                                     class="spinner-border spinner-border-sm text-info"></div>
                                             @endif
-</label>
+                                        </label>
                                     </div>
 
                                     @if ($user_documents && array_key_exists('id_card_1', $user_documents))
@@ -324,7 +324,7 @@
                                                 <div wire:loading wire:target="back_id" style="display: none"
                                                     class="spinner-border spinner-border-sm text-info"></div>
                                             @endif
-</label>
+                                        </label>
                                     </div>
 
                                     @if ($user_documents && array_key_exists('id_card_2', $user_documents))
@@ -394,11 +394,10 @@
                                                 <div wire:loading wire:target="passport" style="display: none"
                                                     class="spinner-border spinner-border-sm text-info"></div>
                                             @endif
-</label>
+                                        </label>
                                     </div>
 
                                     @if ($user_documents && array_key_exists('passport', $user_documents))
-
                                         @php
                                             $path = $user_documents['passport']['path'];
                                             $file_name = $user_documents['passport']['file_name'];
