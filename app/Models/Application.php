@@ -3361,6 +3361,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
     {
         return auth()->user()?->can('subscribe-global-ramadan-campaign');
     }
+
     public static function isAppType($type, User $user)
     {
         $account_type = $user->application->appType()->first();
