@@ -44,10 +44,10 @@
                                     <td>
                                         @if($list_item && $checkListItem->attachment)
                                             @php
-                                                $path_extention = pathinfo($checkListItem->attachment, PATHINFO_EXTENSION);
+                                                $path_extension = pathinfo($checkListItem->attachment, PATHINFO_EXTENSION);
                                                 $path_src = asset('/storage/check-list/' . $checkListItem->attachment);
                                             @endphp
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <a class='pdf-viewer-modal ml-2' href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                                     <i class="las la-paperclip la-2x"></i>
                                                 </a>

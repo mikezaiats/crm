@@ -331,7 +331,7 @@
                                                     <div class="col-md-3">
                                                         @php
                                                             $path = $attachement->attachement;
-                                                            $path_extention = substr($path, -3);
+                                                            $path_extension = substr($path, -3);
 
                                                             if ($transaction->status == '-3') {
                                                                 $path_src = asset('/storage/attachments/' . $path);
@@ -339,7 +339,7 @@
                                                                 $path_src = asset('/storage/receipts/' . $path);
                                                             }
                                                         @endphp
-                                                        @if (strtolower($path_extention) == 'pdf')
+                                                        @if (strtolower($path_extension) == 'pdf')
                                                             <a class='pdf-viewer-modal thumbnail mb-lg-0 mb-1'
                                                                 href='#pdf-viewer-modal' data-toggle='modal'
                                                                 data-asset-url="{{ $path_src }}">

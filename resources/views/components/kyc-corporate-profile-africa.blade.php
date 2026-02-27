@@ -274,10 +274,10 @@
                                         @php
                                             $path = $user_documents['id_card_1']['path'];
                                             $file_name = $user_documents['id_card_1']['file_name'];
-                                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                         @endphp
                                         <div class="input-group-append ">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <x-button type="button" class='pdf-viewer-modal'
                                                     href='#pdf-viewer-modal' data-toggle='modal'
                                                     data-asset-url="{{ $path }}">
@@ -345,10 +345,10 @@
                                         @php
                                             $path = $user_documents['id_card_2']['path'];
                                             $file_name = $user_documents['id_card_2']['file_name'];
-                                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                         @endphp
                                         <div class="input-group-append">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <x-button type="button"
                                                     class='btn btn-outline-secondary pdf-viewer-modal'
                                                     href='#pdf-viewer-modal' data-toggle='modal'
@@ -421,10 +421,10 @@
                                         @php
                                             $path = $user_documents['passport']['path'];
                                             $file_name = $user_documents['passport']['file_name'];
-                                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                         @endphp
                                         <div class="input-group-append">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <x-button type="button" class='pdf-viewer-modal'
                                                     href='#pdf-viewer-modal' data-toggle='modal'
                                                     data-asset-url="{{ $path }}">
@@ -494,10 +494,10 @@
                                         @php
                                             $path = $user_documents['back_of_the_proof_of_identification']['path'];
                                             $file_name = $user_documents['back_of_the_proof_of_identification']['file_name'];
-                                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                         @endphp
                                         <div class="input-group-append">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <x-button type="button" class='pdf-viewer-modal'
                                                     href='#pdf-viewer-modal' data-toggle='modal'
                                                     data-asset-url="{{ $path }}">
@@ -563,10 +563,10 @@
                                     @php
                                         $path = $user_documents['utility_bill']['path'];
                                         $file_name = $user_documents['utility_bill']['file_name'];
-                                        $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                        $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                     @endphp
                                     <div class="input-group-append">
-                                        @if (strtolower($path_extention) == 'pdf')
+                                        @if (strtolower($path_extension) == 'pdf')
                                             <x-button type="button" class='pdf-viewer-modal'
                                                 href='#pdf-viewer-modal' data-toggle='modal'
                                                 data-asset-url="{{ $path }}">

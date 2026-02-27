@@ -12,6 +12,7 @@ class MtCampaignParticipant extends Model
     use TimezoneAware;
 
     public const KURDISTAN_RAMADAN_2026_CAMPAIGN_NAME = 'Kurdistan Ramadan Campaign 2026';
+
     public const GLOBAL_RAMADAN_2026_CAMPAIGN_NAME = 'Global Ramadan Campaign 2026';
 
     protected $perPage = 50;
@@ -29,10 +30,10 @@ class MtCampaignParticipant extends Model
 
     public function updatedBy()
     {
-        return $this->belongsTo(User::class , 'updated_by' , 'id');
+        return $this->belongsTo(User::class, 'updated_by', 'id');
     }
 
-    public function participantAlreadyWonPrizeType(string $prizeType ,string $campaignName): bool
+    public function participantAlreadyWonPrizeType(string $prizeType, string $campaignName): bool
     {
         return self::query()
             ->where('campaign_name', $campaignName)
@@ -45,8 +46,7 @@ class MtCampaignParticipant extends Model
     public static function NotEligibleCountriesForGlobalRamadanCampaign()
     {
         return [
-            101   => 'Iran',
+            101 => 'Iran',
         ];
     }
-
 }

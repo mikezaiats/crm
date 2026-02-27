@@ -1279,6 +1279,7 @@ class UserPolicy
 
         return false;
     }
+
     public function subscribe_global_ramadan_campaign(User $user): bool
     {
         $ramadanDates = ramadan_dates();
@@ -1323,5 +1324,4 @@ class UserPolicy
 
         return !$hasMtAccountInKurdistan;
     }
-
 }

@@ -54,6 +54,6 @@ class VerificationController extends Controller
     {
         return $request->user()->hasVerifiedEmail()
         ? redirect($this->redirectPath())
-        : layout('auth.verify');
+        : view('templates.site.auth.verify');
     }
 }

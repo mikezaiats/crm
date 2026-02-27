@@ -69,11 +69,11 @@
                             @if ($user_documents && array_key_exists('kra', $user_documents))
                                 @php
                                     $path = $user_documents['kra'];
-                                    $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                    $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                     $path_src = asset('/storage/user-documents/' . $path);
                                 @endphp
                                 <div class="input-group-append">
-                                    @if (strtolower($path_extention) == 'pdf')
+                                    @if (strtolower($path_extension) == 'pdf')
                                         <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                             data-toggle='modal' data-asset-url="{{ $path_src }}">
                                             <i class="las la-cloud-download-alt"></i>
@@ -308,11 +308,11 @@
                             @if ($user_documents && array_key_exists('utility_bill', $user_documents))
                                 @php
                                     $path = $user_documents['utility_bill'];
-                                    $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                    $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                     $path_src = asset('/storage/user-documents/' . $path);
                                 @endphp
                                 <div class="input-group-append">
-                                    @if (strtolower($path_extention) == 'pdf')
+                                    @if (strtolower($path_extension) == 'pdf')
                                         <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                                   data-toggle='modal' data-asset-url="{{ $path_src }}">
                                             <i class="las la-cloud-download-alt"></i>
