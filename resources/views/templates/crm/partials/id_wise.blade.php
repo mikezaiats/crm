@@ -92,24 +92,21 @@
             </label>
             <div class="col-md-9">
                 <div class="input-group {{ $errors->has('residence') ? 'is-invalid' : '' }}">
-                    <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                        x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                        <input type="file" id="residence" name="residence" wire:model.blur="residence"
+                    <div class="custom-file">
+                        <input type="file" id="residence" name="residence" wire:model="residence"
                             class="custom-file-input animated">
                         <label class="custom-file-label" for="residence">
-                            <div style="display: none" x-show="state==2">
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                            </div>
-                            <div style="display: none" x-show="state==3">
-                                <i class="las la-times text-danger"></i>
-                                <span class="text-danger">{{ __('content.failed') }}</span>
-                            </div>
-                            <div x-show="state == 0" wire:ignore class="choose_file">{{ __('content.choose_file') }}
-                            </div>
-                            <div style="display: none" x-show="state==1" wire:ignore
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        </label>
+                            @if ($residence)
+                                <div>
+                                    <i class="las la-check text-success"></i>
+                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                </div>
+                            @else
+                                <div wire:loading.remove wire:target="residence" class="choose_file">{{ __('content.choose_file') }}</div>
+                                <div wire:loading wire:target="residence" style="display: none"
+                                    class="spinner-border spinner-border-sm text-info"></div>
+                            @endif
+</label>
                     </div>
 
                     @if ($user_identity_documents && array_key_exists('utility_bill', $user_identity_documents))
@@ -367,24 +364,21 @@
                     <label class="col-md-3 label-control">{{ __('content.passport_1') }}</label>
                     <div class="col-md-9">
                         <div class="input-group {{ $errors->has('passport') ? 'is-invalid' : '' }}">
-                            <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                                x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                <input type="file" id="passport" name="passport" wire:model.blur="passport"
+                            <div class="custom-file p-2">
+                                <input type="file" id="passport" name="passport" wire:model="passport"
                                     class="custom-file-input">
                                 <label class="custom-file-label" for="passport">
-                                    <div style="display: none" x-show="state==2">
-                                        <i class="las la-check text-success"></i>
-                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                    </div>
-                                    <div style="display: none" x-show="state==3">
-                                        <i class="las la-times text-danger"></i>
-                                        <span class="text-danger">{{ __('content.failed') }}</span>
-                                    </div>
-                                    <div x-show="state == 0" wire:ignore class="choose_file">
-                                        {{ __('content.choose_file') }}</div>
-                                    <div style="display: none" x-show="state==1" wire:ignore
-                                        class="spinner-border spinner-border-sm text-info"></div>
-                                </label>
+                                    @if ($passport)
+                                        <div>
+                                            <i class="las la-check text-success"></i>
+                                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                        </div>
+                                    @else
+                                        <div wire:loading.remove wire:target="passport" class="choose_file">{{ __('content.choose_file') }}</div>
+                                        <div wire:loading wire:target="passport" style="display: none"
+                                            class="spinner-border spinner-border-sm text-info"></div>
+                                    @endif
+</label>
                             </div>
                             @if (
                                 (isset($user_documents) && $user_documents && array_key_exists('passport', $user_documents)) ||
@@ -430,24 +424,21 @@
                     <label class="col-md-3 label-control">{{ __('content.passport_2') }}</label>
                     <div class="col-md-9">
                         <div class="input-group {{ $errors->has('optional_passport') ? 'is-invalid' : '' }}">
-                            <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                                x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                <input type="file" id="optional_passport" wire:model.blur="optional_passport"
+                            <div class="custom-file p-2">
+                                <input type="file" id="optional_passport" wire:model="optional_passport"
                                     class="custom-file-input">
                                 <label class="custom-file-label" for="optional_passport">
-                                    <div style="display: none" x-show="state==2">
-                                        <i class="las la-check text-success"></i>
-                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                    </div>
-                                    <div style="display: none" x-show="state==3">
-                                        <i class="las la-times text-danger"></i>
-                                        <span class="text-danger">{{ __('content.failed') }}</span>
-                                    </div>
-                                    <div x-show="state == 0" wire:ignore class="choose_file">
-                                        {{ __('content.choose_file') }}</div>
-                                    <div style="display: none" x-show="state==1" wire:ignore
-                                        class="spinner-border spinner-border-sm text-info"></div>
-                                </label>
+                                    @if ($optional_passport)
+                                        <div>
+                                            <i class="las la-check text-success"></i>
+                                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                        </div>
+                                    @else
+                                        <div wire:loading.remove wire:target="optional_passport" class="choose_file">{{ __('content.choose_file') }}</div>
+                                        <div wire:loading wire:target="optional_passport" style="display: none"
+                                            class="spinner-border spinner-border-sm text-info"></div>
+                                    @endif
+</label>
                             </div>
 
                             @if (
@@ -512,25 +503,21 @@
                 <label class="col-md-3 label-control">{{ __('content.id_front') }}</label>
                 <div class="col-md-9">
                     <div class="input-group {{ $errors->has('front_id') ? 'is-invalid' : '' }}">
-                        <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                            x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                            <input type="file" id="front_id" name="front_id" wire:model.blur="front_id"
+                        <div class="custom-file">
+                            <input type="file" id="front_id" name="front_id" wire:model="front_id"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="front_id">
-                                <div style="display: none" x-show="state==2">
-                                    <i class="las la-check text-success"></i>
-                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                </div>
-                                <div style="display: none" x-show="state==3">
-                                    <i class="las la-times text-danger"></i>
-                                    <span class="text-danger">{{ __('content.failed') }}</span>
-                                </div>
-                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                    {{ __('content.choose_file') }}
-                                </div>
-                                <div style="display: none" x-show="state==1" wire:ignore
-                                    class="spinner-border spinner-border-sm text-info"></div>
-                            </label>
+                                @if ($front_id)
+                                    <div>
+                                        <i class="las la-check text-success"></i>
+                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                    </div>
+                                @else
+                                    <div wire:loading.remove wire:target="front_id" class="choose_file">{{ __('content.choose_file') }}</div>
+                                    <div wire:loading wire:target="front_id" style="display: none"
+                                        class="spinner-border spinner-border-sm text-info"></div>
+                                @endif
+</label>
                         </div>
                         @if (
                             (isset($user_documents) && array_key_exists('id_card_1', $user_documents)) ||
@@ -574,25 +561,21 @@
                 <label class="col-md-3 label-control">{{ __('content.id_back') }}</label>
                 <div class="col-md-9">
                     <div class="input-group {{ $errors->has('back_id') ? 'is-invalid' : '' }}">
-                        <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                            x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                            <input type="file" id="back_id" name="back_id" wire:model.blur="back_id"
+                        <div class="custom-file p-2">
+                            <input type="file" id="back_id" name="back_id" wire:model="back_id"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="back_id">
-                                <div style="display: none" x-show="state==2">
-                                    <i class="las la-check text-success"></i>
-                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                </div>
-                                <div style="display: none" x-show="state==3">
-                                    <i class="las la-times text-danger"></i>
-                                    <span class="text-danger">{{ __('content.failed') }}</span>
-                                </div>
-                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                    {{ __('content.choose_file') }}
-                                </div>
-                                <div style="display: none" x-show="state==1" wire:ignore
-                                    class="spinner-border spinner-border-sm text-info"></div>
-                            </label>
+                                @if ($back_id)
+                                    <div>
+                                        <i class="las la-check text-success"></i>
+                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                    </div>
+                                @else
+                                    <div wire:loading.remove wire:target="back_id" class="choose_file">{{ __('content.choose_file') }}</div>
+                                    <div wire:loading wire:target="back_id" style="display: none"
+                                        class="spinner-border spinner-border-sm text-info"></div>
+                                @endif
+</label>
                         </div>
                         @if (
                             (isset($user_documents) && array_key_exists('id_card_2', $user_documents)) ||
@@ -773,25 +756,21 @@
             </label>
             <div class="col-md-9">
                 <div class="input-group {{ $errors->has('residence') ? 'is-invalid' : '' }}">
-                    <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                        x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                        <input type="file" id="residence" name="residence" wire:model.blur="residence"
+                    <div class="custom-file">
+                        <input type="file" id="residence" name="residence" wire:model="residence"
                             class="custom-file-input animated">
                         <label class="custom-file-label" for="residence">
-                            <div style="display: none" x-show="state==2">
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                            </div>
-                            <div style="display: none" x-show="state==3">
-                                <i class="las la-times text-danger"></i>
-                                <span class="text-danger">{{ __('content.failed') }}</span>
-                            </div>
-                            <div x-show="state == 0" wire:ignore class="choose_file">
-                                {{ __('content.choose_file') }}
-                            </div>
-                            <div style="display: none" x-show="state==1" wire:ignore
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        </label>
+                            @if ($residence)
+                                <div>
+                                    <i class="las la-check text-success"></i>
+                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                </div>
+                            @else
+                                <div wire:loading.remove wire:target="residence" class="choose_file">{{ __('content.choose_file') }}</div>
+                                <div wire:loading wire:target="residence" style="display: none"
+                                    class="spinner-border spinner-border-sm text-info"></div>
+                            @endif
+</label>
                     </div>
 
                     @if (

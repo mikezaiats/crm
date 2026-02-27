@@ -50,24 +50,21 @@
         <label class="col-md-3 label-control">{{ __('content.utility_bill') }}</label>
         <div class="col-md-9 col-12">
             <div class="input-group {{ $errors->has('utility_bills') ? 'is-invalid' : '' }}">
-                <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
+                <div class="custom-file p-2">
                     <input type="file" id="utility_bills" name="utility_bills"
-                           wire:model.blur="utility_bills" class="custom-file-input animated">
+                           wire:model="utility_bills" class="custom-file-input animated">
                     <label class="custom-file-label" for="utility_bills">
-                        <div style="display: none" x-show="state==2">
-                            <i class="las la-check text-success"></i>
-                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                        </div>
-                        <div style="display: none" x-show="state==3">
-                            <i class="las la-times text-danger"></i>
-                            <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                        </div>
-                        <div x-show="state == 0" wire:ignore class="choose_file">
-                            {{ __('content.choose_file') }}</div>
-                        <div style="display: none" x-show="state==1" wire:ignore
-                             class="spinner-border spinner-border-sm text-info"></div>
-                    </label>
+                        @if ($utility_bills)
+                            <div>
+                                <i class="las la-check text-success"></i>
+                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            </div>
+                        @else
+                            <div wire:loading.remove wire:target="utility_bills" class="choose_file">{{ __('content.choose_file') }}</div>
+                            <div wire:loading wire:target="utility_bills" style="display: none"
+                                class="spinner-border spinner-border-sm text-info"></div>
+                        @endif
+</label>
                 </div>
                 @if ($user_documents && array_key_exists('utility_bill', $user_documents))
                     @php
@@ -110,24 +107,21 @@
             <label class="col-md-3 label-control">{{ __('content.additional_document') }}</label>
             <div class="col-md-9 col-12">
                 <div class="input-group {{ $errors->has('other_document') ? 'is-invalid' : '' }}">
-                    <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                         x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
+                    <div class="custom-file p-2">
                         <input type="file" id="other_document" name="other_document"
-                               wire:model.blur="other_document" class="custom-file-input animated">
+                               wire:model="other_document" class="custom-file-input animated">
                         <label class="custom-file-label" for="other_document">
-                            <div style="display: none" x-show="state==2">
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                            </div>
-                            <div style="display: none" x-show="state==3">
-                                <i class="las la-times text-danger"></i>
-                                <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                            </div>
-                            <div x-show="state == 0" wire:ignore class="choose_file">
-                                {{ __('content.choose_file') }}</div>
-                            <div style="display: none" x-show="state==1" wire:ignore
-                                 class="spinner-border spinner-border-sm text-info"></div>
-                        </label>
+                            @if ($other_document)
+                                <div>
+                                    <i class="las la-check text-success"></i>
+                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                </div>
+                            @else
+                                <div wire:loading.remove wire:target="other_document" class="choose_file">{{ __('content.choose_file') }}</div>
+                                <div wire:loading wire:target="other_document" style="display: none"
+                                    class="spinner-border spinner-border-sm text-info"></div>
+                            @endif
+</label>
                     </div>
                     @if ($user_documents && array_key_exists('others', $user_documents))
                         @php
@@ -169,24 +163,21 @@
             <label class="col-md-3 label-control">{{ __('content.optional_utility_bills') }}</label>
             <div class="col-md-9 col-12">
                 <div class="input-group {{ $errors->has('optional_utility_bills') ? 'is-invalid' : '' }}">
-                    <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                         x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
+                    <div class="custom-file p-2">
                         <input type="file" id="optional_utility_bills" name="optional_utility_bills"
-                               wire:model.blur="optional_utility_bills" class="custom-file-input animated">
+                               wire:model="optional_utility_bills" class="custom-file-input animated">
                         <label class="custom-file-label" for="optional_utility_bills">
-                            <div style="display: none" x-show="state==2">
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                            </div>
-                            <div style="display: none" x-show="state==3">
-                                <i class="las la-times text-danger"></i>
-                                <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                            </div>
-                            <div x-show="state == 0" wire:ignore class="choose_file">
-                                {{ __('content.choose_file') }}</div>
-                            <div style="display: none" x-show="state==1" wire:ignore
-                                 class="spinner-border spinner-border-sm text-info"></div>
-                        </label>
+                            @if ($optional_utility_bills)
+                                <div>
+                                    <i class="las la-check text-success"></i>
+                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                </div>
+                            @else
+                                <div wire:loading.remove wire:target="optional_utility_bills" class="choose_file">{{ __('content.choose_file') }}</div>
+                                <div wire:loading wire:target="optional_utility_bills" style="display: none"
+                                    class="spinner-border spinner-border-sm text-info"></div>
+                            @endif
+</label>
                     </div>
                     @if ($user_documents && array_key_exists('optional_utility_bills', $user_documents))
                         @php
@@ -237,24 +228,21 @@
         <label class="col-md-3 label-control">{{ __('content.utility_bill') }}</label>
         <div class="col-md-9 col-12">
             <div class="input-group {{ $errors->has('utility_bills') ? 'is-invalid' : '' }}">
-                <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
+                <div class="custom-file p-2">
                     <input type="file" id="utility_bills" name="utility_bills"
-                           wire:model.blur="utility_bills" class="custom-file-input animated">
+                           wire:model="utility_bills" class="custom-file-input animated">
                     <label class="custom-file-label" for="utility_bills">
-                        <div style="display: none" x-show="state==2">
-                            <i class="las la-check text-success"></i>
-                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                        </div>
-                        <div style="display: none" x-show="state==3">
-                            <i class="las la-times text-danger"></i>
-                            <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                        </div>
-                        <div x-show="state == 0" wire:ignore class="choose_file">
-                            {{ __('content.choose_file') }}</div>
-                        <div style="display: none" x-show="state==1" wire:ignore
-                             class="spinner-border spinner-border-sm text-info"></div>
-                    </label>
+                        @if ($utility_bills)
+                            <div>
+                                <i class="las la-check text-success"></i>
+                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            </div>
+                        @else
+                            <div wire:loading.remove wire:target="utility_bills" class="choose_file">{{ __('content.choose_file') }}</div>
+                            <div wire:loading wire:target="utility_bills" style="display: none"
+                                class="spinner-border spinner-border-sm text-info"></div>
+                        @endif
+</label>
                 </div>
                 @if ($user_documents && array_key_exists('utility_bill', $user_documents))
                     @php
