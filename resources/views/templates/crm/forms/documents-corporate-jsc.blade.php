@@ -1,11 +1,10 @@
     <div class="form-group row">
         <div class="offset-md-3 col-md-9">
-            <label class="font-weight-bold mb-0 text-uppercase">{{ __('content.company_documents') }}</label>
+            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.company_documents') }}</label>
         </div>
     </div>
 
     @if ($jo_parent_docs)
-
         <div class="form-group row {{ $errors->has('jo_parent_register_certificate') ? ' has-error' : '' }}">
             <label for="company_documents[jo_parent_register_certificate]"
                 class="col-md-3 label-control">{{ __('content.jo_parent_register_certificate') }}</label>
@@ -24,7 +23,7 @@
                             <div wire:loading wire:target="jo_parent_register_certificate" style="display: none"
                                 class="spinner-border spinner-border-sm text-info"></div>
                         @endif
-</label>
+                    </label>
                 </div>
                 @if ($all_company_documents && array_key_exists('jo_parent_register_certificate', $all_company_documents))
                     @php

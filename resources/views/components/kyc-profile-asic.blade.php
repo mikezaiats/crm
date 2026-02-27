@@ -19,8 +19,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.profile_information') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.profile_information') }}</label>
                         </div>
                     </div>
 
@@ -656,8 +655,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.source_of_income') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.source_of_income') }}</label>
                         </div>
                     </div>
 
@@ -740,8 +738,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.regulatory_declarations') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.regulatory_declarations') }}</label>
                         </div>
                     </div>
 
@@ -896,8 +893,7 @@
                     @endif
 
                     @if ($show_political_position_confirm)
-                        <div
-                            class="form-group row {{ $errors->has('politically_exposed_confirm') ? 'has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('politically_exposed_confirm') ? 'has-error' : '' }}">
                             <label class="col-md-3 label-control" for="politically_exposed_confirm"></label>
                             <div class="col-md-9">
                                 <div class="custom-control custom-checkbox custom-control-inline">
@@ -955,15 +951,13 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.profile_documents') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.profile_documents') }}</label>
                         </div>
                     </div>
 
                     <div class="form-group row offset-md-3">
                         <div class="col-xl-12 col-lg-12 col-md-12">
-                            <label
-                                class="font-weight-bold text-uppercase">{{ __('content.identity_document') }}</label>
+                            <label class="font-weight-bold text-uppercase">{{ __('content.identity_document') }}</label>
                         </div>
                     </div>
 
@@ -1295,8 +1289,7 @@
                 <div id='proof_of_residence' class="setup-content mt-4">
                     <div class="form-group row offset-md-3">
                         <div class="col-xl-12 col-lg-12 col-md-12">
-                            <label
-                                class="font-weight-bold text-uppercase">{{ __('content.proof_of_residence') }}</label>
+                            <label class="font-weight-bold text-uppercase">{{ __('content.proof_of_residence') }}</label>
                         </div>
                     </div>
 
@@ -1393,8 +1386,7 @@
                 <div class="order_documents setup-content mt-3">
                     <div class="form-group row">
                         <div class="col-9 offset-md-3 align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.order_documents') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.order_documents') }}</label>
                         </div>
                     </div>
 

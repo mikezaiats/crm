@@ -317,8 +317,7 @@
                                     alt="{{ __('content.profile_documents') }}">
                             </div>
                         @endif
-                        <div
-                            class=" col-md-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
+                        <div class=" col-md-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
                             <label class="h5 font-weight-bold mb-0 text-uppercase">
                                 {{ __('content.profile_documents') }}
                             </label>
@@ -327,8 +326,7 @@
 
                     <div class="form-group row offset-md-3">
                         <div class="col-xl-12 col-lg-12 col-md-12">
-                            <label
-                                class="font-weight-bold text-uppercase">{{ __('content.proof_of_residence') }}</label>
+                            <label class="font-weight-bold text-uppercase">{{ __('content.proof_of_residence') }}</label>
                         </div>
                     </div>
 

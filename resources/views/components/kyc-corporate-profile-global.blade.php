@@ -18,8 +18,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.profile_information') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.profile_information') }}</label>
                         </div>
                     </div>
 
@@ -234,8 +233,7 @@
                     @if ($show_contact_docs_section)
                         <div class="form-group row">
                             <div class="offset-md-3 col-md-9">
-                                <label
-                                    class="font-weight-bold mb-0 text-uppercase">{{ __('content.main_contact_documents') }}</label>
+                                <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.main_contact_documents') }}</label>
                             </div>
                         </div>
                     @endif
@@ -442,8 +440,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('back_of_the_proof_of_identification') ? 'has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('back_of_the_proof_of_identification') ? 'has-error' : '' }}">
                             <label class="col-md-3 label-control">
                                 {{ __('content.back_of_the_proof_of_identification') }}
                             </label>
@@ -533,8 +530,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.company_profile') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.company_profile') }}</label>
                         </div>
                     </div>
 

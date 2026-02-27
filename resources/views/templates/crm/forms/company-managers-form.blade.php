@@ -42,8 +42,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('new_manager_post_code') || $errors->has('new_manager_phone') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('new_manager_post_code') || $errors->has('new_manager_phone') ? ' has-error' : '' }}">
                             <label for="phone"
                                 class="col-md-3 label-control">{{ __('content.phone_number') }}</label>
                             <div class="col-3 {{ $errors->has('new_manager_post_code') ? ' has-error' : '' }}">
@@ -83,8 +82,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('new_manager_nationality_id') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('new_manager_nationality_id') ? ' has-error' : '' }}">
                             <label for="new_manager_citizenship_id"
                                 class="col-md-3 label-control">{{ __('content.citizenship') }}</label>
                             <div class="col-md-9">
@@ -106,8 +104,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('new_manager_identification') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('new_manager_identification') ? ' has-error' : '' }}">
                             <label for="new_manager_identification" class="col-md-3 label-control">
                                 @if ($jo_manager_docs)
                                     {{ __('content.national_number') }}

@@ -367,8 +367,7 @@
                     </div>
 
                     @if ($main_user_political_person == '0')
-                        <div
-                            class="form-group row {{ $errors->has('main_user_political_confirm') ? 'has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('main_user_political_confirm') ? 'has-error' : '' }}">
                             <label class="col-md-3 label-control" for="main_user_political_confirm"></label>
                             <div class="col-md-9">
                                 <div class="custom-control custom-checkbox custom-control-inline">
@@ -390,8 +389,7 @@
                     @endif
 
                     @if ($main_user_political_person == '1')
-                        <div
-                            class="form-group row {{ $errors->has('main_user_political_position') ? 'has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('main_user_political_position') ? 'has-error' : '' }}">
                             <label for="public_sector_position"
                                 class="col-md-3 label-control">{{ __('content.public_sector_position') }}</label>
                             <div class="col-md-9">
@@ -431,8 +429,7 @@
                     @if ($show_contact_docs_section)
                         <div class="form-group row">
                             <div class="offset-md-3 col-md-9">
-                                <label
-                                    class="font-weight-bold mb-0 text-uppercase">{{ __('content.main_contact_documents') }}</label>
+                                <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.main_contact_documents') }}</label>
                             </div>
                         </div>
                     @endif
@@ -926,8 +923,7 @@
                     </div>
 
                     @if ($show_nationality_field)
-                        <div
-                            class="form-group row {{ $errors->has('nationality_id') || $america_country ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('nationality_id') || $america_country ? ' has-error' : '' }}">
                             <label for="nationality_id"
                                 class="col-md-3 label-control">{{ __('content.nationality') }}</label>
                             <div class="col-md-9">
@@ -1011,8 +1007,7 @@
                     @endif
 
                     @if ($show_parent_registration_fields)
-                        <div
-                            class="form-group row {{ $errors->has('parent_registration_number') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('parent_registration_number') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="parent_registration_number">
                                 {{ __('content.parent_registration_number') }}
                             </label>
@@ -1027,8 +1022,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('parent_registration_date') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('parent_registration_date') ? ' has-error' : '' }}">
                             <label for="parent_registration_date"
                                 class="col-md-3 label-control">{{ __('content.parent_registration_date') }}</label>
                             <div class="col-md-9">
@@ -1043,8 +1037,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('is_operating_subsidiary') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('is_operating_subsidiary') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control"
                                 for="is_operating_subsidiary">{{ __('content.is_company') }}</label>
                             <div class="col-md-9">
@@ -1223,8 +1216,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('postal_code') || $errors->has('company_mobile') ? 'has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('postal_code') || $errors->has('company_mobile') ? 'has-error' : '' }}">
                             <label class="col-md-3 label-control"
                                 for="postal_code">{{ __('content.company_mobile') }}</label>
 
@@ -1278,8 +1270,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('profession_license_number') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('profession_license_number') ? ' has-error' : '' }}">
                             <label for="profession_license_number"
                                 class="col-md-3 label-control">{{ __('content.profession_license_number') }}</label>
                             <div class="col-md-9">
@@ -1294,8 +1285,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('profession_license_issue_date') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('profession_license_issue_date') ? ' has-error' : '' }}">
                             <label for="profession_license_issue_date"
                                 class="col-md-3 label-control">{{ __('content.profession_license_issue_date') }}</label>
                             <div class="col-md-9">
@@ -1310,8 +1300,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('profession_license_expiry_date') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('profession_license_expiry_date') ? ' has-error' : '' }}">
                             <label for="profession_license_expiry_date"
                                 class="col-md-3 label-control">{{ __('content.profession_license_expiry_date') }}</label>
                             <div class="col-md-9">

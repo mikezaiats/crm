@@ -19,8 +19,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.personal_information_new') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.personal_information_new') }}</label>
                         </div>
                     </div>
 
@@ -368,8 +367,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.employment_information') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.employment_information') }}</label>
                         </div>
                     </div>
 
@@ -432,8 +430,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.source_of_income') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.source_of_income') }}</label>
                         </div>
                     </div>
 
@@ -607,8 +604,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.terms_and_conditions') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.terms_and_conditions') }}</label>
                         </div>
                     </div>
                     <div class="form-group row">

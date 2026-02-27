@@ -19,8 +19,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.profile_information') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.profile_information') }}</label>
                         </div>
                     </div>
 
@@ -380,8 +379,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.source_of_income') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.source_of_income') }}</label>
                         </div>
                     </div>
 
@@ -477,8 +475,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.trading_experience') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.trading_experience') }}</label>
                         </div>
                     </div>
 
@@ -490,8 +487,7 @@
                     @endphp
 
                     @foreach ($sorted_user_eligibility as $q_id => $question)
-                        <div
-                            class="form-group row {{ $errors->has('trading_experience_answers.' . $q_id) ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('trading_experience_answers.' . $q_id) ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control"
                                 for="{{ " question[$q_id]" }}">{{ __('content.question') }}
                                 {{ $loop->index + 1 }}
@@ -555,8 +551,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.investment_knowledge') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.investment_knowledge') }}</label>
                         </div>
                     </div>
 
@@ -568,8 +563,7 @@
                     @endphp
 
                     @foreach ($sorted_eligibility_investment_knowledge as $q_id => $question)
-                        <div
-                            class="form-group row {{ $errors->has('investment_knowledge_answers.' . $q_id) ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('investment_knowledge_answers.' . $q_id) ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control"
                                 for="{{ " question[$q_id]" }}">{{ __('content.question') }}
                                 {{ $loop->index + 1 }}
@@ -624,8 +618,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.ability_to_bear_losses') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.ability_to_bear_losses') }}</label>
                         </div>
                     </div>
 
@@ -637,8 +630,7 @@
                     @endphp
 
                     @foreach ($sorted_user_eligibility_ability_knowledge as $q_id => $question)
-                        <div
-                            class="form-group row {{ $errors->has('ability_answers.' . $q_id) ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('ability_answers.' . $q_id) ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control"
                                 for="{{ " question[$q_id]" }}">{{ __('content.question') }}
                                 {{ $loop->index + 1 }}
@@ -790,8 +782,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.terms_and_conditions') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.terms_and_conditions') }}</label>
                         </div>
                     </div>
                     <div class="form-group row">

@@ -19,8 +19,7 @@
                         @endif
 
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.profile_information') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.profile_information') }}</label>
                         </div>
                     </div>
 
@@ -443,8 +442,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('back_of_the_proof_of_identification') ? 'has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('back_of_the_proof_of_identification') ? 'has-error' : '' }}">
                             <label class="col-md-3 label-control">
                                 {{ __('content.back_of_the_proof_of_identification') }}
                             </label>
@@ -593,8 +591,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.company_profile') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.company_profile') }}</label>
                         </div>
                     </div>
 

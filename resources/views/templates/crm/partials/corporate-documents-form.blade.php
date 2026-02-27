@@ -339,7 +339,7 @@
 @can(['approved-account', 'access-user-account', 'access-corporate-account'])
     <div class="form-group row">
         <div class="offset-md-3 col-md-9">
-            <label class="font-weight-bold mb-0 text-uppercase">{{ __('content.main_contact_documents') }}</label>
+            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.main_contact_documents') }}</label>
         </div>
     </div>
 

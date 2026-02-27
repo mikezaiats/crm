@@ -395,8 +395,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('extra_work_in_public_sector') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('extra_work_in_public_sector') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control"
                                 for="extra_work_in_public_sector">{{ __('content.work_in_public_sector') }}</label>
                             <div class="col-md-6">
@@ -425,8 +424,7 @@
                     @endif
 
                     @if ($user->can('access-jsc-regulation') && $extra_work_in_public_sector == 0)
-                        <div
-                            class="form-group row {{ $errors->has('politically_exposed_confirm') ? 'has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('politically_exposed_confirm') ? 'has-error' : '' }}">
                             <label class="col-md-3 label-control" for="politically_exposed_confirm"></label>
                             <div class="col-md-9">
                                 <div class="custom-control custom-checkbox custom-control-inline">
@@ -453,8 +451,7 @@
             @if ($user->can('access-jsc-regulation') && $show_contact_docs_section)
                 <div class="form-group row">
                     <div class="offset-md-3 col-md-9">
-                        <label
-                            class="font-weight-bold mb-0 text-uppercase">{{ __('content.main_contact_documents') }}</label>
+                        <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.main_contact_documents') }}</label>
                     </div>
                 </div>
             @endif

@@ -87,7 +87,6 @@
             </div>
         @endif
 
-
         @if ($user->cannot('access-jsc-regulation'))
             <div class="form-group row {{ $errors->has('company_no') ? ' has-error' : '' }}">
                 <label for="company_no" class="col-md-3 label-control">{{ __('content.ABN_ACN_Company_No') }}</label>
@@ -153,8 +152,7 @@
                 </div>
             </div>
 
-            <div
-                class="form-group row {{ $errors->has('company_post_code') || $errors->has('company_phone_number') ? ' has-error' : '' }}">
+            <div class="form-group row {{ $errors->has('company_post_code') || $errors->has('company_phone_number') ? ' has-error' : '' }}">
                 <label for="business_phone" class="col-md-3 label-control">{{ __('content.business_phone') }}</label>
                 <div class="col-3 mb-2 mb-md-0 {{ $errors->has('phone_post_code') ? ' has-error' : '' }}">
                     <input type="text" wire:model.blur="company_post_code" class="form-control"
@@ -176,9 +174,7 @@
                     @endif
                 </div>
             </div>
-
         @endif
-
 
         @if ($user->can('access-jsc-regulation'))
             <div class="form-group row {{ $errors->has('company_trade_name') ? ' has-error' : '' }}">
@@ -677,15 +673,12 @@
                 @if ($show_docs_section)
                     <div class="form-group row">
                         <div class="offset-md-3 col-md-9">
-                            <label
-                                class="font-weight-bold mb-0 text-uppercase">{{ __('content.company_documents') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.company_documents') }}</label>
                         </div>
                     </div>
 
                     @if ($jo_parent_docs)
-
-                        <div
-                            class="form-group row {{ $errors->has('jo_parent_register_certificate') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('jo_parent_register_certificate') ? ' has-error' : '' }}">
                             <label for="company_documents[jo_parent_register_certificate]"
                                 class="col-md-3 label-control">{{ __('content.jo_parent_register_certificate') }}</label>
                             <div class="input-group col-9">
@@ -706,7 +699,7 @@
                                             <div wire:loading wire:target="jo_parent_register_certificate" style="display: none"
                                                 class="spinner-border spinner-border-sm text-info"></div>
                                         @endif
-</label>
+                                    </label>
                                 </div>
                                 @if ($all_company_documents && array_key_exists('jo_parent_register_certificate', $all_company_documents))
                                     @php
@@ -745,8 +738,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('jo_parent_concern_certificate') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('jo_parent_concern_certificate') ? ' has-error' : '' }}">
                             <label for="company_documents[jo_parent_concern_certificate]"
                                 class="col-md-3 label-control">{{ __('content.jo_parent_concern_certificate') }}</label>
                             <div class="input-group col-9">
@@ -766,7 +758,7 @@
                                             <div wire:loading wire:target="jo_parent_concern_certificate" style="display: none"
                                                 class="spinner-border spinner-border-sm text-info"></div>
                                         @endif
-</label>
+                                    </label>
                                 </div>
                                 @if ($all_company_documents && array_key_exists('jo_parent_concern_certificate', $all_company_documents))
                                     @php
@@ -805,8 +797,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('jo_parent_incorporation_certificate') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('jo_parent_incorporation_certificate') ? ' has-error' : '' }}">
                             <label for="company_documents[jo_parent_incorporation_certificate]"
                                 class="col-md-3 label-control">{{ __('content.jo_parent_incorporation_certificate') }}</label>
                             <div class="input-group col-9">
@@ -827,7 +818,7 @@
                                             <div wire:loading wire:target="jo_parent_incorporation_certificate" style="display: none"
                                                 class="spinner-border spinner-border-sm text-info"></div>
                                         @endif
-</label>
+                                    </label>
                                 </div>
                                 @if ($all_company_documents && array_key_exists('jo_parent_incorporation_certificate', $all_company_documents))
                                     @php
@@ -866,8 +857,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('jo_parent_profession_license') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('jo_parent_profession_license') ? ' has-error' : '' }}">
                             <label for="company_documents[jo_parent_profession_license]"
                                 class="col-md-3 label-control">{{ __('content.jo_parent_profession_license') }}</label>
                             <div class="input-group col-9">
@@ -888,7 +878,7 @@
                                             <div wire:loading wire:target="jo_parent_profession_license" style="display: none"
                                                 class="spinner-border spinner-border-sm text-info"></div>
                                         @endif
-</label>
+                                    </label>
                                 </div>
                                 @if ($all_company_documents && array_key_exists('jo_parent_profession_license', $all_company_documents))
                                     @php
@@ -927,8 +917,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('jo_parent_authorized_dealers') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('jo_parent_authorized_dealers') ? ' has-error' : '' }}">
                             <label for="company_documents[jo_parent_authorized_dealers]"
                                 class="col-md-3 label-control">{{ __('content.jo_parent_authorized_dealers') }}</label>
                             <div class="input-group col-9">
@@ -949,7 +938,7 @@
                                             <div wire:loading wire:target="jo_parent_authorized_dealers" style="display: none"
                                                 class="spinner-border spinner-border-sm text-info"></div>
                                         @endif
-</label>
+                                    </label>
                                 </div>
                                 @if ($all_company_documents && array_key_exists('jo_parent_authorized_dealers', $all_company_documents))
                                     @php
@@ -988,8 +977,7 @@
                             </div>
                         </div>
                     @elseif($not_jo_parent_docs)
-                        <div
-                            class="form-group row {{ $errors->has('not_jo_parent_register_certificate') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('not_jo_parent_register_certificate') ? ' has-error' : '' }}">
                             <label for="company_documents[not_jo_parent_register_certificate]"
                                 class="col-md-3 label-control">{{ __('content.not_jo_parent_register_certificate') }}</label>
                             <div class="input-group col-9">
@@ -1010,7 +998,7 @@
                                             <div wire:loading wire:target="not_jo_parent_register_certificate" style="display: none"
                                                 class="spinner-border spinner-border-sm text-info"></div>
                                         @endif
-</label>
+                                    </label>
                                 </div>
                                 @if ($all_company_documents && array_key_exists('not_jo_parent_register_certificate', $all_company_documents))
                                     @php
@@ -1049,8 +1037,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('not_jo_parent_concern_certificate') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('not_jo_parent_concern_certificate') ? ' has-error' : '' }}">
                             <label for="company_documents[not_jo_parent_concern_certificate]"
                                 class="col-md-3 label-control">{{ __('content.not_jo_parent_concern_certificate') }}</label>
                             <div class="input-group col-9">
@@ -1071,7 +1058,7 @@
                                             <div wire:loading wire:target="not_jo_parent_concern_certificate" style="display: none"
                                                 class="spinner-border spinner-border-sm text-info"></div>
                                         @endif
-</label>
+                                    </label>
                                 </div>
                                 @if ($all_company_documents && array_key_exists('not_jo_parent_concern_certificate', $all_company_documents))
                                     @php
@@ -1110,8 +1097,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('good_standing_certificate') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('good_standing_certificate') ? ' has-error' : '' }}">
                             <label for="company_documents[good_standing_certificate]"
                                 class="col-md-3 label-control">{{ __('content.good_standing_certificate') }}</label>
                             <div class="input-group col-9">
@@ -1131,7 +1117,7 @@
                                             <div wire:loading wire:target="good_standing_certificate" style="display: none"
                                                 class="spinner-border spinner-border-sm text-info"></div>
                                         @endif
-</label>
+                                    </label>
                                 </div>
                                 @if ($all_company_documents && array_key_exists('good_standing_certificate', $all_company_documents))
                                     @php
@@ -1170,8 +1156,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('not_jo_parent_incorporation_certificate') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('not_jo_parent_incorporation_certificate') ? ' has-error' : '' }}">
                             <label for="company_documents[not_jo_parent_incorporation_certificate]"
                                 class="col-md-3 label-control">{{ __('content.not_jo_parent_incorporation_certificate') }}</label>
                             <div class="input-group col-9">
@@ -1192,7 +1177,7 @@
                                             <div wire:loading wire:target="not_jo_parent_incorporation_certificate" style="display: none"
                                                 class="spinner-border spinner-border-sm text-info"></div>
                                         @endif
-</label>
+                                    </label>
                                 </div>
                                 @if ($all_company_documents && array_key_exists('not_jo_parent_incorporation_certificate', $all_company_documents))
                                     @php
@@ -1249,7 +1234,7 @@
                                             <div wire:loading wire:target="authorized_signatories" style="display: none"
                                                 class="spinner-border spinner-border-sm text-info"></div>
                                         @endif
-</label>
+                                    </label>
                                 </div>
                                 @if ($all_company_documents && array_key_exists('authorized_signatories', $all_company_documents))
                                     @php
@@ -1288,8 +1273,7 @@
                             </div>
                         </div>
                     @elseif($subsidiary_docs)
-                        <div
-                            class="form-group row {{ $errors->has('subsidiary_register_certificate') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('subsidiary_register_certificate') ? ' has-error' : '' }}">
                             <label for="company_documents[subsidiary_register_certificate]"
                                 class="col-md-3 label-control">{{ __('content.subsidiary_register_certificate') }}</label>
                             <div class="input-group col-9">
@@ -1310,7 +1294,7 @@
                                             <div wire:loading wire:target="subsidiary_register_certificate" style="display: none"
                                                 class="spinner-border spinner-border-sm text-info"></div>
                                         @endif
-</label>
+                                    </label>
                                 </div>
                                 @if ($all_company_documents && array_key_exists('subsidiary_register_certificate', $all_company_documents))
                                     @php
@@ -1351,8 +1335,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('parent_register_certificate') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('parent_register_certificate') ? ' has-error' : '' }}">
                             <label for="company_documents[parent_register_certificate]"
                                 class="col-md-3 label-control">{{ __('content.parent_register_certificate') }}</label>
                             <div class="input-group col-9">
@@ -1362,7 +1345,7 @@
                                         wire:model="parent_register_certificate"
                                         class="custom-file-input animated">
                                     <label class="custom-file-label"
-                                        for="company_documents[subsidiary_register_certificate]">
+                                        for="company_documents[parent_register_certificate]">
                                         @if ($parent_register_certificate)
                                             <div>
                                                 <i class="las la-check text-success"></i>
@@ -1373,7 +1356,7 @@
                                             <div wire:loading wire:target="parent_register_certificate" style="display: none"
                                                 class="spinner-border spinner-border-sm text-info"></div>
                                         @endif
-</label>
+                                    </label>
                                 </div>
                                 @if ($all_company_documents && array_key_exists('parent_register_certificate', $all_company_documents))
                                     @php
@@ -1414,8 +1397,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('subsidiary_profession_license') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('subsidiary_profession_license') ? ' has-error' : '' }}">
                             <label for="company_documents[subsidiary_profession_license]"
                                 class="col-md-3 label-control">{{ __('content.subsidiary_profession_license') }}</label>
                             <div class="input-group col-9">
@@ -1436,7 +1418,7 @@
                                             <div wire:loading wire:target="subsidiary_profession_license" style="display: none"
                                                 class="spinner-border spinner-border-sm text-info"></div>
                                         @endif
-</label>
+                                    </label>
                                 </div>
                                 @if ($all_company_documents && array_key_exists('subsidiary_profession_license', $all_company_documents))
                                     @php
@@ -1477,8 +1459,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('subsidiary_authorized_dealers') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('subsidiary_authorized_dealers') ? ' has-error' : '' }}">
                             <label for="company_documents[subsidiary_authorized_dealers]"
                                 class="col-md-3 label-control">{{ __('content.subsidiary_authorized_dealers') }}</label>
                             <div class="input-group col-9">
@@ -1499,7 +1480,7 @@
                                             <div wire:loading wire:target="subsidiary_authorized_dealers" style="display: none"
                                                 class="spinner-border spinner-border-sm text-info"></div>
                                         @endif
-</label>
+                                    </label>
                                 </div>
                                 @if ($all_company_documents && array_key_exists('subsidiary_authorized_dealers', $all_company_documents))
                                     @php
@@ -1539,12 +1520,9 @@
                                 @endif
                             </div>
                         </div>
-
                     @endif
                 @endif
             @endif
         @endif
     </div>
-
-
 </form>

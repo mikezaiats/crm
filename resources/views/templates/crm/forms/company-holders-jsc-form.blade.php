@@ -72,8 +72,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('new_holder_post_code') || $errors->has('new_holder_phone') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('new_holder_post_code') || $errors->has('new_holder_phone') ? ' has-error' : '' }}">
                             <label for="phone"
                                 class="col-md-3 label-control">{{ __('content.phone_number') }}</label>
                             <div class="col-3 {{ $errors->has('new_holder_post_code') ? ' has-error' : '' }}">
@@ -134,8 +133,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('new_holder_citizenship_id') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('new_holder_citizenship_id') ? ' has-error' : '' }}">
                             <label for="new_holder_citizenship_id"
                                 class="col-md-3 label-control">{{ __('content.citizenship') }}</label>
                             <div class="col-md-9" wire:ignore>
@@ -192,8 +190,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('new_holder_percentage_shareholding') ? 'has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('new_holder_percentage_shareholding') ? 'has-error' : '' }}">
                             <label for="new_holder_percentage_shareholding"
                                 class="col-md-3 label-control">{{ __('content.percentage_shareholding') }}</label>
                             <div class="col-md-9">
