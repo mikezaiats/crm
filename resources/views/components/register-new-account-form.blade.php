@@ -242,7 +242,7 @@
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="data_is_us_citizen_yes" class="custom-control-input" type="radio"
                                     name="data.is_us_citizen" value="1"
-                                    wire:model.blur="data.is_us_citizen"/>
+                                    wire:model="data.is_us_citizen"/>
                                 <label class="custom-control-label" for="data_is_us_citizen_yes">
                                     {{ __('content.yes') }}
                                 </label>
@@ -251,7 +251,7 @@
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="data_is_us_citizen_no" class="custom-control-input" type="radio"
                                     name="data.is_us_citizen" value="0"
-                                    wire:model.blur="data.is_us_citizen"/>
+                                    wire:model="data.is_us_citizen"/>
                                 <label class="custom-control-label" for="data_is_us_citizen_no">
                                     {{ __('content.no') }}
                                 </label>
@@ -288,57 +288,20 @@
                         <label class="col-md-3 label-control">{{ __('content.id_front') }}</label>
                         <div class="col-md-6">
                             <div class="input-group @error('data.front_id') has-error @enderror">
-                                <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                                    x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                    <input wire:model.blur="data.front_id" type="file"
+                                <div class="custom-file">
+                                    <input wire:model="data.front_id" type="file"
                                         id="front_id" name="data[front_id]" class="custom-file-input animated">
                                     <label class="custom-file-label" for="front_id">
-                                        <div style="display: none" x-show="state==2">
-                                            <i class="las la-check text-success"></i>
-                                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                        </div>
-                                        <div style="display: none" x-show="state==3">
-                                            <i class="las la-times text-danger"></i>
-                                            <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                        </div>
-                                        <div x-show="state == 0" wire:ignore class="choose_file">
-                                            {{ __('content.choose_file') }}</div>
-                                        <div style="display: none" x-show="state==1" wire:ignore
-                                            class="spinner-border spinner-border-sm text-info">
-                                        </div>
-                                    </label>
-                                </div>
-
-                                @error('data.front_id')
-                                    <span class="help-block">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-group row @error('data.back_id') has-error @enderror">
-                        <label class="col-md-3 label-control">{{ __('content.id_back') }}</label>
-                        <div class="col-6">
-                            <div class="input-group @error('data.back_id') has-error @enderror">
-                                <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                                    x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                    <input wire:model.blur="data.back_id" type="file"
-                                        id="back_id" name="data[back_id]" class="custom-file-input animated">
-                                    <label class="custom-file-label" for="back_id">
-                                        <div style="display: none" x-show="state==2">
-                                            <i class="las la-check text-success"></i>
-                                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                        </div>
-                                        <div style="display: none" x-show="state==3">
-                                            <i class="las la-times text-danger"></i>
-                                            <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                        </div>
-                                        <div x-show="state == 0" wire:ignore class="choose_file">
-                                            {{ __('content.choose_file') }}</div>
-                                        <div style="display: none" x-show="state==1" wire:ignore
-                                            class="spinner-border spinner-border-sm text-info"></div>
+                                        @if (data_get($data, 'front_id'))
+                                            <div>
+                                                <i class="las la-check text-success"></i>
+                                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                            </div>
+                                        @else
+                                            <div wire:loading.remove wire:target="data.front_id" class="choose_file">{{ __('content.choose_file') }}</div>
+                                            <div wire:loading wire:target="data.front_id" style="display: none"
+                                                class="spinner-border spinner-border-sm text-info"></div>
+                                        @endif
                                     </label>
                                 </div>
 
@@ -355,24 +318,20 @@
                         <label class="col-md-3 label-control">{{ __('content.utility_bill') }}</label>
                         <div class="col-md-6">
                             <div class="input-group @error('data.utility_bill') has-error @enderror">
-                                <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                                    x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                    <input wire:model.blur="data.utility_bill" type="file"
+                                <div class="custom-file">
+                                    <input wire:model="data.utility_bill" type="file"
                                         id="utility_bill" name="data[utility_bill]" class="custom-file-input animated">
                                     <label class="custom-file-label" for="utility_bill">
-                                        <div style="display: none" x-show="state==2">
-                                            <i class="las la-check text-success"></i>
-                                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                        </div>
-                                        <div style="display: none" x-show="state==3">
-                                            <i class="las la-times text-danger"></i>
-                                            <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                        </div>
-                                        <div x-show="state == 0" wire:ignore class="choose_file">
-                                            {{ __('content.choose_file') }}</div>
-                                        <div style="display: none" x-show="state==1" wire:ignore
-                                            class="spinner-border spinner-border-sm text-info">
-                                        </div>
+                                        @if (data_get($data, 'utility_bill'))
+                                            <div>
+                                                <i class="las la-check text-success"></i>
+                                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                            </div>
+                                        @else
+                                            <div wire:loading.remove wire:target="data.utility_bill" class="choose_file">{{ __('content.choose_file') }}</div>
+                                            <div wire:loading wire:target="data.utility_bill" style="display: none"
+                                                class="spinner-border spinner-border-sm text-info"></div>
+                                        @endif
                                     </label>
                                 </div>
 
@@ -389,25 +348,21 @@
                         <label class="col-md-3 label-control">{{ __('content.additional_document_one') }}</label>
                         <div class="col-md-6">
                             <div class="input-group @error('data.additional_document_one') has-error @enderror">
-                                <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                                    x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                    <input wire:model.blur="data.additional_document_one" type="file"
+                                <div class="custom-file">
+                                    <input wire:model="data.additional_document_one" type="file"
                                         id="additional_document_one" name="data[additional_document_one]" class="custom-file-input animated">
                                     <label class="custom-file-label" for="additional_document_one">
-                                        <div style="display: none" x-show="state==2">
-                                            <i class="las la-check text-success"></i>
-                                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                        </div>
-                                        <div style="display: none" x-show="state==3">
-                                            <i class="las la-times text-danger"></i>
-                                            <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                        </div>
-                                        <div x-show="state == 0" wire:ignore class="choose_file">
-                                            {{ __('content.choose_file') }}</div>
-                                        <div style="display: none" x-show="state==1" wire:ignore
-                                            class="spinner-border spinner-border-sm text-info">
-                                        </div>
-                                    </label>
+                                        @if (data_get($data, 'additional_document_one'))
+                                            <div>
+                                                <i class="las la-check text-success"></i>
+                                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                            </div>
+                                        @else
+                                            <div wire:loading.remove wire:target="data.additional_document_one" class="choose_file">{{ __('content.choose_file') }}</div>
+                                            <div wire:loading wire:target="data.additional_document_one" style="display: none"
+                                                class="spinner-border spinner-border-sm text-info"></div>
+                                        @endif
+</label>
                                 </div>
 
                                 @error('data.additional_document_one')
@@ -423,25 +378,21 @@
                         <label class="col-md-3 label-control">{{ __('content.additional_document_two') }}</label>
                         <div class="col-md-6">
                             <div class="input-group @error('data.additional_document_two') has-error @enderror">
-                                <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                                     x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                    <input wire:model.blur="data.additional_document_two" type="file"
+                                <div class="custom-file">
+                                    <input wire:model="data.additional_document_two" type="file"
                                            id="additional_document_two" name="data[additional_document_two]" class="custom-file-input animated">
                                     <label class="custom-file-label" for="additional_document_two">
-                                        <div style="display: none" x-show="state==2">
-                                            <i class="las la-check text-success"></i>
-                                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                        </div>
-                                        <div style="display: none" x-show="state==3">
-                                            <i class="las la-times text-danger"></i>
-                                            <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                        </div>
-                                        <div x-show="state == 0" wire:ignore class="choose_file">
-                                            {{ __('content.choose_file') }}</div>
-                                        <div style="display: none" x-show="state==1" wire:ignore
-                                             class="spinner-border spinner-border-sm text-info">
-                                        </div>
-                                    </label>
+                                        @if (data_get($data, 'additional_document_two'))
+                                            <div>
+                                                <i class="las la-check text-success"></i>
+                                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                            </div>
+                                        @else
+                                            <div wire:loading.remove wire:target="data.additional_document_two" class="choose_file">{{ __('content.choose_file') }}</div>
+                                            <div wire:loading wire:target="data.additional_document_two" style="display: none"
+                                                class="spinner-border spinner-border-sm text-info"></div>
+                                        @endif
+</label>
                                 </div>
 
                                 @error('data.additional_document_two')

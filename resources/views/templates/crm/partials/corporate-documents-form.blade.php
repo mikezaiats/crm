@@ -19,26 +19,24 @@
     </label>
     <div class="col-md-9">
         <div class="input-group">
-            <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
+            <div class="custom-file">
                 <input type="file" id="certificate_of_incorporation" name="certificate_of_incorporation"
-                    wire:model.blur="certificate_of_incorporation" class="custom-file-input animated">
+                    wire:model="certificate_of_incorporation" class="custom-file-input animated">
                 @if ($user->can('approved-account') && auth()->user()?->can('access-user-account'))
                     <label class="custom-file-label"
                         for="certificate_of_incorporation">{{ __('content.choose_file') }}</label>
                 @else
                     <label class="custom-file-label" for="certificate_of_incorporation">
-                        <div style="display: none" x-show="state==2">
-                            <i class="las la-check text-success"></i>
-                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                        </div>
-                        <div style="display: none" x-show="state==3">
-                            <i class="las la-times text-danger"></i>
-                            <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                        </div>
-                        <div x-show="state == 0" wire:ignore class="choose_file">{{ __('content.choose_file') }}</div>
-                        <div style="display: none" x-show="state==1" wire:ignore
-                            class="spinner-border spinner-border-sm text-info"></div>
+                        @if ($certificate_of_incorporation)
+                            <div>
+                                <i class="las la-check text-success"></i>
+                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            </div>
+                        @else
+                            <div wire:loading.remove wire:target="certificate_of_incorporation" class="choose_file">{{ __('content.choose_file') }}</div>
+                            <div wire:loading wire:target="certificate_of_incorporation" style="display: none"
+                                class="spinner-border spinner-border-sm text-info"></div>
+                        @endif
                     </label>
                 @endif
             </div>
@@ -86,26 +84,24 @@
     </label>
     <div class="col-md-9">
         <div class="input-group">
-            <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
+            <div class="custom-file">
                 <input type="file" id="company_operational_document" name="company_operational_document"
-                    wire:model.blur="company_operational_document" class="custom-file-input animated">
+                    wire:model="company_operational_document" class="custom-file-input animated">
                 @if ($user->can('approved-account') && auth()->user()?->can('access-user-account'))
                     <label class="custom-file-label"
                         for="company_operational_document">{{ __('content.choose_file') }}</label>
                 @else
                     <label class="custom-file-label" for="company_operational_document">
-                        <div style="display: none" x-show="state==2">
-                            <i class="las la-check text-success"></i>
-                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                        </div>
-                        <div style="display: none" x-show="state==3">
-                            <i class="las la-times text-danger"></i>
-                            <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                        </div>
-                        <div x-show="state == 0" wire:ignore class="choose_file">{{ __('content.choose_file') }}</div>
-                        <div style="display: none" x-show="state==1" wire:ignore
-                            class="spinner-border spinner-border-sm text-info"></div>
+                        @if ($company_operational_document)
+                            <div>
+                                <i class="las la-check text-success"></i>
+                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            </div>
+                        @else
+                            <div wire:loading.remove wire:target="company_operational_document" class="choose_file">{{ __('content.choose_file') }}</div>
+                            <div wire:loading wire:target="company_operational_document" style="display: none"
+                                class="spinner-border spinner-border-sm text-info"></div>
+                        @endif
                     </label>
                 @endif
             </div>
@@ -153,27 +149,24 @@
     </label>
     <div class="col-md-9">
         <div class="input-group">
-            <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
+            <div class="custom-file">
                 <input type="file" id="company_proof_address" name="company_proof_address"
-                    wire:model.blur="company_proof_address" class="custom-file-input animated">
+                    wire:model="company_proof_address" class="custom-file-input animated">
                 @if ($user->can('approved-account') && auth()->user()?->can('access-user-account'))
                     <label class="custom-file-label"
                         for="company_proof_address">{{ __('content.choose_file') }}</label>
                 @else
                     <label class="custom-file-label" for="company_proof_address">
-                        <div style="display: none" x-show="state==2">
-                            <i class="las la-check text-success"></i>
-                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                        </div>
-                        <div style="display: none" x-show="state==3">
-                            <i class="las la-times text-danger"></i>
-                            <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                        </div>
-                        <div x-show="state == 0" wire:ignore class="choose_file">{{ __('content.choose_file') }}
-                        </div>
-                        <div style="display: none" x-show="state==1" wire:ignore
-                            class="spinner-border spinner-border-sm text-info"></div>
+                        @if ($company_proof_address)
+                            <div>
+                                <i class="las la-check text-success"></i>
+                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            </div>
+                        @else
+                            <div wire:loading.remove wire:target="company_proof_address" class="choose_file">{{ __('content.choose_file') }}</div>
+                            <div wire:loading wire:target="company_proof_address" style="display: none"
+                                class="spinner-border spinner-border-sm text-info"></div>
+                        @endif
                     </label>
                 @endif
             </div>
@@ -222,27 +215,24 @@
         </label>
         <div class="col-md-9">
             <div class="input-group">
-                <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                    x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
+                <div class="custom-file">
                     <input type="file" id="company_authorization" name="company_authorization"
-                        wire:model.blur="company_authorization" class="custom-file-input animated">
+                        wire:model="company_authorization" class="custom-file-input animated">
                     @if ($user->can('approved-account') && auth()->user()?->can('access-user-account'))
                         <label class="custom-file-label"
                             for="company_authorization">{{ __('content.choose_file') }}</label>
                     @else
                         <label class="custom-file-label" for="company_authorization">
-                            <div style="display: none" x-show="state==2">
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                            </div>
-                            <div style="display: none" x-show="state==3">
-                                <i class="las la-times text-danger"></i>
-                                <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                            </div>
-                            <div x-show="state == 0" wire:ignore class="choose_file">{{ __('content.choose_file') }}
-                            </div>
-                            <div style="display: none" x-show="state==1" wire:ignore
-                                class="spinner-border spinner-border-sm text-info"></div>
+                            @if ($company_authorization)
+                                <div>
+                                    <i class="las la-check text-success"></i>
+                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                </div>
+                            @else
+                                <div wire:loading.remove wire:target="company_authorization" class="choose_file">{{ __('content.choose_file') }}</div>
+                                <div wire:loading wire:target="company_authorization" style="display: none"
+                                    class="spinner-border spinner-border-sm text-info"></div>
+                            @endif
                         </label>
                     @endif
                 </div>
@@ -349,7 +339,7 @@
 @can(['approved-account', 'access-user-account', 'access-corporate-account'])
     <div class="form-group row">
         <div class="offset-md-3 col-md-9">
-            <label class="font-weight-bold mb-0 text-uppercase">{{ __('content.main_contact_documents') }}</label>
+            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.main_contact_documents') }}</label>
         </div>
     </div>
 

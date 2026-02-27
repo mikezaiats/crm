@@ -19,8 +19,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.profile_information') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.profile_information') }}</label>
                         </div>
                     </div>
 
@@ -380,8 +379,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.source_of_income') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.source_of_income') }}</label>
                         </div>
                     </div>
 
@@ -477,8 +475,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.trading_experience') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.trading_experience') }}</label>
                         </div>
                     </div>
 
@@ -490,8 +487,7 @@
                     @endphp
 
                     @foreach ($sorted_user_eligibility as $q_id => $question)
-                        <div
-                            class="form-group row {{ $errors->has('trading_experience_answers.' . $q_id) ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('trading_experience_answers.' . $q_id) ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control"
                                 for="{{ " question[$q_id]" }}">{{ __('content.question') }}
                                 {{ $loop->index + 1 }}
@@ -555,8 +551,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.investment_knowledge') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.investment_knowledge') }}</label>
                         </div>
                     </div>
 
@@ -568,8 +563,7 @@
                     @endphp
 
                     @foreach ($sorted_eligibility_investment_knowledge as $q_id => $question)
-                        <div
-                            class="form-group row {{ $errors->has('investment_knowledge_answers.' . $q_id) ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('investment_knowledge_answers.' . $q_id) ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control"
                                 for="{{ " question[$q_id]" }}">{{ __('content.question') }}
                                 {{ $loop->index + 1 }}
@@ -624,8 +618,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.ability_to_bear_losses') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.ability_to_bear_losses') }}</label>
                         </div>
                     </div>
 
@@ -637,8 +630,7 @@
                     @endphp
 
                     @foreach ($sorted_user_eligibility_ability_knowledge as $q_id => $question)
-                        <div
-                            class="form-group row {{ $errors->has('ability_answers.' . $q_id) ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('ability_answers.' . $q_id) ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control"
                                 for="{{ " question[$q_id]" }}">{{ __('content.question') }}
                                 {{ $loop->index + 1 }}
@@ -712,23 +704,20 @@
                     <label class="col-md-3 label-control">{{ __('content.documents') }}</label>
                     <div class="col-md-9">
                         <div class="input-group {{ $errors->has('other_docs') ? 'is-invalid' : '' }}">
-                            <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                                x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                                <input type="file" id="other_docs" name="other_docs" wire:model.blur="other_docs"
+                            <div class="custom-file">
+                                <input type="file" id="other_docs" name="other_docs" wire:model="other_docs"
                                     class="custom-file-input animated">
                                 <label class="custom-file-label" for="other_docs">
-                                    <div style="display: none" x-show="state==2">
-                                        <i class="las la-check text-success"></i>
-                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                    </div>
-                                    <div style="display: none" x-show="state==3">
-                                        <i class="las la-times text-danger"></i>
-                                        <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                    </div>
-                                    <div x-show="state == 0" wire:ignore class="choose_file">
-                                        {{ __('content.choose_file') }}</div>
-                                    <div style="display: none" x-show="state==1" wire:ignore
-                                        class="spinner-border spinner-border-sm text-danger"></div>
+                                    @if ($other_docs)
+                                        <div>
+                                            <i class="las la-check text-success"></i>
+                                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                        </div>
+                                    @else
+                                        <div wire:loading.remove wire:target="other_docs" class="choose_file">{{ __('content.choose_file') }}</div>
+                                        <div wire:loading wire:target="other_docs" style="display: none"
+                                            class="spinner-border spinner-border-sm text-danger"></div>
+                                    @endif
                                 </label>
                             </div>
                             @if ($errors->has('other_docs'))
@@ -793,14 +782,13 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.terms_and_conditions') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.terms_and_conditions') }}</label>
                         </div>
                     </div>
                     <div class="form-group row">
                         <div class="col-md-9 offset-md-3">
                             <div class="form-group">
-                                <h4 class="fw-bold">{{ __('content.real_trader') }}</h4>
+                                <label class="h6 font-weight-bold mb-0 text-uppercase">{{ __('content.real_trader') }}</label>
                                 @if ($multiSteps)
                                     <p>{{ __('content.cyprus_real_trader_agreement_1') }}</p>
                                     <p>{{ __('content.cyprus_real_trader_agreement_2') }}</p>
@@ -886,8 +874,7 @@
 
                         @if ($show_political_position_confirm)
                             <div class="offset-md-3 col-md-9 mb-2">
-                                <div
-                                    class="custom-control custom-checkbox custom-control-inline @error('politically_exposed_confirm') has-error @enderror">
+                                <div class="custom-control custom-checkbox custom-control-inline @error('politically_exposed_confirm') has-error @enderror">
                                     <input target='#container' id="politically_exposed_confirm"
                                         class="custom-control-input" type="checkbox"
                                         name="politically_exposed_confirm" value="1"

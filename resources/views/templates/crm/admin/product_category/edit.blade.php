@@ -102,8 +102,7 @@
                                         </div>
                                     </div>
 
-                                    <div
-                                        class="form-group row {{ $errors->has('footer_content') ? ' has-error' : '' }}">
+                                    <div class="form-group row {{ $errors->has('footer_content') ? ' has-error' : '' }}">
                                         <label class="col-md-3 label-control"
                                                for="description">{{__('content.footer_content')}}</label>
                                         <div class="col-md-9">

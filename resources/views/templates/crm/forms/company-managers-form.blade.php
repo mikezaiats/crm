@@ -42,8 +42,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('new_manager_post_code') || $errors->has('new_manager_phone') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('new_manager_post_code') || $errors->has('new_manager_phone') ? ' has-error' : '' }}">
                             <label for="phone"
                                 class="col-md-3 label-control">{{ __('content.phone_number') }}</label>
                             <div class="col-3 {{ $errors->has('new_manager_post_code') ? ' has-error' : '' }}">
@@ -57,8 +56,7 @@
                                 @endif
                             </div>
 
-                            <div
-                                class="col-9 col-md-6 {{ $errors->has('new_manager_post_code') || $errors->has('new_manager_phone') ? ' has-error' : '' }}">
+                            <div class="col-9 col-md-6 {{ $errors->has('new_manager_post_code') || $errors->has('new_manager_phone') ? ' has-error' : '' }}">
                                 <input type="text" class="form-control" name="phone"
                                     placeholder="{{ __('content.phone_number') }}" wire:model.blur="new_manager_phone">
                                 @if ($errors->has('new_manager_phone'))
@@ -83,8 +81,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('new_manager_nationality_id') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('new_manager_nationality_id') ? ' has-error' : '' }}">
                             <label for="new_manager_citizenship_id"
                                 class="col-md-3 label-control">{{ __('content.citizenship') }}</label>
                             <div class="col-md-9">
@@ -106,8 +103,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('new_manager_identification') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('new_manager_identification') ? ' has-error' : '' }}">
                             <label for="new_manager_identification" class="col-md-3 label-control">
                                 @if ($jo_manager_docs)
                                     {{ __('content.national_number') }}
@@ -169,34 +165,27 @@
                             </div>
 
                             @if ($jo_manager_docs)
-                                <div
-                                    class="form-group row {{ $errors->has('new_manager_documents.id_card_1') ? ' has-error' : '' }}">
+                                <div class="form-group row {{ $errors->has('new_manager_documents.id_card_1') ? ' has-error' : '' }}">
                                     <label for="new_manager_documents[id_card_1]"
                                         class="col-md-3 label-control">{{ __('content.id_card_1') }}</label>
                                     <div class="input-group col-9">
-                                        <div class="custom-file" x-data="{ state: 0 }"
-                                            x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                            x-on:livewire-upload-error="state=3">
+                                        <div class="custom-file">
 
                                             <input type="file" id="front_id" name="front_id"
-                                                wire:model.blur="new_manager_documents.id_card_1"
+                                                wire:model="new_manager_documents.id_card_1"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_manager_documents[id_card_1]">
-                                                <div style="display: none" x-show="state==2">
-                                                    <i class="las la-check text-success"></i>
-                                                    <span
-                                                        class="text-success">{{ __('content.document_uploaded') }}</span>
-                                                </div>
-                                                <div style="display: none" x-show="state==3">
-                                                    <i class="las la-times text-danger"></i>
-                                                    <span
-                                                        class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                                </div>
-                                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                                    {{ __('content.choose_file') }}</div>
-                                                <div style="display: none" x-show="state==1" wire:ignore
-                                                    class="spinner-border spinner-border-sm text-info"></div>
-                                            </label>
+                                                @if (data_get($new_manager_documents, 'id_card_1'))
+                                                    <div>
+                                                        <i class="las la-check text-success"></i>
+                                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                    </div>
+                                                @else
+                                                    <div wire:loading.remove wire:target="new_manager_documents.id_card_1" class="choose_file">{{ __('content.choose_file') }}</div>
+                                                    <div wire:loading wire:target="new_manager_documents.id_card_1" style="display: none"
+                                                        class="spinner-border spinner-border-sm text-info"></div>
+                                                @endif
+</label>
                                         </div>
                                         @if ($new_manager_documents_container && array_key_exists('id_card_1', $new_manager_documents_container))
                                             @php
@@ -237,34 +226,27 @@
                                         @endif
                                     </div>
                                 </div>
-                                <div
-                                    class="form-group row {{ $errors->has('new_manager_documents.id_card_2') ? ' has-error' : '' }}">
+                                <div class="form-group row {{ $errors->has('new_manager_documents.id_card_2') ? ' has-error' : '' }}">
                                     <label for="new_manager_documents[id_card_2]"
                                         class="col-md-3 label-control">{{ __('content.id_card_2') }}</label>
                                     <div class="input-group col-9">
-                                        <div class="custom-file" x-data="{ state: 0 }"
-                                            x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                            x-on:livewire-upload-error="state=3">
+                                        <div class="custom-file">
 
                                             <input type="file" id="back_id" name="back_id"
-                                                wire:model.blur="new_manager_documents.id_card_2"
+                                                wire:model="new_manager_documents.id_card_2"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_manager_documents[id_card_2]">
-                                                <div style="display: none" x-show="state==2">
-                                                    <i class="las la-check text-success"></i>
-                                                    <span
-                                                        class="text-success">{{ __('content.document_uploaded') }}</span>
-                                                </div>
-                                                <div style="display: none" x-show="state==3">
-                                                    <i class="las la-times text-danger"></i>
-                                                    <span
-                                                        class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                                </div>
-                                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                                    {{ __('content.choose_file') }}</div>
-                                                <div style="display: none" x-show="state==1" wire:ignore
-                                                    class="spinner-border spinner-border-sm text-info"></div>
-                                            </label>
+                                                @if (data_get($new_manager_documents, 'id_card_2'))
+                                                    <div>
+                                                        <i class="las la-check text-success"></i>
+                                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                    </div>
+                                                @else
+                                                    <div wire:loading.remove wire:target="new_manager_documents.id_card_2" class="choose_file">{{ __('content.choose_file') }}</div>
+                                                    <div wire:loading wire:target="new_manager_documents.id_card_2" style="display: none"
+                                                        class="spinner-border spinner-border-sm text-info"></div>
+                                                @endif
+</label>
                                         </div>
                                         @if ($new_manager_documents_container && array_key_exists('id_card_2', $new_manager_documents_container))
                                             @php
@@ -306,34 +288,27 @@
                                     </div>
                                 </div>
                             @elseif(!$jo_manager_docs)
-                                <div
-                                    class="form-group row {{ $errors->has('new_manager_documents.passport') ? ' has-error' : '' }}">
+                                <div class="form-group row {{ $errors->has('new_manager_documents.passport') ? ' has-error' : '' }}">
                                     <label for="new_manager_documents[passport]"
                                         class="col-md-3 label-control">{{ __('content.passport') }}</label>
                                     <div class="input-group col-9">
-                                        <div class="custom-file" x-data="{ state: 0 }"
-                                            x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                            x-on:livewire-upload-error="state=3">
+                                        <div class="custom-file">
 
                                             <input type="file" id="passport" name="passport"
-                                                wire:model.blur="new_manager_documents.passport"
+                                                wire:model="new_manager_documents.passport"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_manager_documents[passport]">
-                                                <div style="display: none" x-show="state==2">
-                                                    <i class="las la-check text-success"></i>
-                                                    <span
-                                                        class="text-success">{{ __('content.document_uploaded') }}</span>
-                                                </div>
-                                                <div style="display: none" x-show="state==3">
-                                                    <i class="las la-times text-danger"></i>
-                                                    <span
-                                                        class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                                </div>
-                                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                                    {{ __('content.choose_file') }}</div>
-                                                <div style="display: none" x-show="state==1" wire:ignore
-                                                    class="spinner-border spinner-border-sm text-info"></div>
-                                            </label>
+                                                @if (data_get($new_manager_documents, 'passport'))
+                                                    <div>
+                                                        <i class="las la-check text-success"></i>
+                                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                    </div>
+                                                @else
+                                                    <div wire:loading.remove wire:target="new_manager_documents.passport" class="choose_file">{{ __('content.choose_file') }}</div>
+                                                    <div wire:loading wire:target="new_manager_documents.passport" style="display: none"
+                                                        class="spinner-border spinner-border-sm text-info"></div>
+                                                @endif
+</label>
                                         </div>
                                         @if ($new_manager_documents_container && array_key_exists('passport', $new_manager_documents_container))
                                             @php
@@ -376,36 +351,29 @@
                                 </div>
                             @endif
 
-                            <div
-                                class="form-group row {{ $errors->has('new_manager_documents.utility_bill') ? ' has-error' : '' }}">
+                            <div class="form-group row {{ $errors->has('new_manager_documents.utility_bill') ? ' has-error' : '' }}">
                                 <label for="new_manager_documents[utility_bill]"
                                     class="col-md-3 label-control">{{ __('content.proof_of_residence') }}</label>
                                 <div class="input-group col-9">
                                     <div class="custom-file">
-                                        <div class="custom-file" x-data="{ state: 0 }"
-                                            x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                            x-on:livewire-upload-error="state=3">
+                                        <div class="custom-file">
 
                                             <input type="file" id="utility_bill" name="utility_bill"
-                                                wire:model.blur="new_manager_documents.utility_bill"
+                                                wire:model="new_manager_documents.utility_bill"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_manager_documents[utility_bill]">
-                                                <div style="display: none" x-show="state==2">
-                                                    <i class="las la-check text-success"></i>
-                                                    <span
-                                                        class="text-success">{{ __('content.document_uploaded') }}</span>
-                                                </div>
-                                                <div style="display: none" x-show="state==3">
-                                                    <i class="las la-times text-danger"></i>
-                                                    <span
-                                                        class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                                </div>
-                                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                                    {{ __('content.choose_file') }}</div>
-                                                <div style="display: none" x-show="state==1" wire:ignore
-                                                    class="spinner-border spinner-border-sm text-info"></div>
-                                            </label>
+                                                @if (data_get($new_manager_documents, 'utility_bill'))
+                                                    <div>
+                                                        <i class="las la-check text-success"></i>
+                                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                    </div>
+                                                @else
+                                                    <div wire:loading.remove wire:target="new_manager_documents.utility_bill" class="choose_file">{{ __('content.choose_file') }}</div>
+                                                    <div wire:loading wire:target="new_manager_documents.utility_bill" style="display: none"
+                                                        class="spinner-border spinner-border-sm text-info"></div>
+                                                @endif
+</label>
                                         </div>
                                     </div>
                                     @if ($new_manager_documents_container && array_key_exists('utility_bill', $new_manager_documents_container))
@@ -521,7 +489,7 @@
                     </div>
                 @enderror
 
-                <a wire:click="toggle('manager')" class="font-weight-bold float-lg-right mb-1 add-new-item">
+                <a wire:click="toggle('manager')" class="float-lg-right mb-1 add-new-item">
                     <i class="las la-plus"></i> {{ __('content.add') }}
                 </a>
 

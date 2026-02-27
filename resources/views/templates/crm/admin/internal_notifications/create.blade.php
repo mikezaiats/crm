@@ -88,8 +88,7 @@
                         </div>
 
                         <div class="form-group row authorized_regions {{ $errors->has('countries') ? ' has-error' : '' }}">
-                            <label
-                                class="col-md-3 label-control">{{ __('content.authorized_regions') }}</label>
+                            <label class="col-md-3 label-control">{{ __('content.authorized_regions') }}</label>
                             <div class="col-md-9">
                                 <div class="row">
                                     <div class="col-12">
