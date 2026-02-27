@@ -610,7 +610,7 @@
                     <div class="form-group row">
                         <div class="col-md-9 offset-md-3">
                             <div class="form-group">
-                                <h4 class="fw-bold">{{ __('content.real_trader') }}</h4>
+                                <label class="h6 font-weight-bold mb-0 text-uppercase">{{ __('content.real_trader') }}</label>
                                 @if ($multiSteps)
                                     <p>{{ __('content.real_trader_agreement_1') }}</p>
                                     <p>{{ __('content.real_trader_agreement_2') }}</p>
@@ -695,8 +695,7 @@
 
                         @if ($show_political_position_confirm)
                             <div class="offset-md-3 col-md-9 mb-2">
-                                <div
-                                    class="custom-control custom-checkbox custom-control-inline @error('politically_exposed_confirm') has-error @enderror">
+                                <div class="custom-control custom-checkbox custom-control-inline @error('politically_exposed_confirm') has-error @enderror">
                                     <input target='#container' id="politically_exposed_confirm"
                                         class="custom-control-input" type="checkbox"
                                         name="politically_exposed_confirm" value="1"

@@ -25,10 +25,8 @@
                             </div>
                         </div>
 
-
                         @if ($user->can('access-jsc-regulation') && !$public_private_type && !$is_parent)
-                            <div
-                                class="form-group row {{ $errors->has('new_holder_subsidiary_name') ? ' has-error' : '' }}">
+                            <div class="form-group row {{ $errors->has('new_holder_subsidiary_name') ? ' has-error' : '' }}">
                                 <label for="new_holder_subsidiary_name"
                                     class="col-md-3 label-control">{{ __('content.subsidiary_name') }}</label>
                                 <div class="col-md-9">
@@ -85,8 +83,7 @@
                                 @endif
                             </div>
 
-                            <div
-                                class="col-9 col-md-6 {{ $errors->has('new_holder_post_code') || $errors->has('new_holder_phone') ? ' has-error' : '' }}">
+                            <div class="col-9 col-md-6 {{ $errors->has('new_holder_post_code') || $errors->has('new_holder_phone') ? ' has-error' : '' }}">
                                 <input type="text" class="form-control" name="phone"
                                     placeholder="{{ __('content.phone_number') }}" wire:model.blur="new_holder_phone">
                                 @if ($errors->has('new_holder_phone'))
@@ -214,8 +211,7 @@
                         </div>
 
                         @if ($user->can('access-jsc-regulation'))
-                            <div
-                                class="form-group row {{ $errors->has('new_holder_province_id') ? ' has-error' : '' }} ">
+                            <div class="form-group row {{ $errors->has('new_holder_province_id') ? ' has-error' : '' }} ">
                                 <label class="col-md-3 label-control"
                                     for="new_holder_province_id">{{ __('content.province') }}</label>
                                 <div class="col-md-9 col-12">
@@ -250,8 +246,7 @@
                                 </div>
                             </div>
 
-                            <div
-                                class="form-group row {{ $errors->has('new_holder_occupation') ? ' has-error' : '' }}">
+                            <div class="form-group row {{ $errors->has('new_holder_occupation') ? ' has-error' : '' }}">
                                 <label for="new_holder_occupation"
                                     class="col-md-3 label-control">{{ __('content.occupation') }}</label>
                                 <div class="col-md-9">
@@ -266,8 +261,7 @@
                                 </div>
                             </div>
 
-                            <div
-                                class="form-group row {{ $errors->has('new_holder_identification') ? ' has-error' : '' }}">
+                            <div class="form-group row {{ $errors->has('new_holder_identification') ? ' has-error' : '' }}">
                                 <label for="new_holder_identification" class="col-md-3 label-control">
                                     @if ($jo_holder_docs)
                                         {{ __('content.national_number') }}
@@ -287,8 +281,7 @@
                                 </div>
                             </div>
 
-                            <div
-                                class="form-group row {{ $errors->has('new_holder_issue_date') ? ' has-error' : '' }}">
+                            <div class="form-group row {{ $errors->has('new_holder_issue_date') ? ' has-error' : '' }}">
                                 <label for="new_holder_issue_date"
                                     class="col-md-3 label-control">{{ __('content.issue_date') }}</label>
                                 <div class="col-md-9">
@@ -303,8 +296,7 @@
                                 </div>
                             </div>
 
-                            <div
-                                class="form-group row {{ $errors->has('new_holder_expiry_date') ? ' has-error' : '' }}">
+                            <div class="form-group row {{ $errors->has('new_holder_expiry_date') ? ' has-error' : '' }}">
                                 <label for="new_holder_expiry_date"
                                     class="col-md-3 label-control">{{ __('content.expiry_date') }}</label>
                                 <div class="col-md-9">
@@ -324,7 +316,7 @@
                         <div class="form-group row">
                             <div class="col-md-9 offset-md-3">
                                 <div class="form-group row px-1">
-                                    <h4 class="fw-bold">{{ __('content.real_trader') }}</h4>
+                                    <label class="h6 font-weight-bold mb-0 text-uppercase">{{ __('content.real_trader') }}</label>
                                 </div>
                             </div>
 
@@ -408,8 +400,7 @@
 
                             @if ($show_new_holder_politically_exposed_confirm)
                                 <div class="offset-md-3 col-md-9 mb-2">
-                                    <div
-                                        class="custom-control custom-checkbox custom-control-inline @error('new_holder_politically_exposed_confirm') has-error @enderror">
+                                    <div class="custom-control custom-checkbox custom-control-inline @error('new_holder_politically_exposed_confirm') has-error @enderror">
                                         <input target='#container' id="new_holder_politically_exposed_confirm"
                                             class="custom-control-input" type="checkbox"
                                             name="politically_exposed_confirm" value="1"
@@ -454,10 +445,8 @@
                                 </div>
                             </div>
 
-
                             @if ($jo_holder_docs)
-                                <div
-                                    class="form-group row {{ $errors->has('new_holder_documents.id_card_1') ? ' has-error' : '' }}">
+                                <div class="form-group row {{ $errors->has('new_holder_documents.id_card_1') ? ' has-error' : '' }}">
                                     <label for="new_holder_documents[id_card_1]"
                                         class="col-md-3 label-control">{{ __('content.id_card_1') }}</label>
                                     <div class="input-group col-9">
@@ -476,7 +465,7 @@
                                                     <div wire:loading wire:target="new_holder_documents.id_card_1" style="display: none"
                                                         class="spinner-border spinner-border-sm text-info"></div>
                                                 @endif
-</label>
+                                            </label>
                                         </div>
                                         @if ($new_holder_documents_container && array_key_exists('id_card_1', $new_holder_documents_container))
                                             @php
@@ -517,8 +506,8 @@
                                         @endif
                                     </div>
                                 </div>
-                                <div
-                                    class="form-group row {{ $errors->has('new_holder_documents.id_card_2') ? ' has-error' : '' }}">
+
+                                <div class="form-group row {{ $errors->has('new_holder_documents.id_card_2') ? ' has-error' : '' }}">
                                     <label for="new_holder_documents[id_card_2]"
                                         class="col-md-3 label-control">{{ __('content.id_card_2') }}</label>
                                     <div class="input-group col-9">
@@ -537,7 +526,7 @@
                                                     <div wire:loading wire:target="new_holder_documents.id_card_2" style="display: none"
                                                         class="spinner-border spinner-border-sm text-info"></div>
                                                 @endif
-</label>
+                                            </label>
                                         </div>
                                         @if ($new_holder_documents_container && array_key_exists('id_card_2', $new_holder_documents_container))
                                             @php
@@ -579,8 +568,7 @@
                                     </div>
                                 </div>
                             @elseif(!$jo_holder_docs)
-                                <div
-                                    class="form-group row {{ $errors->has('new_holder_documents.passport') ? ' has-error' : '' }}">
+                                <div class="form-group row {{ $errors->has('new_holder_documents.passport') ? ' has-error' : '' }}">
                                     <label for="new_holder_documents[passport]" class="col-md-3 label-control">
                                         {{ __('content.proof_of_identification') }}
                                         <i class="la la-question-circle text-info" data-title="tooltip"
@@ -604,7 +592,7 @@
                                                     <div wire:loading wire:target="new_holder_documents.passport" style="display: none"
                                                         class="spinner-border spinner-border-sm text-info"></div>
                                                 @endif
-</label>
+                                            </label>
                                         </div>
 
                                         @if (!blank($new_holder_documents_container) && array_key_exists('passport', $new_holder_documents_container))
@@ -647,8 +635,7 @@
                                     </div>
                                 </div>
 
-                                <div
-                                    class="form-group row {{ $errors->has('new_holder_documents.back_of_the_proof_of_identification_holders') ? ' has-error' : '' }}">
+                                <div class="form-group row {{ $errors->has('new_holder_documents.back_of_the_proof_of_identification_holders') ? ' has-error' : '' }}">
                                     <label for="new_holder_documents[back_of_the_proof_of_identification_holders]"
                                         class="col-md-3 label-control">
                                         {{ __('content.back_of_the_proof_of_identification') }}
@@ -671,7 +658,7 @@
                                                     <div wire:loading wire:target="new_holder_documents.back_of_the_proof_of_identification_holders" style="display: none"
                                                         class="spinner-border spinner-border-sm text-info"></div>
                                                 @endif
-</label>
+                                            </label>
                                         </div>
                                         @if (
                                             $new_holder_documents_container && array_key_exists('back_of_the_proof_of_identification_holders', $new_holder_documents_container))
@@ -715,8 +702,7 @@
                                 </div>
                             @endif
 
-                            <div
-                                class="form-group row {{ $errors->has('new_holder_documents.utility_bill') ? ' has-error' : '' }}">
+                            <div class="form-group row {{ $errors->has('new_holder_documents.utility_bill') ? ' has-error' : '' }}">
                                 <label for="new_holder_documents[utility_bill]"
                                     class="col-md-3 label-control">{{ __('content.proof_of_residence') }}</label>
                                 <div class="input-group col-9">
@@ -736,7 +722,7 @@
                                                     <div wire:loading wire:target="new_holder_documents.utility_bill" style="display: none"
                                                         class="spinner-border spinner-border-sm text-info"></div>
                                                 @endif
-</label>
+                                            </label>
                                         </div>
                                     </div>
                                     @if ($new_holder_documents_container && array_key_exists('utility_bill', $new_holder_documents_container))
@@ -779,18 +765,15 @@
                                 </div>
                             </div>
                         @endif
-
                     </div>
 
                     <div class="form-actions">
                         <div class="row">
                             <div class="offset-md-3 col-md-3">
                                 @if ($is_edit_holder)
-                                    <x-button wire:click="updateUser('holder')"
-                                        class="btn-loading">{{ __('content.update') }}</x-button>
+                                    <x-button wire:click="updateUser('holder')" class="btn-loading">{{ __('content.update') }}</x-button>
                                 @else
-                                    <x-button wire:click="addNewUser('holder')"
-                                        class="btn-loading">{{ __('content.create') }}</x-button>
+                                    <x-button wire:click="addNewUser('holder')" class="btn-loading">{{ __('content.create') }}</x-button>
                                 @endif
                             </div>
                         </div>

@@ -52,8 +52,7 @@
                                 @endif
                             </div>
 
-                            <div
-                                class="col-9 col-md-6 {{ $errors->has('new_holder_post_code') || $errors->has('new_holder_phone') ? ' has-error' : '' }}">
+                            <div class="col-9 col-md-6 {{ $errors->has('new_holder_post_code') || $errors->has('new_holder_phone') ? ' has-error' : '' }}">
                                 <input type=" text" class="form-control" name="phone"
                                     placeholder="{{ __('content.phone_number') }}" wire:model="new_holder_phone">
                                 @if ($errors->has('new_holder_phone'))
@@ -186,8 +185,7 @@
 
                         @if (isset($seychel_holder_docs_section))
                             @if ($seychel_holder_docs)
-                                <div
-                                    class="form-group row {{ $errors->has('new_holder_documents.id_card_1') ? ' has-error' : '' }}">
+                                <div class="form-group row {{ $errors->has('new_holder_documents.id_card_1') ? ' has-error' : '' }}">
                                     <label for="new_holder_documents[id_card_1]"
                                         class="col-md-3 label-control">{{ __('content.id_card_1') }}</label>
                                     <div class="input-group col-9">
@@ -247,8 +245,7 @@
                                     </div>
                                 </div>
 
-                                <div
-                                    class="form-group row {{ $errors->has('new_holder_documents.id_card_2') ? ' has-error' : '' }}">
+                                <div class="form-group row {{ $errors->has('new_holder_documents.id_card_2') ? ' has-error' : '' }}">
                                     <label for="new_holder_documents[id_card_2]"
                                         class="col-md-3 label-control">{{ __('content.id_card_2') }}</label>
                                     <div class="input-group col-9">

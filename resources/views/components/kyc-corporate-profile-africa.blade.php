@@ -23,8 +23,7 @@
                         </div>
                     </div>
 
-                    <div
-                        class="form-group row {{ $errors->has('first_name') || $errors->has('last_name') ? 'has-error' : '' }}">
+                    <div class="form-group row {{ $errors->has('first_name') || $errors->has('last_name') ? 'has-error' : '' }}">
                         <label class="col-md-3 label-control" for="first_name">{{ __('content.name') }}</label>
                         <div class="col-md-4 col-sm-6 col-6 {{ $errors->has('first_name') ? 'has-error' : '' }}">
                             <input type="text" wire:model.blur="first_name" wire:key="item-first_name"
@@ -60,8 +59,7 @@
                         </div>
                     </div>
 
-                    <div
-                        class="form-group row {{ $errors->has('post_code') || $errors->has('phone_number') ? 'has-error' : '' }}">
+                    <div class="form-group row {{ $errors->has('post_code') || $errors->has('phone_number') ? 'has-error' : '' }}">
                         <label class="col-md-3 label-control" for="post_code">{{ __('content.phone_number') }}</label>
                         <div class="col-md-3 col-6 {{ $errors->has('post_code') ? 'has-error' : '' }}">
                             <input type="text" wire:model.blur="post_code" wire:key="item-post_code"
@@ -201,8 +199,7 @@
 
                     @if ($user_as_holder)
                         <div id="container">
-                            <div
-                                class="form-group row {{ $errors->has('shareholding_percentage') ? 'has-error' : '' }}">
+                            <div class="form-group row {{ $errors->has('shareholding_percentage') ? 'has-error' : '' }}">
                                 <label for="shareholding_percentage"
                                     class="col-md-3 label-control">{{ __('content.percentage_shareholding') }}</label>
                                 <div class="col-md-9">
@@ -700,8 +697,7 @@
                         </div>
                     </div>
 
-                    <div
-                        class="form-group row {{ $errors->has('company_post_code') || $errors->has('company_phone_number') ? 'has-error' : '' }}">
+                    <div class="form-group row {{ $errors->has('company_post_code') || $errors->has('company_phone_number') ? 'has-error' : '' }}">
                         <label class="col-md-3 label-control"
                             for="post_code">{{ __('content.phone_number') }}</label>
                         <div class="col-md-3 col-6 {{ $errors->has('company_post_code') ? 'has-error' : '' }}">

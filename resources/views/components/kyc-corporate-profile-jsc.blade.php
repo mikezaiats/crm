@@ -22,8 +22,7 @@
                         </div>
                     </div>
 
-                    <div
-                        class="form-group row {{ $errors->has('first_name') || $errors->has('last_name') ? 'has-error' : '' }}">
+                    <div class="form-group row {{ $errors->has('first_name') || $errors->has('last_name') ? 'has-error' : '' }}">
                         <label class="col-md-3 label-control" for="first_name">{{ __('content.name') }}</label>
                         <div class="col-md-4 col-sm-6 col-6 {{ $errors->has('first_name') ? 'has-error' : '' }}">
                             <input type="text" wire:model="first_name" wire:key="item-first_name"
@@ -59,8 +58,7 @@
                         </div>
                     </div>
 
-                    <div
-                        class="form-group row {{ $errors->has('post_code') || $errors->has('phone_number') ? 'has-error' : '' }}">
+                    <div class="form-group row {{ $errors->has('post_code') || $errors->has('phone_number') ? 'has-error' : '' }}">
                         <label class="col-md-3 label-control" for="post_code">{{ __('content.phone_number') }}</label>
                         <div class="col-md-3 col-6 {{ $errors->has('post_code') ? 'has-error' : '' }}">
                             <input type="text" wire:model="post_code" wire:key="item-post_code"
@@ -405,10 +403,8 @@
                         </div>
                     @endif
 
-                    <div
-                        class="form-group row {{ $errors->has('main_user_us_citizenship_confirm') ? 'has-error' : '' }}">
-                        <label class="col-md-3 label-control"
-                            for="us_citizen">{{ __('content.us_citizen') }}</label>
+                    <div class="form-group row {{ $errors->has('main_user_us_citizenship_confirm') ? 'has-error' : '' }}">
+                        <label class="col-md-3 label-control" for="us_citizen">{{ __('content.us_citizen') }}</label>
                         <div class="col-md-9">
                             <div class="custom-control custom-checkbox custom-control-inline">
                                 <input target='#container' id="main_user_us_citizenship_confirm"
@@ -459,7 +455,7 @@
                                                 <div wire:loading wire:target="first_name" style="display: none"
                                                     class="spinner-border spinner-border-sm text-info"></div>
                                             @endif
-</label>
+                                        </label>
                                     </div>
 
                                     @if ($user_documents && array_key_exists('id_card_1', $user_documents))
@@ -525,7 +521,7 @@
                                                 <div wire:loading wire:target="back_id" style="display: none"
                                                     class="spinner-border spinner-border-sm text-info"></div>
                                             @endif
-</label>
+                                        </label>
                                     </div>
 
                                     @if ($user_documents && array_key_exists('id_card_2', $user_documents))
@@ -1429,8 +1425,7 @@
 
                         <div class="col-md-9 offset-md-3">
 
-                            <div
-                                class="custom-control custom-checkbox custom-control-inline @error('receive_calls') has-error @enderror">
+                            <div class="custom-control custom-checkbox custom-control-inline @error('receive_calls') has-error @enderror">
                                 <input id='receive_calls' value="1"
                                     class="custom-control-input @error('receive_calls') has-error @enderror"
                                     type="checkbox" wire:model.live="receive_calls" />
@@ -1444,8 +1439,7 @@
                         </div>
                         <div class="col-md-9 offset-md-3">
 
-                            <div
-                                class="custom-control custom-checkbox custom-control-inline @error('real_beneficiary') has-error @enderror">
+                            <div class="custom-control custom-checkbox custom-control-inline @error('real_beneficiary') has-error @enderror">
                                 <input id='real_beneficiary' value="1"
                                     class="custom-control-input @error('real_beneficiary') has-error @enderror"
                                     type="checkbox" wire:model.live="real_beneficiary" />

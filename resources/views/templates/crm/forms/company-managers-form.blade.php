@@ -56,8 +56,7 @@
                                 @endif
                             </div>
 
-                            <div
-                                class="col-9 col-md-6 {{ $errors->has('new_manager_post_code') || $errors->has('new_manager_phone') ? ' has-error' : '' }}">
+                            <div class="col-9 col-md-6 {{ $errors->has('new_manager_post_code') || $errors->has('new_manager_phone') ? ' has-error' : '' }}">
                                 <input type="text" class="form-control" name="phone"
                                     placeholder="{{ __('content.phone_number') }}" wire:model.blur="new_manager_phone">
                                 @if ($errors->has('new_manager_phone'))
@@ -166,8 +165,7 @@
                             </div>
 
                             @if ($jo_manager_docs)
-                                <div
-                                    class="form-group row {{ $errors->has('new_manager_documents.id_card_1') ? ' has-error' : '' }}">
+                                <div class="form-group row {{ $errors->has('new_manager_documents.id_card_1') ? ' has-error' : '' }}">
                                     <label for="new_manager_documents[id_card_1]"
                                         class="col-md-3 label-control">{{ __('content.id_card_1') }}</label>
                                     <div class="input-group col-9">
@@ -228,8 +226,7 @@
                                         @endif
                                     </div>
                                 </div>
-                                <div
-                                    class="form-group row {{ $errors->has('new_manager_documents.id_card_2') ? ' has-error' : '' }}">
+                                <div class="form-group row {{ $errors->has('new_manager_documents.id_card_2') ? ' has-error' : '' }}">
                                     <label for="new_manager_documents[id_card_2]"
                                         class="col-md-3 label-control">{{ __('content.id_card_2') }}</label>
                                     <div class="input-group col-9">
@@ -291,8 +288,7 @@
                                     </div>
                                 </div>
                             @elseif(!$jo_manager_docs)
-                                <div
-                                    class="form-group row {{ $errors->has('new_manager_documents.passport') ? ' has-error' : '' }}">
+                                <div class="form-group row {{ $errors->has('new_manager_documents.passport') ? ' has-error' : '' }}">
                                     <label for="new_manager_documents[passport]"
                                         class="col-md-3 label-control">{{ __('content.passport') }}</label>
                                     <div class="input-group col-9">
@@ -355,8 +351,7 @@
                                 </div>
                             @endif
 
-                            <div
-                                class="form-group row {{ $errors->has('new_manager_documents.utility_bill') ? ' has-error' : '' }}">
+                            <div class="form-group row {{ $errors->has('new_manager_documents.utility_bill') ? ' has-error' : '' }}">
                                 <label for="new_manager_documents[utility_bill]"
                                     class="col-md-3 label-control">{{ __('content.proof_of_residence') }}</label>
                                 <div class="input-group col-9">

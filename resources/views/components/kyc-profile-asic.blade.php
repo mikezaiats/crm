@@ -274,8 +274,7 @@
                         @endif
 
                         @foreach ($user_eligibility as $q_id => $question)
-                            <div
-                                class="form-group row {{ $errors->has('user_eligibility_answers.' . $q_id) ? ' has-error' : '' }}">
+                            <div class="form-group row {{ $errors->has('user_eligibility_answers.' . $q_id) ? ' has-error' : '' }}">
                                 <label class="col-md-3 label-control"
                                     for="{{ " question[$q_id]" }}">{{ __('content.question') }}
                                     {{ $loop->index + 1 }}
@@ -423,8 +422,7 @@
                             @endphp
 
                             @foreach ($sorted_new_questions as $q_id => $question)
-                                <div
-                                    class="form-group row {{ $errors->has('user_eligibility_answers_new.' . $q_id) ? ' has-error' : '' }}">
+                                <div class="form-group row {{ $errors->has('user_eligibility_answers_new.' . $q_id) ? ' has-error' : '' }}">
                                     <label class="col-md-3 label-control"
                                         for="{{ " question[$q_id]" }}">{{ __('content.question') }}
                                         {{ $loop->index + 1 }}
@@ -528,8 +526,7 @@
                             @endphp
 
                             @foreach ($sorted_risk_questions as $q_id => $question)
-                                <div
-                                    class="form-group row {{ $errors->has('user_eligibility_answers_risk.' . $q_id) ? ' has-error' : '' }}">
+                                <div class="form-group row {{ $errors->has('user_eligibility_answers_risk.' . $q_id) ? ' has-error' : '' }}">
                                     <label class="col-md-3 label-control"
                                         for="{{ " question[$q_id]" }}">{{ __('content.question') }}
                                         {{ $loop->index + 1 }}
@@ -703,8 +700,7 @@
                                     @enderror
                                 </div>
                             @else
-                                <div
-                                    class="col-md-9 offset-md-3 col-12 @error("
+                                <div class="col-md-9 offset-md-3 col-12 @error("
                                     source_of_fund_answers.source_of_fund_answer_id-$question[id]") is-invalid @enderror">
                                     <select class="form-control selectpicker"
                                         wire:model.blur="source_of_fund_answers.source_of_fund_answer_id-{{ $question['id'] }}"
@@ -855,8 +851,7 @@
                                         @enderror
                                     </div>
                                 @else
-                                    <div
-                                        class="col-md-9 offset-md-3 col-12 @error("
+                                    <div class="col-md-9 offset-md-3 col-12 @error("
                                     politically_person_answers.kyc_questionnaire_answer_id-$question[id]") is-invalid @enderror">
                                         <select class="form-control selectpicker"
                                             wire:model.blur="politically_person_answers.kyc_questionnaire_answer_id-{{ $question['id'] }}"
@@ -1000,7 +995,7 @@
                                                 <div wire:loading wire:target="front_id" style="display: none"
                                                     class="spinner-border spinner-border-sm text-info"></div>
                                             @endif
-</label>
+                                        </label>
                                     </div>
                                     @if ($user_identity_documents && array_key_exists('id_card_1', $user_identity_documents))
                                         @php
@@ -1060,7 +1055,7 @@
                                                 <div wire:loading wire:target="back_id" style="display: none"
                                                     class="spinner-border spinner-border-sm text-info"></div>
                                             @endif
-</label>
+                                        </label>
                                     </div>
                                     @if ($user_identity_documents && array_key_exists('id_card_2', $user_identity_documents))
                                         @php
@@ -1122,7 +1117,7 @@
                                                 <div wire:loading wire:target="drivers_1" style="display: none"
                                                     class="spinner-border spinner-border-sm text-info"></div>
                                             @endif
-</label>
+                                        </label>
                                     </div>
                                     @if ($user_identity_documents && array_key_exists('drivers_1', $user_identity_documents))
                                         @php
@@ -1182,7 +1177,7 @@
                                                 <div wire:loading wire:target="drivers_2" style="display: none"
                                                     class="spinner-border spinner-border-sm text-info"></div>
                                             @endif
-</label>
+                                        </label>
                                     </div>
                                     @if ($user_identity_documents && array_key_exists('drivers_2', $user_identity_documents))
                                         @php
@@ -1242,7 +1237,7 @@
                                                 <div wire:loading wire:target="passport" style="display: none"
                                                     class="spinner-border spinner-border-sm text-info"></div>
                                             @endif
-</label>
+                                        </label>
                                     </div>
                                     @if ($user_identity_documents && array_key_exists('passport', $user_identity_documents))
                                         @php
@@ -1338,7 +1333,7 @@
                                             <div wire:loading wire:target="residence" style="display: none"
                                                 class="spinner-border spinner-border-sm text-info"></div>
                                         @endif
-</label>
+                                    </label>
                                 </div>
 
                                 @if ($user_identity_documents && array_key_exists('utility_bill', $user_identity_documents))

@@ -870,9 +870,9 @@ trait ApplicationScopes
         });
     }
 
-    public function scopeHasWalletOrMtWallet()
+    public function scopeHasWalletOrMtWallet($query)
     {
-        return self::where(function ($r) {
+        return $query->where(function ($r) {
             $r->whereHas('mainAppWallet')->orWhereHas('appMtWallet');
         });
     }
@@ -1015,9 +1015,9 @@ trait ApplicationScopes
         ]);
     }
 
-    public function scopeDisabledWithdraw()
+    public function scopeDisabledWithdraw($query)
     {
-        return $this->whereHas('disableApplicationFeature.disableType', function ($q) {
+        return $query->whereHas('disableApplicationFeature.disableType', function ($q) {
             $q->where('key', 'disable_withdraw');
         });
     }
@@ -1032,9 +1032,9 @@ trait ApplicationScopes
         return $query->whereDoesntHave('applicationUtmData');
     }
 
-    public function scopeDisabledAutomation()
+    public function scopeDisabledAutomation($query)
     {
-        return $this->whereHas('disableApplicationFeature.disableType', function ($q) {
+        return $query->whereHas('disableApplicationFeature.disableType', function ($q) {
             $q->where('key', 'disable_automation');
         });
     }
