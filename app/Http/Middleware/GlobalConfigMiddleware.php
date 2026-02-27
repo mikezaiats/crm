@@ -27,14 +27,14 @@ class GlobalConfigMiddleware
             key: "entity_config_{$host}",
             callback: fn () => array_merge(site_config()),
             tags: 'affiliate_website_configs',
-            ttl: now()->addHour(),
+            ttl: now()->addWeek(),
         );
 
         $entityTransConfig = $this->cache->remember(
             key: "entity_trans_config_{$host}_{$locale}",
             callback: fn () => array_merge(trans_config()),
             tags: 'affiliate_website_translatable_configs',
-            ttl: now()->addHour(),
+            ttl: now()->addWeek(),
         );
 
         config([
