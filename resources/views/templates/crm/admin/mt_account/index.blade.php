@@ -102,7 +102,7 @@
                                                     </td>
                                                     <td>{{ $mt_account->login }}</td>
                                                     <td>{{ $mt_account->mtGroup->name ?? '' }}</td>
-                                                    <td>{{ $mt_account->created_at }}</td>
+                                                    <td>{{ $mt_account->created_at ?? '-' }}</td>
                                                     <td>{{ $mt_account->updated_at ?? '-' }}</td>
                                                     <td>
                                                         <div class="dropdown">

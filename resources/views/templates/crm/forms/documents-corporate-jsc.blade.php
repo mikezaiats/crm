@@ -13,16 +13,10 @@
                     <input type="file" id="jo_parent_register_certificate" name="jo_parent_register_certificate"
                         wire:model="jo_parent_register_certificate" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[jo_parent_register_certificate]">
-                        @if ($jo_parent_register_certificate)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="jo_parent_register_certificate" class="choose_file">
+                                {{ $jo_parent_register_certificate ? $jo_parent_register_certificate->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="jo_parent_register_certificate" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="jo_parent_register_certificate" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="jo_parent_register_certificate" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                     </label>
                 </div>
                 @if ($all_company_documents && array_key_exists('jo_parent_register_certificate', $all_company_documents))
@@ -68,16 +62,10 @@
                     <input type="file" id="jo_parent_concern_certificate" name="jo_parent_concern_certificate"
                         wire:model="jo_parent_concern_certificate" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[concern_certificate]">
-                        @if ($jo_parent_concern_certificate)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="jo_parent_concern_certificate" class="choose_file">
+                                {{ $jo_parent_concern_certificate ? $jo_parent_concern_certificate->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="jo_parent_concern_certificate" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="jo_parent_concern_certificate" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="jo_parent_concern_certificate" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                 </div>
                 @if ($all_company_documents && array_key_exists('jo_parent_concern_certificate', $all_company_documents))
@@ -124,16 +112,10 @@
                         name="jo_parent_incorporation_certificate"
                         wire:model="jo_parent_incorporation_certificate" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[jo_parent_concern_certificate]">
-                        @if ($jo_parent_incorporation_certificate)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="jo_parent_incorporation_certificate" class="choose_file">
+                                {{ $jo_parent_incorporation_certificate ? $jo_parent_incorporation_certificate->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="jo_parent_incorporation_certificate" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="jo_parent_incorporation_certificate" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="jo_parent_incorporation_certificate" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                 </div>
                 @if ($all_company_documents && array_key_exists('jo_parent_incorporation_certificate', $all_company_documents))
@@ -179,16 +161,10 @@
                     <input type="file" id="jo_parent_profession_license" name="jo_parent_profession_license"
                         wire:model="jo_parent_profession_license" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[jo_parent_profession_license]">
-                        @if ($jo_parent_profession_license)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="jo_parent_profession_license" class="choose_file">
+                                {{ $jo_parent_profession_license ? $jo_parent_profession_license->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="jo_parent_profession_license" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="jo_parent_profession_license" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="jo_parent_profession_license" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                 </div>
                 @if ($all_company_documents && array_key_exists('jo_parent_profession_license', $all_company_documents))
@@ -234,16 +210,10 @@
                     <input type="file" id="jo_parent_authorized_dealers" name="jo_parent_authorized_dealers"
                         wire:model="jo_parent_authorized_dealers" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[jo_parent_authorized_dealers]">
-                        @if ($jo_parent_authorized_dealers)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="jo_parent_authorized_dealers" class="choose_file">
+                                {{ $jo_parent_authorized_dealers ? $jo_parent_authorized_dealers->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="jo_parent_authorized_dealers" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="jo_parent_authorized_dealers" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="jo_parent_authorized_dealers" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                 </div>
                 @if ($all_company_documents && array_key_exists('jo_parent_authorized_dealers', $all_company_documents))
@@ -290,16 +260,10 @@
                         name="not_jo_parent_register_certificate" wire:model="not_jo_parent_register_certificate"
                         class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[not_jo_parent_register_certificate]">
-                        @if ($not_jo_parent_register_certificate)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="not_jo_parent_register_certificate" class="choose_file">
+                                {{ $not_jo_parent_register_certificate ? $not_jo_parent_register_certificate->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="not_jo_parent_register_certificate" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="not_jo_parent_register_certificate" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="not_jo_parent_register_certificate" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                 </div>
                 @if ($all_company_documents && array_key_exists('not_jo_parent_register_certificate', $all_company_documents))
@@ -346,16 +310,10 @@
                         name="not_jo_parent_concern_certificate" wire:model="not_jo_parent_concern_certificate"
                         class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[not_jo_parent_concern_certificate]">
-                        @if ($not_jo_parent_concern_certificate)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="not_jo_parent_concern_certificate" class="choose_file">
+                                {{ $not_jo_parent_concern_certificate ? $not_jo_parent_concern_certificate->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="not_jo_parent_concern_certificate" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="not_jo_parent_concern_certificate" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="not_jo_parent_concern_certificate" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                 </div>
                 @if ($all_company_documents && array_key_exists('not_jo_parent_concern_certificate', $all_company_documents))
@@ -401,16 +359,10 @@
                     <input type="file" id="good_standing_certificate" name="good_standing_certificate"
                         wire:model="good_standing_certificate" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[good_standing_certificate]">
-                        @if ($good_standing_certificate)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="good_standing_certificate" class="choose_file">
+                                {{ $good_standing_certificate ? $good_standing_certificate->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="good_standing_certificate" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="good_standing_certificate" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="good_standing_certificate" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                 </div>
                 @if ($all_company_documents && array_key_exists('good_standing_certificate', $all_company_documents))
@@ -457,16 +409,10 @@
                         name="not_jo_parent_incorporation_certificate"
                         wire:model="not_jo_parent_incorporation_certificate" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[not_jo_parent_incorporation_certificate]">
-                        @if ($not_jo_parent_incorporation_certificate)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="not_jo_parent_incorporation_certificate" class="choose_file">
+                                {{ $not_jo_parent_incorporation_certificate ? $not_jo_parent_incorporation_certificate->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="not_jo_parent_incorporation_certificate" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="not_jo_parent_incorporation_certificate" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="not_jo_parent_incorporation_certificate" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                 </div>
                 @if ($all_company_documents && array_key_exists('not_jo_parent_incorporation_certificate', $all_company_documents))
@@ -512,16 +458,10 @@
                     <input type="file" id="authorized_signatories" name="authorized_signatories"
                         wire:model="authorized_signatories" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[authorized_signatories]">
-                        @if ($authorized_signatories)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="authorized_signatories" class="choose_file">
+                                {{ $authorized_signatories ? $authorized_signatories->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="authorized_signatories" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="authorized_signatories" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="authorized_signatories" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                 </div>
                 @if ($all_company_documents && array_key_exists('authorized_signatories', $all_company_documents))
@@ -567,16 +507,10 @@
                     <input type="file" id="subsidiary_register_certificate" name="subsidiary_register_certificate"
                         wire:model="subsidiary_register_certificate" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[subsidiary_register_certificate]">
-                        @if ($subsidiary_register_certificate)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="subsidiary_register_certificate" class="choose_file">
+                                {{ $subsidiary_register_certificate ? $subsidiary_register_certificate->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="subsidiary_register_certificate" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="subsidiary_register_certificate" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="subsidiary_register_certificate" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                 </div>
                 @if ($all_company_documents && array_key_exists('subsidiary_register_certificate', $all_company_documents))
@@ -622,16 +556,10 @@
                     <input type="file" id="parent_register_certificate" name="parent_register_certificate"
                         wire:model="parent_register_certificate" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[parent_register_certificate]">
-                        @if ($parent_register_certificate)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="parent_register_certificate" class="choose_file">
+                                {{ $parent_register_certificate ? $parent_register_certificate->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="parent_register_certificate" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="parent_register_certificate" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="parent_register_certificate" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                 </div>
                 @if ($all_company_documents && array_key_exists('parent_register_certificate', $all_company_documents))
@@ -677,16 +605,10 @@
                     <input type="file" id="subsidiary_profession_license" name="subsidiary_profession_license"
                         wire:model="subsidiary_profession_license" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[subsidiary_profession_license]">
-                        @if ($subsidiary_profession_license)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="subsidiary_profession_license" class="choose_file">
+                                {{ $subsidiary_profession_license ? $subsidiary_profession_license->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="subsidiary_profession_license" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="subsidiary_profession_license" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="subsidiary_profession_license" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                 </div>
                 @if ($all_company_documents && array_key_exists('subsidiary_profession_license', $all_company_documents))
@@ -732,16 +654,10 @@
                     <input type="file" id="subsidiary_authorized_dealers" name="subsidiary_authorized_dealers"
                         wire:model="subsidiary_authorized_dealers" class="custom-file-input animated">
                     <label class="custom-file-label" for="company_documents[subsidiary_authorized_dealers]">
-                        @if ($subsidiary_authorized_dealers)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="subsidiary_authorized_dealers" class="choose_file">
+                                {{ $subsidiary_authorized_dealers ? $subsidiary_authorized_dealers->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="subsidiary_authorized_dealers" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="subsidiary_authorized_dealers" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="subsidiary_authorized_dealers" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                 </div>
                 @if ($all_company_documents && array_key_exists('subsidiary_authorized_dealers', $all_company_documents))

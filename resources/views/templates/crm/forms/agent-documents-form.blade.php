@@ -49,7 +49,6 @@
             @endscript
         @endif
 
-        <!-- if user upload his docs or docs already saved show additional docs -->
         @if ($docs_uploaded || $docs_saved)
             @if ($user->can('access-africa-regulation'))
                 <form id="proof_of_residence" wire:submit.prevent class="form-horizontal">
@@ -111,17 +110,11 @@
                                             <input type="file" id="kra" name="kra" wire:model="kra"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="kra">
-                                                @if ($kra)
-                                                    <div>
-                                                        <i class="las la-check text-success"></i>
-                                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                                    </div>
-                                                @else
-                                                    <div wire:loading.remove wire:target="kra" class="choose_file">{{ __('content.choose_file') }}</div>
-                                                    <div wire:loading wire:target="kra" style="display: none"
-                                                        class="spinner-border spinner-border-sm text-info"></div>
-                                                @endif
-</label>
+                                                <div wire:loading.remove wire:target="kra" class="choose_file">
+                                                    {{ $kra ? $kra->getClientOriginalName() : __('content.choose_file') }}
+                                                </div>
+                                                <div wire:loading wire:target="kra" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+                                            </label>
                                         </div>
 
                                         @if ($user_documents && array_key_exists('kra', $user_documents))
@@ -364,17 +357,11 @@
                                     <input type="file" id="utility_bills" name="utility_bills"
                                         wire:model="utility_bills" class="custom-file-input animated">
                                     <label class="custom-file-label" for="utility_bills">
-                                        @if ($utility_bills)
-                                            <div>
-                                                <i class="las la-check text-success"></i>
-                                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                            </div>
-                                        @else
-                                            <div wire:loading.remove wire:target="utility_bills" class="choose_file">{{ __('content.choose_file') }}</div>
-                                            <div wire:loading wire:target="utility_bills" style="display: none"
-                                                class="spinner-border spinner-border-sm text-info"></div>
-                                        @endif
-</label>
+                                        <div wire:loading.remove wire:target="utility_bills" class="choose_file">
+                                            {{ $utility_bills ? $utility_bills->getClientOriginalName() : __('content.choose_file') }}
+                                        </div>
+                                        <div wire:loading wire:target="utility_bills" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+                                    </label>
                                 </div>
                                 @if ($user_documents && array_key_exists('utility_bill', $user_documents))
                                     @php
@@ -523,7 +510,6 @@
                     @endif
                 </div>
 
-
                 @if (isset($app_verification) && $app_verification && auth()->user()->can('id-wise-user_document'))
                     <div class="form-group row">
                         <div class="offset-md-3 col-md-6">
@@ -583,17 +569,11 @@
                                 <input type="file" id="front_id" name="front_id" wire:model="front_id"
                                     class="custom-file-input animated">
                                 <label class="custom-file-label" for="front_id">
-                                    @if ($front_id)
-                                        <div>
-                                            <i class="las la-check text-success"></i>
-                                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                        </div>
-                                    @else
-                                        <div wire:loading.remove wire:target="front_id" class="choose_file">{{ __('content.choose_file') }}</div>
-                                        <div wire:loading wire:target="front_id" style="display: none"
-                                            class="spinner-border spinner-border-sm text-info"></div>
-                                    @endif
-</label>
+                                    <div wire:loading.remove wire:target="front_id" class="choose_file">
+                                        {{ $front_id ? $front_id->getClientOriginalName() : __('content.choose_file') }}
+                                    </div>
+                                    <div wire:loading wire:target="front_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+                                </label>
                             </div>
 
                             @if ($user_documents && array_key_exists('id_card_1', $user_documents))
@@ -638,20 +618,13 @@
                     <div class="col-md-9 col-12">
                         <div class="input-group {{ $errors->has('back_id') ? 'is-invalid' : '' }}">
                             <div class="custom-file ">
-                                <input type="file" id="back_id" name="back_id" wire:model="back_id"
-                                    class="custom-file-input ">
+                                <input type="file" id="back_id" name="back_id" wire:model="back_id" class="custom-file-input ">
                                 <label class="custom-file-label" for="back_id">
-                                    @if ($back_id)
-                                        <div>
-                                            <i class="las la-check text-success"></i>
-                                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                        </div>
-                                    @else
-                                        <div wire:loading.remove wire:target="back_id" class="choose_file">{{ __('content.choose_file') }}</div>
-                                        <div wire:loading wire:target="back_id" style="display: none"
-                                            class="spinner-border spinner-border-sm text-info"></div>
-                                    @endif
-</label>
+                                    <div wire:loading.remove wire:target="back_id" class="choose_file">
+                                        {{ $back_id ? $back_id->getClientOriginalName() : __('content.choose_file') }}
+                                    </div>
+                                    <div wire:loading wire:target="back_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+                                </label>
                             </div>
                             @if ($user_documents && array_key_exists('id_card_2', $user_documents))
                                 @php
@@ -698,17 +671,11 @@
                                 <input type="file" id="other_document" name="other_document"
                                     wire:model="other_document" class="custom-file-input animated">
                                 <label class="custom-file-label" for="other_document">
-                                    @if ($other_document)
-                                        <div>
-                                            <i class="las la-check text-success"></i>
-                                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                        </div>
-                                    @else
-                                        <div wire:loading.remove wire:target="other_document" class="choose_file">{{ __('content.choose_file') }}</div>
-                                        <div wire:loading wire:target="other_document" style="display: none"
-                                            class="spinner-border spinner-border-sm text-info"></div>
-                                    @endif
-</label>
+                                    <div wire:loading.remove wire:target="other_document" class="choose_file">
+                                        {{ $other_document ? $other_document->getClientOriginalName() : __('content.choose_file') }}
+                                    </div>
+                                    <div wire:loading wire:target="other_document" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+                                </label>
                             </div>
 
                             @if ($user_documents && array_key_exists('others', $user_documents))

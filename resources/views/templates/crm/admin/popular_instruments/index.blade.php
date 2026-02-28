@@ -90,8 +90,8 @@
                                             <span class="badge badge-danger">{{ __('content.status_inactive') }}</span>
                                         @endif
                                     </td>
-                                    <td>{{ $instrument->created_at }}</td>
-                                    <td>{{ $instrument->updated_at }}</td>
+                                    <td>{{ $instrument->created_at ?? '-' }}</td>
+                                    <td>{{ $instrument->updated_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

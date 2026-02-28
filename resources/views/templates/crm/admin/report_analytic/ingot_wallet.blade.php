@@ -372,7 +372,7 @@
                                         <td>{{ $app_wallet->application->getAppAcquisitionManagerName() ?? __('content.not_assigned') }}</td>
                                         <td>{{ $app_wallet->application->getAppRetentionManagerName() ?? __('content.not_assigned') }}</td>
                                         <td>{{ $app_wallet->application->referral->name ?? '-' }}</td>
-                                        <td>{{ $app_wallet->created_at }}</td>
+                                        <td>{{ $app_wallet->created_at ?? '-' }}</td>
                                         @if ($access_view_manage_app)
                                             <td>
                                                 <div class="dropdown">

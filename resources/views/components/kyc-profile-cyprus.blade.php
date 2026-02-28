@@ -708,16 +708,10 @@
                                 <input type="file" id="other_docs" name="other_docs" wire:model="other_docs"
                                     class="custom-file-input animated">
                                 <label class="custom-file-label" for="other_docs">
-                                    @if ($other_docs)
-                                        <div>
-                                            <i class="las la-check text-success"></i>
-                                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                        <div wire:loading.remove wire:target="other_docs" class="choose_file">
+                                            {{ $other_docs ? $other_docs->getClientOriginalName() : __('content.choose_file') }}
                                         </div>
-                                    @else
-                                        <div wire:loading.remove wire:target="other_docs" class="choose_file">{{ __('content.choose_file') }}</div>
-                                        <div wire:loading wire:target="other_docs" style="display: none"
-                                            class="spinner-border spinner-border-sm text-danger"></div>
-                                    @endif
+                                        <div wire:loading wire:target="other_docs" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                                 </label>
                             </div>
                             @if ($errors->has('other_docs'))

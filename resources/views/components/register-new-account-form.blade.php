@@ -1,4 +1,4 @@
-<div>
+﻿<div>
     <form wire:submit.prevent="submit" class="form-horizontal" autocomplete="off" id="register-new-account-form">
         <div class="form-body">
             @csrf
@@ -292,16 +292,10 @@
                                     <input wire:model="data.front_id" type="file"
                                         id="front_id" name="data[front_id]" class="custom-file-input animated">
                                     <label class="custom-file-label" for="front_id">
-                                        @if (data_get($data, 'front_id'))
-                                            <div>
-                                                <i class="las la-check text-success"></i>
-                                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                    <div wire:loading.remove wire:target="data.front_id" class="choose_file">
+                                                {{ data_get($data, 'front_id')?->getClientOriginalName() ?? __('content.choose_file') }}
                                             </div>
-                                        @else
-                                            <div wire:loading.remove wire:target="data.front_id" class="choose_file">{{ __('content.choose_file') }}</div>
-                                            <div wire:loading wire:target="data.front_id" style="display: none"
-                                                class="spinner-border spinner-border-sm text-info"></div>
-                                        @endif
+                                            <div wire:loading wire:target="data.front_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                                     </label>
                                 </div>
 
@@ -322,16 +316,10 @@
                                     <input wire:model="data.utility_bill" type="file"
                                         id="utility_bill" name="data[utility_bill]" class="custom-file-input animated">
                                     <label class="custom-file-label" for="utility_bill">
-                                        @if (data_get($data, 'utility_bill'))
-                                            <div>
-                                                <i class="las la-check text-success"></i>
-                                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                    <div wire:loading.remove wire:target="data.utility_bill" class="choose_file">
+                                                {{ data_get($data, 'utility_bill')?->getClientOriginalName() ?? __('content.choose_file') }}
                                             </div>
-                                        @else
-                                            <div wire:loading.remove wire:target="data.utility_bill" class="choose_file">{{ __('content.choose_file') }}</div>
-                                            <div wire:loading wire:target="data.utility_bill" style="display: none"
-                                                class="spinner-border spinner-border-sm text-info"></div>
-                                        @endif
+                                            <div wire:loading wire:target="data.utility_bill" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                                     </label>
                                 </div>
 
@@ -352,16 +340,10 @@
                                     <input wire:model="data.additional_document_one" type="file"
                                         id="additional_document_one" name="data[additional_document_one]" class="custom-file-input animated">
                                     <label class="custom-file-label" for="additional_document_one">
-                                        @if (data_get($data, 'additional_document_one'))
-                                            <div>
-                                                <i class="las la-check text-success"></i>
-                                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                    <div wire:loading.remove wire:target="data.additional_document_one" class="choose_file">
+                                                {{ data_get($data, 'additional_document_one')?->getClientOriginalName() ?? __('content.choose_file') }}
                                             </div>
-                                        @else
-                                            <div wire:loading.remove wire:target="data.additional_document_one" class="choose_file">{{ __('content.choose_file') }}</div>
-                                            <div wire:loading wire:target="data.additional_document_one" style="display: none"
-                                                class="spinner-border spinner-border-sm text-info"></div>
-                                        @endif
+                                            <div wire:loading wire:target="data.additional_document_one" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                                 </div>
 
@@ -382,16 +364,10 @@
                                     <input wire:model="data.additional_document_two" type="file"
                                            id="additional_document_two" name="data[additional_document_two]" class="custom-file-input animated">
                                     <label class="custom-file-label" for="additional_document_two">
-                                        @if (data_get($data, 'additional_document_two'))
-                                            <div>
-                                                <i class="las la-check text-success"></i>
-                                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                    <div wire:loading.remove wire:target="data.additional_document_two" class="choose_file">
+                                                {{ data_get($data, 'additional_document_two')?->getClientOriginalName() ?? __('content.choose_file') }}
                                             </div>
-                                        @else
-                                            <div wire:loading.remove wire:target="data.additional_document_two" class="choose_file">{{ __('content.choose_file') }}</div>
-                                            <div wire:loading wire:target="data.additional_document_two" style="display: none"
-                                                class="spinner-border spinner-border-sm text-info"></div>
-                                        @endif
+                                            <div wire:loading wire:target="data.additional_document_two" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                                 </div>
 

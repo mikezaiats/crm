@@ -74,8 +74,8 @@
                                     <td>{{ $counter++ }}</td>
                                     <td>{{ $app_status_tag->type }}</td>
                                     <td>{{ $app_status_tag->comment ?? '-' }}</td>
-                                    <td>{{ $app_status_tag->created_at }}</td>
-                                    <td>{{ $app_status_tag->updated_at }}</td>
+                                    <td>{{ $app_status_tag->created_at ?? '-' }}</td>
+                                    <td>{{ $app_status_tag->updated_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

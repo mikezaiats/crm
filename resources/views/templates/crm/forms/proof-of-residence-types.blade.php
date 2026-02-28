@@ -54,16 +54,10 @@
                     <input type="file" id="utility_bills" name="utility_bills"
                            wire:model="utility_bills" class="custom-file-input animated">
                     <label class="custom-file-label" for="utility_bills">
-                        @if ($utility_bills)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="utility_bills" class="choose_file">
+                                {{ $utility_bills ? $utility_bills->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="utility_bills" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="utility_bills" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="utility_bills" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                 </div>
                 @if ($user_documents && array_key_exists('utility_bill', $user_documents))
@@ -111,17 +105,11 @@
                         <input type="file" id="other_document" name="other_document"
                                wire:model="other_document" class="custom-file-input animated">
                         <label class="custom-file-label" for="other_document">
-                            @if ($other_document)
-                                <div>
-                                    <i class="las la-check text-success"></i>
-                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                <div wire:loading.remove wire:target="other_document" class="choose_file">
+                                    {{ $other_document ? $other_document->getClientOriginalName() : __('content.choose_file') }}
                                 </div>
-                            @else
-                                <div wire:loading.remove wire:target="other_document" class="choose_file">{{ __('content.choose_file') }}</div>
-                                <div wire:loading wire:target="other_document" style="display: none"
-                                    class="spinner-border spinner-border-sm text-info"></div>
-                            @endif
-</label>
+                                <div wire:loading wire:target="other_document" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+                        </label>
                     </div>
                     @if ($user_documents && array_key_exists('others', $user_documents))
                         @php
@@ -167,17 +155,11 @@
                         <input type="file" id="optional_utility_bills" name="optional_utility_bills"
                                wire:model="optional_utility_bills" class="custom-file-input animated">
                         <label class="custom-file-label" for="optional_utility_bills">
-                            @if ($optional_utility_bills)
-                                <div>
-                                    <i class="las la-check text-success"></i>
-                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                <div wire:loading.remove wire:target="optional_utility_bills" class="choose_file">
+                                    {{ $optional_utility_bills ? $optional_utility_bills->getClientOriginalName() : __('content.choose_file') }}
                                 </div>
-                            @else
-                                <div wire:loading.remove wire:target="optional_utility_bills" class="choose_file">{{ __('content.choose_file') }}</div>
-                                <div wire:loading wire:target="optional_utility_bills" style="display: none"
-                                    class="spinner-border spinner-border-sm text-info"></div>
-                            @endif
-</label>
+                                <div wire:loading wire:target="optional_utility_bills" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+                        </label>
                     </div>
                     @if ($user_documents && array_key_exists('optional_utility_bills', $user_documents))
                         @php
@@ -232,17 +214,11 @@
                     <input type="file" id="utility_bills" name="utility_bills"
                            wire:model="utility_bills" class="custom-file-input animated">
                     <label class="custom-file-label" for="utility_bills">
-                        @if ($utility_bills)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="utility_bills" class="choose_file">
+                                {{ $utility_bills ? $utility_bills->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="utility_bills" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="utility_bills" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
-</label>
+                            <div wire:loading wire:target="utility_bills" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+                    </label>
                 </div>
                 @if ($user_documents && array_key_exists('utility_bill', $user_documents))
                     @php
@@ -391,7 +367,6 @@
         </div>
     @endif
 
-
     <div class="form-group row @error('address_confirm') has-error @enderror">
         <div class="col-md-9 offset-md-3">
             <div class="custom-control custom-checkbox custom-control-inline">
@@ -409,7 +384,7 @@
             </div>
 
             @error('address_confirm')
-            <div class="help-block">{{ $message }} </div>
+                <div class="help-block">{{ $message }} </div>
             @enderror
         </div>
     </div>

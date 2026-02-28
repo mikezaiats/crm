@@ -35,8 +35,8 @@
                                         <td>{{ $rule->application->mainUser->fullname }} </td>
 
                                         <td>{{ $rule->affiliate_id }}</td>
-                                        <td>{{ $rule->created_at }}</td>
-                                        <td>{{ $rule->updated_at }}</td>
+                                        <td>{{ $rule->created_at ?? '-' }}</td>
+                                        <td>{{ $rule->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

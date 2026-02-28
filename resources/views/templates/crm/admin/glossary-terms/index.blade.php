@@ -78,8 +78,8 @@
                                                 <td>{{ $counter++ }}</td>
                                                 <td>{{ $glossaryTerm->term }}</td>
                                                 <td class="text-wrap">{{ $glossaryTerm->definition }}</td>
-                                                <td>{{ $glossaryTerm->created_at }}</td>
-                                                <td>{{ $glossaryTerm->updated_at }}</td>
+                                                <td>{{ $glossaryTerm->created_at ?? '-' }}</td>
+                                                <td>{{ $glossaryTerm->updated_at ?? '-' }}</td>
                                                 <td>
                                                     <div class="dropdown">
                                                         <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

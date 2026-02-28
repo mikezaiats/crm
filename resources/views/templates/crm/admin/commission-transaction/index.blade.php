@@ -537,7 +537,7 @@
                                     @endcan
                                     <td>{{ $transaction->trade_time ?? '-' }}</td>
                                     @if (!$disable_fields)
-                                        <td>{{ $transaction->created_at }}</td>
+                                        <td>{{ $transaction->created_at ?? '-' }}</td>
                                     @endif
                                 </tr>
                             @empty

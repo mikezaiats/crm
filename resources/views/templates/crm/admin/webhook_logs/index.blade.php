@@ -97,7 +97,7 @@
                                         <td>{{ $log->webhook_name ?? '-' }}</td>
                                         <td>{{ $log->webhook_url ?? '-' }}</td>
                                         <td class="max-w-content">{{ $log->response ?? '-' }}</td>
-                                        <td>{{ $log->created_at }}</td>
+                                        <td>{{ $log->created_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

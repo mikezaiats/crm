@@ -1,4 +1,4 @@
-<div class="form-group row">
+﻿<div class="form-group row">
     <div class="offset-md-3 col-md-9">
         <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.company_documents') }}</label>
     </div>
@@ -13,16 +13,10 @@
                 <input type="file" id="{{ $company_doc }}" name="{{ $company_doc }}"
                     wire:model="{{ $company_doc }}" class="custom-file-input animated">
                 <label class="custom-file-label" for="company_documents[{{ $company_doc }}]">
-                    @if ($$company_doc)
-                        <div>
-                            <i class="las la-check text-success"></i>
-                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                            <div wire:loading.remove wire:target="{{ $company_doc }}" class="choose_file">
+                            {{ $$company_doc ? $$company_doc->getClientOriginalName() : __('content.choose_file') }}
                         </div>
-                    @else
-                        <div wire:loading.remove wire:target="{{ $company_doc }}" class="choose_file">{{ __('content.choose_file') }}</div>
-                        <div wire:loading wire:target="{{ $company_doc }}" style="display: none"
-                            class="spinner-border spinner-border-sm text-info"></div>
-                    @endif
+                        <div wire:loading wire:target="{{ $company_doc }}" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                 </label>
             </div>
 

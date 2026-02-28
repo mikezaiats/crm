@@ -94,8 +94,8 @@
                                     <td>{{ $state->iso ?? '-' }}</td>
                                     <td>{{ $state->name }}</td>
                                     <td>{{ $country[$state->country_id] }}</td>
-                                    <td>{{ $state->created_at }}</td>
-                                    <td>{{ $state->updated_at }}</td>
+                                    <td>{{ $state->created_at ?? '-' }}</td>
+                                    <td>{{ $state->updated_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

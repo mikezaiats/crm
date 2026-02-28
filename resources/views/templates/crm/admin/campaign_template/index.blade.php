@@ -97,8 +97,8 @@
                                     <td>{{ $template->type == 1 ? __('content.register') : __('content.contact_us') }}
                                     </td>
                                     <td>{{ $template->description ?? '-' }}</td>
-                                    <td>{{ $template->created_at }}</td>
-                                    <td>{{ $template->updated_at }}</td>
+                                    <td>{{ $template->created_at ?? '-' }}</td>
+                                    <td>{{ $template->updated_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"
