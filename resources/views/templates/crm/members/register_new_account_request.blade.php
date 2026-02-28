@@ -7,6 +7,7 @@
         @endslot
 
        @livewire('register-new-account-form')
+       
     </x-page-card>
 
 @endsection

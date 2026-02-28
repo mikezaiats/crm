@@ -344,7 +344,7 @@
                                                 {{ data_get($data, 'additional_document_one')?->getClientOriginalName() ?? __('content.choose_file') }}
                                             </div>
                                             <div wire:loading wire:target="data.additional_document_one" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
-</label>
+                                    </label>
                                 </div>
 
                                 @error('data.additional_document_one')
@@ -368,11 +368,11 @@
                                                 {{ data_get($data, 'additional_document_two')?->getClientOriginalName() ?? __('content.choose_file') }}
                                             </div>
                                             <div wire:loading wire:target="data.additional_document_two" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
-</label>
+                                    </label>
                                 </div>
 
                                 @error('data.additional_document_two')
-                                <span class="help-block">
+                                    <span class="help-block">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
