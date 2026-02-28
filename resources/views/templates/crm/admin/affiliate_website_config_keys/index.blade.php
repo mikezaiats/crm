@@ -110,7 +110,7 @@
                                                 <td>{{ $key->slug }}</td>
                                                 <td>{{ ucwords($key->type) }}</td>
                                                 <td>{{ $key->is_public ? __('content.yes') : __('content.no') }}</td>
-                                                <td>{{ $key->created_at }}</td>
+                                                <td>{{ $key->created_at ?? '-' }}</td>
                                                 <td>
                                                     <div class="dropdown">
                                                         <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

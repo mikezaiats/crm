@@ -120,7 +120,7 @@
                                     @endif
                                 </td>
                                 <td>{{ $app_wallet->application->mainUser->country->name ?? '-' }}</td>
-                                <td>{{ $app_wallet->created_at }}</td>
+                                <td>{{ $app_wallet->created_at ?? '-' }}</td>
                             </tr>
                         @endforeach
                     @else

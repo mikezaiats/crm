@@ -6,7 +6,7 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
-                        <h4 class="card-title">{{__('content.create_new_ASIC_questions')}}</h4>
+                        <h4 class="card-title">{{__('content.create_new_asic_questions')}}</h4>
                     </div>
                     <div class="card-content">
                         <div class="card-body">

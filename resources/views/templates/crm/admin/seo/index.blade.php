@@ -74,7 +74,7 @@
                                         <td>{{ $counter++ }}</td>
                                         <td>{{ $seo->key }}</td>
                                         <td>{{ $seo->title }}</td>
-                                        <td>{{ $seo->created_at }}</td>
+                                        <td>{{ $seo->created_at ?? '-' }}</td>
                                         <td>{{ $seo->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">

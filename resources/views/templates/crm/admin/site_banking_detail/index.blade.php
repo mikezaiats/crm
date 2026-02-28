@@ -100,7 +100,7 @@
                                         <td>{{ $detail->swift_code ?? '-' }}</td>
                                         <td>{{ $detail->currency_id ? $detail->currency->code : '-' }}</td>
                                         <td>{{ $detail->type ?? '-' }}</td>
-                                        <td>{{ $detail->created_at }}</td>
+                                        <td>{{ $detail->created_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

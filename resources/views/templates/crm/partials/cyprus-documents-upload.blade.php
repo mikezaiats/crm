@@ -84,34 +84,25 @@
             <label class="col-md-3 label-control">{{ __('content.document') }}</label>
             <div class="col-md-9">
                 <div class="input-group {{ $errors->has('residence') ? 'is-invalid' : '' }}">
-                    <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                        x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                        <input type="file" id="residence" name="residence" wire:model.blur="residence"
+                    <div class="custom-file">
+                        <input type="file" id="residence" name="residence" wire:model="residence"
                             class="custom-file-input animated">
                         <label class="custom-file-label" for="residence">
-                            <div style="display: none" x-show="state==2">
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                            </div>
-                            <div style="display: none" x-show="state==3">
-                                <i class="las la-times text-danger"></i>
-                                <span class="text-danger">{{ __('content.failed') }}</span>
-                            </div>
-                            <div x-show="state == 0" wire:ignore class="choose_file">{{ __('content.choose_file') }}
-                            </div>
-                            <div style="display: none" x-show="state==1" wire:ignore
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        </label>
+                                <div wire:loading.remove wire:target="residence" class="choose_file">
+                                    {{ $residence ? $residence->getClientOriginalName() : __('content.choose_file') }}
+                                </div>
+                                <div wire:loading wire:target="residence" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                     </div>
 
                     @if ($user_identity_documents && array_key_exists('utility_bill', $user_identity_documents))
                         @php
                             $path = $user_identity_documents['utility_bill'];
-                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                             $path_src = asset('/storage/user-documents/' . $path);
                         @endphp
                         <div class="input-group-append">
-                            @if (strtolower($path_extention) == 'pdf')
+                            @if (strtolower($path_extension) == 'pdf')
                                 <x-button type="button" class='pdf-viewer-modal' href='#pdf-viewer-modal'
                                     data-toggle='modal' data-asset-url="{{ $path_src }}">
                                     <i class="las la-cloud-download-alt"></i>
@@ -228,36 +219,26 @@
                 <label class="col-md-3 label-control">{{ __('content.id_front') }}</label>
                 <div class="col-md-9">
                     <div class="input-group {{ $errors->has('front_id') ? 'is-invalid' : '' }}">
-                        <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                            x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                            <input type="file" id="front_id" name="front_id" wire:model.blur="front_id"
+                        <div class="custom-file">
+                            <input type="file" id="front_id" name="front_id" wire:model="front_id"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="front_id">
-                                <div style="display: none" x-show="state==2">
-                                    <i class="las la-check text-success"></i>
-                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                </div>
-                                <div style="display: none" x-show="state==3">
-                                    <i class="las la-times text-danger"></i>
-                                    <span class="text-danger">{{ __('content.failed') }}</span>
-                                </div>
-                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                    {{ __('content.choose_file') }}
-                                </div>
-                                <div style="display: none" x-show="state==1" wire:ignore
-                                    class="spinner-border spinner-border-sm text-info"></div>
-                            </label>
+                                    <div wire:loading.remove wire:target="front_id" class="choose_file">
+                                        {{ $front_id ? $front_id->getClientOriginalName() : __('content.choose_file') }}
+                                    </div>
+                                    <div wire:loading wire:target="front_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                         </div>
                         @if (
                             (isset($user_documents) && array_key_exists('id_card_1', $user_documents)) ||
                                 (isset($user_identity_documents) && array_key_exists('id_card_1', $user_identity_documents)))
                             @php
                                 $path = $user_identity_documents['id_card_1'] ?? $user_documents['id_card_1'];
-                                $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                 $path_src = asset('/storage/user-documents/' . $path);
                             @endphp
                             <div class="input-group-append">
-                                @if (strtolower($path_extention) == 'pdf')
+                                @if (strtolower($path_extension) == 'pdf')
                                     <x-button type="button" class='pdf-viewer-modal ' href='#pdf-viewer-modal'
                                         data-toggle='modal' data-asset-url="{{ $path_src }}">
                                         <i class="las la-cloud-download-alt"></i>
@@ -290,36 +271,26 @@
                 <label class="col-md-3 label-control">{{ __('content.id_back') }}</label>
                 <div class="col-md-9">
                     <div class="input-group {{ $errors->has('back_id') ? 'is-invalid' : '' }}">
-                        <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                            x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                            <input type="file" id="back_id" name="back_id" wire:model.blur="back_id"
+                        <div class="custom-file p-2">
+                            <input type="file" id="back_id" name="back_id" wire:model="back_id"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="back_id">
-                                <div style="display: none" x-show="state==2">
-                                    <i class="las la-check text-success"></i>
-                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                </div>
-                                <div style="display: none" x-show="state==3">
-                                    <i class="las la-times text-danger"></i>
-                                    <span class="text-danger">{{ __('content.failed') }}</span>
-                                </div>
-                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                    {{ __('content.choose_file') }}
-                                </div>
-                                <div style="display: none" x-show="state==1" wire:ignore
-                                    class="spinner-border spinner-border-sm text-info"></div>
-                            </label>
+                                    <div wire:loading.remove wire:target="back_id" class="choose_file">
+                                        {{ $back_id ? $back_id->getClientOriginalName() : __('content.choose_file') }}
+                                    </div>
+                                    <div wire:loading wire:target="back_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                         </div>
                         @if (
                             (isset($user_documents) && array_key_exists('id_card_2', $user_documents)) ||
                                 (isset($user_identity_documents) && array_key_exists('id_card_2', $user_identity_documents)))
                             @php
                                 $path = $user_identity_documents['id_card_2'] ?? $user_documents['id_card_2'];
-                                $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                 $path_src = asset('/storage/user-documents/' . $path);
                             @endphp
                             <div class="input-group-append">
-                                @if (strtolower($path_extention) == 'pdf')
+                                @if (strtolower($path_extension) == 'pdf')
                                     <x-button type="button" class='pdf-viewer-modal ' href='#pdf-viewer-modal'
                                         data-toggle='modal' data-asset-url="{{ $path_src }}">
                                         <i class="las la-cloud-download-alt"></i>
@@ -367,24 +338,15 @@
                 <label class="col-md-3 label-control">{{ __('content.passport_1') }}</label>
                 <div class="col-md-9">
                     <div class="input-group {{ $errors->has('passport') ? 'is-invalid' : '' }}">
-                        <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                            x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                            <input type="file" id="passport" name="passport" wire:model.blur="passport"
+                        <div class="custom-file p-2">
+                            <input type="file" id="passport" name="passport" wire:model="passport"
                                 class="custom-file-input">
                             <label class="custom-file-label" for="passport">
-                                <div style="display: none" x-show="state==2">
-                                    <i class="las la-check text-success"></i>
-                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                </div>
-                                <div style="display: none" x-show="state==3">
-                                    <i class="las la-times text-danger"></i>
-                                    <span class="text-danger">{{ __('content.failed') }}</span>
-                                </div>
-                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                    {{ __('content.choose_file') }}</div>
-                                <div style="display: none" x-show="state==1" wire:ignore
-                                    class="spinner-border spinner-border-sm text-info"></div>
-                            </label>
+                                    <div wire:loading.remove wire:target="passport" class="choose_file">
+                                        {{ $passport ? $passport->getClientOriginalName() : __('content.choose_file') }}
+                                    </div>
+                                    <div wire:loading wire:target="passport" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                         </div>
                         @if (
                             (isset($user_documents) && $user_documents && array_key_exists('passport', $user_documents)) ||
@@ -393,11 +355,11 @@
                                     array_key_exists('passport', $user_identity_documents)))
                             @php
                                 $path = $user_identity_documents['passport'] ?? $user_documents['passport'];
-                                $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                 $path_src = asset('/storage/user-documents/' . $path);
                             @endphp
                             <div class="input-group-append">
-                                @if (strtolower($path_extention) == 'pdf')
+                                @if (strtolower($path_extension) == 'pdf')
                                     <x-button type="button" class='pdf-viewer-modal ' href='#pdf-viewer-modal'
                                         data-toggle='modal' data-asset-url="{{ $path_src }}">
                                         <i class="las la-cloud-download-alt"></i>
@@ -430,24 +392,15 @@
                 <label class="col-md-3 label-control">{{ __('content.passport_2') }}</label>
                 <div class="col-md-9">
                     <div class="input-group {{ $errors->has('optional_passport') ? 'is-invalid' : '' }}">
-                        <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                            x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                            <input type="file" id="optional_passport" wire:model.blur="optional_passport"
+                        <div class="custom-file p-2">
+                            <input type="file" id="optional_passport" wire:model="optional_passport"
                                 class="custom-file-input">
                             <label class="custom-file-label" for="optional_passport">
-                                <div style="display: none" x-show="state==2">
-                                    <i class="las la-check text-success"></i>
-                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                </div>
-                                <div style="display: none" x-show="state==3">
-                                    <i class="las la-times text-danger"></i>
-                                    <span class="text-danger">{{ __('content.failed') }}</span>
-                                </div>
-                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                    {{ __('content.choose_file') }}</div>
-                                <div style="display: none" x-show="state==1" wire:ignore
-                                    class="spinner-border spinner-border-sm text-info"></div>
-                            </label>
+                                    <div wire:loading.remove wire:target="optional_passport" class="choose_file">
+                                        {{ $optional_passport ? $optional_passport->getClientOriginalName() : __('content.choose_file') }}
+                                    </div>
+                                    <div wire:loading wire:target="optional_passport" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                         </div>
 
                         @if (
@@ -455,11 +408,11 @@
                                 (isset($user_identity_documents) && array_key_exists('passport_2', $user_identity_documents)))
                             @php
                                 $path = $user_identity_documents['passport_2'] ?? $user_documents['passport_2'];
-                                $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                 $path_src = asset('/storage/user-documents/' . $path);
                             @endphp
                             <div class="input-group-append">
-                                @if (strtolower($path_extention) == 'pdf')
+                                @if (strtolower($path_extension) == 'pdf')
                                     <x-button type="button" class='pdf-viewer-modal ' href='#pdf-viewer-modal'
                                         data-toggle='modal' data-asset-url="{{ $path_src }}">
                                         <i class="las la-cloud-download-alt"></i>
@@ -521,33 +474,24 @@
                 <label class="col-md-3 label-control">{{ __('content.drivers_1') }}</label>
                 <div class="col-md-9">
                     <div class="input-group {{ $errors->has('drivers_1') ? 'is-invalid' : '' }}">
-                        <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                            x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                            <input type="file" id="drivers_1" name="drivers_1" wire:model.blur="drivers_1"
+                        <div class="custom-file p-2">
+                            <input type="file" id="drivers_1" name="drivers_1" wire:model="drivers_1"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="drivers_1">
-                                <div style="display: none" x-show="state==2">
-                                    <i class="las la-check text-success"></i>
-                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                </div>
-                                <div style="display: none" x-show="state==3">
-                                    <i class="las la-times text-danger"></i>
-                                    <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                </div>
-                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                    {{ __('content.choose_file') }}</div>
-                                <div style="display: none" x-show="state==1" wire:ignore
-                                    class="spinner-border spinner-border-sm text-info"></div>
-                            </label>
+                                    <div wire:loading.remove wire:target="drivers_1" class="choose_file">
+                                        {{ $drivers_1 ? $drivers_1->getClientOriginalName() : __('content.choose_file') }}
+                                    </div>
+                                    <div wire:loading wire:target="drivers_1" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                         </div>
                         @if ($user_identity_documents && array_key_exists('drivers_1', $user_identity_documents))
                             @php
                                 $path = $user_identity_documents['drivers_1'];
-                                $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                 $path_src = asset('/storage/user-documents/' . $path);
                             @endphp
                             <div class="input-group-append">
-                                @if (strtolower($path_extention) == 'pdf')
+                                @if (strtolower($path_extension) == 'pdf')
                                     <x-button type="button" class='pdf-viewer-modal ' href='#pdf-viewer-modal'
                                         data-toggle='modal' data-asset-url="{{ $path_src }}">
                                         <i class="las la-cloud-download-alt"></i>
@@ -580,33 +524,24 @@
                 <label class="col-md-3 label-control">{{ __('content.drivers_2') }}</label>
                 <div class="col-md-9">
                     <div class="input-group {{ $errors->has('drivers_2') ? 'is-invalid' : '' }}">
-                        <div class="custom-file p-2" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                            x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                            <input type="file" id="drivers_2" name="drivers_2" wire:model.blur="drivers_2"
+                        <div class="custom-file p-2">
+                            <input type="file" id="drivers_2" name="drivers_2" wire:model="drivers_2"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="drivers_2">
-                                <div style="display: none" x-show="state==2">
-                                    <i class="las la-check text-success"></i>
-                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                </div>
-                                <div style="display: none" x-show="state==3">
-                                    <i class="las la-times text-danger"></i>
-                                    <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                </div>
-                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                    {{ __('content.choose_file') }}</div>
-                                <div style="display: none" x-show="state==1" wire:ignore
-                                    class="spinner-border spinner-border-sm text-info"></div>
-                            </label>
+                                    <div wire:loading.remove wire:target="drivers_2" class="choose_file">
+                                        {{ $drivers_2 ? $drivers_2->getClientOriginalName() : __('content.choose_file') }}
+                                    </div>
+                                    <div wire:loading wire:target="drivers_2" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                         </div>
                         @if ($user_identity_documents && array_key_exists('drivers_2', $user_identity_documents))
                             @php
                                 $path = $user_identity_documents['drivers_2'];
-                                $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                 $path_src = asset('/storage/user-documents/' . $path);
                             @endphp
                             <div class="input-group-append">
-                                @if (strtolower($path_extention) == 'pdf')
+                                @if (strtolower($path_extension) == 'pdf')
                                     <x-button type="button" class='pdf-viewer-modal ' href='#pdf-viewer-modal'
                                         data-toggle='modal' data-asset-url="{{ $path_src }}">
                                         <i class="las la-cloud-download-alt"></i>
@@ -642,25 +577,15 @@
                 <label class="col-md-3 label-control">{{ __('content.residence_permit') }}</label>
                 <div class="col-md-9">
                     <div class="input-group {{ $errors->has('residence_permit') ? 'is-invalid' : '' }}">
-                        <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                            x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
+                        <div class="custom-file">
                             <input type="file" id="residence_permit" name="residence_permit"
-                                wire:model.blur="residence_permit" class="custom-file-input animated">
+                                wire:model="residence_permit" class="custom-file-input animated">
                             <label class="custom-file-label" for="residence_permit">
-                                <div style="display: none" x-show="state==2">
-                                    <i class="las la-check text-success"></i>
-                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                </div>
-                                <div style="display: none" x-show="state==3">
-                                    <i class="las la-times text-danger"></i>
-                                    <span class="text-danger">{{ __('content.failed') }}</span>
-                                </div>
-                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                    {{ __('content.choose_file') }}
-                                </div>
-                                <div style="display: none" x-show="state==1" wire:ignore
-                                    class="spinner-border spinner-border-sm text-info"></div>
-                            </label>
+                                    <div wire:loading.remove wire:target="residence_permit" class="choose_file">
+                                        {{ $residence_permit ? $residence_permit->getClientOriginalName() : __('content.choose_file') }}
+                                    </div>
+                                    <div wire:loading wire:target="residence_permit" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                         </div>
                         @if (
                             (isset($user_documents) && array_key_exists('residence_permit', $user_documents)) ||
@@ -668,11 +593,11 @@
                             @php
                                 $path =
                                     $user_identity_documents['residence_permit'] ?? $user_documents['residence_permit'];
-                                $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                 $path_src = asset('/storage/user-documents/' . $path);
                             @endphp
                             <div class="input-group-append">
-                                @if (strtolower($path_extention) == 'pdf')
+                                @if (strtolower($path_extension) == 'pdf')
                                     <x-button type="button" class='pdf-viewer-modal ' href='#pdf-viewer-modal'
                                         data-toggle='modal' data-asset-url="{{ $path_src }}">
                                         <i class="las la-cloud-download-alt"></i>
@@ -764,25 +689,15 @@
             <label class="col-md-3 label-control">{{ __('content.document') }}</label>
             <div class="col-md-9">
                 <div class="input-group {{ $errors->has('residence') ? 'is-invalid' : '' }}">
-                    <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                        x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
-                        <input type="file" id="residence" name="residence" wire:model.blur="residence"
+                    <div class="custom-file">
+                        <input type="file" id="residence" name="residence" wire:model="residence"
                             class="custom-file-input animated">
                         <label class="custom-file-label" for="residence">
-                            <div style="display: none" x-show="state==2">
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                            </div>
-                            <div style="display: none" x-show="state==3">
-                                <i class="las la-times text-danger"></i>
-                                <span class="text-danger">{{ __('content.failed') }}</span>
-                            </div>
-                            <div x-show="state == 0" wire:ignore class="choose_file">
-                                {{ __('content.choose_file') }}
-                            </div>
-                            <div style="display: none" x-show="state==1" wire:ignore
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        </label>
+                                <div wire:loading.remove wire:target="residence" class="choose_file">
+                                    {{ $residence ? $residence->getClientOriginalName() : __('content.choose_file') }}
+                                </div>
+                                <div wire:loading wire:target="residence" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                     </div>
 
                     @if (
@@ -790,11 +705,11 @@
                             (isset($user_identity_documents) && array_key_exists('utility_bill', $user_identity_documents)))
                         @php
                             $path = $user_identity_documents['utility_bill'] ?? $user_documents['utility_bill'];
-                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                             $path_src = asset('/storage/user-documents/' . $path);
                         @endphp
                         <div class="input-group-append">
-                            @if (strtolower($path_extention) == 'pdf')
+                            @if (strtolower($path_extension) == 'pdf')
                                 <x-button type="button" class='pdf-viewer-modal ' href='#pdf-viewer-modal'
                                     data-toggle='modal' data-asset-url="{{ $path_src }}">
                                     <i class="las la-cloud-download-alt"></i>

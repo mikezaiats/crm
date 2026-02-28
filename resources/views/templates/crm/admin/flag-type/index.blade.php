@@ -85,8 +85,8 @@
                                     <td class="max-line-200">{{ $flag_type->comment }}</td>
                                     <td>{{ $flag_type->commenter?->full_name ?? __('content.system') }}</td>
                                     <td>{{ $flag_type->model_type ?? '-' }}</td>
-                                    <td>{{ $flag_type->created_at }}</td>
-                                    <td>{{ $flag_type->updated_at }}</td>
+                                    <td>{{ $flag_type->created_at ?? '-' }}</td>
+                                    <td>{{ $flag_type->updated_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

@@ -6,11 +6,11 @@ trait MarketingMaterialScopes
 {
     public function scopeCategory($query, $category)
     {
-        $query->where('material_category_id', $category);
+        return $query->where('material_category_id', $category);
     }
 
     public function scopeDimension($query, $dimension)
     {
-        $query->where('material_dimension_id', $dimension);
+        return $query->where('material_dimension_id', $dimension);
     }
 }

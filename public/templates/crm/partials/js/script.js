@@ -13,26 +13,32 @@ $(function () {
     // sort modal priority here to avoid multiple modals showing at the same time
     if ($("#register-two-steps-modal").length != 0) {
         $('#register-two-steps-modal').modal('show');
-    }else if ($("#confirm-new-license-modal").length != 0) {
+    } else if ($("#confirm-new-license-modal").length != 0) {
         $('#confirm-new-license-modal').modal('show');
-    }else if ($("#change-stopout-level-modal").length != 0) {
+    } else if ($("#change-stopout-level-modal").length != 0) {
         $('#change-stopout-level-modal').modal('show');
-    }else if ($("#legal-versions-modal").length != 0) {
+    } else if ($("#legal-versions-modal").length != 0) {
         $('#legal-versions-modal').modal('show');
-    }else if (current_url.includes('dashboard')){
-        if ($("#expo-dubai-modal").length != 0) {
+    } else if (current_url.includes('dashboard')) {
+        if ($("#global-ramadan-campaign-modal").length != 0) {
+            setTimeout(function () {
+                if ($('.modal.show').length == false) {
+                    $('#global-ramadan-campaign-modal').modal('show');
+                }
+            }, 5000);
+        } else if ($("#expo-dubai-modal").length != 0) {
             setTimeout(function () {
                 if ($('.modal.show').length == false) {
                     $('#expo-dubai-modal').modal('show');
                 }
             }, 5000);
-        }else if ($("#kenya-seminar-modal").length != 0) {
+        } else if ($("#kenya-seminar-modal").length != 0) {
             setTimeout(function () {
                 if ($('.modal.show').length == false) {
                     $('#kenya-seminar-modal').modal('show');
                 }
             }, 5000);
-        }else if ($("#getting-start-modal").length != 0) {
+        } else if ($("#getting-start-modal").length != 0) {
             setTimeout(function () {
                 if ($('.modal.show').length == false) {
                     $('#getting-start-modal').modal('show');
@@ -152,7 +158,7 @@ $(function () {
         var base_url = $('meta[name=base-url]').attr("content");
 
         $.ajax({
-            url: base_url + "/api/change-stop-out-level" ,
+            url: base_url + "/api/change-stop-out-level",
             method: "POST",
             headers: {
                 'X-CSRF-TOKEN': $('input[name="_token"]').val()
@@ -193,6 +199,90 @@ $(function () {
         submitStopOutForm('reject');
     });
 
+
+    function submitGlobalRamadanCampaign(action) {
+        const isApproved = $('#legal_forms_approved').is(':checked');
+        const isApproved2 = $('#legal_forms_approved_2').is(':checked');
+        var base_url = $('meta[name=base-url]').attr("content");
+
+        if (action === 'approve') {
+            let $form = $('#global-ramadan-campaign');
+
+            $form.find('.is-invalid').removeClass('is-invalid');
+            $form.find('.text-danger').removeClass('text-danger');
+            $form.find('.has-error').remove();
+
+            let hasErrors = false;
+
+            if (!isApproved) {
+                let $input = $form.find('[name="legal_forms_approved"]');
+                $input.addClass('is-invalid');
+                $input.closest('.custom-control').find('label').addClass('text-danger');
+                $input.closest('.custom-control').append('<div class="has-error small">' + $('meta[name=validation-accepted]').attr('content') + '</div>');
+                hasErrors = true;
+            }
+
+            if (!isApproved2) {
+                let $input2 = $form.find('[name="legal_forms_approved_2"]');
+                $input2.addClass('is-invalid');
+                $input2.closest('.custom-control').find('label').addClass('text-danger');
+                $input2.closest('.custom-control').append('<div class="has-error small">' + $('meta[name=validation-accepted]').attr('content') + '</div>');
+                hasErrors = true;
+            }
+
+            if (hasErrors) {
+                return;
+            }
+        }
+
+        $.ajax({
+            url: base_url + "/api/subscribe-global-ramadan-campaign",
+            method: "POST",
+            headers: {
+                'X-CSRF-TOKEN': $('input[name="_token"]').val(),
+                'Accept': 'application/json'
+            },
+            data: {
+                action: action,
+                legal_forms_approved: isApproved ? 1 : 0,
+                legal_forms_approved_2: isApproved2 ? 1 : 0
+            },
+            success: function (response) {
+                if (response.status === true) {
+                    location.reload();
+                }
+            },
+            error: function (xhr) {
+                if (!xhr.responseJSON || !xhr.responseJSON.errors) {
+                    return;
+                }
+
+                let errors = xhr.responseJSON.errors;
+                let $form = $('#global-ramadan-campaign');
+
+                // Clear previous errors
+                $form.find('.is-invalid').removeClass('is-invalid');
+                $form.find('.text-danger').removeClass('text-danger');
+                $form.find('.has-error').remove();
+
+                // Loop and display errors
+                $.each(errors, function (key, messages) {
+                    let $input = $form.find('[name="' + key + '"]');
+                    $input.addClass('is-invalid');
+                    $input.closest('.custom-control').find('label').addClass('text-danger');
+                    $input.closest('.custom-control').append('<div class="has-error small">' + messages[0] + '</div>');
+                });
+            }
+        });
+    }
+
+    $('#global-ramadan-approve-btn').on('click', function () {
+        submitGlobalRamadanCampaign('approve');
+    });
+
+    $('#global-ramadan-reject-btn').on('click', function () {
+        submitGlobalRamadanCampaign('reject');
+    });
     $("img").on("contextmenu", function (e) {
         return false;
     });
@@ -1617,7 +1707,7 @@ $("body").on('change', 'select[name=payment_gateway_id]', function () {
                 $('#mobile_provider').hide();
                 $('#currency_id').show();
 
-                if(['wire-transfer'].includes(slug)) {
+                if (['wire-transfer'].includes(slug)) {
                     $('#bank_statement').show();
                 }
 
@@ -2944,9 +3034,9 @@ $("body").on('click', '#expo-btn-skip', function () {
         },
         url: base_url + '/api/expo-dubai/skip',
         success: function (data) {
-           if (data.success) {
-               $('#expo-dubai-modal').modal('hide');
-           }
+            if (data.success) {
+                $('#expo-dubai-modal').modal('hide');
+            }
         }
     });
 });
@@ -2963,9 +3053,9 @@ $("body").on('click', '#btn-book-now-expo', function () {
         },
         url: base_url + '/api/expo-dubai/close',
         success: function (data) {
-           if (data.success) {
-               $('#expo-dubai-modal').modal('hide');
-           }
+            if (data.success) {
+                $('#expo-dubai-modal').modal('hide');
+            }
         }
     });
 });
@@ -2982,9 +3072,9 @@ $("body").on('click', '#btn-skip-kenya-seminar', function () {
         },
         url: base_url + '/api/kenya-seminar/skip',
         success: function (data) {
-           if (data.success) {
-               $('#kenya-seminar-modal').modal('hide');
-           }
+            if (data.success) {
+                $('#kenya-seminar-modal').modal('hide');
+            }
         }
     });
 });
@@ -3359,40 +3449,40 @@ $("form[id='zain-cash-iraq-withdraw'] input[name='amount']").on('keyup change', 
 $("form[id='local-exchanger-transfer-deposit'], form[id='local-bangladesh-transfer-deposit']")
     .find("input[name='amount'], select[name='from_currency']")
     .on('keyup change', function () {
-    var base_url = $('meta[name=base-url]').attr("content");
-    var _token = $('meta[name="csrf-token"]').attr('content');
-    var form_id = $(this).closest("form").attr('id');
-    var depositAmount = $("#" + form_id + " [name='amount']").val();
+        var base_url = $('meta[name=base-url]').attr("content");
+        var _token = $('meta[name="csrf-token"]').attr('content');
+        var form_id = $(this).closest("form").attr('id');
+        var depositAmount = $("#" + form_id + " [name='amount']").val();
 
-    var fromCurrency = $("#" + form_id + " [name='from_currency']").val();
-    if (fromCurrency && isNumeric(fromCurrency)) {
-        fromCurrency = $("#" + form_id + " [name='from_currency'] option:selected").text();
-    }
-    var toCurrency = $("#" + form_id + " [name='to_currency']").val();
-    var reqAmount = 0;
+        var fromCurrency = $("#" + form_id + " [name='from_currency']").val();
+        if (fromCurrency && isNumeric(fromCurrency)) {
+            fromCurrency = $("#" + form_id + " [name='from_currency'] option:selected").text();
+        }
+        var toCurrency = $("#" + form_id + " [name='to_currency']").val();
+        var reqAmount = 0;
 
-    if (depositAmount >= 0 && fromCurrency) {
-        $.ajax({
-            type: "POST",
-            dataType: 'json',
-            data: {
-                _token: _token,
-                'from_currency': fromCurrency,
-                'to_currency': toCurrency,
-                'amount': depositAmount,
-            },
-            url: base_url + '/api/exchange-rate',
-            success: function (data) {
-                if (!$.isEmptyObject(data.dataExchange)) {
-                    result = JSON.parse(data.dataExchange);
-                    $("#" + form_id + " [name='pay_amount']").val(result.net_amount);
+        if (depositAmount >= 0 && fromCurrency) {
+            $.ajax({
+                type: "POST",
+                dataType: 'json',
+                data: {
+                    _token: _token,
+                    'from_currency': fromCurrency,
+                    'to_currency': toCurrency,
+                    'amount': depositAmount,
+                },
+                url: base_url + '/api/exchange-rate',
+                success: function (data) {
+                    if (!$.isEmptyObject(data.dataExchange)) {
+                        result = JSON.parse(data.dataExchange);
+                        $("#" + form_id + " [name='pay_amount']").val(result.net_amount);
+                    }
                 }
-            }
-        });
-    } else {
-        $("#" + form_id + " [name='pay_amount']").val(reqAmount);
-    }
-});
+            });
+        } else {
+            $("#" + form_id + " [name='pay_amount']").val(reqAmount);
+        }
+    });
 
 $('body').on('change', "#expo-onboarding [name=id_type]", function () {
     var idType = $(this).val();
@@ -3424,8 +3514,8 @@ $(".has-live-exg-rate input[name='amount'], .has-live-exg-rate input[name='excha
         code = document.getElementById(selectedTo);
         if (code) {
             code = code.innerHTML;
-        }else{
-            code =  currencyElement.find("option:selected").data('code');
+        } else {
+            code = currencyElement.find("option:selected").data('code');
         }
         toCurrency = $("#" + form_id + " [name='to_currency']").val();
         reqAmount = 0;
@@ -4168,19 +4258,6 @@ $("#withdraw_option, #country_select, #cellulant_country_id").on('change', funct
     }
 });
 
-$(window).on('load', function () {
-    let value = $('.check_verification').attr('data-check-verification-value');
-    if (parseInt(value) == 0) {
-        $('.check_verification form').find('input,select').attr('disabled', true);
-        $('.check_verification form select.selectpicker').selectpicker('refresh');
-
-        // remove all buttons inside the form
-        $('.check_verification').find('button[wire\\:click="submit"], button[type="submit"]').remove();
-    }
-
-    $('#withdraw_option').trigger('change')
-});
-
 $('#create-sales-bulk-assign').on('change', function () {
     var base_url = $('meta[name=base-url]').attr("content");
     var formData = $(this).serialize();
@@ -4423,6 +4500,8 @@ $('#edit-account-form input[name="should_create_version"]').on('change', functio
 });
 
 $(window).on('load', function () {
+    changeKycFormState();
+
     if ($("#legal-versions-modal").length != 0) {
 
         var _token = $('meta[name="csrf-token"]').attr('content');
@@ -4691,7 +4770,7 @@ $("#create-transactions [name=user_id]").on('change', function () {
 
     transactionType.empty();
 
-    if (user_id){
+    if (user_id) {
         $.ajax({
             type: "GET",
             dataType: "json",
@@ -5363,7 +5442,7 @@ function loadMap(map_class, visitorData, restrictedCountries) {
     // Grey out restricted countries after map initialization
     var mapObject = $(map_class).vectorMap('get', 'mapObject');
     if (mapObject && restrictedCountries.length > 0) {
-        restrictedCountries.forEach(function(countryCode) {
+        restrictedCountries.forEach(function (countryCode) {
             if (mapObject.regions[countryCode]) {
                 mapObject.regions[countryCode].element.setStyle('fill', '#999');
                 mapObject.regions[countryCode].element.setStyle('fill-opacity', '0.4');
@@ -5854,7 +5933,7 @@ function checkWireTransferRequired() {
             } else {
                 $('#bsb_code').hide();
             }
-        }else{
+        } else {
             $('#swift_code').hide();
             $('#bsb_code').hide();
         }
@@ -6023,18 +6102,10 @@ document.addEventListener('livewire:init', () => {
     Livewire.on('openModal', (params) => {
         const data = params?.data || params?.[0]?.data || 'holder';
         switch (data) {
-            case 'holder':
-                $("#add_holder_form").modal('show');
-                break;
-            case 'manager':
-                $("#add_manager_form").modal('show');
-                break;
-            case 'signatory':
-                $("#add_signatory_form").modal('show');
-                break;
-            case 'individual':
-                $("#add_individual_form").modal('show');
-                break;
+            case 'holder': $("#add_holder_form").modal('show'); break;
+            case 'manager': $("#add_manager_form").modal('show'); break;
+            case 'signatory': $("#add_signatory_form").modal('show'); break;
+            case 'individual': $("#add_individual_form").modal('show'); break;
         }
     });
 
@@ -6043,24 +6114,17 @@ document.addEventListener('livewire:init', () => {
         $("#add_manager_form").modal('hide');
         $("#add_signatory_form").modal('hide');
         $("#add_individual_form").modal('hide');
+
+        changeKycFormState();
     });
 
     Livewire.on('openDeleteModal', (params) => {
-        // Handle both with and without data parameter (ASIC doesn't send data)
         const data = params?.data || params?.[0]?.data || 'holder';
         switch (data) {
-            case 'holder':
-                $("#delete-holder-modal").modal('show');
-                break;
-            case 'manager':
-                $("#delete-manager-modal").modal('show');
-                break;
-            case 'signatory':
-                $("#delete-signatory-modal").modal('show');
-                break;
-            case 'individual':
-                $("#delete-individual-modal").modal('show');
-                break;
+            case 'holder': $("#delete-holder-modal").modal('show'); break;
+            case 'manager': $("#delete-manager-modal").modal('show'); break;
+            case 'signatory': $("#delete-signatory-modal").modal('show'); break;
+            case 'individual': $("#delete-individual-modal").modal('show'); break;
         }
     });
 
@@ -6071,14 +6135,58 @@ document.addEventListener('livewire:init', () => {
         $("#delete-individual-modal").modal('hide');
     });
 
-    // Re-initialize plugins after Livewire updates the DOM
+    const allModals = [
+        '#add_holder_form', '#add_manager_form', '#add_signatory_form', '#add_individual_form',
+        '#delete-holder-modal', '#delete-manager-modal', '#delete-signatory-modal', '#delete-individual-modal'
+    ];
+
+    function isAnyModalOpen() {
+        return allModals.some(id => $(id).hasClass('show') || $(id).css('display') === 'block');
+    }
+
     Livewire.hook('morph.updated', ({ el, component }) => {
-        // Refresh selectpickers after morph
-        $(el).find('.selectpicker').selectpicker('refresh');
-        // Refresh tooltips
+        $(el).find('.selectpicker').each(function () {
+            $(this).selectpicker('destroy').selectpicker();
+        });
         $(el).find("[data-title='tooltip']").tooltip();
+
+        setTimeout(() => {
+            if (!isAnyModalOpen()) {
+                changeKycFormState();
+            } else {
+                ['#add_holder_form', '#add_manager_form', '#add_signatory_form', '#add_individual_form'].forEach(id => {
+                    if ($(id).hasClass('show') || $(id).css('display') === 'block') {
+                        $(id).find('input, select, textarea, button')
+                            .prop('disabled', false)
+                            .removeAttr('disabled');
+
+                        $(id).find('.selectpicker').each(function () {
+                            $(this).selectpicker('destroy').selectpicker();
+                        });
+                    }
+                });
+            }
+        }, 100);
+    });
+
+    allModals.forEach(id => {
+        $(id).on('hidden.bs.modal', function () {
+            changeKycFormState();
+        });
     });
 });
+
+function changeKycFormState(){
+    let value = $('.check_verification').attr('data-check-verification-value');
+    if (parseInt(value) == 0) {
+        $('.check_verification form').find('input,select,textarea').attr('disabled', true);
+        $('.check_verification form').find('button:not(.pdf-viewer-modal):not(.img-viewer-modal):not(.modal-close-btn):not([data-dismiss="modal"])').attr('disabled', true);
+        $('.check_verification form select.selectpicker').selectpicker('refresh');
+        $('.check_verification').find('.add-new-item, .delete-exist-item, button[wire\\:click="submit"], button[type="submit"]').remove();
+    }
+
+    $('#withdraw_option').trigger('change')
+}
 
 // Livewire 3 scrollTo event
 document.addEventListener('livewire:init', () => {
@@ -6127,7 +6235,7 @@ window?.addEventListener('onboardingCompleted', function (evt) {
 });
 
 // Payment Gateway Withdrawal Limit - Dynamic input based on limit type
-$(document).ready(function() {
+$(document).ready(function () {
     function toggleLimitValueInput() {
         var limitType = $('input[name="limit_type"]:checked').val();
 
@@ -6166,7 +6274,7 @@ $(document).ready(function() {
     toggleLimitValueInput();
 
     // Run on limit type change
-    $('.limit-type-radio').on('change', function() {
+    $('.limit-type-radio').on('change', function () {
         toggleLimitValueInput();
     });
 

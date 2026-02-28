@@ -12,7 +12,7 @@
                 <div class="col-lg-6 col-md-8 col-sm-10 col-12">
                     <div>
                         <div class="text-center mb-3">
-                            <a class="site-logo" target="_blank" href="{{ route('login') }}">
+                            <a class="site-logo" href="{{ route('login') }}">
                                 <img class="img-fluid" src="{{ asset_local('/templates/pub/imgs/light-logo.png') }}" alt="{{ __('content.ingot_brokers') }}">
                             </a>
                         </div>

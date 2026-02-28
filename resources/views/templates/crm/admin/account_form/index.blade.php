@@ -134,8 +134,8 @@
                                                 -
                                             @endif
                                         </td>
-                                        <td>{{ $accountForm->created_at }}</td>
-                                        <td>{{ $accountForm->updated_at }}</td>
+                                        <td>{{ $accountForm->created_at ?? '-' }}</td>
+                                        <td>{{ $accountForm->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

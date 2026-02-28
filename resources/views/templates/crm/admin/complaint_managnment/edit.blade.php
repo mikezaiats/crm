@@ -459,7 +459,7 @@
                                                         @can('view-complaint') class="pointer" onclick="redirect('{{ route('complaints.show', $l_complaint->id) }}')" @endcan>
                                                         <td>{{ $l_complaint->number }}</td>
                                                         <td>{{ $l_complaint->subject->subject }}</td>
-                                                        <td>{{ $l_complaint->created_at }}</td>
+                                                        <td>{{ $l_complaint->created_at ?? '-' }}</td>
                                                         <td>
                                                             @php $statuses = $complaint::$statuses; @endphp
                                                             <div

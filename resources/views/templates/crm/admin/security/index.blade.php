@@ -33,8 +33,8 @@
                                 <td>{{ $counter++ }}</td>
                                 <td>{{ $security->name }}</td>
                                 <td>{{ $exchangeable_values[$security->exchangeable] ?? '-' }}</td>
-                                <td>{{ $security->created_at }}</td>
-                                <td>{{ $security->updated_at }}</td>
+                                <td>{{ $security->created_at ?? '-' }}</td>
+                                <td>{{ $security->updated_at ?? '-' }}</td>
                                 <td>
                                     <div class="dropdown">
                                         <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

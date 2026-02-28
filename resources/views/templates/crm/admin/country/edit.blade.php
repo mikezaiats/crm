@@ -76,8 +76,7 @@
                         @endif
 
                         @if (in_array('iso_country_code', $translatable_fields) || $country->locale == 'en')
-                            <div
-                                class="form-group row {{ $errors->has('iso_country_code') ? ' has-error' : '' }}">
+                            <div class="form-group row {{ $errors->has('iso_country_code') ? ' has-error' : '' }}">
                                 <label class="col-md-3 label-control"
                                     for="iso_country_code">{{ __('content.iso_code') }}</label>
                                 <div class="col-md-9">

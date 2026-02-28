@@ -34,8 +34,8 @@
                                     <td>{{ $tag->type }}</td>
                                     <td>{{ $tag->key }}</td>
                                     <td>{{ $tag->comment }}</td>
-                                    <td>{{ $tag->created_at }}</td>
-                                    <td>{{ $tag->updated_at }}</td>
+                                    <td>{{ $tag->created_at ?? '-' }}</td>
+                                    <td>{{ $tag->updated_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

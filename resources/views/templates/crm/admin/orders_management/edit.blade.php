@@ -1076,12 +1076,12 @@
                                 @if ($ib_offer_path)
                                     <div class="form-group row">
                                         @php
-                                            $path_extention = pathinfo($ib_offer_path, PATHINFO_EXTENSION);
+                                            $path_extension = pathinfo($ib_offer_path, PATHINFO_EXTENSION);
                                             $path_src = asset('/storage/ib-offers/' . $ib_offer_path) ;
                                         @endphp
                                         <label class="label-control col-md-3">{{ __('content.offer') }}</label>
                                         <div class="col-md-3">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <a class='pdf-viewer-modal thumbnail' href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                                     <span class="bg-image"style="background-image:url({{ asset_local('templates/crm/default/imgs/pdf-icon.png') }})"></span>
                                                 </a>
@@ -1103,12 +1103,12 @@
 								@if ($ib_offer_path)
 									<div class="form-group row">
 										@php
-											$path_extention = pathinfo($ib_offer_path, PATHINFO_EXTENSION);
+											$path_extension = pathinfo($ib_offer_path, PATHINFO_EXTENSION);
                                             $path_src = asset('/storage/ib-offers/' . $ib_offer_path) ;
 										@endphp
 										<label class="label-control col-md-3">{{ __('content.offer') }}</label>
 										<div class="col-md-3">
-											@if (strtolower($path_extention) == 'pdf')
+											@if (strtolower($path_extension) == 'pdf')
 												<a class='pdf-viewer-modal thumbnail' href='#pdf-viewer-modal'
 												   data-toggle='modal' data-asset-url="{{ $path_src }}">
 													<span class="bg-image"
@@ -1326,10 +1326,10 @@
 											   class="col-sm-3 label-control">{{ __('content.bank_statement') }}</label>
 										<div class="col-lg-3 col-md-4 col-12">
 											@php
-												$b_statment_path_extention = pathinfo($order->extra_data['bank_statement'], PATHINFO_EXTENSION);
+												$b_statment_path_extension = pathinfo($order->extra_data['bank_statement'], PATHINFO_EXTENSION);
                                                 $b_statment_path_src = asset('storage/bank-statements/' . $order->extra_data['bank_statement']);
 											@endphp
-											@if ($b_statment_path_extention == 'pdf' || $b_statment_path_extention == 'PDF')
+											@if ($b_statment_path_extension == 'pdf' || $b_statment_path_extension == 'PDF')
 												<a class='pdf-viewer-modal thumbnail'
 												   href='#pdf-viewer-modal'
 												   data-user="{{ $order->user->id }}" data-toggle='modal'
@@ -1708,8 +1708,8 @@
 											   class="col-sm-3 label-control">{{ __('content.certificate') }}</label>
 										<div class="col-md-9">
 											<div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-xs-12 mb-2">
-												@php $path_extention = pathinfo($order->certificate, PATHINFO_EXTENSION); @endphp
-												@if (strtolower($path_extention) == 'pdf')
+												@php $path_extension = pathinfo($order->certificate, PATHINFO_EXTENSION); @endphp
+												@if (strtolower($path_extension) == 'pdf')
 													<a class='pdf-viewer-modal thumbnail' href='#pdf-viewer-modal'
 													   data-toggle='modal'
 													   data-asset-url="{{ $order->certificate }}">
@@ -1810,10 +1810,10 @@
 										<label class="label-control col-md-3">{{ __('content.trading_poa') }}</label>
 										<div class="col-md-3">
 											@php
-												$path_extention = pathinfo($trading_poa, PATHINFO_EXTENSION);
+												$path_extension = pathinfo($trading_poa, PATHINFO_EXTENSION);
                                                 $path_src = asset('/storage/mam-attaches/' . $trading_poa);
 											@endphp
-											@if (strtolower($path_extention) == 'pdf')
+											@if (strtolower($path_extension) == 'pdf')
 												<a class='pdf-viewer-modal thumbnail' href='#pdf-viewer-modal'
 												   data-toggle='modal'
 												   data-asset-url="{{ $path_src }}">
@@ -1838,10 +1838,10 @@
 											{{ __('content.transfer') }}</label>
 										<div class="col-md-3">
 											@php
-												$path_extention = pathinfo($profit_tranfer, PATHINFO_EXTENSION);
+												$path_extension = pathinfo($profit_tranfer, PATHINFO_EXTENSION);
                                                 $path_src = asset('/storage/mam-attaches/' . $profit_tranfer);
 											@endphp
-											@if (strtolower($path_extention) == 'pdf')
+											@if (strtolower($path_extension) == 'pdf')
 												<a class='pdf-viewer-modal thumbnail' href='#pdf-viewer-modal'
 												   data-toggle='modal'
 												   data-asset-url="{{ $path_src }}">
@@ -2099,19 +2099,19 @@
 										@if (isset($order->extra_data['offer_path']))
 											@php
 												$path = explode('.', $order->extra_data['offer_path']);
-                                                $path_extention = end($path);
+                                                $path_extension = end($path);
                                                 $path_src = asset('/storage/offers/' . $order->extra_data['offer_path']);
 											@endphp
 
 											<div class="input-group-append">
-												@if (strtolower($path_extention) == 'pdf')
+												@if (strtolower($path_extension) == 'pdf')
 													<button type="button"
 															class='btn btn-outline-secondary pdf-viewer-modal'
 															href='#pdf-viewer-modal' data-toggle='modal'
 															data-asset-url="{{ $path_src }}">
 														<i class="las la-cloud-download-alt"></i>
 													</button>
-												@elseif ($path_extention == 'docx')
+												@elseif ($path_extension == 'docx')
 													<a download type="button" class='btn btn-outline-secondary'
 													   href='{{ $path_src }}'>
 														<i class="las la-cloud-download-alt"></i>

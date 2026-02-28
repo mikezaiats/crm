@@ -46,8 +46,8 @@
                                                     <td>{{ $instrument->marketReport->title ?? '-' }}</td>
                                                     <td>{{ $instrument->title ?? '-' }}</td>
                                                     <td>{{ $instrument->instrument->symbol ?? '-' }}</td>
-                                                    <td>{{ $instrument->created_at }}</td>
-                                                    <td>{{ $instrument->updated_at }}</td>
+                                                    <td>{{ $instrument->created_at ?? '-' }}</td>
+                                                    <td>{{ $instrument->updated_at ?? '-' }}</td>
                                                     <td>
                                                         <div class="dropdown">
                                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

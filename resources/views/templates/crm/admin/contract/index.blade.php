@@ -125,8 +125,8 @@
                                         <td>{{ $contract->instrument->productCategory->name ?? '-' }}</td>
                                         <td>{{ $contract->accountType->name ?? '-'  }}</td>
                                         <td>{{ $contract->accountType->affiliateWebsite->site_name ?? '-'  }}</td>
-                                        <td>{{ $contract->created_at }}</td>
-                                        <td>{{ $contract->updated_at }}</td>
+                                        <td>{{ $contract->created_at ?? '-' }}</td>
+                                        <td>{{ $contract->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

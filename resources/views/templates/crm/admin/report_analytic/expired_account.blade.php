@@ -79,7 +79,7 @@
                                             </a>
                                         </td>
                                         <td>{{ $account->userExtra->expiry_date }}</td>
-                                        <td>{{ $account->created_at }}</td>
+                                        <td>{{ $account->created_at ?? '-' }}</td>
                                     </tr>
                                 @endforeach
                             @endif

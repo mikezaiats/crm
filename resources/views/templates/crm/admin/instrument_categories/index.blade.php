@@ -36,8 +36,8 @@
                                     <td>{{ $counter++ }}</td>
                                     <td>{{ $instrumentCategory->name ?? '-' }}</td>
                                     <td>{{ $instrumentCategory->instruments_count  ?? 0 }}</td>
-                                    <td>{{ $instrumentCategory->created_at }}</td>
-                                    <td>{{ $instrumentCategory->updated_at }}</td>
+                                    <td>{{ $instrumentCategory->created_at ?? '-' }}</td>
+                                    <td>{{ $instrumentCategory->updated_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

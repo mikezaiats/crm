@@ -81,7 +81,7 @@
                                             <td>{{ $counter++ }}</td>
                                             <td>{{ $category->name }}</td>
                                             <td>{{ $category->order_cat }}</td>
-                                            <td>{{ $category->created_at }}</td>
+                                            <td>{{ $category->created_at ?? '-' }}</td>
                                             <td>
                                                 <div class="dropdown">
                                                     <a id="ActionNav" data-boundary="window"

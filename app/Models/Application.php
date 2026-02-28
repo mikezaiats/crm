@@ -1593,6 +1593,11 @@ class Application extends Model implements RecipientInterface, CommentInterface
         return $this->hasOne(InternalEvent::class)->where('event_name', InternalEvent::STOP_OUT_EVENT);
     }
 
+    public function subscribeGlobalRamadanCampaign()
+    {
+        return $this->hasOne(InternalEvent::class)->where('event_name', InternalEvent::SUBSCRIBE_GLOBAL_RAMADAN_CAMPAIGN_2026);
+    }
+
     public function internalEvents(): HasMany
     {
         return $this->hasMany(InternalEvent::class);
@@ -3350,6 +3355,11 @@ class Application extends Model implements RecipientInterface, CommentInterface
     public function isEligibleForDubaiExpo()
     {
         return $this->referral?->ref_code == 'expo-dubai-2025';
+    }
+
+    public function isEligibleForGlobalCampaign()
+    {
+        return auth()->user()?->can('subscribe-global-ramadan-campaign');
     }
 
     public static function isAppType($type, User $user)

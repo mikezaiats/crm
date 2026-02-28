@@ -88,7 +88,7 @@
                                         <td>{{ $counter++ }}</td>
                                         <td>{{ $sector->name }}</td>
                                         <td>{{ $sector->risk_rate ?? '-' }}</td>
-                                        <td>{{ $sector->created_at }}</td>
+                                        <td>{{ $sector->created_at ?? '-' }}</td>
                                         <td>{{ $sector->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">

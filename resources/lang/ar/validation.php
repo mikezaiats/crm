@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'accepted' => 'يجب الموافقة على :attribute',
+    'accepted' => 'يجب الموافقة على هذا الحقل',
     'active_url' => ':attribute لا يُمثّل رابطًا صحيحًا',
     'after' => 'يجب على :attribute أن يكون تاريخًا لاحقًا للتاريخ :date',
     'after_or_equal' => ':attribute يجب أن يكون تاريخاً لاحقاً أو مطابقاً للتاريخ :date',

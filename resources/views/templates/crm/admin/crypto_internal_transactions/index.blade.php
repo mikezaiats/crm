@@ -117,8 +117,8 @@
                             <td>{{ $transaction->amount }}</td>
                             <td>{{ $transaction->payment_gateway_name}}</td>
                             <td>{{ $transaction->user_first_name }} {{ $transaction->user_last_name ?? '' }}</td>
-                            <td>{{ $transaction->created_at }}</td>
-                            <td>{{ $transaction->updated_at }}</td>
+                            <td>{{ $transaction->created_at ?? '-' }}</td>
+                            <td>{{ $transaction->updated_at ?? '-' }}</td>
                             <td>
                                 <div class="dropdown">
                                     <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

@@ -119,7 +119,7 @@
                                                 {{ $item::$statuses[$item->status] }}
                                             </div>
                                         </td>
-                                        <td>{{ $item->created_at }}</td>
+                                        <td>{{ $item->created_at ?? '-' }}</td>
                                         <td>{{ $item->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">

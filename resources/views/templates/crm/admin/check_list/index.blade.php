@@ -65,8 +65,8 @@
                                                 -
                                             @endforelse
                                         </td>
-                                        <td>{{ $checklist->created_at }}</td>
-                                        <td>{{ $checklist->updated_at }}</td>
+                                        <td>{{ $checklist->created_at ?? '-' }}</td>
+                                        <td>{{ $checklist->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

@@ -15,8 +15,7 @@
 
                                 <div class="form-body">
 
-                                    <div
-                                        class="form-group row {{ $errors->has('material_category_id') ? ' has-error' : '' }}">
+                                    <div class="form-group row {{ $errors->has('material_category_id') ? ' has-error' : '' }}">
                                         <label class="col-md-3 label-control"
                                             for="material_category_id">{{ __('content.material_category') }}</label>
                                         <div class="col-md-9">
@@ -40,8 +39,7 @@
                                         </div>
                                     </div>
 
-                                    <div
-                                        class="form-group row {{ $errors->has('material_dimension_id') ? ' has-error' : '' }}">
+                                    <div class="form-group row {{ $errors->has('material_dimension_id') ? ' has-error' : '' }}">
                                         <label class="col-md-3 label-control"
                                             for="material_dimension_id">{{ __('content.material_dimension') }}</label>
                                         <div class="col-md-9">

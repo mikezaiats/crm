@@ -48,8 +48,8 @@
                                     </td>
                                     <td>{{ trans_choice('content.replies_count', $c->userArchivedChatConversations) }}
                                     </td>
-                                    <td>{{ $c->created_at }}</td>
-                                    <td>{{ $c->updated_at }}</td>
+                                    <td>{{ $c->created_at ?? '-' }}</td>
+                                    <td>{{ $c->updated_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

@@ -22,11 +22,10 @@
                         </div>
                     </div>
 
-                    <div
-                        class="form-group row {{ $errors->has('first_name') || $errors->has('last_name') ? 'has-error' : '' }}">
+                    <div class="form-group row {{ $errors->has('first_name') || $errors->has('last_name') ? 'has-error' : '' }}">
                         <label class="col-md-3 label-control" for="first_name">{{ __('content.name') }}</label>
                         <div class="col-md-4 col-sm-6 col-6 {{ $errors->has('first_name') ? 'has-error' : '' }}">
-                            <input type="text" wire:model.blur="first_name" wire:key="item-first_name"
+                            <input type="text" wire:model="first_name" wire:key="item-first_name"
                                 class="form-control" name="first_name" placeholder="{{ __('content.first_name') }}">
                             @if ($errors->has('first_name'))
                                 <span class="help-block">
@@ -35,7 +34,7 @@
                             @endif
                         </div>
                         <div class="col-md-5 col-sm-6 col-6 {{ $errors->has('last_name') ? 'has-error' : '' }}">
-                            <input type="text" wire:model.blur="last_name" wire:key="item-last_name"
+                            <input type="text" wire:model="last_name" wire:key="item-last_name"
                                 class="form-control" name="last_name" placeholder="{{ __('content.last_name') }}">
                             @if ($errors->has('last_name'))
                                 <span class="help-block">
@@ -49,7 +48,7 @@
                         <label class="col-md-3 label-control" for="email">{{ __('content.email') }}</label>
                         <div class="col-md-9">
                             <input type="text" name="email" class="form-control"
-                                placeholder="{{ __('content.email_address') }}" wire:model.blur="email"
+                                placeholder="{{ __('content.email_address') }}" wire:model="email"
                                 wire:key="item-email" />
                             @if ($errors->has('email'))
                                 <span class="help-block">
@@ -59,11 +58,10 @@
                         </div>
                     </div>
 
-                    <div
-                        class="form-group row {{ $errors->has('post_code') || $errors->has('phone_number') ? 'has-error' : '' }}">
+                    <div class="form-group row {{ $errors->has('post_code') || $errors->has('phone_number') ? 'has-error' : '' }}">
                         <label class="col-md-3 label-control" for="post_code">{{ __('content.phone_number') }}</label>
                         <div class="col-md-3 col-6 {{ $errors->has('post_code') ? 'has-error' : '' }}">
-                            <input type="text" wire:model.blur="post_code" wire:key="item-post_code"
+                            <input type="text" wire:model="post_code" wire:key="item-post_code"
                                 class="form-control" name="post_code" placeholder="{{ __('content.post_code') }}">
                             @if ($errors->has('post_code'))
                                 <span class="help-block">
@@ -73,7 +71,7 @@
                         </div>
 
                         <div class="col-md-6 col-6 {{ $errors->has('phone_number') ? 'has-error' : '' }}">
-                            <input type="text" wire:model.blur="phone_number" class="form-control"
+                            <input type="text" wire:model="phone_number" class="form-control"
                                 name="phone_number" placeholder="{{ __('content.phone_number') }}">
                             @if ($errors->has('phone_number'))
                                 <span class="help-block">
@@ -90,7 +88,7 @@
                             @foreach ($genders as $gender)
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input id="{{ $gender['name'] }}" class="custom-control-input" type="radio"
-                                        name="gender_id" value="{{ $gender['id'] }}" wire:model.blur="gender_id" />
+                                        name="gender_id" value="{{ $gender['id'] }}" wire:model="gender_id" />
                                     <label class="custom-control-label" for="{{ $gender['name'] }}">
                                         {{ $gender['name'] }}</label>
                                 </div>
@@ -107,7 +105,7 @@
                         <label class="col-md-3 label-control" for="birthdate">{{ __('content.birthdate') }}</label>
                         <div class="col-md-9 col-12 @error('birthdate') has-error @enderror">
                             <input type="date" class="form-control rounded @error('birthdate') is-invalid @enderror"
-                                wire:model.blur="birthdate" wire:key="item-birthdate"
+                                wire:model="birthdate" wire:key="item-birthdate"
                                 placeholder="{{ __('content.birthdate') }}">
                             @error('birthdate')
                                 <div class="help-block">{{ $message }}</div>
@@ -118,7 +116,7 @@
                     <div class="form-group row {{ $errors->has('country') ? 'has-error' : '' }}">
                         <label class="col-md-3 label-control" for="country_id">{{ __('content.country') }}</label>
                         <div class="col-md-9 col-12">
-                            <select class="form-control selectpicker" wire:model.blur="country"
+                            <select class="form-control selectpicker" wire:model="country"
                                 data-live-search="true" data-live-search-placeholder="{{ __('content.country') }}"
                                 title="{{ __('content.country') }}">
                                 <option value='' selected>{{ __('content.country') }}</option>
@@ -138,7 +136,7 @@
                         <label class="col-md-3 label-control "
                             for="citizenship_id">{{ __('content.citizenship') }}</label>
                         <div class="col-md-9 col-12">
-                            <select class="form-control selectpicker" wire:model.blur="citizenship"
+                            <select class="form-control selectpicker" wire:model="citizenship"
                                 name="citizenship_id" data-live-search="true"
                                 data-live-search-placeholder="{{ __('content.citizenship') }}"
                                 title="{{ __('content.citizenship') }}">
@@ -159,7 +157,7 @@
                         <label class="col-md-3 label-control" for="address">{{ __('content.address') }}</label>
                         <div class="col-md-9 col-12">
                             <input type="text" name="address" class="form-control"
-                                placeholder="{{ __('content.address') }}" wire:model.blur="address" />
+                                placeholder="{{ __('content.address') }}" wire:model="address" />
                             @if ($errors->has('address'))
                                 <span class="help-block">
                                     <strong>{{ $errors->first('address') }}</strong>
@@ -172,7 +170,7 @@
                         <label class="col-md-3 label-control" for="city">{{ __('content.city') }}</label>
                         <div class="col-md-9 col-12">
                             <input type="text" name="city" class="form-control"
-                                placeholder="{{ __('content.city') }}" wire:model.blur="city" />
+                                placeholder="{{ __('content.city') }}" wire:model="city" />
                             @if ($errors->has('city'))
                                 <span class="help-block">
                                     <strong>{{ $errors->first('city') }}</strong>
@@ -205,7 +203,7 @@
                             <label class="col-md-3 label-control "
                                 for="province_id">{{ __('content.province') }}</label>
                             <div class="col-md-9 col-12">
-                                <select class="form-control selectpicker" wire:model.blur="province_id"
+                                <select class="form-control selectpicker" wire:model="province_id"
                                     name="province_id" data-live-search="true"
                                     data-live-search-placeholder="{{ __('content.province') }}"
                                     title="{{ __('content.province') }}">
@@ -227,7 +225,7 @@
                                 class="col-md-3 label-control">{{ __('content.percentage_shareholding') }}</label>
                             <div class="col-md-9">
                                 <div id="shareholding_percentage" class="input-group">
-                                    <input type="text" wire:model.blur="shareholding_percentage"
+                                    <input type="text" wire:model="shareholding_percentage"
                                         placeholder="{{ __('content.percentage_shareholding') }}"
                                         class="form-control">
                                     <div class="input-group-append">
@@ -252,7 +250,7 @@
                                 <div class="col-md-9">
                                     <input type="text" name="subsidiary_name" class="form-control"
                                         placeholder="{{ __('content.subsidiary_name') }}"
-                                        wire:model.blur="subsidiary_name" />
+                                        wire:model="subsidiary_name" />
                                     @if ($errors->has('subsidiary_name'))
                                         <span class="help-block">
                                             <strong>{{ $errors->first('subsidiary_name') }}</strong>
@@ -266,7 +264,7 @@
                                     class="col-md-3 label-control">{{ __('content.equity') }}</label>
                                 <div class="col-md-9">
                                     <input type="text" name="equity" class="form-control"
-                                        placeholder="{{ __('content.equity') }}" wire:model.blur="equity" />
+                                        placeholder="{{ __('content.equity') }}" wire:model="equity" />
                                     @if ($errors->has('equity'))
                                         <span class="help-block">
                                             <strong>{{ $errors->first('equity') }}</strong>
@@ -282,7 +280,7 @@
                                 class="col-md-3 label-control">{{ __('content.occupation') }}</label>
                             <div class="col-md-9">
                                 <input type="text" name="occupation" class="form-control"
-                                    placeholder="{{ __('content.occupation') }}" wire:model.blur="occupation" />
+                                    placeholder="{{ __('content.occupation') }}" wire:model="occupation" />
                                 @if ($errors->has('occupation'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('occupation') }}</strong>
@@ -302,7 +300,7 @@
                             <div class="col-md-9">
                                 <input type="text" name="identification" class="form-control"
                                     placeholder="{{ __('content.identification') }}"
-                                    wire:model.blur="identification" />
+                                    wire:model="identification" />
                                 @if ($errors->has('identification'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('identification') }}</strong>
@@ -316,7 +314,7 @@
                                 class="col-md-3 label-control">{{ __('content.issue_date') }}</label>
                             <div class="col-md-9">
                                 <input type="date" name="issue_date" class="form-control"
-                                    placeholder="{{ __('content.issue_date') }}" wire:model.blur="issue_date" />
+                                    placeholder="{{ __('content.issue_date') }}" wire:model="issue_date" />
                                 @if ($errors->has('issue_date'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('issue_date') }}</strong>
@@ -330,7 +328,7 @@
                                 class="col-md-3 label-control">{{ __('content.expiry_date') }}</label>
                             <div class="col-md-9">
                                 <input type="date" name="expiry_date" class="form-control"
-                                    placeholder="{{ __('content.expiry_date') }}" wire:model.blur="expiry_date" />
+                                    placeholder="{{ __('content.expiry_date') }}" wire:model="expiry_date" />
                                 @if ($errors->has('expiry_date'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('expiry_date') }}</strong>
@@ -346,7 +344,7 @@
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="main_user_political_person" class="custom-control-input" type="radio"
                                     name="main_user_political_person" value="1"
-                                    wire:model.blur="main_user_political_person" />
+                                    wire:model="main_user_political_person" />
                                 <label class="custom-control-label"
                                     for="main_user_political_person">{{ __('content.yes') }}</label>
                             </div>
@@ -354,7 +352,7 @@
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input id="not_main_user_political_person" class="custom-control-input"
                                     type="radio" name="main_user_political_person" value="0"
-                                    wire:model.blur="main_user_political_person" />
+                                    wire:model="main_user_political_person" />
                                 <label class="custom-control-label"
                                     for="not_main_user_political_person">{{ __('content.no') }}</label>
                             </div>
@@ -367,15 +365,14 @@
                     </div>
 
                     @if ($main_user_political_person == '0')
-                        <div
-                            class="form-group row {{ $errors->has('main_user_political_confirm') ? 'has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('main_user_political_confirm') ? 'has-error' : '' }}">
                             <label class="col-md-3 label-control" for="main_user_political_confirm"></label>
                             <div class="col-md-9">
                                 <div class="custom-control custom-checkbox custom-control-inline">
                                     <input target='#container' id="main_user_political_confirm"
                                         class="custom-control-input" type="checkbox"
                                         name="main_user_political_confirm" value="1"
-                                        wire:model.blur="main_user_political_confirm" />
+                                        wire:model="main_user_political_confirm" />
                                     <label class="custom-control-label lh-1-8" for="main_user_political_confirm">
                                         {!! __('content.politically_exposed_check', ['entity' => trans('content.jordan')]) !!}
                                     </label>
@@ -390,14 +387,13 @@
                     @endif
 
                     @if ($main_user_political_person == '1')
-                        <div
-                            class="form-group row {{ $errors->has('main_user_political_position') ? 'has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('main_user_political_position') ? 'has-error' : '' }}">
                             <label for="public_sector_position"
                                 class="col-md-3 label-control">{{ __('content.public_sector_position') }}</label>
                             <div class="col-md-9">
                                 <input type="text" name="main_user_political_position" class="form-control"
                                     placeholder="{{ __('content.public_sector_position') }}"
-                                    wire:model.blur="main_user_political_position" />
+                                    wire:model="main_user_political_position" />
                                 @error('main_user_political_position')
                                     <span class="help-block">
                                         <strong>{{ $message }}</strong>
@@ -407,16 +403,14 @@
                         </div>
                     @endif
 
-                    <div
-                        class="form-group row {{ $errors->has('main_user_us_citizenship_confirm') ? 'has-error' : '' }}">
-                        <label class="col-md-3 label-control"
-                            for="us_citizen">{{ __('content.us_citizen') }}</label>
+                    <div class="form-group row {{ $errors->has('main_user_us_citizenship_confirm') ? 'has-error' : '' }}">
+                        <label class="col-md-3 label-control" for="us_citizen">{{ __('content.us_citizen') }}</label>
                         <div class="col-md-9">
                             <div class="custom-control custom-checkbox custom-control-inline">
                                 <input target='#container' id="main_user_us_citizenship_confirm"
                                     class="custom-control-input show_field" type="checkbox"
                                     name="main_user_us_citizenship_confirm" value="1"
-                                    wire:model.blur="main_user_us_citizenship_confirm" />
+                                    wire:model="main_user_us_citizenship_confirm" />
                                 <label class="custom-control-label" for="main_user_us_citizenship_confirm">
                                     {!! __('content.us_citizen_or_declarations') !!}</label>
                             </div>
@@ -431,8 +425,7 @@
                     @if ($show_contact_docs_section)
                         <div class="form-group row">
                             <div class="offset-md-3 col-md-9">
-                                <label
-                                    class="font-weight-bold mb-0 text-uppercase">{{ __('content.main_contact_documents') }}</label>
+                                <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.main_contact_documents') }}</label>
                             </div>
                         </div>
                     @endif
@@ -448,25 +441,14 @@
 
                             <div class="col-md-9">
                                 <div class="input-group">
-                                    <div class="custom-file" x-data="{ state: 0 }"
-                                        x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                        x-on:livewire-upload-error="state=3">
-                                        <input type="file" id="front_id" wire:model.blur="front_id"
+                                    <div class="custom-file">
+                                        <input type="file" id="front_id" wire:model="front_id"
                                             class="custom-file-input animated">
                                         <label class="custom-file-label" for="front_id">
-                                            <div style="display: none" x-show="state==2">
-                                                <i class="las la-check text-success"></i>
-                                                <span
-                                                    class="text-success">{{ __('content.document_uploaded') }}</span>
-                                            </div>
-                                            <div style="display: none" x-show="state==3">
-                                                <i class="las la-times text-danger"></i>
-                                                <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                            </div>
-                                            <div x-show="state == 0" wire:ignore class="choose_file">
-                                                {{ __('content.choose_file') }}</div>
-                                            <div style="display: none" x-show="state==1" wire:ignore
-                                                class="spinner-border spinner-border-sm text-info"></div>
+                                                <div wire:loading.remove wire:target="first_name" class="choose_file">
+                                                    {{ $first_name ? $first_name->getClientOriginalName() : __('content.choose_file') }}
+                                                </div>
+                                                <div wire:loading wire:target="first_name" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                                         </label>
                                     </div>
 
@@ -474,10 +456,10 @@
                                         @php
                                             $path = $user_documents['id_card_1']['path'];
                                             $file_name = $user_documents['id_card_1']['file_name'];
-                                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                         @endphp
                                         <div class="input-group-append ">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <x-button type="button" class='pdf-viewer-modal '
                                                     href='#pdf-viewer-modal' data-toggle='modal'
                                                     data-asset-url="{{ $path }}">
@@ -519,25 +501,14 @@
 
                             <div class="col-md-9">
                                 <div class="input-group">
-                                    <div class="custom-file" x-data="{ state: 0 }"
-                                        x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                        x-on:livewire-upload-error="state=3">
+                                    <div class="custom-file">
                                         <input type="file" id="back_id" name="back_id"
-                                            wire:model.blur="back_id" class="custom-file-input animated">
+                                            wire:model="back_id" class="custom-file-input animated">
                                         <label class="custom-file-label" for="back_id">
-                                            <div style="display: none" x-show="state==2">
-                                                <i class="las la-check text-success"></i>
-                                                <span
-                                                    class="text-success">{{ __('content.document_uploaded') }}</span>
-                                            </div>
-                                            <div style="display: none" x-show="state==3">
-                                                <i class="las la-times text-danger"></i>
-                                                <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                            </div>
-                                            <div x-show="state == 0" wire:ignore class="choose_file">
-                                                {{ __('content.choose_file') }}</div>
-                                            <div style="display: none" x-show="state==1" wire:ignore
-                                                class="spinner-border spinner-border-sm text-info"></div>
+                                                <div wire:loading.remove wire:target="back_id" class="choose_file">
+                                                    {{ $back_id ? $back_id->getClientOriginalName() : __('content.choose_file') }}
+                                                </div>
+                                                <div wire:loading wire:target="back_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                                         </label>
                                     </div>
 
@@ -545,10 +516,10 @@
                                         @php
                                             $path = $user_documents['id_card_2']['path'];
                                             $file_name = $user_documents['id_card_2']['file_name'];
-                                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                         @endphp
                                         <div class="input-group-append">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <x-button type="button" class='pdf-viewer-modal '
                                                     href='#pdf-viewer-modal' data-toggle='modal'
                                                     data-asset-url="{{ $path }}">
@@ -592,36 +563,25 @@
 
                             <div class="col-md-9">
                                 <div class="input-group">
-                                    <div class="custom-file" x-data="{ state: 0 }"
-                                        x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                        x-on:livewire-upload-error="state=3">
+                                    <div class="custom-file">
                                         <input type="file" id="passport" name="passport"
-                                            wire:model.blur="passport" class="custom-file-input animated">
+                                            wire:model="passport" class="custom-file-input animated">
                                         <label class="custom-file-label" for="passport">
-                                            <div style="display: none" x-show="state==2">
-                                                <i class="las la-check text-success"></i>
-                                                <span
-                                                    class="text-success">{{ __('content.document_uploaded') }}</span>
-                                            </div>
-                                            <div style="display: none" x-show="state==3">
-                                                <i class="las la-times text-danger"></i>
-                                                <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                            </div>
-                                            <div x-show="state == 0" wire:ignore class="choose_file">
-                                                {{ __('content.choose_file') }}</div>
-                                            <div style="display: none" x-show="state==1" wire:ignore
-                                                class="spinner-border spinner-border-sm text-info"></div>
-                                        </label>
+                                                <div wire:loading.remove wire:target="back_id" class="choose_file">
+                                                    {{ $back_id ? $back_id->getClientOriginalName() : __('content.choose_file') }}
+                                                </div>
+                                                <div wire:loading wire:target="back_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                                     </div>
 
                                     @if ($user_documents && array_key_exists('passport', $user_documents))
                                         @php
                                             $path = $user_documents['passport']['path'];
                                             $file_name = $user_documents['passport']['file_name'];
-                                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                         @endphp
                                         <div class="input-group-append">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <x-button type="button" class='pdf-viewer-modal '
                                                     href='#pdf-viewer-modal' data-toggle='modal'
                                                     data-asset-url="{{ $path }}">
@@ -662,36 +622,25 @@
 
                             <div class="col-md-9">
                                 <div class="input-group">
-                                    <div class="custom-file" x-data="{ state: 0 }"
-                                        x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                        x-on:livewire-upload-error="state=3">
+                                    <div class="custom-file">
                                         <input type="file" id="back_of_the_proof_of_identification" name="back_of_the_proof_of_identification"
-                                            wire:model.blur="back_of_the_proof_of_identification" class="custom-file-input animated">
+                                            wire:model="back_of_the_proof_of_identification" class="custom-file-input animated">
                                         <label class="custom-file-label" for="back_of_the_proof_of_identification">
-                                            <div style="display: none" x-show="state==2">
-                                                <i class="las la-check text-success"></i>
-                                                <span
-                                                    class="text-success">{{ __('content.document_uploaded') }}</span>
-                                            </div>
-                                            <div style="display: none" x-show="state==3">
-                                                <i class="las la-times text-danger"></i>
-                                                <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                            </div>
-                                            <div x-show="state == 0" wire:ignore class="choose_file">
-                                                {{ __('content.choose_file') }}</div>
-                                            <div style="display: none" x-show="state==1" wire:ignore
-                                                class="spinner-border spinner-border-sm text-info"></div>
-                                        </label>
+                                                <div wire:loading.remove wire:target="back_of_the_proof_of_identification" class="choose_file">
+                                                    {{ $back_of_the_proof_of_identification ? $back_of_the_proof_of_identification->getClientOriginalName() : __('content.choose_file') }}
+                                                </div>
+                                                <div wire:loading wire:target="back_of_the_proof_of_identification" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                                     </div>
 
                                     @if ($user_documents && array_key_exists('back_of_the_proof_of_identification', $user_documents))
                                         @php
                                             $path = $user_documents['back_of_the_proof_of_identification']['path'];
                                             $file_name = $user_documents['back_of_the_proof_of_identification']['file_name'];
-                                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                         @endphp
                                         <div class="input-group-append">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <x-button type="button" class='pdf-viewer-modal '
                                                     href='#pdf-viewer-modal' data-toggle='modal'
                                                     data-asset-url="{{ $path }}">
@@ -733,35 +682,25 @@
 
                         <div class="col-md-9">
                             <div class="input-group">
-                                <div class="custom-file" x-data="{ state: 0 }"
-                                    x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                    x-on:livewire-upload-error="state=3">
+                                <div class="custom-file">
                                     <input type="file" id="utility_bills" name="utility_bills"
-                                        wire:model.blur="utility_bills" class="custom-file-input animated">
+                                        wire:model="utility_bills" class="custom-file-input animated">
                                     <label class="custom-file-label" for="utility_bills">
-                                        <div style="display: none" x-show="state==2">
-                                            <i class="las la-check text-success"></i>
-                                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                        </div>
-                                        <div style="display: none" x-show="state==3">
-                                            <i class="las la-times text-danger"></i>
-                                            <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                        </div>
-                                        <div x-show="state == 0" wire:ignore class="choose_file">
-                                            {{ __('content.choose_file') }}</div>
-                                        <div style="display: none" x-show="state==1" wire:ignore
-                                            class="spinner-border spinner-border-sm text-info"></div>
-                                    </label>
+                                            <div wire:loading.remove wire:target="back_of_the_proof_of_identification" class="choose_file">
+                                                {{ $back_of_the_proof_of_identification ? $back_of_the_proof_of_identification->getClientOriginalName() : __('content.choose_file') }}
+                                            </div>
+                                            <div wire:loading wire:target="back_of_the_proof_of_identification" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                                 </div>
 
                                 @if ($user_documents && array_key_exists('utility_bill', $user_documents))
                                     @php
                                         $path = $user_documents['utility_bill']['path'];
                                         $file_name = $user_documents['utility_bill']['file_name'];
-                                        $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                        $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                     @endphp
                                     <div class="input-group-append">
-                                        @if (strtolower($path_extention) == 'pdf')
+                                        @if (strtolower($path_extension) == 'pdf')
                                             <x-button type="button" class='pdf-viewer-modal '
                                                 href='#pdf-viewer-modal' data-toggle='modal'
                                                 data-asset-url="{{ $path }}">
@@ -950,8 +889,7 @@
                     </div>
 
                     @if ($show_nationality_field)
-                        <div
-                            class="form-group row {{ $errors->has('nationality_id') || $america_country ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('nationality_id') || $america_country ? ' has-error' : '' }}">
                             <label for="nationality_id"
                                 class="col-md-3 label-control">{{ __('content.nationality') }}</label>
                             <div class="col-md-9">
@@ -1035,8 +973,7 @@
                     @endif
 
                     @if ($show_parent_registration_fields)
-                        <div
-                            class="form-group row {{ $errors->has('parent_registration_number') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('parent_registration_number') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control" for="parent_registration_number">
                                 {{ __('content.parent_registration_number') }}
                             </label>
@@ -1051,8 +988,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('parent_registration_date') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('parent_registration_date') ? ' has-error' : '' }}">
                             <label for="parent_registration_date"
                                 class="col-md-3 label-control">{{ __('content.parent_registration_date') }}</label>
                             <div class="col-md-9">
@@ -1067,8 +1003,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('is_operating_subsidiary') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('is_operating_subsidiary') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control"
                                 for="is_operating_subsidiary">{{ __('content.is_company') }}</label>
                             <div class="col-md-9">
@@ -1247,8 +1182,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('postal_code') || $errors->has('company_mobile') ? 'has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('postal_code') || $errors->has('company_mobile') ? 'has-error' : '' }}">
                             <label class="col-md-3 label-control"
                                 for="postal_code">{{ __('content.company_mobile') }}</label>
 
@@ -1302,8 +1236,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('profession_license_number') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('profession_license_number') ? ' has-error' : '' }}">
                             <label for="profession_license_number"
                                 class="col-md-3 label-control">{{ __('content.profession_license_number') }}</label>
                             <div class="col-md-9">
@@ -1318,8 +1251,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('profession_license_issue_date') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('profession_license_issue_date') ? ' has-error' : '' }}">
                             <label for="profession_license_issue_date"
                                 class="col-md-3 label-control">{{ __('content.profession_license_issue_date') }}</label>
                             <div class="col-md-9">
@@ -1334,8 +1266,7 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('profession_license_expiry_date') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('profession_license_expiry_date') ? ' has-error' : '' }}">
                             <label for="profession_license_expiry_date"
                                 class="col-md-3 label-control">{{ __('content.profession_license_expiry_date') }}</label>
                             <div class="col-md-9">
@@ -1367,7 +1298,7 @@
                             <label class="col-md-3 label-control"
                                 for="company_objectives">{{ __('content.company_objectives') }}</label>
                             <div class="col-md-9">
-                                <textarea id="company_objectives" rows="6" name="company_objectives" class="form-control wysiwyg-no-tool"
+                                <textarea id="company_objectives" rows="6" name="company_objectives" class="form-control"
                                     wire:model.blur="company_objectives" placeholder="{{ __('content.company_objectives') }}"></textarea>
                                 @if ($errors->has('company_objectives'))
                                     <span class="help-block">
@@ -1464,8 +1395,7 @@
 
                         <div class="col-md-9 offset-md-3">
 
-                            <div
-                                class="custom-control custom-checkbox custom-control-inline @error('receive_calls') has-error @enderror">
+                            <div class="custom-control custom-checkbox custom-control-inline @error('receive_calls') has-error @enderror">
                                 <input id='receive_calls' value="1"
                                     class="custom-control-input @error('receive_calls') has-error @enderror"
                                     type="checkbox" wire:model.live="receive_calls" />
@@ -1479,8 +1409,7 @@
                         </div>
                         <div class="col-md-9 offset-md-3">
 
-                            <div
-                                class="custom-control custom-checkbox custom-control-inline @error('real_beneficiary') has-error @enderror">
+                            <div class="custom-control custom-checkbox custom-control-inline @error('real_beneficiary') has-error @enderror">
                                 <input id='real_beneficiary' value="1"
                                     class="custom-control-input @error('real_beneficiary') has-error @enderror"
                                     type="checkbox" wire:model.live="real_beneficiary" />
