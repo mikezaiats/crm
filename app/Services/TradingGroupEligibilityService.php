@@ -27,7 +27,7 @@ class TradingGroupEligibilityService
         $accountType = $request->get('account_type');
         $currencyId = $request->get('currency_id');
         $tradingPlatformId = $request->get('trading_platform');
-        $affiliateWebsiteId = $user->application->affiliate_website_id;
+        $affiliateWebsiteId = $user->application?->affiliate_website_id;
         $appRelation = $user->application->appRelation;
 
         if ($appRelation) {

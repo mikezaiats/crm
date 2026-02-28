@@ -225,7 +225,7 @@ class UserMtAccountController extends MtAccountManagementController
 
         if ($user->can('auth-wallet') && !$app_wallet) {
             $available_currencies = OfferAccountType::distinct()
-                ->select('currencies')->where('affiliate_website_id', $user->application->affiliate_website_id)
+                ->select('currencies')->where('affiliate_website_id', $user->application?->affiliate_website_id)
                 ->where(function ($u) use ($user) {
                     $u->whereJsonContains('authorized_regions', (string) $user->country_id)->orWhereJsonContains('authorized_regions', ['all']);
                 })->pluck('currencies')->toArray();
@@ -285,7 +285,7 @@ class UserMtAccountController extends MtAccountManagementController
         $av_mt_group_numbers = MtGroup::query()
             ->where('account_type', $account_type)
             ->where('trading_platform_id', $platform)
-            ->where('affiliate_website_id', $user->application->affiliate_website_id)
+            ->where('affiliate_website_id', $user->application?->affiliate_website_id)
             ->pluck('id')
             ->toArray();
 
@@ -429,7 +429,7 @@ class UserMtAccountController extends MtAccountManagementController
             }
         }
 
-        $role = Role::assigneeBasedWorkflow('order', 'open_a_real_account', $user->application->affiliate_website_id);
+        $role = Role::assigneeBasedWorkflow('order', 'open_a_real_account', $user->application?->affiliate_website_id);
 
         // append to request $platformName
         $request->request->add([
@@ -789,7 +789,7 @@ class UserMtAccountController extends MtAccountManagementController
         $groupDetails_ids = MtGroup::query()
             ->where('account_type', $account_type)
             ->where('trading_platform_id', $platform)
-            ->where('affiliate_website_id', $user->application->affiliate_website_id)
+            ->where('affiliate_website_id', $user->application?->affiliate_website_id)
             ->pluck('id')
             ->toArray();
 
@@ -898,7 +898,7 @@ class UserMtAccountController extends MtAccountManagementController
 
             try {
                 // get role id
-                $role_id = Role::assigneeBasedWorkflow('order', 'open_a_demo_account', $user->application->affiliate_website_id);
+                $role_id = Role::assigneeBasedWorkflow('order', 'open_a_demo_account', $user->application?->affiliate_website_id);
 
                 // create new order
                 $order = Order::query()->create([
@@ -1674,7 +1674,7 @@ class UserMtAccountController extends MtAccountManagementController
 
         // create a new order
         $orderTypeId = OrderType::query()->where('key', 'update_account_leverage')->value('id');
-        $assignRole = Role::assigneeBasedWorkflow('order', 'update_account_leverage', $user->application->affiliate_website_id);
+        $assignRole = Role::assigneeBasedWorkflow('order', 'update_account_leverage', $user->application?->affiliate_website_id);
         $userLocale = locale();
 
         $orderAttributes = [
@@ -1712,7 +1712,7 @@ class UserMtAccountController extends MtAccountManagementController
                     $notify_roles = Role::notificationListBasedWorkflow(
                         category: 'order',
                         type: 'update_account_leverage',
-                        affiliate_website_id: $user->application->affiliate_website_id
+                        affiliate_website_id: $user->application?->affiliate_website_id
                     );
 
                     if ($notify_roles) {

@@ -2215,7 +2215,7 @@ class KycCorporateProfileJsc extends Component
 
         $this->company_documents = $this->user->application->company->companyDocuments()->pluck('path', 'type')->toArray();
         $this->public_private_company = $this->user->application->company?->companyType?->GetPublicPrivate() ?? [];
-        $this->affiliate_website_id = $user->application->affiliate_website_id;
+        $this->affiliate_website_id = $user->application?->affiliate_website_id;
         $this->multiSteps = $multiSteps;
         $this->is_user = auth()->user()?->can('access-user-account');
         $this->app_strength = Application::getApplicationStrength($this->user);

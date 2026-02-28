@@ -60,7 +60,7 @@ class FixSignedDocumentsSeeder extends Seeder
         }
 
         $lang = $user->language->abbreviation ?? 'en';
-        $websiteId = $user->application->affiliate_website_id;
+        $websiteId = $user->application?->affiliate_website_id;
 
         // Get form keys to pass (prevents updating legal_docs_signed_at timestamp)
         $formKeys = DocumentHelper::getRegisterDocumentKeys($user);

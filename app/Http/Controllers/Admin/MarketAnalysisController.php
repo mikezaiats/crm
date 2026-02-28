@@ -14,7 +14,7 @@ class MarketAnalysisController extends Controller
 
         $is_dark = $user->getUserThemeMode() === 'dark';
 
-        $entity = $user->application->affiliate_website_id;
+        $entity = $user->application?->affiliate_website_id;
 
         $no_crypto = !$user->canAny(['access-global-regulation', 'access-employee-account']);
 

@@ -76,7 +76,7 @@ class DocumentHelper
 
     public static function getRegisterDocumentKeys($user)
     {
-        $websiteId = $user->application->affiliate_website_id;
+        $websiteId = $user->application?->affiliate_website_id;
         $appType = $user->application->appType?->name ?? null;
 
         // partner registration keys
