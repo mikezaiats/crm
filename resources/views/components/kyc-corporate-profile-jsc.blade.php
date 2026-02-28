@@ -445,8 +445,8 @@
                                         <input type="file" id="front_id" wire:model="front_id"
                                             class="custom-file-input animated">
                                         <label class="custom-file-label" for="front_id">
-                                                <div wire:loading.remove wire:target="first_name" class="choose_file">
-                                                    {{ $first_name ? $first_name->getClientOriginalName() : __('content.choose_file') }}
+                                                <div wire:loading.remove wire:target="front_id" class="choose_file">
+                                                    {{ $front_id ? $front_id->getClientOriginalName() : __('content.choose_file') }}
                                                 </div>
                                                 <div wire:loading wire:target="first_name" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                                         </label>
