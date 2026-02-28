@@ -134,7 +134,7 @@ class UserTicketsController extends Controller
 
         $role = Role::assigneeBasedWorkflow(
             category: 'ticket',
-            affiliate_website_id: $user->application->affiliate_website_id,
+            affiliate_website_id: $user->application?->affiliate_website_id,
         );
         $validatedData['role_id'] = $role->id;
 

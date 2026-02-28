@@ -918,7 +918,7 @@ class KycCorporateProfileAfrica extends Component
 
         $this->company_documents = $this->user->application->company->companyDocuments()->pluck('path', 'type')->toArray();
         $this->seychel = Country::query()->where('name', 'Seychelles')->value('id');
-        $this->affiliate_website_id = $user->application->affiliate_website_id;
+        $this->affiliate_website_id = $user->application?->affiliate_website_id;
         $this->source_of_fund_questions = SourceOfFundQuestion::getTranslatedContent(SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), session('locale'));
 
         $this->multiSteps = $multiSteps;

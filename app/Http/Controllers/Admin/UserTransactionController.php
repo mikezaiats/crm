@@ -221,7 +221,7 @@ class UserTransactionController extends Controller
             }
 
             if ($shouldCreatePendingOrder) {
-                $role = Role::assigneeBasedWorkflow('order', 'cliq_verification_request', $user->application->affiliate_website_id);
+                $role = Role::assigneeBasedWorkflow('order', 'cliq_verification_request', $user->application?->affiliate_website_id);
                 // create pending order
                 Order::query()->create([
                     'user_id' => $user->id,
@@ -280,7 +280,7 @@ class UserTransactionController extends Controller
             $affWebsiteName = $user->application->affiliateWebsite?->iso;
 
             if ($affWebsiteName == 'au' && $payment_slug == 'wire-transfer') {
-                $paymentRole = Role::assigneeBasedWorkflow('order', 'verify_financial_information', $user->application->affiliate_website_id);
+                $paymentRole = Role::assigneeBasedWorkflow('order', 'verify_financial_information', $user->application?->affiliate_website_id);
                 $paymentOrder = OrderType::query()->where('key', 'verify_financial_information')->first();
 
                 if ($request->hasFile('bank_statement')) {
@@ -787,7 +787,7 @@ class UserTransactionController extends Controller
                 }
 
                 if ($shouldCreatePendingOrder) {
-                    $role = Role::assigneeBasedWorkflow('order', 'cliq_verification_request', $user->application->affiliate_website_id);
+                    $role = Role::assigneeBasedWorkflow('order', 'cliq_verification_request', $user->application?->affiliate_website_id);
 
                     Order::query()->create([
                         'user_id' => $user->id,
@@ -1731,7 +1731,7 @@ class UserTransactionController extends Controller
         $assignedRole = Role::assigneeBasedWorkflow(
             category: 'transaction',
             type: $transaction_type->name,
-            affiliate_website_id: $user->application->affiliate_website_id,
+            affiliate_website_id: $user->application?->affiliate_website_id,
         );
 
         // create pending transaction
@@ -1994,7 +1994,7 @@ class UserTransactionController extends Controller
         $assignedRole = Role::assigneeBasedWorkflow(
             category: 'transaction',
             type: $transaction_type->name,
-            affiliate_website_id: $user->application->affiliate_website_id,
+            affiliate_website_id: $user->application?->affiliate_website_id,
         );
 
         $referenceId = ($user->id . time());
@@ -2185,7 +2185,7 @@ class UserTransactionController extends Controller
         $assignedRole = Role::assigneeBasedWorkflow(
             category: 'transaction',
             type: $transaction_type->name,
-            affiliate_website_id: $user->application->affiliate_website_id,
+            affiliate_website_id: $user->application?->affiliate_website_id,
         );
 
         // create pending transaction
@@ -2440,7 +2440,7 @@ class UserTransactionController extends Controller
             $assignedRole = Role::assigneeBasedWorkflow(
                 category: 'transaction',
                 type: $transaction_type->name,
-                affiliate_website_id: $user->application->affiliate_website_id,
+                affiliate_website_id: $user->application?->affiliate_website_id,
             );
 
             $transaction = Transaction::query()->create([
@@ -2677,7 +2677,7 @@ class UserTransactionController extends Controller
         $assignedRole = Role::assigneeBasedWorkflow(
             category: 'transaction',
             type: $transaction_type->name,
-            affiliate_website_id: $user->application->affiliate_website_id,
+            affiliate_website_id: $user->application?->affiliate_website_id,
         );
 
         $transactionData = [
@@ -2900,7 +2900,7 @@ class UserTransactionController extends Controller
         $assignedRole = Role::assigneeBasedWorkflow(
             category: 'transaction',
             type: $transaction_type->name,
-            affiliate_website_id: $user->application->affiliate_website_id,
+            affiliate_website_id: $user->application?->affiliate_website_id,
         );
 
         $transactionData = [
@@ -3115,7 +3115,7 @@ class UserTransactionController extends Controller
         $assignedRole = Role::assigneeBasedWorkflow(
             category: 'transaction',
             type: $transaction_type->name,
-            affiliate_website_id: $user->application->affiliate_website_id,
+            affiliate_website_id: $user->application?->affiliate_website_id,
         );
 
         $transactionData = [
@@ -3341,7 +3341,7 @@ class UserTransactionController extends Controller
         $assignedRole = Role::assigneeBasedWorkflow(
             category: 'transaction',
             type: $transaction_type->name,
-            affiliate_website_id: $user->application->affiliate_website_id,
+            affiliate_website_id: $user->application?->affiliate_website_id,
         );
 
         $transaction = Transaction::query()->create([
@@ -3636,7 +3636,7 @@ class UserTransactionController extends Controller
                                 $assignedRole = Role::assigneeBasedWorkflow(
                                     category: 'transaction',
                                     type: $transactionType->name,
-                                    affiliate_website_id: $user->application->affiliate_website_id,
+                                    affiliate_website_id: $user->application?->affiliate_website_id,
                                 );
                                 $assignedRoleId = $assignedRole->id;
                             }

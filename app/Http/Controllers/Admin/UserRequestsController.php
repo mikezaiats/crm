@@ -67,7 +67,7 @@ class UserRequestsController extends Controller
             'category_id' => 'required|exists:product_categories,id,deleted_at,NULL',
         ]);
 
-        $role = Role::assigneeBasedWorkflow('order', 'request_new_instrument', $user->application->affiliate_website_id);
+        $role = Role::assigneeBasedWorkflow('order', 'request_new_instrument', $user->application?->affiliate_website_id);
 
         $order_type_id = OrderType::query()->where('key', 'request_new_instrument')->value('id');
 
@@ -145,7 +145,7 @@ class UserRequestsController extends Controller
             'details' => 'nullable|string|max:500',
         ]);
 
-        $role = Role::assigneeBasedWorkflow('order', 'request_new_report', $user->application->affiliate_website_id);
+        $role = Role::assigneeBasedWorkflow('order', 'request_new_report', $user->application?->affiliate_website_id);
 
         $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
 
@@ -222,7 +222,7 @@ class UserRequestsController extends Controller
 
         $this->validate($request, $rules);
 
-        $role = Role::assigneeBasedWorkflow('order', 'request_open_mam_account', $user->application->affiliate_website_id);
+        $role = Role::assigneeBasedWorkflow('order', 'request_open_mam_account', $user->application?->affiliate_website_id);
 
         $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
 
@@ -310,7 +310,7 @@ class UserRequestsController extends Controller
 
         $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
 
-        $assign_role = Role::assigneeBasedWorkflow('order', 'request_mam_attach', $user->application->affiliate_website_id);
+        $assign_role = Role::assigneeBasedWorkflow('order', 'request_mam_attach', $user->application?->affiliate_website_id);
 
         $file_name_trading_poa = null;
         if ($request->hasFile('trading_poa')) {
@@ -394,7 +394,7 @@ class UserRequestsController extends Controller
 
         $account_manager = AppParentRelation::getDepartmentManagerEmails($user->application_id);
 
-        $assign_role = Role::assigneeBasedWorkflow('order', 'request_mam_detach', $user->application->affiliate_website_id);
+        $assign_role = Role::assigneeBasedWorkflow('order', 'request_mam_detach', $user->application?->affiliate_website_id);
 
         $new_order = Order::query()->create([
             'user_id' => $user->id,
@@ -781,7 +781,7 @@ class UserRequestsController extends Controller
         $assignedRole = Role::assigneeBasedWorkflow(
             category: 'transaction',
             type: $internal_transfer->name,
-            affiliate_website_id: $user->application->affiliate_website_id,
+            affiliate_website_id: $user->application?->affiliate_website_id,
         );
 
         $transaction = Transaction::query()->updateOrCreate([
@@ -932,7 +932,7 @@ class UserRequestsController extends Controller
             $role = Role::assigneeBasedWorkflow(
                 category: 'order',
                 type: 'request_dynamic_leverage',
-                affiliate_website_id: $user->application->affiliate_website_id
+                affiliate_website_id: $user->application?->affiliate_website_id
             );
 
             // create new order

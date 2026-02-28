@@ -263,7 +263,7 @@ class KycProfileAfrica extends Component
 
         $this->multiSteps = $multiSteps;
         $this->user = $user;
-        $this->affiliate_website_id = $user->application->affiliate_website_id;
+        $this->affiliate_website_id = $user->application?->affiliate_website_id;
         $this->app_strength = Application::getApplicationStrength($this->user);
         $this->is_user = auth()->user()?->can('access-user-account');
 
