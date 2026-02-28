@@ -314,7 +314,7 @@
                                                     {{ $back_id ? $back_id->getClientOriginalName() : __('content.choose_file') }}
                                                 </div>
                                                 <div wire:loading wire:target="back_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
-</label>
+                                    </label>
                                     </div>
 
                                     @if ($user_documents && array_key_exists('id_card_2', $user_documents))
@@ -371,11 +371,11 @@
                                         <input type="file" id="passport" name="passport"
                                             wire:model="passport" class="custom-file-input animated">
                                         <label class="custom-file-label" for="passport">
-                                                <div wire:loading.remove wire:target="passport" class="choose_file">
-                                                    {{ $passport ? $passport->getClientOriginalName() : __('content.choose_file') }}
-                                                </div>
-                                                <div wire:loading wire:target="passport" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
-</label>
+                                            <div wire:loading.remove wire:target="passport" class="choose_file">
+                                                {{ $passport ? $passport->getClientOriginalName() : __('content.choose_file') }}
+                                            </div>
+                                            <div wire:loading wire:target="passport" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+                                        </label>
                                     </div>
 
                                     @if ($user_documents && array_key_exists('passport', $user_documents))
