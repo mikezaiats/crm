@@ -137,7 +137,7 @@ class TradingPlatform extends Model
 
         // if international
         if (!$trading_platforms) {
-            $affiliate_website_id = $user->application->affiliate_website_id;
+            $affiliate_website_id = $user->application?->affiliate_website_id;
             $groups = MtGroup::query()
                 ->active()
                 ->testingClassification($isTestingUser)

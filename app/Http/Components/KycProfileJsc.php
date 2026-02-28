@@ -534,7 +534,7 @@ class KycProfileJsc extends Component
         $this->user = $user;
 
         $this->joCountryId = Country::query()->where('country_code', 'JO')->value('id');
-        $this->affiliate_website_id = $user->application->affiliate_website_id;
+        $this->affiliate_website_id = $user->application?->affiliate_website_id;
         $this->app_strength = Application::getApplicationStrength($this->user);
 
         if (!in_array(auth()->user()?->role?->name, Role::$client_roles)
