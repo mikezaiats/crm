@@ -105,7 +105,7 @@
                                         <td class="text-uppercase">{{ $config->tradingPlatform->name }} </td>
                                         <td>{{ $config->key }}</td>
                                         <td>{{ $config->value }}</td>
-                                        <td>{{ $config->created_at }}</td>
+                                        <td>{{ $config->created_at ?? '-' }}</td>
                                         <td>{{ $config->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">

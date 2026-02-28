@@ -69,7 +69,7 @@
                                             {{ $log->platform }}
                                         </td>
                                         <td>{{ $log->ip_address }}</td>
-                                        <td>{{ $log->created_at }}</td>
+                                        <td>{{ $log->created_at ?? '-' }}</td>
                                     </tr>
                                 @endforeach
                             @else

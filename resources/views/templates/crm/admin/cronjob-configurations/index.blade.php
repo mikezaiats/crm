@@ -94,8 +94,8 @@
                                             <span class="badge badge-outline-danger">{{ __('content.no') }}</span>
                                         @endif
                                     </td>
-                                    <td>{{ $cronjob->created_at }}</td>
-                                    <td>{{ $cronjob->updated_at }}</td>
+                                    <td>{{ $cronjob->created_at ?? '-' }}</td>
+                                    <td>{{ $cronjob->updated_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

@@ -29,7 +29,7 @@
                                 <tr>
                                     <td>{{ $counter++ }}</td>
                                     <td>{{ $file->name }}</td>
-                                    <td>{{ $file->created_at }}</td>
+                                    <td>{{ $file->created_at ?? '-' }}</td>
                                     <td>{{$file->updated_at}}</td>
 
                                     <td>

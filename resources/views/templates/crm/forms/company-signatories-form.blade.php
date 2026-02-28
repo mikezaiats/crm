@@ -1,4 +1,4 @@
-<div wire:ignore.self class="modal fade overflow-auto" id="add_signatory_form" tabindex="-1" role="dialog" aria-hidden="true">
+﻿<div wire:ignore.self class="modal fade overflow-auto" id="add_signatory_form" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content map-w-100">
             <div class="modal-header">
@@ -171,16 +171,10 @@
                                                 wire:model="new_signatory_documents.id_card_1"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_signatory_documents[id_card_1]">
-                                                @if (data_get($new_signatory_documents, 'id_card_1'))
-                                                    <div>
-                                                        <i class="las la-check text-success"></i>
-                                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                                    <div wire:loading.remove wire:target="new_signatory_documents.id_card_1" class="choose_file">
+                                                        {{ data_get($new_signatory_documents, 'id_card_1')?->getClientOriginalName() ?? __('content.choose_file') }}
                                                     </div>
-                                                @else
-                                                    <div wire:loading.remove wire:target="new_signatory_documents.id_card_1" class="choose_file">{{ __('content.choose_file') }}</div>
-                                                    <div wire:loading wire:target="new_signatory_documents.id_card_1" style="display: none"
-                                                        class="spinner-border spinner-border-sm text-info"></div>
-                                                @endif
+                                                    <div wire:loading wire:target="new_signatory_documents.id_card_1" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                                         </div>
                                         @if ($new_signatory_documents_container && array_key_exists('id_card_1', $new_signatory_documents_container))
@@ -232,16 +226,10 @@
                                                 wire:model="new_signatory_documents.id_card_2"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_signatory_documents[id_card_2]">
-                                                @if (data_get($new_signatory_documents, 'id_card_2'))
-                                                    <div>
-                                                        <i class="las la-check text-success"></i>
-                                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                                    <div wire:loading.remove wire:target="new_signatory_documents.id_card_2" class="choose_file">
+                                                        {{ data_get($new_signatory_documents, 'id_card_2')?->getClientOriginalName() ?? __('content.choose_file') }}
                                                     </div>
-                                                @else
-                                                    <div wire:loading.remove wire:target="new_signatory_documents.id_card_2" class="choose_file">{{ __('content.choose_file') }}</div>
-                                                    <div wire:loading wire:target="new_signatory_documents.id_card_2" style="display: none"
-                                                        class="spinner-border spinner-border-sm text-info"></div>
-                                                @endif
+                                                    <div wire:loading wire:target="new_signatory_documents.id_card_2" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                                         </div>
                                         @if ($new_signatory_documents_container && array_key_exists('id_card_2', $new_signatory_documents_container))
@@ -293,16 +281,10 @@
                                                 wire:model="new_signatory_documents.passport"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_signatory_documents[passport]">
-                                                @if (data_get($new_signatory_documents, 'passport'))
-                                                    <div>
-                                                        <i class="las la-check text-success"></i>
-                                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                                    <div wire:loading.remove wire:target="new_signatory_documents.passport" class="choose_file">
+                                                        {{ data_get($new_signatory_documents, 'passport')?->getClientOriginalName() ?? __('content.choose_file') }}
                                                     </div>
-                                                @else
-                                                    <div wire:loading.remove wire:target="new_signatory_documents.passport" class="choose_file">{{ __('content.choose_file') }}</div>
-                                                    <div wire:loading wire:target="new_signatory_documents.passport" style="display: none"
-                                                        class="spinner-border spinner-border-sm text-info"></div>
-                                                @endif
+                                                    <div wire:loading wire:target="new_signatory_documents.passport" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                                         </div>
                                         @if ($new_signatory_documents_container && array_key_exists('passport', $new_signatory_documents_container))
@@ -357,16 +339,10 @@
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_signatory_documents[utility_bill]">
-                                                @if (data_get($new_signatory_documents, 'utility_bill'))
-                                                    <div>
-                                                        <i class="las la-check text-success"></i>
-                                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                                    <div wire:loading.remove wire:target="new_signatory_documents.utility_bill" class="choose_file">
+                                                        {{ data_get($new_signatory_documents, 'utility_bill')?->getClientOriginalName() ?? __('content.choose_file') }}
                                                     </div>
-                                                @else
-                                                    <div wire:loading.remove wire:target="new_signatory_documents.utility_bill" class="choose_file">{{ __('content.choose_file') }}</div>
-                                                    <div wire:loading wire:target="new_signatory_documents.utility_bill" style="display: none"
-                                                        class="spinner-border spinner-border-sm text-info"></div>
-                                                @endif
+                                                    <div wire:loading wire:target="new_signatory_documents.utility_bill" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                                         </div>
                                     </div>
@@ -422,16 +398,10 @@
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_signatory_documents[signatory_authorization]">
-                                                @if (data_get($new_signatory_documents, 'signatory_authorization'))
-                                                    <div>
-                                                        <i class="las la-check text-success"></i>
-                                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                                    <div wire:loading.remove wire:target="new_signatory_documents.signatory_authorization" class="choose_file">
+                                                        {{ data_get($new_signatory_documents, 'signatory_authorization')?->getClientOriginalName() ?? __('content.choose_file') }}
                                                     </div>
-                                                @else
-                                                    <div wire:loading.remove wire:target="new_signatory_documents.signatory_authorization" class="choose_file">{{ __('content.choose_file') }}</div>
-                                                    <div wire:loading wire:target="new_signatory_documents.signatory_authorization" style="display: none"
-                                                        class="spinner-border spinner-border-sm text-info"></div>
-                                                @endif
+                                                    <div wire:loading wire:target="new_signatory_documents.signatory_authorization" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                                         </div>
                                     </div>
@@ -575,7 +545,7 @@
                                     <td>{{ $company_signatory->email ?? '-' }}</td>
                                     <td>{{ $company_signatory->occupation ?? '-' }}</td>
                                     <td>{{ $company_signatory->country->name ?? '-' }}</td>
-                                    <td>{{ $company_signatory->created_at }}</td>
+                                    <td>{{ $company_signatory->created_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav{{ $company_signatory->id }}" data-boundary="window"

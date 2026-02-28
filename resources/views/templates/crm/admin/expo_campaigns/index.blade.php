@@ -82,8 +82,8 @@
                                         <td>{{ $expoCampaign->start_date->format('Y-m-d') }}</td>
                                         <td>{{ $expoCampaign->end_date->format('Y-m-d') }}</td>
                                         <td>{{ $expoCampaign->max_capacity_per_slot }}</td>
-                                        <td>{{ $expoCampaign->created_at }}</td>
-                                        <td>{{ $expoCampaign->updated_at }}</td>
+                                        <td>{{ $expoCampaign->created_at ?? '-' }}</td>
+                                        <td>{{ $expoCampaign->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

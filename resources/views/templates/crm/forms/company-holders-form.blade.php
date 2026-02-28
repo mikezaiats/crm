@@ -1,4 +1,4 @@
-<div wire:ignore.self class="modal fade overflow-auto" id="add_holder_form" tabindex="-1" role="dialog" aria-hidden="true">
+﻿<div wire:ignore.self class="modal fade overflow-auto" id="add_holder_form" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content map-w-100">
             <div class="modal-header">
@@ -194,16 +194,10 @@
                                                 wire:model="new_holder_documents.id_card_1"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_holder_documents[id_card_1]">
-                                                @if (data_get($new_holder_documents, 'id_card_1'))
-                                                    <div>
-                                                        <i class="las la-check text-success"></i>
-                                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                                    <div wire:loading.remove wire:target="new_holder_documents.id_card_1" class="choose_file">
+                                                        {{ data_get($new_holder_documents, 'id_card_1')?->getClientOriginalName() ?? __('content.choose_file') }}
                                                     </div>
-                                                @else
-                                                    <div wire:loading.remove wire:target="new_holder_documents.id_card_1" class="choose_file">{{ __('content.choose_file') }}</div>
-                                                    <div wire:loading wire:target="new_holder_documents.id_card_1" style="display: none"
-                                                        class="spinner-border spinner-border-sm text-info"></div>
-                                                @endif
+                                                    <div wire:loading wire:target="new_holder_documents.id_card_1" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                                         </div>
                                         @if (!blank($new_holder_documents_container) && array_key_exists('id_card_1', $new_holder_documents_container))
@@ -254,16 +248,10 @@
                                                 wire:model="new_holder_documents.id_card_2"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_holder_documents[id_card_2]">
-                                                @if (data_get($new_holder_documents, 'id_card_2'))
-                                                    <div>
-                                                        <i class="las la-check text-success"></i>
-                                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                                    <div wire:loading.remove wire:target="new_holder_documents.id_card_2" class="choose_file">
+                                                        {{ data_get($new_holder_documents, 'id_card_2')?->getClientOriginalName() ?? __('content.choose_file') }}
                                                     </div>
-                                                @else
-                                                    <div wire:loading.remove wire:target="new_holder_documents.id_card_2" class="choose_file">{{ __('content.choose_file') }}</div>
-                                                    <div wire:loading wire:target="new_holder_documents.id_card_2" style="display: none"
-                                                        class="spinner-border spinner-border-sm text-info"></div>
-                                                @endif
+                                                    <div wire:loading wire:target="new_holder_documents.id_card_2" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                                         </div>
 
@@ -322,16 +310,10 @@
                                                 wire:model="new_holder_documents.passport"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_holder_documents[passport]">
-                                                @if (data_get($new_holder_documents, 'passport'))
-                                                    <div>
-                                                        <i class="las la-check text-success"></i>
-                                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                                    <div wire:loading.remove wire:target="new_holder_documents.passport" class="choose_file">
+                                                        {{ data_get($new_holder_documents, 'passport')?->getClientOriginalName() ?? __('content.choose_file') }}
                                                     </div>
-                                                @else
-                                                    <div wire:loading.remove wire:target="new_holder_documents.passport" class="choose_file">{{ __('content.choose_file') }}</div>
-                                                    <div wire:loading wire:target="new_holder_documents.passport" style="display: none"
-                                                        class="spinner-border spinner-border-sm text-info"></div>
-                                                @endif
+                                                    <div wire:loading wire:target="new_holder_documents.passport" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                                         </div>
                                         @if ($new_holder_documents_container && array_key_exists('passport', $new_holder_documents_container))
@@ -386,16 +368,10 @@
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_holder_documents[back_of_the_proof_of_identification_holders]">
-                                                @if (data_get($new_holder_documents, 'back_of_the_proof_of_identification_holders'))
-                                                    <div>
-                                                        <i class="las la-check text-success"></i>
-                                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                                    <div wire:loading.remove wire:target="new_holder_documents.back_of_the_proof_of_identification_holders" class="choose_file">
+                                                        {{ data_get($new_holder_documents, 'back_of_the_proof_of_identification_holders')?->getClientOriginalName() ?? __('content.choose_file') }}
                                                     </div>
-                                                @else
-                                                    <div wire:loading.remove wire:target="new_holder_documents.back_of_the_proof_of_identification_holders" class="choose_file">{{ __('content.choose_file') }}</div>
-                                                    <div wire:loading wire:target="new_holder_documents.back_of_the_proof_of_identification_holders" style="display: none"
-                                                        class="spinner-border spinner-border-sm text-info"></div>
-                                                @endif
+                                                    <div wire:loading wire:target="new_holder_documents.back_of_the_proof_of_identification_holders" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                                         </div>
                                         @if ($new_holder_documents_container && array_key_exists('back_of_the_proof_of_identification_holders', $new_holder_documents_container))
@@ -454,16 +430,10 @@
                                                     <input type="file" id="utility_bill" name="utility_bill"
                                                            wire:model="new_holder_documents.utility_bill" class="custom-file-input animated">
                                                     <label class="custom-file-label" for="utility_bill">
-                                                        @if (data_get($new_holder_documents, 'id_card_2'))
-                                                            <div>
-                                                                <i class="las la-check text-success"></i>
-                                                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                                                    <div wire:loading.remove wire:target="new_holder_documents.id_card_2" class="choose_file">
+                                                                {{ data_get($new_holder_documents, 'id_card_2')?->getClientOriginalName() ?? __('content.choose_file') }}
                                                             </div>
-                                                        @else
-                                                            <div wire:loading.remove wire:target="new_holder_documents.id_card_2" class="choose_file">{{ __('content.choose_file') }}</div>
-                                                            <div wire:loading wire:target="new_holder_documents.id_card_2" style="display: none"
-                                                                class="spinner-border spinner-border-sm text-info"></div>
-                                                        @endif
+                                                            <div wire:loading wire:target="new_holder_documents.id_card_2" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                                                 </div>
 
@@ -517,16 +487,10 @@
                                             wire:model="new_holder_documents.id_card_1"
                                             class="custom-file-input animated">
                                         <label class="custom-file-label" for="new_holder_documents[id_card_1]">
-                                            @if (data_get($new_holder_documents, 'id_card_1'))
-                                                <div>
-                                                    <i class="las la-check text-success"></i>
-                                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                            <div wire:loading.remove wire:target="new_holder_documents.id_card_1" class="choose_file">
+                                                    {{ data_get($new_holder_documents, 'id_card_1')?->getClientOriginalName() ?? __('content.choose_file') }}
                                                 </div>
-                                            @else
-                                                <div wire:loading.remove wire:target="new_holder_documents.id_card_1" class="choose_file">{{ __('content.choose_file') }}</div>
-                                                <div wire:loading wire:target="new_holder_documents.id_card_1" style="display: none"
-                                                    class="spinner-border spinner-border-sm text-info"></div>
-                                            @endif
+                                                <div wire:loading wire:target="new_holder_documents.id_card_1" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                                     </div>
                                     @if ($new_holder_documents_container && array_key_exists('id_card_1', $new_holder_documents_container))
@@ -577,16 +541,10 @@
                                             wire:model="new_holder_documents.id_card_2"
                                             class="custom-file-input animated">
                                         <label class="custom-file-label" for="new_holder_documents[id_card_2]">
-                                            @if (data_get($new_holder_documents, 'id_card_2'))
-                                                <div>
-                                                    <i class="las la-check text-success"></i>
-                                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                            <div wire:loading.remove wire:target="new_holder_documents.id_card_2" class="choose_file">
+                                                    {{ data_get($new_holder_documents, 'id_card_2')?->getClientOriginalName() ?? __('content.choose_file') }}
                                                 </div>
-                                            @else
-                                                <div wire:loading.remove wire:target="new_holder_documents.id_card_2" class="choose_file">{{ __('content.choose_file') }}</div>
-                                                <div wire:loading wire:target="new_holder_documents.id_card_2" style="display: none"
-                                                    class="spinner-border spinner-border-sm text-info"></div>
-                                            @endif
+                                                <div wire:loading wire:target="new_holder_documents.id_card_2" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                                     </div>
                                     @if ($new_holder_documents_container && array_key_exists('id_card_2', $new_holder_documents_container))
@@ -638,16 +596,10 @@
                                                    wire:model="new_holder_documents.utility_bill"
                                                    class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_holder_documents[utility_bill]">
-                                                @if (data_get($new_holder_documents, 'utility_bill'))
-                                                    <div>
-                                                        <i class="las la-check text-success"></i>
-                                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                                                                    <div wire:loading.remove wire:target="new_holder_documents.utility_bill" class="choose_file">
+                                                        {{ data_get($new_holder_documents, 'utility_bill')?->getClientOriginalName() ?? __('content.choose_file') }}
                                                     </div>
-                                                @else
-                                                    <div wire:loading.remove wire:target="new_holder_documents.utility_bill" class="choose_file">{{ __('content.choose_file') }}</div>
-                                                    <div wire:loading wire:target="new_holder_documents.utility_bill" style="display: none"
-                                                        class="spinner-border spinner-border-sm text-info"></div>
-                                                @endif
+                                                    <div wire:loading wire:target="new_holder_documents.utility_bill" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                                         </div>
                                     </div>
@@ -790,7 +742,7 @@
                                     </td>
                                     <td>{{ $company_holder->email ?? '-' }}</td>
                                     <td>{{ $company_holder->country->name ?? '-' }}</td>
-                                    <td>{{ $company_holder->created_at }}</td>
+                                    <td>{{ $company_holder->created_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav{{ $company_holder->id }}" data-boundary="window"

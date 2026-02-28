@@ -963,7 +963,7 @@
                                                     @endif
                                                 </div>
                                             </td>
-                                            <td>{{ $log->created_at }}</td>
+                                            <td>{{ $log->created_at ?? '-' }}</td>
                                         </tr>
                                     @endforeach
                                 @else

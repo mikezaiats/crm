@@ -27,16 +27,10 @@
                         for="certificate_of_incorporation">{{ __('content.choose_file') }}</label>
                 @else
                     <label class="custom-file-label" for="certificate_of_incorporation">
-                        @if ($certificate_of_incorporation)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="certificate_of_incorporation" class="choose_file">
+                                {{ $certificate_of_incorporation ? $certificate_of_incorporation->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="certificate_of_incorporation" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="certificate_of_incorporation" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="certificate_of_incorporation" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                     </label>
                 @endif
             </div>
@@ -92,16 +86,10 @@
                         for="company_operational_document">{{ __('content.choose_file') }}</label>
                 @else
                     <label class="custom-file-label" for="company_operational_document">
-                        @if ($company_operational_document)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="company_operational_document" class="choose_file">
+                                {{ $company_operational_document ? $company_operational_document->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="company_operational_document" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="company_operational_document" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="company_operational_document" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                     </label>
                 @endif
             </div>
@@ -157,16 +145,10 @@
                         for="company_proof_address">{{ __('content.choose_file') }}</label>
                 @else
                     <label class="custom-file-label" for="company_proof_address">
-                        @if ($company_proof_address)
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                            <div wire:loading.remove wire:target="company_proof_address" class="choose_file">
+                                {{ $company_proof_address ? $company_proof_address->getClientOriginalName() : __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="company_proof_address" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="company_proof_address" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="company_proof_address" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                     </label>
                 @endif
             </div>
@@ -223,16 +205,10 @@
                             for="company_authorization">{{ __('content.choose_file') }}</label>
                     @else
                         <label class="custom-file-label" for="company_authorization">
-                            @if ($company_authorization)
-                                <div>
-                                    <i class="las la-check text-success"></i>
-                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                <div wire:loading.remove wire:target="company_authorization" class="choose_file">
+                                    {{ $company_authorization ? $company_authorization->getClientOriginalName() : __('content.choose_file') }}
                                 </div>
-                            @else
-                                <div wire:loading.remove wire:target="company_authorization" class="choose_file">{{ __('content.choose_file') }}</div>
-                                <div wire:loading wire:target="company_authorization" style="display: none"
-                                    class="spinner-border spinner-border-sm text-info"></div>
-                            @endif
+                                <div wire:loading wire:target="company_authorization" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                         </label>
                     @endif
                 </div>

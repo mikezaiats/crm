@@ -108,8 +108,8 @@
                                                 -
                                             @endif
                                         </td>
-                                        <td>{{ $material->created_at }}</td>
-                                        <td>{{ $material->updated_at }}</td>
+                                        <td>{{ $material->created_at ?? '-' }}</td>
+                                        <td>{{ $material->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

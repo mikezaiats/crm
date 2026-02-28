@@ -92,8 +92,8 @@
                                                     <td>{{ $comp->company_name }}</td>
                                                     <td>{{ $comp->company_type ?? '-' }}</td>
                                                     <td>{{ $comp->company_number ?? '-' }}</td>
-                                                    <td>{{ $comp->created_at }}</td>
-                                                    <td>{{ $comp->updated_at }}</td>
+                                                    <td>{{ $comp->created_at ?? '-' }}</td>
+                                                    <td>{{ $comp->updated_at ?? '-' }}</td>
                                                     <td>
                                                         <div class="dropdown">
                                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

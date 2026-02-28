@@ -88,16 +88,10 @@
                         <input type="file" id="residence" name="residence" wire:model="residence"
                             class="custom-file-input animated">
                         <label class="custom-file-label" for="residence">
-                            @if ($residence)
-                                <div>
-                                    <i class="las la-check text-success"></i>
-                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                <div wire:loading.remove wire:target="residence" class="choose_file">
+                                    {{ $residence ? $residence->getClientOriginalName() : __('content.choose_file') }}
                                 </div>
-                            @else
-                                <div wire:loading.remove wire:target="residence" class="choose_file">{{ __('content.choose_file') }}</div>
-                                <div wire:loading wire:target="residence" style="display: none"
-                                    class="spinner-border spinner-border-sm text-info"></div>
-                            @endif
+                                <div wire:loading wire:target="residence" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                     </div>
 
@@ -229,16 +223,10 @@
                             <input type="file" id="front_id" name="front_id" wire:model="front_id"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="front_id">
-                                @if ($front_id)
-                                    <div>
-                                        <i class="las la-check text-success"></i>
-                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                    <div wire:loading.remove wire:target="front_id" class="choose_file">
+                                        {{ $front_id ? $front_id->getClientOriginalName() : __('content.choose_file') }}
                                     </div>
-                                @else
-                                    <div wire:loading.remove wire:target="front_id" class="choose_file">{{ __('content.choose_file') }}</div>
-                                    <div wire:loading wire:target="front_id" style="display: none"
-                                        class="spinner-border spinner-border-sm text-info"></div>
-                                @endif
+                                    <div wire:loading wire:target="front_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                         </div>
                         @if (
@@ -287,16 +275,10 @@
                             <input type="file" id="back_id" name="back_id" wire:model="back_id"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="back_id">
-                                @if ($back_id)
-                                    <div>
-                                        <i class="las la-check text-success"></i>
-                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                    <div wire:loading.remove wire:target="back_id" class="choose_file">
+                                        {{ $back_id ? $back_id->getClientOriginalName() : __('content.choose_file') }}
                                     </div>
-                                @else
-                                    <div wire:loading.remove wire:target="back_id" class="choose_file">{{ __('content.choose_file') }}</div>
-                                    <div wire:loading wire:target="back_id" style="display: none"
-                                        class="spinner-border spinner-border-sm text-info"></div>
-                                @endif
+                                    <div wire:loading wire:target="back_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                         </div>
                         @if (
@@ -360,16 +342,10 @@
                             <input type="file" id="passport" name="passport" wire:model="passport"
                                 class="custom-file-input">
                             <label class="custom-file-label" for="passport">
-                                @if ($passport)
-                                    <div>
-                                        <i class="las la-check text-success"></i>
-                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                    <div wire:loading.remove wire:target="passport" class="choose_file">
+                                        {{ $passport ? $passport->getClientOriginalName() : __('content.choose_file') }}
                                     </div>
-                                @else
-                                    <div wire:loading.remove wire:target="passport" class="choose_file">{{ __('content.choose_file') }}</div>
-                                    <div wire:loading wire:target="passport" style="display: none"
-                                        class="spinner-border spinner-border-sm text-info"></div>
-                                @endif
+                                    <div wire:loading wire:target="passport" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                         </div>
                         @if (
@@ -420,16 +396,10 @@
                             <input type="file" id="optional_passport" wire:model="optional_passport"
                                 class="custom-file-input">
                             <label class="custom-file-label" for="optional_passport">
-                                @if ($optional_passport)
-                                    <div>
-                                        <i class="las la-check text-success"></i>
-                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                    <div wire:loading.remove wire:target="optional_passport" class="choose_file">
+                                        {{ $optional_passport ? $optional_passport->getClientOriginalName() : __('content.choose_file') }}
                                     </div>
-                                @else
-                                    <div wire:loading.remove wire:target="optional_passport" class="choose_file">{{ __('content.choose_file') }}</div>
-                                    <div wire:loading wire:target="optional_passport" style="display: none"
-                                        class="spinner-border spinner-border-sm text-info"></div>
-                                @endif
+                                    <div wire:loading wire:target="optional_passport" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                         </div>
 
@@ -508,16 +478,10 @@
                             <input type="file" id="drivers_1" name="drivers_1" wire:model="drivers_1"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="drivers_1">
-                                @if ($drivers_1)
-                                    <div>
-                                        <i class="las la-check text-success"></i>
-                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                    <div wire:loading.remove wire:target="drivers_1" class="choose_file">
+                                        {{ $drivers_1 ? $drivers_1->getClientOriginalName() : __('content.choose_file') }}
                                     </div>
-                                @else
-                                    <div wire:loading.remove wire:target="drivers_1" class="choose_file">{{ __('content.choose_file') }}</div>
-                                    <div wire:loading wire:target="drivers_1" style="display: none"
-                                        class="spinner-border spinner-border-sm text-info"></div>
-                                @endif
+                                    <div wire:loading wire:target="drivers_1" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                         </div>
                         @if ($user_identity_documents && array_key_exists('drivers_1', $user_identity_documents))
@@ -564,16 +528,10 @@
                             <input type="file" id="drivers_2" name="drivers_2" wire:model="drivers_2"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="drivers_2">
-                                @if ($drivers_2)
-                                    <div>
-                                        <i class="las la-check text-success"></i>
-                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                    <div wire:loading.remove wire:target="drivers_2" class="choose_file">
+                                        {{ $drivers_2 ? $drivers_2->getClientOriginalName() : __('content.choose_file') }}
                                     </div>
-                                @else
-                                    <div wire:loading.remove wire:target="drivers_2" class="choose_file">{{ __('content.choose_file') }}</div>
-                                    <div wire:loading wire:target="drivers_2" style="display: none"
-                                        class="spinner-border spinner-border-sm text-info"></div>
-                                @endif
+                                    <div wire:loading wire:target="drivers_2" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                         </div>
                         @if ($user_identity_documents && array_key_exists('drivers_2', $user_identity_documents))
@@ -623,16 +581,10 @@
                             <input type="file" id="residence_permit" name="residence_permit"
                                 wire:model="residence_permit" class="custom-file-input animated">
                             <label class="custom-file-label" for="residence_permit">
-                                @if ($residence_permit)
-                                    <div>
-                                        <i class="las la-check text-success"></i>
-                                        <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                    <div wire:loading.remove wire:target="residence_permit" class="choose_file">
+                                        {{ $residence_permit ? $residence_permit->getClientOriginalName() : __('content.choose_file') }}
                                     </div>
-                                @else
-                                    <div wire:loading.remove wire:target="residence_permit" class="choose_file">{{ __('content.choose_file') }}</div>
-                                    <div wire:loading wire:target="residence_permit" style="display: none"
-                                        class="spinner-border spinner-border-sm text-info"></div>
-                                @endif
+                                    <div wire:loading wire:target="residence_permit" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                         </div>
                         @if (
@@ -741,16 +693,10 @@
                         <input type="file" id="residence" name="residence" wire:model="residence"
                             class="custom-file-input animated">
                         <label class="custom-file-label" for="residence">
-                            @if ($residence)
-                                <div>
-                                    <i class="las la-check text-success"></i>
-                                    <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                <div wire:loading.remove wire:target="residence" class="choose_file">
+                                    {{ $residence ? $residence->getClientOriginalName() : __('content.choose_file') }}
                                 </div>
-                            @else
-                                <div wire:loading.remove wire:target="residence" class="choose_file">{{ __('content.choose_file') }}</div>
-                                <div wire:loading wire:target="residence" style="display: none"
-                                    class="spinner-border spinner-border-sm text-info"></div>
-                            @endif
+                                <div wire:loading wire:target="residence" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                     </div>
 

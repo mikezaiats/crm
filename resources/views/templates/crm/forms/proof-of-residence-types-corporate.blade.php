@@ -1,4 +1,4 @@
-@php
+﻿@php
     $scope = $scope ?? 'main';
     $data = data_get($this, $scope, []);
 
@@ -78,16 +78,10 @@
                     <input type="file" id="utility_bills" name="utility_bills"
                            wire:model="{{ $scope }}.utility_bills" class="custom-file-input animated">
                     <label class="custom-file-label" for="utility_bills">
-                        @if (data_get($scope, 'utility_bills'))
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                    <div wire:loading.remove wire:target="{{ $scope }}.utility_bills" class="choose_file">
+                                {{ data_get($scope, 'utility_bills')?->getClientOriginalName() ?? __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="{{ $scope }}.utility_bills" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="{{ $scope }}.utility_bills" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="{{ $scope }}.utility_bills" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                 </div>
 
@@ -147,16 +141,10 @@
                     <input type="file" id="utility_bills" name="utility_bills"
                            wire:model="{{ $scope }}.utility_bills" class="custom-file-input animated">
                     <label class="custom-file-label" for="utility_bills">
-                        @if (data_get($scope, 'utility_bills'))
-                            <div>
-                                <i class="las la-check text-success"></i>
-                                <span class="text-success">{{ __('content.document_uploaded') }}</span>
+                                                    <div wire:loading.remove wire:target="{{ $scope }}.utility_bills" class="choose_file">
+                                {{ data_get($scope, 'utility_bills')?->getClientOriginalName() ?? __('content.choose_file') }}
                             </div>
-                        @else
-                            <div wire:loading.remove wire:target="{{ $scope }}.utility_bills" class="choose_file">{{ __('content.choose_file') }}</div>
-                            <div wire:loading wire:target="{{ $scope }}.utility_bills" style="display: none"
-                                class="spinner-border spinner-border-sm text-info"></div>
-                        @endif
+                            <div wire:loading wire:target="{{ $scope }}.utility_bills" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                 </div>
                 @if ($documents && array_key_exists('utility_bill', $documents))

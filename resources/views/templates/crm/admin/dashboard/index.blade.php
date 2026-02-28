@@ -42,7 +42,7 @@
                                                 <td>{{ $v_request->user->getUserHolderName() }}</td>
                                                 <td>{{ $v_request->extra_data['from_date'] }}</td>
                                                 <td>{{ $v_request->extra_data['to_date'] }}</td>
-                                                <td>{{ $v_request->created_at }}</td>
+                                                <td>{{ $v_request->created_at ?? '-' }}</td>
                                                 <td>
                                                     <div
                                                         class="status badge
@@ -868,7 +868,7 @@
                                                     <td>
                                                         {{ $account->userExtra->expiry_date }}
                                                     </td>
-                                                    <td>{{ $account->created_at }}</td>
+                                                    <td>{{ $account->created_at ?? '-' }}</td>
                                                 </tr>
                                             @endforeach
                                         @else

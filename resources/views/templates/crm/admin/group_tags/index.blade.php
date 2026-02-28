@@ -29,8 +29,8 @@
                                 <tr>
                                     <td>{{ $counter++ }}</td>
                                     <td>{{ $group->name }}</td>
-                                    <td>{{ $group->created_at }}</td>
-                                    <td>{{ $group->updated_at }}</td>
+                                    <td>{{ $group->created_at ?? '-' }}</td>
+                                    <td>{{ $group->updated_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"
