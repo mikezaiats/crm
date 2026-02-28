@@ -445,10 +445,10 @@
                                         <input type="file" id="front_id" wire:model="front_id"
                                             class="custom-file-input animated">
                                         <label class="custom-file-label" for="front_id">
-                                                <div wire:loading.remove wire:target="first_name" class="choose_file">
-                                                    {{ $first_name ? $first_name->getClientOriginalName() : __('content.choose_file') }}
-                                                </div>
-                                                <div wire:loading wire:target="first_name" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+                                            <div wire:loading.remove wire:target="front_id" class="choose_file">
+                                                {{ $front_id ? $front_id->getClientOriginalName() : __('content.choose_file') }}
+                                            </div>
+                                            <div wire:loading wire:target="front_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                                         </label>
                                     </div>
 
@@ -567,11 +567,11 @@
                                         <input type="file" id="passport" name="passport"
                                             wire:model="passport" class="custom-file-input animated">
                                         <label class="custom-file-label" for="passport">
-                                                <div wire:loading.remove wire:target="back_id" class="choose_file">
-                                                    {{ $back_id ? $back_id->getClientOriginalName() : __('content.choose_file') }}
+                                                <div wire:loading.remove wire:target="passport" class="choose_file">
+                                                    {{ $passport ? $passport->getClientOriginalName() : __('content.choose_file') }}
                                                 </div>
-                                                <div wire:loading wire:target="back_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
-</label>
+                                                <div wire:loading wire:target="passport" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+                                        </label>
                                     </div>
 
                                     @if ($user_documents && array_key_exists('passport', $user_documents))
@@ -630,7 +630,7 @@
                                                     {{ $back_of_the_proof_of_identification ? $back_of_the_proof_of_identification->getClientOriginalName() : __('content.choose_file') }}
                                                 </div>
                                                 <div wire:loading wire:target="back_of_the_proof_of_identification" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
-</label>
+                                        </label>
                                     </div>
 
                                     @if ($user_documents && array_key_exists('back_of_the_proof_of_identification', $user_documents))
@@ -683,14 +683,13 @@
                         <div class="col-md-9">
                             <div class="input-group">
                                 <div class="custom-file">
-                                    <input type="file" id="utility_bills" name="utility_bills"
-                                        wire:model="utility_bills" class="custom-file-input animated">
+                                    <input type="file" id="utility_bills" name="utility_bills" wire:model="utility_bills" class="custom-file-input animated">
                                     <label class="custom-file-label" for="utility_bills">
-                                            <div wire:loading.remove wire:target="back_of_the_proof_of_identification" class="choose_file">
-                                                {{ $back_of_the_proof_of_identification ? $back_of_the_proof_of_identification->getClientOriginalName() : __('content.choose_file') }}
-                                            </div>
-                                            <div wire:loading wire:target="back_of_the_proof_of_identification" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
-</label>
+                                        <div wire:loading.remove wire:target="utility_bills" class="choose_file">
+                                            {{ $utility_bills ? $utility_bills->getClientOriginalName() : __('content.choose_file') }}
+                                        </div>
+                                        <div wire:loading wire:target="utility_bills" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+                                    </label>
                                 </div>
 
                                 @if ($user_documents && array_key_exists('utility_bill', $user_documents))

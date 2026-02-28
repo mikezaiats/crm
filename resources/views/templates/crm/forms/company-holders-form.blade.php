@@ -430,10 +430,10 @@
                                                     <input type="file" id="utility_bill" name="utility_bill"
                                                            wire:model="new_holder_documents.utility_bill" class="custom-file-input animated">
                                                     <label class="custom-file-label" for="utility_bill">
-                                                                                                                    <div wire:loading.remove wire:target="new_holder_documents.id_card_2" class="choose_file">
-                                                                {{ data_get($new_holder_documents, 'id_card_2')?->getClientOriginalName() ?? __('content.choose_file') }}
+                                                                                                                    <div wire:loading.remove wire:target="new_holder_documents.utility_bill" class="choose_file">
+                                                                {{ data_get($new_holder_documents, 'utility_bill')?->getClientOriginalName() ?? __('content.choose_file') }}
                                                             </div>
-                                                            <div wire:loading wire:target="new_holder_documents.id_card_2" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+                                                            <div wire:loading wire:target="new_holder_documents.utility_bill" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                                                 </div>
 

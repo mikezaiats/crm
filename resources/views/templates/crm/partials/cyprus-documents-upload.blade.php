@@ -229,8 +229,7 @@
                                     <div wire:loading wire:target="front_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                         </div>
-                        @if (
-                            (isset($user_documents) && array_key_exists('id_card_1', $user_documents)) ||
+                        @if ((isset($user_documents) && array_key_exists('id_card_1', $user_documents)) ||
                                 (isset($user_identity_documents) && array_key_exists('id_card_1', $user_identity_documents)))
                             @php
                                 $path = $user_identity_documents['id_card_1'] ?? $user_documents['id_card_1'];
@@ -281,8 +280,7 @@
                                     <div wire:loading wire:target="back_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                         </div>
-                        @if (
-                            (isset($user_documents) && array_key_exists('id_card_2', $user_documents)) ||
+                        @if ((isset($user_documents) && array_key_exists('id_card_2', $user_documents)) ||
                                 (isset($user_identity_documents) && array_key_exists('id_card_2', $user_identity_documents)))
                             @php
                                 $path = $user_identity_documents['id_card_2'] ?? $user_documents['id_card_2'];
@@ -348,8 +346,7 @@
                                     <div wire:loading wire:target="passport" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                         </div>
-                        @if (
-                            (isset($user_documents) && $user_documents && array_key_exists('passport', $user_documents)) ||
+                        @if ((isset($user_documents) && $user_documents && array_key_exists('passport', $user_documents)) ||
                                 (isset($user_identity_documents) &&
                                     $user_identity_documents &&
                                     array_key_exists('passport', $user_identity_documents)))
@@ -403,8 +400,7 @@
 </label>
                         </div>
 
-                        @if (
-                            (isset($user_documents) && array_key_exists('passport_2', $user_documents)) ||
+                        @if ((isset($user_documents) && array_key_exists('passport_2', $user_documents)) ||
                                 (isset($user_identity_documents) && array_key_exists('passport_2', $user_identity_documents)))
                             @php
                                 $path = $user_identity_documents['passport_2'] ?? $user_documents['passport_2'];
@@ -587,8 +583,7 @@
                                     <div wire:loading wire:target="residence_permit" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                         </div>
-                        @if (
-                            (isset($user_documents) && array_key_exists('residence_permit', $user_documents)) ||
+                        @if ((isset($user_documents) && array_key_exists('residence_permit', $user_documents)) ||
                                 (isset($user_identity_documents) && array_key_exists('residence_permit', $user_identity_documents)))
                             @php
                                 $path =
@@ -700,8 +695,7 @@
 </label>
                     </div>
 
-                    @if (
-                        (isset($user_documents) && array_key_exists('utility_bill', $user_documents)) ||
+                    @if ((isset($user_documents) && array_key_exists('utility_bill', $user_documents)) ||
                             (isset($user_identity_documents) && array_key_exists('utility_bill', $user_identity_documents)))
                         @php
                             $path = $user_identity_documents['utility_bill'] ?? $user_documents['utility_bill'];

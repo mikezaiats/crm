@@ -490,8 +490,7 @@
                                     <div wire:loading wire:target="front_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
 </label>
                         </div>
-                        @if (
-                            (isset($user_documents) && array_key_exists('id_card_1', $user_documents)) ||
+                        @if ((isset($user_documents) && array_key_exists('id_card_1', $user_documents)) ||
                                 (isset($user_identity_documents) && array_key_exists('id_card_1', $user_identity_documents)))
                             @php
                                 $path = $user_identity_documents['id_card_1'] ?? $user_documents['id_card_1'];
@@ -536,14 +535,13 @@
                             <input type="file" id="back_id" name="back_id" wire:model="back_id"
                                 class="custom-file-input animated">
                             <label class="custom-file-label" for="back_id">
-                                    <div wire:loading.remove wire:target="back_id" class="choose_file">
-                                        {{ $back_id ? $back_id->getClientOriginalName() : __('content.choose_file') }}
-                                    </div>
-                                    <div wire:loading wire:target="back_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
-</label>
+                                <div wire:loading.remove wire:target="back_id" class="choose_file">
+                                    {{ $back_id ? $back_id->getClientOriginalName() : __('content.choose_file') }}
+                                </div>
+                                <div wire:loading wire:target="back_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+                            </label>
                         </div>
-                        @if (
-                            (isset($user_documents) && array_key_exists('id_card_2', $user_documents)) ||
+                        @if ((isset($user_documents) && array_key_exists('id_card_2', $user_documents)) ||
                                 (isset($user_identity_documents) && array_key_exists('id_card_2', $user_identity_documents)))
                             @php
                                 $path = $user_identity_documents['id_card_2'] ?? $user_documents['id_card_2'];
@@ -664,6 +662,7 @@
                     @enderror
                 </div>
             </div>
+
             <div class="form-group row">
                 <label class="col-md-3 label-control" for="id_number">
                     {{ __('content.water_meter_number') }}
@@ -729,11 +728,10 @@
                                     {{ $residence ? $residence->getClientOriginalName() : __('content.choose_file') }}
                                 </div>
                                 <div wire:loading wire:target="residence" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
-</label>
+                        </label>
                     </div>
 
-                    @if (
-                        (isset($user_documents) && array_key_exists('utility_bill', $user_documents)) ||
+                    @if ((isset($user_documents) && array_key_exists('utility_bill', $user_documents)) ||
                             (isset($user_identity_documents) && array_key_exists('utility_bill', $user_identity_documents)))
                         @php
                             $path = $user_identity_documents['utility_bill'] ?? $user_documents['utility_bill'];
