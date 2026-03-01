@@ -164,6 +164,10 @@
                                             @include('templates.site.partials.open-account-confirmation-jsc-step-two')
                                         @elsecan('access-cyprus-regulation')
                                             @include('templates.site.partials.open-account-confirmation-cyprus-step-two')
+                                        @elsecan('access-asic-regulation')
+                                            @include('templates.site.partials.open-account-confirmation-asic-step-two')
+                                        @elsecan('access-africa-regulation')
+                                            @include('templates.site.partials.open-account-confirmation-africa-step-two')
                                         @else
                                             @include('templates.site.partials.open-account-confirmation-step-two')
                                         @endcan

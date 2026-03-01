@@ -74,6 +74,7 @@ class PaymentGateway extends TranslationModel
         'wire-transfer-kmd',
         'wmd-kuwait',
         'link-transfer-kuwait',
+        'local-egypt-transfer',
     ];
 
     public static $required_bank_gateways = [
@@ -86,6 +87,7 @@ class PaymentGateway extends TranslationModel
         'cellulant',
         'thunderx-instant',
         'local-bangladesh-transfer',
+        'local-egypt-transfer',
     ];
 
     public static $exists_in_app_banks = [
@@ -99,7 +101,8 @@ class PaymentGateway extends TranslationModel
         'thunderx-instant',
         'zain-cash',
         'orange-money',
-        'local-bangladesh-transfer'
+        'local-bangladesh-transfer',
+        'local-egypt-transfer',
     ];
 
     public static $walletes = [

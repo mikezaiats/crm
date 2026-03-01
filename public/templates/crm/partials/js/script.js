@@ -675,6 +675,8 @@ $(function () {
 
     $("form[id='local-bangladesh-transfer-deposit'] input[name='amount'], form[id='local-bangladesh-transfer-deposit'] select[name='from_currency']").trigger('change');
 
+    $("form[id='local-egypt-transfer-deposit'] input[name='amount'], form[id='local-egypt-transfer-deposit'] select[name='from_currency']").trigger('change');
+
     $('#expo_form [name=start_date], #expo_form [name=end_date]').trigger('change');
 
     $("#expo-onboarding [name=id_type]").trigger('change');
@@ -1695,6 +1697,7 @@ $("body").on('change', 'select[name=payment_gateway_id]', function () {
                 'irr-local-transfer',
                 'local-exchanger-transfer',
                 'local-bangladesh-transfer',
+                'local-egypt-transfer',
                 'cellulant',
                 'thunderx-instant',
             ].includes(slug)) {
@@ -3446,7 +3449,7 @@ $("form[id='zain-cash-iraq-withdraw'] input[name='amount']").on('keyup change', 
     }
 });
 
-$("form[id='local-exchanger-transfer-deposit'], form[id='local-bangladesh-transfer-deposit']")
+$("form[id='local-exchanger-transfer-deposit'], form[id='local-bangladesh-transfer-deposit'], form[id='local-egypt-transfer-deposit']")
     .find("input[name='amount'], select[name='from_currency']")
     .on('keyup change', function () {
         var base_url = $('meta[name=base-url]').attr("content");
