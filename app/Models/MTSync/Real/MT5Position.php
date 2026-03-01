@@ -49,13 +49,21 @@ class MT5Position extends Model
 
         if (!empty($where_in_arr)) {
             foreach ($where_in_arr as $k => $v) {
-                $obj = $obj->whereIntegerInRaw($k, $v);
+                $obj = $obj->where(function ($q) use ($k, $v) {
+                    foreach (array_chunk($v, 30000) as $i => $chunk) {
+                        $i === 0 ? $q->whereIn($k, $chunk) : $q->orWhereIn($k, $chunk);
+                    }
+                });
             }
         }
 
         if (!empty($where_not_in_arr)) {
             foreach ($where_not_in_arr as $k => $v) {
-                $obj = $obj->whereIntegerNotInRaw($k, $v);
+                $obj = $obj->where(function ($q) use ($k, $v) {
+                    foreach (array_chunk($v, 30000) as $chunk) {
+                        $q->whereNotIn($k, $chunk);
+                    }
+                });
             }
         }
 
