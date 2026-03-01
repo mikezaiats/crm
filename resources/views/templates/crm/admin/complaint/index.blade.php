@@ -175,6 +175,7 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
+                                <th>#</th>
                                 <th>{{ __('content.complaint_number') }}</th>
                                 <th>{{ __('content.user_name') }}</th>
                                 <th>{{ __('content.country') }}</th>
@@ -197,8 +198,10 @@
                         </thead>
                         <tbody>
                             @if (count($complaints) > 0)
+                                @php $counter = ($complaints->currentpage()-1) * $complaints->perpage() + 1; @endphp
                                 @foreach ($complaints as $c)
                                     <tr>
+                                        <td>{{ $counter++ }}</td>
                                         <td>
                                             <a href="{{ route('complaints.show', $c->id) }}" target="_blank" class="border-dashed">
                                                 {{ $c->number }}
@@ -266,7 +269,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="@if($access_cs_kpi_audit) 16 @else 14 @endif">{{ __('content.no_data_available') }}</td>
+                                    <td colspan="@if($access_cs_kpi_audit) 17 @else 15 @endif">{{ __('content.no_data_available') }}</td>
                                 </tr>
                             @endif
                         </tbody>
