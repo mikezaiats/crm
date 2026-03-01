@@ -1,7 +1,8 @@
 @php
     $total_deposits = $application->totalTransactions(['deposit', 'deposit_correction']);
     $total_withdrawals = $application->totalTransactions(['withdrawal', 'withdrawal_correction']);
-    $net_deposit = $total_deposits - $total_withdrawals;
+    $total_refunds = $application->totalTransactions(['re_fund']);
+    $net_deposit = ($total_deposits + $total_refunds) - $total_withdrawals;
     $wallet_currency =  ($application->mainAppWallet
         ? $application->mainAppWallet?->currency?->code
         : $application->appMtWallet?->mtGroup?->currency?->code);

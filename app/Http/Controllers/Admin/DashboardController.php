@@ -213,12 +213,24 @@ class DashboardController extends Controller
                         ->pluck('total_amount', 'code')
                         ->toArray();
 
+                    $refund_amount = Transaction::query()
+                        ->whereIntegerInRaw('application_id', (array) $my_child_relation_ids)
+                        ->select([DB::raw('SUM(req_amount) as total_amount'), 'code'])
+                        ->join('currencies', 'currencies.id', '=', 'transactions.rec_currency')
+                        ->status(Transaction::STATUS_APPROVED)
+                        ->whereHas('transactionType', function ($t) {
+                            $t->key('re_fund');
+                        })
+                        ->groupBy('rec_currency', 'code')
+                        ->pluck('total_amount', 'code')
+                        ->toArray();
+
                     // Get net deposits for IB child
                     $view_data['net_deposits'] = [];
                     foreach ($view_data['total_deposits'] as $currency => $value) {
                         $view_data['net_deposits'][$currency] =
                             isset($view_data['total_withdrawals'][$currency]) ?
-                            $view_data['total_deposits'][$currency] - $view_data['total_withdrawals'][$currency] :
+                            ($view_data['total_deposits'][$currency] + $refund_amount) - $view_data['total_withdrawals'][$currency] :
                             $view_data['total_deposits'][$currency];
                     }
 
@@ -261,10 +273,24 @@ class DashboardController extends Controller
                     // Get net deposits for IB child
                     $view_data['net_deposits_mtd'] = [];
 
+                    $refund_amount = Transaction::query()
+                        ->whereIntegerInRaw('application_id', (array) $my_child_relation_ids)
+                        ->select([DB::raw('SUM(req_amount) as total_amount'), 'code'])
+                        ->join('currencies', 'currencies.id', '=', 'transactions.rec_currency')
+                        ->status(Transaction::STATUS_APPROVED)
+                        ->whereHas('transactionType', function ($t) {
+                            $t->key('re_fund');
+                        })
+                        ->whereMonth('transactions.created_at', now()->month)
+                        ->whereYear('transactions.created_at', now()->year)
+                        ->groupBy('rec_currency', 'code')
+                        ->pluck('total_amount', 'code')
+                        ->toArray();
+
                     foreach ($view_data['total_deposits_mtd'] as $currency => $value) {
                         $view_data['net_deposits_mtd'][$currency] =
                             isset($view_data['total_withdrawals_mtd'][$currency]) ?
-                            $view_data['total_deposits_mtd'][$currency] - $view_data['total_withdrawals_mtd'][$currency] :
+                            ($view_data['total_deposits_mtd'][$currency] + $refund_amount) - $view_data['total_withdrawals_mtd'][$currency] :
                             $view_data['total_deposits_mtd'][$currency];
                     }
 
@@ -650,12 +676,14 @@ class DashboardController extends Controller
         $retentions = Application::departmentMembersList(['persian-retention']);
         $total_deposits = Transaction::retentionTransaction(array_keys($retentions), ['deposit', 'deposit_correction'], $date);
         $total_withdrawals = Transaction::retentionTransaction(array_keys($retentions), ['withdrawal', 'withdrawal_correction'], $date);
+        $total_refunds = Transaction::retentionTransaction(array_keys($retentions), ['re_fund'], $date);
 
         $net_deposits = [];
         foreach ($retentions as $retention) {
             $deposits = $total_deposits[$retention['full_name']] ?? 0;
             $withdrawals = $total_withdrawals[$retention['full_name']] ?? 0;
-            $net_deposits[$retention['full_name']] = $deposits - $withdrawals;
+            $refunds = $total_refunds[$retention['full_name']] ?? 0;
+            $net_deposits[$retention['full_name']] = ($deposits + $refunds) - $withdrawals;
         }
 
         $active_clients = $inactive_clients = [];
