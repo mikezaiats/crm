@@ -57,7 +57,7 @@ class MT4Trade extends Model
 
         if (!empty($where_in_arr)) {
             foreach ($where_in_arr as $k => $v) {
-                $query = $query->whereIn($k, $v);
+                $query = $query->whereIntegerInRaw($k, $v);
             }
         }
 
@@ -84,7 +84,7 @@ class MT4Trade extends Model
 
         if (!empty($where_in_arr)) {
             foreach ($where_in_arr as $k => $v) {
-                $obj = $obj->whereIn($k, $v);
+                $obj = $obj->whereIntegerInRaw($k, $v);
             }
         }
         $obj = $obj->first();
@@ -132,13 +132,13 @@ class MT4Trade extends Model
 
         if (!empty($where_in_arr)) {
             foreach ($where_in_arr as $k => $v) {
-                $obj = $obj->whereIn($k, $v);
+                $obj = $obj->whereIntegerInRaw($k, $v);
             }
         }
 
         if (!empty($where_not_in_arr)) {
             foreach ($where_not_in_arr as $k => $v) {
-                $obj = $obj->whereNotIn($k, $v);
+                $obj = $obj->whereIntegerNotInRaw($k, $v);
             }
         }
 
