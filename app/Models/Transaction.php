@@ -18,7 +18,6 @@ use App\Models\MTSync\Real\MT5Deal;
 use App\Interfaces\CommentInterface;
 use App\Models\MTSync\Real\MT4Trade;
 use App\Traits\CustomPermissionTrait;
-use Illuminate\Database\Eloquent\Model;
 use App\Models\MTSync\Real\MTRealAccount;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -26,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Repositories\Interfaces\CurrencyRepositoryInterface;
 
-class Transaction extends Model implements CommentInterface
+class Transaction extends BaseModel implements CommentInterface
 {
     use SoftDeletes;
     use TransactionScopes;

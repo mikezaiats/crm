@@ -4,9 +4,8 @@ namespace App\Models;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 
-class AffiliateCommission extends Model
+class AffiliateCommission extends BaseModel
 {
     use TimezoneAware;
     use ActivityLog;

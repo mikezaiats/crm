@@ -6,9 +6,8 @@ use App\Models\Scopes\SessionScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 
-class Session extends Model
+class Session extends BaseModel
 {
     use TimezoneAware;
     use SessionScopes;

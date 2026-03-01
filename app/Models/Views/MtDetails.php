@@ -3,9 +3,9 @@
 namespace App\Models\Views;
 
 use App\Models\MtAccount;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 
-class MtDetails extends Model
+class MtDetails extends BaseModel
 {
     protected $guarded = ['id'];
 

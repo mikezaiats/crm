@@ -5,10 +5,9 @@ namespace App\Models;
 use App\Casts\CustomEncryptedCast;
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class TradingServerConfig extends Model
+class TradingServerConfig extends BaseModel
 {
     use TimezoneAware;
     use ActivityLog;

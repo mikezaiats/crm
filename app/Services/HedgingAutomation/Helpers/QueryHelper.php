@@ -179,7 +179,6 @@ class QueryHelper
             ->sum('rec_amount');
 
         return ($deposits + $refunds) - $withdrawals;
-
     }
 
     /**

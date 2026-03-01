@@ -6,12 +6,11 @@ use App\Models\Scopes\MicroPermissionScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 
 /**
  * @method static RolePermission
  */
-class MicroPermission extends Model
+class MicroPermission extends BaseModel
 {
     use TimezoneAware;
     use MicroPermissionScopes;

@@ -7,9 +7,9 @@ use App\Models\Scopes\Mt5AgentTransactionReportScopes;
 use App\Models\MtGroup;
 use App\Models\MtAccount;
 use App\Models\Application;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 
-class Mt5AgentTransactionReport extends Model
+class Mt5AgentTransactionReport extends BaseModel
 {
     use Mt5AgentTransactionReportScopes;
 

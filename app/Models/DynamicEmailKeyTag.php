@@ -3,9 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 
-class DynamicEmailKeyTag extends Model
+class DynamicEmailKeyTag extends BaseModel
 {
     use HasFactory;
 

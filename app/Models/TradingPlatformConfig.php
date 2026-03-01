@@ -7,10 +7,9 @@ use App\Models\Scopes\TradingPlatformConfigScopes;
 use App\Casts\CustomEncryptedCast;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class TradingPlatformConfig extends Model
+class TradingPlatformConfig extends BaseModel
 {
     use SoftDeletes;
     use TradingPlatformConfigScopes;

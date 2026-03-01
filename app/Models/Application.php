@@ -29,7 +29,6 @@ use App\Enums\DatabaseConnectionsEnum;
 use App\Events\User\UserPhoneVerified;
 use App\Interfaces\RecipientInterface;
 use App\Jobs\IdwiseUploadTemporaryUserDocumentJob;
-use Illuminate\Database\Eloquent\Model;
 use App\Libraries\Mt5Api\MTEnUsersRights;
 use App\Models\MTSync\Real\MTRealAccount;
 use App\Jobs\RegisterWithLegalDocumentsJob;
@@ -50,7 +49,7 @@ use App\Models\Cellxpert\Account as CellxpertAccount;
 use App\Jobs\MailingJob;
 use Illuminate\Support\Str;
 
-class Application extends Model implements RecipientInterface, CommentInterface
+class Application extends BaseModel implements RecipientInterface, CommentInterface
 {
     use SoftDeletes;
     use TimezoneAware;

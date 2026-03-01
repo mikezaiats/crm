@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\Schedule;
 |--------------------------------------------------------------------------
 */
 
+$defaultQueue = (string) config('queue.queues_names.web.default');
 $transactionQueue = (string) config('queue.queues_names.web.transaction');
 $notifyQueue = (string) config('queue.queues_names.web.notify');
-$defaultQueue = (string) config('queue.connections.database.queue');
 $thirdPartyQueue = (string) config('queue.queues_names.web.third_party');
 $longRunQueue = (string) config('queue.queues_names.web.long_run');
 $auditingQueue = (string) config('queue.queues_names.web.auditing');

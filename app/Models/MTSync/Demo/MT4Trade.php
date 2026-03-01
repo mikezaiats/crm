@@ -2,10 +2,10 @@
 
 namespace App\Models\MTSync\Demo;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class MT4Trade extends Model
+class MT4Trade extends BaseModel
 {
     protected $connection = 'meta_trader_demo';
 

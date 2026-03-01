@@ -4,13 +4,12 @@ namespace App\Models;
 
 use App\Jobs\StoreActivityLogJob;
 use App\Models\Scopes\ActivityLogScopes;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Spatie\Activitylog\Contracts\Activity as ActivityContract;
 
-class ActivityLog extends Model implements ActivityContract
+class ActivityLog extends BaseModel implements ActivityContract
 {
     use ActivityLogScopes;
 

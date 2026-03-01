@@ -8,11 +8,10 @@ use App\Traits\ActivityLog;
 use App\Traits\Cacheable;
 use App\Traits\TimezoneAware;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-class AffiliateWebsite extends Model
+class AffiliateWebsite extends BaseModel
 {
     use SoftDeletes;
     use AffiliateWebsiteScopes;

@@ -2,9 +2,9 @@
 
 namespace App\Models\Cellxpert;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 
-class Affiliate extends Model
+class Affiliate extends BaseModel
 {
     protected $connection = 'cellxpert';
 

@@ -6,10 +6,9 @@ use App\Models\Scopes\WatchListMtAccountScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class WatchListMtAccount extends Model
+class WatchListMtAccount extends BaseModel
 {
     use SoftDeletes;
     use WatchListMtAccountScopes;

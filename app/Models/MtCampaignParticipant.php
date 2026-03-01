@@ -4,9 +4,8 @@ namespace App\Models;
 
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 
-class MtCampaignParticipant extends Model
+class MtCampaignParticipant extends BaseModel
 {
     use ActivityLog;
     use TimezoneAware;

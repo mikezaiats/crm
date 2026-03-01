@@ -6,10 +6,9 @@ use App\Models\Scopes\CampaignLeadScopes;
 use App\Interfaces\CommentInterface;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class CampaignLeadTemporary extends Model implements CommentInterface
+class CampaignLeadTemporary extends BaseModel implements CommentInterface
 {
     use SoftDeletes;
     use CampaignLeadScopes;

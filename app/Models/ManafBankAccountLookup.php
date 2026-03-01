@@ -5,9 +5,8 @@ namespace App\Models;
 use App\Models\Scopes\ManafBankAccountLookupScopes;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 
-class ManafBankAccountLookup extends Model
+class ManafBankAccountLookup extends BaseModel
 {
     use HasFactory;
     use ManafBankAccountLookupScopes;

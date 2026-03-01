@@ -2,10 +2,10 @@
 
 namespace App\Models\MTSync\Real;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class MTRealUser extends Model
+class MTRealUser extends BaseModel
 {
     protected $connection = 'meta_trader_real';
 
