@@ -57,7 +57,15 @@ class MT4Trade extends Model
 
         if (!empty($where_in_arr)) {
             foreach ($where_in_arr as $k => $v) {
-                $query = $query->whereIntegerInRaw($k, $v);
+                if (count($v) > 30000) {
+                    $query = $query->where(function ($q) use ($k, $v) {
+                        foreach (array_chunk($v, 30000) as $i => $chunk) {
+                            $i === 0 ? $q->whereIn($k, $chunk) : $q->orWhereIn($k, $chunk);
+                        }
+                    });
+                } else {
+                    $query = $query->whereIn($k, $v);
+                }
             }
         }
 
@@ -84,7 +92,15 @@ class MT4Trade extends Model
 
         if (!empty($where_in_arr)) {
             foreach ($where_in_arr as $k => $v) {
-                $obj = $obj->whereIntegerInRaw($k, $v);
+                if (count($v) > 30000) {
+                    $obj = $obj->where(function ($q) use ($k, $v) {
+                        foreach (array_chunk($v, 30000) as $i => $chunk) {
+                            $i === 0 ? $q->whereIn($k, $chunk) : $q->orWhereIn($k, $chunk);
+                        }
+                    });
+                } else {
+                    $obj = $obj->whereIn($k, $v);
+                }
             }
         }
         $obj = $obj->first();
@@ -132,13 +148,29 @@ class MT4Trade extends Model
 
         if (!empty($where_in_arr)) {
             foreach ($where_in_arr as $k => $v) {
-                $obj = $obj->whereIntegerInRaw($k, $v);
+                if (count($v) > 30000) {
+                    $obj = $obj->where(function ($q) use ($k, $v) {
+                        foreach (array_chunk($v, 30000) as $i => $chunk) {
+                            $i === 0 ? $q->whereIn($k, $chunk) : $q->orWhereIn($k, $chunk);
+                        }
+                    });
+                } else {
+                    $obj = $obj->whereIn($k, $v);
+                }
             }
         }
 
         if (!empty($where_not_in_arr)) {
             foreach ($where_not_in_arr as $k => $v) {
-                $obj = $obj->whereIntegerNotInRaw($k, $v);
+                if (count($v) > 30000) {
+                    $obj = $obj->where(function ($q) use ($k, $v) {
+                        foreach (array_chunk($v, 30000) as $chunk) {
+                            $q->whereNotIn($k, $chunk);
+                        }
+                    });
+                } else {
+                    $obj = $obj->whereNotIn($k, $v);
+                }
             }
         }
 
