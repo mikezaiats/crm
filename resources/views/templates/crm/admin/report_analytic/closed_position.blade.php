@@ -209,7 +209,7 @@
                                     <td>{{ $account->symbol }}</td>
                                     <td class="text-uppercase">{{ $actions[$platform][$account->action] }}</td>
                                     <td>{{ floatval($account->volume) }}</td>
-                                    <td>{{ $reasons[$platform][$account->reason] }}</td>
+                                    <td>{{ $reasons[$platform][$account->reason] ?? $account->reason ?? '-' }}</td>
                                     <td>{{ $account->account?->mtAccount?->application?->getAppAcquisitionManagerName() ?? '-' }}</td>
                                     <td>{{ $account->account?->mtAccount?->application?->getAppRetentionManagerName() ?? '-' }}</td>
                                     <td>{{ $account->close_price }}</td>
