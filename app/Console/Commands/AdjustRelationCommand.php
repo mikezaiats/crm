@@ -34,6 +34,10 @@ class AdjustRelationCommand extends Command
         $this->fixWrongRelationLogs();
         $this->info('Relation logs fix completed.');
 
+        // $this->info('Starting app relation fix based on available groups...');
+        // $this->fixWrongAppRelationBasedAvailableGroups();
+        // $this->info('App relation fix based on available groups completed.');
+
         return self::SUCCESS;
     }
 
@@ -221,5 +225,37 @@ class AdjustRelationCommand extends Command
         $this->newLine(2);
 
         $this->info("Processing completed. Updated: {$updated}, Deleted logs: {$deleted}, Skipped: {$skipped}");
+    }
+
+    private function fixWrongAppRelationBasedAvailableGroups()
+    {
+        $applications = Application::query()->active()
+            ->whereHas('appAvailableGroups.mtGroup.mtAccount')
+            ->with([
+                'appRelation',
+                'appAvailableGroups.mtGroup.mtAccount',
+            ])
+            ->get();
+
+        foreach ($applications as $application) {
+            $latestGroup = $application->appAvailableGroups->first();
+
+            if (!$latestGroup?->mtGroup?->mtAccount?->application_id) {
+                continue;
+            }
+
+            // the owner of app available group
+            $expectedParentId = $latestGroup->mtGroup->mtAccount->application_id;
+
+            // the current assigned parent id in app relation
+            $currentParentId = $application->appRelation?->parent_app_id;
+
+            if ($currentParentId !== $expectedParentId && $application->appRelation && $application->id !== $expectedParentId) {
+                // $application->appRelation->parent_app_id = $expectedParentId;
+                // $application->appRelation->save();
+
+                $this->info("Updated application ID: {$application->id} parent_app_id to: {$expectedParentId}");
+            }
+        }
     }
 }

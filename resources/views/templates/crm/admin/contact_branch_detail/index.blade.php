@@ -78,7 +78,7 @@
                                     <td>{{ $contactDetail->branch->name ?? '-' }}</td>
                                     <td>{{ $contactDetail->key }}</td>
                                     <td>{{ $contactDetail->value }}</td>
-                                    <td>{{ $contactDetail->created_at }}</td>
+                                    <td>{{ $contactDetail->created_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

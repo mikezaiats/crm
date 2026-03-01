@@ -46,6 +46,6 @@ class ConfirmPasswordController extends Controller
      */
     public function showConfirmForm()
     {
-        return layout('auth.passwords.confirm');
+        return view('templates.site.auth.passwords.confirm');
     }
 }

@@ -50,7 +50,58 @@
                 </form>
             </div>
         @endcan
+        @can('subscribe-global-ramadan-campaign')
+            <div class="modal fade" id="global-ramadan-campaign-modal" tabindex="-1" role="dialog" aria-hidden="true" @if (!$is_impersonating) data-backdrop="static" data-keyboard="false" @endif>
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content">
+                        <form id="global-ramadan-campaign" class="form-horizontal">
+                            @csrf
+                            <div class="modal-header">
+                                <h5 class="modal-title font-weight-bolder">{{ __('content.global_ramadan_campaign_title') }}</h5>
+                            </div>
+                            <div class="modal-body">
+                                <p>{!! __('content.global_ramadan_campaign_notice') !!}</p>
 
+                                <div class="custom-control custom-checkbox mt-1 @error('legal_forms_approved') is-invalid @enderror">
+                                    <input value="1" type="checkbox" name="legal_forms_approved" id="legal_forms_approved" class="custom-control-input" required>
+                                    @php
+                                        $agreement1Path = isset($ingot_forms['global-ramadan-campaign-agreement-2026']) ? $ingot_forms['global-ramadan-campaign-agreement-2026']['path'] : '';
+                                        $agreement1Link = '<a target="_blank" href="' . $agreement1Path . '">' . __('content.global_ramadan_campaign_agreement_1_link') . '</a>';
+                                    @endphp
+                                    <label for="legal_forms_approved" class="custom-control-label @error('legal_forms_approved') text-danger @enderror">
+                                        {!! __('content.global_ramadan_campaign_legal_confirm', ['link' => $agreement1Link]) !!}
+                                    </label>
+                                    @error('legal_forms_approved')
+                                    <div class="small has-error">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="custom-control custom-checkbox mt-1 @error('legal_forms_approved_2') is-invalid @enderror">
+                                    <input value="1" type="checkbox" name="legal_forms_approved_2" id="legal_forms_approved_2" class="custom-control-input" required>
+                                    @php
+                                        $agreement2Path = isset($ingot_forms['global-ramadan-campaign-agreement-2026-2']) ? $ingot_forms['global-ramadan-campaign-agreement-2026-2']['path'] : '';
+                                        $agreement2Link = '<a target="_blank" href="' . $agreement2Path . '">' . __('content.global_ramadan_campaign_agreement_2_link') . '</a>';
+                                    @endphp
+                                    <label for="legal_forms_approved_2" class="custom-control-label @error('legal_forms_approved_2') text-danger @enderror">
+                                        {!! __('content.global_ramadan_campaign_legal_confirm', ['link' => $agreement2Link]) !!}
+                                    </label>
+                                    @error('legal_forms_approved_2')
+                                    <div class="small has-error">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="modal-footer flex-column align-items-start">
+                                <p class="small text-muted mb-2">{{ __('content.global_ramadan_campaign_risk_warning') }}</p>
+                                <div>
+                                    <x-button type="button" id="global-ramadan-approve-btn">{{__('content.accept')}}</x-button>
+                                    <x-button type="button" color="secondary" id="global-ramadan-reject-btn">{{__('content.reject')}}</x-button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @endcan
         @can('complete-step-two-form')
             <div class="modal fade" id="register-two-steps-modal" tabindex="-1" role="dialog" aria-hidden="true"@if (!$is_impersonating) data-backdrop="static" data-keyboard="false" @endif>
                 <form id="reg-step-two-form" class="form-horizontal ajax_form" method="POST" action="{{ route('step-two-submit') }}">
@@ -113,6 +164,10 @@
                                             @include('templates.site.partials.open-account-confirmation-jsc-step-two')
                                         @elsecan('access-cyprus-regulation')
                                             @include('templates.site.partials.open-account-confirmation-cyprus-step-two')
+                                        @elsecan('access-asic-regulation')
+                                            @include('templates.site.partials.open-account-confirmation-asic-step-two')
+                                        @elsecan('access-africa-regulation')
+                                            @include('templates.site.partials.open-account-confirmation-africa-step-two')
                                         @else
                                             @include('templates.site.partials.open-account-confirmation-step-two')
                                         @endcan
@@ -128,7 +183,7 @@
                 </form>
             </div>
         @endcan
-        
+
         @can('complete-account')
             <div class="modal fade" id="getting-start-modal" tabindex="-1" role="dialog" aria-hidden="true" @if (!$is_impersonating) data-backdrop="static" data-keyboard="false" @endif>
                 <div class="modal-dialog modal-md" role="document">
@@ -146,24 +201,27 @@
                                         </button>
                                     </div>
                                     <ul class="list-inline step">
-                                        @php
-                                            $config = IngotHelper::roadMap();
-                                        @endphp
+                                        @php $config = IngotHelper::roadMap(); @endphp
                                         @foreach ($config['items'] as $item)
                                             @php
                                                 $isDone = $item['isDone'];
+                                                $hasHref = $item['href'];
                                             @endphp
-                                            <li class="list-inline-item w-100 p-2 rounded mx-0
-                                            @if (!$loop->last) mb-1 @endif
-                                            @if (!$isDone) item-hover @endif
-                                            ">
+                                            <li class="list-inline-item w-100 p-2 rounded mx-0 @if (!$loop->last) mb-1 @endif @if (!$isDone) item-hover @endif">
                                                 @if (!$isDone)
                                                     <i class="las la-angle-right la-2x float-right"></i>
+                                                @endif
+
+                                                @if($hasHref)
                                                     <a class="d-block" href="{{ $item['href'] }}">
                                                 @endif
+
                                                 <i class="las icon la-2x mr-1  bg-disabled-blue {{ $isDone ? 'la-check bg-blue' : $item['icon'] }}"></i>
                                                 <span class="h5">{{ $item['title'] }}</span>
-                                                </a>
+
+                                                @if($hasHref)
+                                                    </a>
+                                                @endif
                                             </li>
                                         @endforeach
                                     </ul>
@@ -224,10 +282,8 @@
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-body">
-                            <form class="form-horizontal" action="{{ route('store-account-form-acceptance') }}"
-                                method="POST" id="store-account-form-acceptance">
+                            <form class="form-horizontal" action="{{ route('store-account-form-acceptance') }}" method="POST" id="store-account-form-acceptance">
                                 @csrf
-
                                 <input type="hidden" name="account_form_version_id" id="account-form-version-id">
 
                                 <div class="modal-body">
@@ -280,7 +336,7 @@
                 </div>
             </div>
         @endcan
-        
+
         @can('approved-account')
             <div class="modal fade" id="disclaimer-modal" tabindex="-1" role="dialog" aria-labelledby="disclaimerLabel" aria-hidden="true">
                 <div class="modal-dialog" role="document">
@@ -613,7 +669,7 @@
                                 <span for="notes"></span>
                             </div>
                         </div>
-                        
+
                         <div class="form-group row">
                             <div class="col-md-12 col-sm-12 col-xs-12">
                                 <button type="submit" class="btn btn-success">{{ __('content.save') }}</button>

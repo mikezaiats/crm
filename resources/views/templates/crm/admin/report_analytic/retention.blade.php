@@ -139,7 +139,7 @@
                                     <td>{{ $application['application']->mainUser->phone }}</td>
                                     <td>{{ $application['application']->appType->display_name }}</td>
                                     <td>{{ $application['application']->getAppAccountManagerName() }}</td>
-                                    <td>{{ $application['application']->created_at }}</td>
+                                    <td>{{ $application['application']->created_at ?? '-' }}</td>
                                     <td>
                                         {{ $application['application']->totalTransactions(['deposit', 'deposit_correction']) ?? '' }}
                                         {{ $application['application']->mainAppWallet?->currency->code ?? '-' }}

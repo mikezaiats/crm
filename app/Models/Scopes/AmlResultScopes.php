@@ -24,14 +24,8 @@ trait AmlResultScopes
 
     public function scopeByEntity($query, $entity)
     {
-        return $query->whereHas('user', function ($query) use ($entity) {
-            $query->whereHas('application', function ($query) use ($entity) {
-                $query->whereHas('affiliateWebsite', function ($query) use ($entity) {
-                    $query->whereHas('regulationEntity', function ($query) use ($entity) {
-                        $query->whereIn('id', $entity);
-                    });
-                });
-            });
+        return $query->whereHas('user.application.affiliateWebsite.regulationEntity', function ($query) use ($entity) {
+            $query->whereIn('id', $entity);
         });
     }
 

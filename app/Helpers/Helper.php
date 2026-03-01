@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Campaign;
 use App\Models\User;
 use App\Models\Country;
 use App\Models\ErrorLog;
@@ -334,11 +335,7 @@ if (!function_exists('layout')) {
 
         $entityIsoCode = AffiliateWebsite::query()->where(function ($query) {
             $query->where('name', host_name())->orWhereJsonContains('aliases', host_name());
-        })->pluck('iso')->first();
-
-        if (is_local_env() && !$entityIsoCode) {
-            $entityIsoCode = 'global';
-        }
+        })->pluck('iso')->first() ?? 'global';
 
         $viewPath = implode('/', array_filter(['templates/site/' . $entityIsoCode, $view]));
 
@@ -1037,5 +1034,20 @@ if (!function_exists('sendApiError')) {
             'message' => $message,
             'details' => $data,
         ], !is_null($customCode) ? \Symfony\Component\HttpFoundation\Response::HTTP_BAD_REQUEST : $code);
+    }
+}
+
+if (!function_exists('ramadan_dates')) {
+    function ramadan_dates(): array
+    {
+        $campaign = Campaign::query()
+            ->select('start_at', 'end_at')
+            ->where('name', 'ramadan-campaign-2026')
+            ->first();
+
+        return [
+            'start_date' => $campaign?->start_at ?? '2026-02-18',
+            'end_date' => $campaign?->end_at ?? '2026-03-19',
+        ];
     }
 }

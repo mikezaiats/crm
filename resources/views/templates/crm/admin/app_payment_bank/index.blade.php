@@ -135,7 +135,7 @@
                                         <td>{{ $app_payment_bank->iban ?? '-' }}</td>
                                         <td>{{ $app_payment_bank->bank_name ?? '-' }}</td>
                                         <td>{{ $app_payment_bank->beneficiary_name ?? '-' }}</td>
-                                        <td>{{ $app_payment_bank->created_at }}</td>
+                                        <td>{{ $app_payment_bank->created_at ?? '-' }}</td>
                                         <td>{{ $app_payment_bank->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">

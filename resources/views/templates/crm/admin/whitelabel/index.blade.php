@@ -67,8 +67,8 @@
                                 <tr>
                                     <td>{{ $counter++ }}</td>
                                     <td>{{ $whitelabel->name }}</td>
-                                    <td>{{ $whitelabel->created_at }}</td>
-                                    <td>{{ $whitelabel->updated_at }}</td>
+                                    <td>{{ $whitelabel->created_at ?? '-' }}</td>
+                                    <td>{{ $whitelabel->updated_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

@@ -214,8 +214,7 @@
     <div class="main-sections header">
         <div class=" wd-50-prc">
             <div class="img-box" style="width: 130px">
-                <img src="{{ asset_local('/templates/pub/imgs/dark-logo.png') }}"
-                    alt="INGOT Brokers">
+                <img src="{{ asset_local('/templates/pub/imgs/dark-logo.png') }}"  alt="INGOT Brokers">
             </div>
         </div>
 
@@ -288,7 +287,6 @@
 
 
                     <div class="form-group">
-
                         <div class="control text wd-50-prc">
                             <div class="label">City</div>
                             <div class="value">{{ !$user['city'] || trim($user['city']) == '' ? '-' : $user['city'] }}
@@ -873,7 +871,7 @@
                                                 </td>
                                                 <td>{{ $company_holder->email ?? '-' }}</td>
                                                 <td>{{ $company_holder->country->name ?? '-' }}</td>
-                                                <td>{{ $company_holder->created_at }}</td>
+                                                <td>{{ $company_holder->created_at ?? '-' }}</td>
                                             </tr>
                                         @empty
                                             <tr>
@@ -911,7 +909,7 @@
                                                 <td>{{ $company_manager->email ?? '-' }}</td>
                                                 <td>{{ $company_manager->occupation ?? '-' }}</td>
                                                 <td>{{ $company_manager->country->name }}</td>
-                                                <td>{{ $company_manager->created_at }}</td>
+                                                <td>{{ $company_manager->created_at ?? '-' }}</td>
                                             </tr>
                                         @empty
                                             <tr>
@@ -949,7 +947,7 @@
                                                 <td>{{ $company_signatory->email ?? '-' }}</td>
                                                 <td>{{ $company_signatory->occupation ?? '-' }}</td>
                                                 <td>{{ $company_signatory->country->name }}</td>
-                                                <td>{{ $company_signatory->created_at }}</td>
+                                                <td>{{ $company_signatory->created_at ?? '-' }}</td>
                                             </tr>
                                         @empty
                                             <tr>
@@ -987,7 +985,7 @@
                                                 <td>{{ $company_indivisual->email ?? '-' }}</td>
                                                 <td>{{ $company_indivisual->occupation ?? '-' }}</td>
                                                 <td>{{ $company_indivisual->country->name }}</td>
-                                                <td>{{ $company_indivisual->created_at }}</td>
+                                                <td>{{ $company_indivisual->created_at ?? '-' }}</td>
                                             </tr>
                                         @empty
                                             <tr>

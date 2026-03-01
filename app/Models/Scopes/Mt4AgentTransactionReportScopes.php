@@ -2,18 +2,20 @@
 
 namespace App\Models\Scopes;
 
+use Illuminate\Support\Facades\DB;
+
 trait Mt4AgentTransactionReportScopes
 {
     public function scopeUserApplications($query)
     {
-        $query->whereHas('application', function ($a) {
+        return $query->whereHas('application', function ($a) {
             $a->userApplications();
         });
     }
 
     public function scopeSelectTotals($query)
     {
-        $query->select(
+        return $query->select(
             'mt_group_id',
             DB::raw('Max(agent_login) as agent_login'),
             DB::raw('Max(agent_application_id) as agent_application_id'),

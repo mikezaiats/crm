@@ -66,11 +66,11 @@
                                     <div class="form-group row">
                                         <label class="label-control col-md-3" for="attachement">{{ __('content.id_front') }}</label>
                                         @php
-                                            $path_extention = pathinfo($user_front_id_path, PATHINFO_EXTENSION);
+                                            $path_extension = pathinfo($user_front_id_path, PATHINFO_EXTENSION);
                                             $path_src = asset('/storage/user-documents/' . $user_front_id_path);
                                         @endphp
                                         <div class="col-md-3">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <a class='pdf-viewer-modal thumbnail mb-lg-0 mb-1' href='#pdf-viewer-modal'
                                                     data-toggle='modal' data-asset-url="{{ $path_src }}">
                                                     <span class="bg-image-sm" style="background-image:url({{ asset_local('templates/crm/default/imgs/pdf-icon.png') }})"></span>
@@ -736,10 +736,10 @@
                                                 <div class="col-md-3">
                                                     @php
                                                         $path = $attachement->attachement;
-                                                        $path_extention = substr($path, -3);
+                                                        $path_extension = substr($path, -3);
                                                         $path_src = asset('/storage/receipts/' . $path);
                                                     @endphp
-                                                    @if ($path_extention == 'pdf' || $path_extention == 'PDF')
+                                                    @if ($path_extension == 'pdf' || $path_extension == 'PDF')
                                                         <a class='pdf-viewer-modal thumbnail mb-lg-0 mb-1'
                                                             href='#pdf-viewer-modal' data-toggle='modal'
                                                             data-asset-url="{{ $path_src }}">

@@ -812,7 +812,6 @@ class KycCorporateProfileAsic extends Component
             $company_details = $this->user->application->company()->first();
             $this->company_types = CompanyType::getCompanyTypes();
             $this->company_type_other_id = $this->company_types->where('key', 'other')->value('id');
-
             $this->company_name = $company_details->company_name;
             $this->company_type = $company_details->company_type;
             $this->company_type_id = $company_details->company_type_id;
@@ -920,8 +919,6 @@ class KycCorporateProfileAsic extends Component
 
             case 'affidavit':
                 $this->show_kra = false;
-                $this->kra = null;
-                $this->user->userDocument->where('type', 'kra')->first()?->delete();
                 unset($this->user_documents['kra']);
                 $this->show_affidavit = true;
                 $this->kra = null;
@@ -1181,6 +1178,7 @@ class KycCorporateProfileAsic extends Component
                 ($userExtra->address_confirm || $this->address_confirm) &&
                 ($userExtra->signature || $this->signature)) {
                 $this->affidavit_completed = true;
+                $this->user->userDocument->where('type', 'kra')->first()?->delete();
             }
         }
 

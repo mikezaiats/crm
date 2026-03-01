@@ -76,7 +76,7 @@
                                                     <td>{{ $translation->field_name }}</td>
                                                     <td>{{ $translation->object_id }}</td>
                                                     <td>{{ $translation->locale }}</td>
-                                                    <td>{{ $translation->created_at }}</td>
+                                                    <td>{{ $translation->created_at ?? '-' }}</td>
                                                     <td>
                                                         <div class="dropdown">
                                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

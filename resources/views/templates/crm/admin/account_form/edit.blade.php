@@ -66,18 +66,18 @@
                                     @if ($accountForms->file)
                                         @php
                                             $path = $accountForms->file;
-                                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                             $path_src = asset('/storage/account-forms/' . $path);
                                         @endphp
 
                                         <div class="input-group-append">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <button type="button" class='btn btn-outline-secondary pdf-viewer-modal'
                                                         href='#pdf-viewer-modal' data-toggle='modal'
                                                         data-asset-url="{{ $path_src }}">
                                                     <i class="las la-cloud-download-alt"></i>
                                                 </button>
-                                            @elseif ($path_extention == 'docx')
+                                            @elseif ($path_extension == 'docx')
                                                 <a download type="button" class='btn btn-outline-secondary'
                                                    href='{{ $path_src }}'>
                                                     <i class="las la-cloud-download-alt"></i>

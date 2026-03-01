@@ -1211,7 +1211,7 @@ class KycCorporateProfileGlobal extends Component
         $this->company_documents = optional($this->user->application->company)->companyDocuments()?->pluck('path', 'type')?->toArray() ?? [];
         $this->seychel = Country::query()->where('name', 'Seychelles')->value('id');
 
-        $this->affiliate_website_id = $user->application->affiliate_website_id;
+        $this->affiliate_website_id = $user->application?->affiliate_website_id;
         $this->multiSteps = $multiSteps;
         $this->is_user = auth()->user()?->can('access-user-account');
 

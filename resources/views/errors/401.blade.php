@@ -4,8 +4,7 @@
         <div class="h-screen d-flex d-flex-col d-flex-row justify-content-center">
             <div class=" align-items-center justify-content-center align-self-center">
                 <div class="d-md-flex ">
-                    <div
-                        class="mx-md-4 mb-2 mb-md-0 d-flex align-items-center justify-content-md-start justify-content-center">
+                    <div class="mx-md-4 mb-2 mb-md-0 d-flex align-items-center justify-content-md-start justify-content-center">
                         <a target="_blank" href="{{ url('/') }}">
                             <img class="max-w-200" src="{{ logo_theme() }}" alt="{{ __('content.ingot_brokers') }}" />
                         </a>

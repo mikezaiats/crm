@@ -92,7 +92,7 @@
                             <td>{{ $transaction->transactionType->name }}</td>
                             <td>{{ $transaction->paymentGateway->name ?? '-' }}</td>
                             <td>{{ $transaction->getTransactionAmount() }}</td>
-                            <td>{{ $transaction->created_at }}</td>
+                            <td>{{ $transaction->created_at ?? '-' }}</td>
                         </tr>
                     @empty
                         <tr class="no-hover">

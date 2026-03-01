@@ -96,8 +96,8 @@
                                         </td>
                                         <td>{{ $website->redirectAffiliateWebsite?->name ?? __('content.waiting_list') }}</td>
                                         <td>{{ $sources[$website->source] ?? '-' }}</td>
-                                        <td>{{ $website->created_at }}</td>
-                                        <td>{{ $website->updated_at }}</td>
+                                        <td>{{ $website->created_at ?? '-' }}</td>
+                                        <td>{{ $website->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

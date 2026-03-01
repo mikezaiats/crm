@@ -75,7 +75,7 @@
                                     <tr>
                                         <td>{{ $counter++ }}</td>
                                         <td>{{ $status->status }}</td>
-                                        <td>{{ $status->created_at }}</td>
+                                        <td>{{ $status->created_at ?? '-' }}</td>
                                         <td>{{ $status->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">

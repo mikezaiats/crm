@@ -145,6 +145,11 @@ class MtGroup extends Model
         'mam',
     ];
 
+    public const DEMO_ACCOUNT_TYPES = [
+        'demo',
+        'demo-whitelabel',
+    ];
+
     public const LIVE_ACCOUNT_TYPES = [
         'real',
         'cash',
@@ -664,7 +669,7 @@ class MtGroup extends Model
         $currency_id = $request['currency_id'] ?? null;
         $trading_platform_id = $request['trading_platform'] ?? null;
 
-        $affiliate_website_id = $user->application->affiliate_website_id;
+        $affiliate_website_id = $user->application?->affiliate_website_id;
         $app_relation = $user->application->appRelation;
         if ($app_relation) {
             $parent_relation = $app_relation->parentApplication;

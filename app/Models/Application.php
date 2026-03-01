@@ -247,7 +247,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
             $affWebsiteName = $user->application->affiliateWebsite->name ?? null;
             $preApproved = site_config('app_pre_approved', $affWebsiteName);
 
-            $cs_role = Role::assigneeBasedWorkflow('order', 'application_verification', $user->application->affiliate_website_id);
+            $cs_role = Role::assigneeBasedWorkflow('order', 'application_verification', $user->application?->affiliate_website_id);
 
             $applicationVerificationOrderId = OrderType::query()->where('key', 'application_verification')->value('id');
             $isVerificationOrderExists = $user->application->orders()
@@ -1327,7 +1327,8 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
             // we are sending the welcome email with legal documents only if the client has first and last name and agree the legal documents in the first step
             // get legal files and sign it
-            $hasFullName = array_key_exists('first_name', $appData) && !empty($appData['first_name']) && array_key_exists('last_name', $appData) && !empty($appData['last_name']);
+            $hasFullName = array_key_exists('first_name', $appData) && !empty($appData['first_name'])
+                && array_key_exists('last_name', $appData) && !empty($appData['last_name']);
             // clients has step 2, all account types except registered from Expo
             // Registered from Expo has ib_offer in the appData
             $hasIbOfferSigned = isset($appData['ib_offer']);
@@ -1590,6 +1591,11 @@ class Application extends Model implements RecipientInterface, CommentInterface
     public function stopOutEvent()
     {
         return $this->hasOne(InternalEvent::class)->where('event_name', InternalEvent::STOP_OUT_EVENT);
+    }
+
+    public function subscribeGlobalRamadanCampaign()
+    {
+        return $this->hasOne(InternalEvent::class)->where('event_name', InternalEvent::SUBSCRIBE_GLOBAL_RAMADAN_CAMPAIGN_2026);
     }
 
     public function internalEvents(): HasMany
@@ -3349,6 +3355,11 @@ class Application extends Model implements RecipientInterface, CommentInterface
     public function isEligibleForDubaiExpo()
     {
         return $this->referral?->ref_code == 'expo-dubai-2025';
+    }
+
+    public function isEligibleForGlobalCampaign()
+    {
+        return auth()->user()?->can('subscribe-global-ramadan-campaign');
     }
 
     public static function isAppType($type, User $user)

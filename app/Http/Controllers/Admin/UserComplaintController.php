@@ -128,7 +128,7 @@ class UserComplaintController extends Controller
 
         $role = Role::assigneeBasedWorkflow(
             category: 'complaint',
-            affiliate_website_id: $user->application->affiliate_website_id,
+            affiliate_website_id: $user->application?->affiliate_website_id,
         );
 
         $validatedData['role_id'] = $role->id;

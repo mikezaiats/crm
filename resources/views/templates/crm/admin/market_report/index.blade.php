@@ -114,8 +114,8 @@
                                                 -
                                             @endforelse
                                         </td>
-                                        <td>{{ $report->created_at }}</td>
-                                        <td>{{ $report->updated_at }}</td>
+                                        <td>{{ $report->created_at ?? '-' }}</td>
+                                        <td>{{ $report->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="status badge @if ($report::$statuses[$report->status] == 'Draft') badge-outline-warning
                                             @elseif($report::$statuses[$report->status] == 'Published')

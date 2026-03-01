@@ -81,7 +81,7 @@
                                                     </td>
                                                     <td>{{ $offer->mtAccount->login ?? '-'}}</td>
                                                     <td>{{ $offer->accounts_limit }}</td>
-                                                    <td>{{ $offer->created_at }}</td>
+                                                    <td>{{ $offer->created_at ?? '-' }}</td>
                                                     <td>{{ $offer->updated_at ?? '-' }}</td>
                                                     <td>
                                                         <div class="dropdown">

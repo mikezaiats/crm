@@ -66,8 +66,8 @@ trait CampaignLeadScopes
 
     public function scopeYear($query, $year)
     {
-        if (empty($year)) {
-            $year = date('Y');
+        if ($year === null || $year === '') {
+            $year = now()->year;
         }
 
         return $query->whereYear('created_at', $year);

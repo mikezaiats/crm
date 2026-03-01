@@ -78,7 +78,7 @@
                                                     <td>{{ ucfirst($list->name) }}</td>
                                                     <td>{{ $list->WatchListApplications->count() }}</td>
                                                     <td>{{ $list->WatchListMtAccounts->count() }}</td>
-                                                    <td>{{ $list->created_at }}</td>
+                                                    <td>{{ $list->created_at ?? '-' }}</td>
                                                     <td>
                                                         <div class="dropdown">
                                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

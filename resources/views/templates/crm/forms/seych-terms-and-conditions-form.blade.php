@@ -15,7 +15,7 @@
 
                 <div class="col-md-9 offset-md-3">
                     <div class="form-group row px-1">
-                        <h4 class="fw-bold">{{ __('content.real_trader') }}</h4>
+                        <label class="h6 font-weight-bold mb-0 text-uppercase">{{ __('content.real_trader') }}</label>
                     </div>
                 </div>
 
