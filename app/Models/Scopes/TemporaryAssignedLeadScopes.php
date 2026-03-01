@@ -6,10 +6,14 @@ trait TemporaryAssignedLeadScopes
 {
     public function scopeActiveVacation($query)
     {
-        $date = date('Y-m-d');
+        return $query->whereNull('canceled_at')->where(function ($q) {
+            $today = now()->toDateString();
 
-        return $query->whereNull('canceled_at')->where(function ($q) use ($date) {
-            $q->where('to_date', '<=', $date)->where('from_date', '>=', $date);
-        })->orWhere('from_date', '<=', now())->where('to_date', '>=', now());
+            $q->where(function ($inner) use ($today) {
+                $inner->where('to_date', '<=', $today)->where('from_date', '>=', $today);
+            })->orWhere(function ($inner) {
+                $inner->where('from_date', '<=', now())->where('to_date', '>=', now());
+            });
+        });
     }
 }

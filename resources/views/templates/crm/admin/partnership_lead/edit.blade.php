@@ -54,13 +54,13 @@
                                             @if(!empty($partnership_lead->attachment))
                                                 @php
                                                     $path = $partnership_lead->attachment;
-                                                    $path_extention = substr($path, -3);
+                                                    $path_extension = substr($path, -3);
                                                     $path_src = asset('/storage/ib-offers/'. $path);
                                                 @endphp
                                                  <div class="input-group-append">
                                                     <span class="input-group-text">
 
-                                                        @if ($path_extention == "pdf" || $path_extention == "PDF")
+                                                        @if ($path_extension == "pdf" || $path_extension == "PDF")
                                                             <a class='pdf-viewer-modal' href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                                                 {{ __('content.show') }}
                                                             </a>

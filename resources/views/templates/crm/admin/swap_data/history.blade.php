@@ -74,7 +74,7 @@
                                                     <td>{{ $swaps->instrument->symbol }}</td>
                                                     <td>{{ $swaps->long }}</td>
                                                     <td>{{ $swaps->short }}</td>
-                                                    <td>{{ $swaps->updated_at }}</td>
+                                                    <td>{{ $swaps->updated_at ?? '-' }}</td>
                                                 </tr>
                                             @endforeach
                                         @else

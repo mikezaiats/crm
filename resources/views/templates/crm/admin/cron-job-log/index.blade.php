@@ -81,7 +81,7 @@
                                         <td>{{ Str::substr($log->payload, 0, 50) }}...</td>
                                         <td>{{ $log->status }}</td>
                                         <td>{{ $log->execution_time }}</td>
-                                        <td>{{ $log->created_at }}</td>
+                                        <td>{{ $log->created_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

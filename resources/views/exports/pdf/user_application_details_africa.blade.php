@@ -669,7 +669,7 @@
                                                 </td>
                                                 <td>{{ $company_holder->email ?? '-' }}</td>
                                                 <td>{{ $company_holder->country->name ?? '-' }}</td>
-                                                <td>{{ $company_holder->created_at }}</td>
+                                                <td>{{ $company_holder->created_at ?? '-' }}</td>
                                             </tr>
                                         @empty
                                             <tr>

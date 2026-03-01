@@ -99,7 +99,7 @@
                                     <td>{{ $item->client ?? '-' }}</td>
                                     <td>{{ $item->action_type ?? 'Call' }}</td>
                                     <td>{{ $item->comment ?? '-' }}</td>
-                                    <td>{{ $item->created_at }}</td>
+                                    <td>{{ $item->created_at ?? '-' }}</td>
                                 </tr>
                             @empty
                                 <tr>

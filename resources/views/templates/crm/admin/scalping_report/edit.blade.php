@@ -240,8 +240,7 @@
                                     </div>
                                 </div>
 
-                                <div
-                                    class="form-group row {{ $errors->has('comment') ? ' has-error' : '' }} comment"
+                                <div class="form-group row {{ $errors->has('comment') ? ' has-error' : '' }} comment"
                                     style="display:none;">
                                     <label class="label-control col-md-3" for="comment">{{ __('content.comment') }}
                                         <i class="la la-question-circle text-info" data-title="tooltip"

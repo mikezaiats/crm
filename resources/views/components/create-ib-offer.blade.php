@@ -124,8 +124,7 @@
                                    class="custom-control-input @error('offer_scenario_group_id') has-error @enderror"
                                    type="checkbox" wire:model.live="selected_offer_scenario_groups"
                             />
-                            <label
-                                class="custom-control-label text-uppercase"
+                            <label class="custom-control-label text-uppercase"
                                 for="offer_scenario_group_id_{{$group->id}}"
                                 data-trigger="hover"
                                 data-toggle="popover"

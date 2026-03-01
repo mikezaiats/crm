@@ -105,8 +105,8 @@
                                         <td>{{ $config->key }}</td>
                                         <td>{{ string_mask($config->value) ?? '-' }}</td>
                                         <td>{{ $config->type ?? '-' }}</td>
-                                        <td>{{ $config->created_at }}</td>
-                                        <td>{{ $config->updated_at }}</td>
+                                        <td>{{ $config->created_at ?? '-' }}</td>
+                                        <td>{{ $config->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

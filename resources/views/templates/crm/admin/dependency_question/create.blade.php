@@ -14,10 +14,10 @@
                     <input type="hidden" name="referrer" value="{{ $referrer ?? '' }}">
 
                     <div class="form-group row {{ $errors->has('asic_question_id') ? ' has-error' : '' }} asic_question">
-                        <label class="col-md-3 label-control" for="asic_question_id">{{__('content.ASIC_questions_id')}}</label>
+                        <label class="col-md-3 label-control" for="asic_question_id">{{__('content.asic_questions_id')}}</label>
                         <div class="col-md-9">
-                            <select id="asic_question_id" name="question_id" class="form-control selectpicker" data-live-search="true" data-live-search-placeholder="{{__('content.ASIC_questions_id')}}" title="{{__('content.ASIC_questions_id')}}">
-                                <option value="">{{ __('content.ASIC_questions_id') }}</option>
+                            <select id="asic_question_id" name="question_id" class="form-control selectpicker" data-live-search="true" data-live-search-placeholder="{{__('content.asic_questions_id')}}" title="{{__('content.asic_questions_id')}}">
+                                <option value="">{{ __('content.asic_questions_id') }}</option>
                                 @foreach($asic_questions as $asic_question)
                                 <option value="{{$asic_question->id}}" @if(old('asic_question_id')==$asic_question->id)
                                     selected
@@ -33,12 +33,12 @@
                     </div>
 
                     <div class="form-group row {{ $errors->has('asic_answer') ? ' has-error' : '' }}">
-                        <label class="col-md-3 label-control" for="asic_answer">{{__('content.ASIC_answers_list')}}</label>
+                        <label class="col-md-3 label-control" for="asic_answer">{{__('content.asic_answers_list')}}</label>
                         <div class="col-md-9">
                             <select name="answer_id" id="asic_answer" class="form-control selectpicker" data-live-search="true"
-                                data-live-search-placeholder="{{ __('content.ASIC_answers_list') }}"
-                                title="{{ __('content.ASIC_answers_list') }}">
-                                <option value="">{{ __('content.ASIC_answers_list') }}</option>
+                                data-live-search-placeholder="{{ __('content.asic_answers_list') }}"
+                                title="{{ __('content.asic_answers_list') }}">
+                                <option value="">{{ __('content.asic_answers_list') }}</option>
                             </select>
                             @if ($errors->has('asic_answer'))
                                 <span class="help-block">

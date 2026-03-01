@@ -107,8 +107,8 @@
                                                         <td>{{ $swaps->symbol }}</td>
                                                         <td>{{ $swaps->grace_period ?? '0' }}</td>
                                                         <td>{{ $swaps->storage_fee ?? '0' }}</td>
-                                                        <td>{{ $swaps->created_at }}</td>
-                                                        <td>{{ $swaps->updated_at }}</td>
+                                                        <td>{{ $swaps->created_at ?? '-' }}</td>
+                                                        <td>{{ $swaps->updated_at ?? '-' }}</td>
                                                         <td>
                                                             <div class="dropdown">
                                                                 <a id="ActionNav" data-boundary="window"

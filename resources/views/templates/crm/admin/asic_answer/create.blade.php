@@ -6,7 +6,7 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
-                        <h4 class="card-title">{{__('content.create_ASIC_answers')}}</h4>
+                        <h4 class="card-title">{{__('content.create_asic_answers')}}</h4>
                     </div>
                     <div class="card-content">
                         <div class="card-body">
@@ -15,10 +15,10 @@
                                 <div class="form-body">
 
                                     <div class="form-group row {{ $errors->has('asic_question_id') ? ' has-error' : '' }}">
-                                        <label class="col-md-3 label-control" for="asic_question_id">{{__('content.ASIC_questions_id')}}</label>
+                                        <label class="col-md-3 label-control" for="asic_question_id">{{__('content.asic_questions_id')}}</label>
                                             <div class="col-md-9">
-                                            <select id="asic_question_id" name="asic_question_id" class="form-control selectpicker" data-live-search="true" data-live-search-placeholder="{{__('content.ASIC_questions_id')}}" title="{{__('content.ASIC_questions_id')}}">
-                                                <option value="">{{ __('content.ASIC_questions_id') }}</option>
+                                            <select id="asic_question_id" name="asic_question_id" class="form-control selectpicker" data-live-search="true" data-live-search-placeholder="{{__('content.asic_questions_id')}}" title="{{__('content.asic_questions_id')}}">
+                                                <option value="">{{ __('content.asic_questions_id') }}</option>
                                                 @foreach($asic_questions as $asic_question)
                                                 <option value="{{$asic_question->id}}" @if(old('asic_question_id')==$asic_question->id)
                                                 selected
@@ -90,10 +90,10 @@
                                     </div>
 
                                     <div class="form-group row select_question_id {{ $errors->has('select_question_id') ? ' has-error' : '' }}" style="display: none">
-                                        <label class="col-md-3 label-control" for="select_question_id">{{__('content.ASIC_questions_id')}}</label>
+                                        <label class="col-md-3 label-control" for="select_question_id">{{__('content.asic_questions_id')}}</label>
                                             <div class="col-md-9">
-                                            <select id="select_question_id" name="select_question_id" class="form-control selectpicker" data-live-search="true" data-live-search-placeholder="{{__('content.ASIC_questions_id')}}" title="{{__('content.ASIC_questions_id')}}">
-                                                <option value="">{{ __('content.ASIC_questions_id') }}</option>
+                                            <select id="select_question_id" name="select_question_id" class="form-control selectpicker" data-live-search="true" data-live-search-placeholder="{{__('content.asic_questions_id')}}" title="{{__('content.asic_questions_id')}}">
+                                                <option value="">{{ __('content.asic_questions_id') }}</option>
                                                 @foreach($asic_questions as $asic_question)
                                                     <option value="{{$asic_question->id}}" @if(old('select_question_id')==$asic_question->id)
                                                     selected @endif>{{$asic_question->question}}</option>

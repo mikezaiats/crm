@@ -80,8 +80,7 @@
                                 @endif
                             </div>
                         </div>
-                        <div
-                            class="form-group row {{ $errors->has('max_commission') ? ' has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('max_commission') ? ' has-error' : '' }}">
                             <label class="col-md-3 label-control"
                                    for="max_commission">{{ __('content.max_commission') }}
                                 <strong class="percentage-sign"></strong></label>

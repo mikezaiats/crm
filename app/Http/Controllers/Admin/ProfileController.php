@@ -239,7 +239,7 @@ class ProfileController extends Controller
                 ];
 
                 // create order
-                $role_id = Role::assigneeBasedWorkflow('order', 'update_profile_information', $user->application->affiliate_website_id);
+                $role_id = Role::assigneeBasedWorkflow('order', 'update_profile_information', $user->application?->affiliate_website_id);
 
                 $order = Order::query()->updateOrCreate([
                     'user_id' => $user->id,
@@ -267,7 +267,7 @@ class ProfileController extends Controller
                     $notify_roles = Role::notificationListBasedWorkflow(
                         category: 'order',
                         type: 'update_profile_information',
-                        affiliate_website_id: $user->application->affiliate_website_id
+                        affiliate_website_id: $user->application?->affiliate_website_id
                     );
 
                     if ($notify_roles) {
@@ -543,11 +543,11 @@ class ProfileController extends Controller
         $notify_roles = Role::notificationListBasedWorkflow(
             category: 'order',
             type: 'update_profile_documents',
-            affiliate_website_id: $user->application->affiliate_website_id
+            affiliate_website_id: $user->application?->affiliate_website_id
         );
 
         if (!empty($new)) {
-            $role_id = Role::assigneeBasedWorkflow('order', 'update_profile_documents', $user->application->affiliate_website_id);
+            $role_id = Role::assigneeBasedWorkflow('order', 'update_profile_documents', $user->application?->affiliate_website_id);
 
             $order = Order::query()->updateOrCreate([
                 'user_id' => $user->id,
@@ -568,6 +568,8 @@ class ProfileController extends Controller
             $temp_data->ip_address = $request->ip();
             $temp_data->order_id = $order->id;
 
+            $old_diff = [];
+            $new_diff = [];
             foreach ($old as $key => $value) {
                 $old_diff[$key] = json_encode(array_diff_assoc($value, $new[$key]));
                 $new_diff[$key] = json_encode(array_diff_assoc($new[$key], $value));
@@ -696,6 +698,14 @@ class ProfileController extends Controller
             $company_holders_owners = $user->application->company->companyHoldersOwners()->with('user', 'userDocument')->whereNull('user_id')->get();
         }
 
+        $company = $user->application->company;
+
+        $all_company_documents = $company?->companyDocuments->pluck('path', 'type')->toArray();
+
+        if (!empty($all_company_documents)) {
+            $user_documents = array_merge($user_documents, $all_company_documents);
+        }
+
         return view('templates.crm.members.update-documents', compact('user', 'user_documents', 'company_holders_owners'));
     }
 
@@ -716,7 +726,7 @@ class ProfileController extends Controller
         return view('templates.crm.members.security-preferences');
     }
 
-    public function storeStepTowRegistration(Request $request)
+    public function storeStepTwoRegistration(Request $request)
     {
         try {
             $user = User::query()

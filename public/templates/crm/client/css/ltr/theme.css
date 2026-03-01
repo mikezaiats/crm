@@ -428,11 +428,6 @@ nav.navbar.navbar-expand-md.profile-nav {
     right: calc(-50% + 22px);
 }
 
-.stepper-label {
-    margin-left: 12px;
-    margin-right: 0px;
-}
-
 iframe#launcher,
 .zEWidget-launcher,
 [data-testid="launcher"] {

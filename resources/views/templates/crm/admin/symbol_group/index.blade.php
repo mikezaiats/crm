@@ -31,8 +31,8 @@
                             <tr>
                                 <td>{{ $counter++ }}</td>
                                 <td>{{ $symbol_group->name }}</td>
-                                <td>{{ $symbol_group->created_at }}</td>
-                                <td>{{ $symbol_group->updated_at }}</td>
+                                <td>{{ $symbol_group->created_at ?? '-' }}</td>
+                                <td>{{ $symbol_group->updated_at ?? '-' }}</td>
                                 <td>
                                     <div class="dropdown">
                                         <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

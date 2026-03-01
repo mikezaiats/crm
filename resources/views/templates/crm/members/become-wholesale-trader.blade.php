@@ -59,18 +59,18 @@
                                                 @if ($user_documents && array_key_exists($doc, $user_documents))
                                                     @php
                                                         $path = $user_documents[$doc];
-                                                        $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                                        $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                                         $path_src = asset('/storage/user-documents/' . $path);
                                                     @endphp
                         
                                                     <div class="input-group-append">
-                                                        @if (strtolower($path_extention) === 'pdf')
+                                                        @if (strtolower($path_extension) === 'pdf')
                                                             <button type="button" class="btn btn-outline-secondary pdf-viewer-modal"
                                                                     data-toggle="modal" data-asset-url="{{ $path_src }}">
                                                                 <i class="las la-cloud-download-alt"></i>
                                                             </button>
                         
-                                                        @elseif ($path_extention === 'docx')
+                                                        @elseif ($path_extension === 'docx')
                                                             <a download class="btn btn-outline-secondary" href="{{ $path_src }}">
                                                                 <i class="las la-cloud-download-alt"></i>
                                                             </a>
@@ -142,17 +142,17 @@
                                                     @if ($user_documents && array_key_exists($doc, $user_documents))
                                                         @php
                                                             $path = $user_documents[$doc];
-                                                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                                             $path_src = asset('/storage/user-documents/' . $path);
                                                         @endphp
                                                         <div class="input-group-append">
-                                                            @if (strtolower($path_extention) === 'pdf')
+                                                            @if (strtolower($path_extension) === 'pdf')
                                                                 <button type="button" class="btn btn-outline-secondary pdf-viewer-modal"
                                                                         data-toggle="modal" data-asset-url="{{ $path_src }}">
                                                                     <i class="las la-cloud-download-alt"></i>
                                                                 </button>
                     
-                                                            @elseif ($path_extention === 'docx')
+                                                            @elseif ($path_extension === 'docx')
                                                                 <a download class="btn btn-outline-secondary" href="{{ $path_src }}">
                                                                     <i class="las la-cloud-download-alt"></i>
                                                                 </a>

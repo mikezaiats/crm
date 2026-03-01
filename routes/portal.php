@@ -398,5 +398,5 @@ Route::group([
     });
 
     Route::post('/verify-financial-information', 'UserTransactionController@verifyFinancialInformation')->name('verify-financial-information');
-    Route::post('/step-two-submit', 'ProfileController@storeStepTowRegistration')->name('step-two-submit');
+    Route::post('/step-two-submit', 'ProfileController@storeStepTwoRegistration')->name('step-two-submit');
 });

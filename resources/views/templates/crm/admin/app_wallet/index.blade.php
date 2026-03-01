@@ -93,7 +93,7 @@
                                         <td>{{ $app_wallet->application->mainUser->full_name ?? '-' }}</td>
                                         <td>{{ $app_wallet->balance }}</td>
                                         <td>{{ $app_wallet->currency_code ?? '-' }}</td>
-                                        <td>{{ $app_wallet->created_at }}</td>
+                                        <td>{{ $app_wallet->created_at ?? '-' }}</td>
                                         <td>{{ $app_wallet->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">

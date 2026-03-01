@@ -103,9 +103,7 @@ class UserCompanyController extends Controller
 
         if ($request->hasFile('company_operational_document')) {
             $file = $request->file('company_operational_document');
-
             $file_name = file_upload('/storage/user-documents/', $file);
-
             $company_operational_document = UserDocument::query()->where('type', 'company_operational_document')->firstOrNew(['user_id' => $user_id]);
             if (!$isAdmin && $user->can('approved-account')) {
                 $old['company_document']['company_operational_document'] = $company_operational_document->path;
@@ -122,7 +120,6 @@ class UserCompanyController extends Controller
         if ($request->hasFile('company_proof_address')) {
             $file = $request->file('company_proof_address');
             $file_name = file_upload('/storage/user-documents/', $file);
-
             $company_proof_address = UserDocument::query()->where('type', 'company_proof_address')->firstOrNew(['user_id' => $user_id]);
             if (!$isAdmin && $user->can('approved-account')) {
                 $old['company_document']['company_proof_address'] = $company_proof_address->path;
@@ -139,7 +136,6 @@ class UserCompanyController extends Controller
         if ($request->hasFile('company_authorization')) {
             $file = $request->file('company_authorization');
             $file_name = file_upload('/storage/user-documents/', $file);
-
             $company_authorization = UserDocument::query()->where('type', 'company_authorization')->firstOrNew(['user_id' => $user_id]);
             if (!$isAdmin && $user->can('approved-account')) {
                 $old['company_document']['company_authorization'] = $company_authorization->path;
@@ -168,7 +164,7 @@ class UserCompanyController extends Controller
         }
 
         if (!empty($new)) {
-            $role = Role::assigneeBasedWorkflow('order', 'update_profile_documents', $user->application->affiliate_website_id);
+            $role = Role::assigneeBasedWorkflow('order', 'update_profile_documents', $user->application?->affiliate_website_id);
 
             $order = Order::query()->updateOrCreate([
                 'user_id' => $user->id,

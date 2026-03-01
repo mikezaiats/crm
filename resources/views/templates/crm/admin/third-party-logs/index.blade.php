@@ -125,7 +125,7 @@
                                     <td>{{ $log->url ?? '-'  }}</td>
                                     <td>{{ $log->ip_address ?? '-'  }}</td>
                                     <td>{!! $log->response_code_badge ?? '-' !!}</td>
-                                    <td>{{ $log->created_at }}</td>
+                                    <td>{{ $log->created_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

@@ -13,11 +13,11 @@
                                 @if($log->attachment)
                                     @php
                                         $path = $log->attachment;
-                                        $path_extention = substr($path, -3);
+                                        $path_extension = substr($path, -3);
                                         $path_src = asset('/storage/comments/'. $path);
                                     @endphp
 
-                                    @if ($path_extention == "pdf" || $path_extention == "PDF")
+                                    @if ($path_extension == "pdf" || $path_extension == "PDF")
                                         <a class='pdf-viewer-modal' href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
                                             <p> <i class="las la-paperclip"></i>  {{ __('content.attachment') }}</p>
                                         </a>

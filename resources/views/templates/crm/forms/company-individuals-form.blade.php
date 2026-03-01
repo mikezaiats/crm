@@ -1,4 +1,4 @@
-<div wire:ignore.self class="modal fade overflow-auto" id="add_individual_form" tabindex="-1" role="dialog" aria-hidden="true">
+﻿<div wire:ignore.self class="modal fade overflow-auto" id="add_individual_form" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content map-w-100">
             <div class="modal-header">
@@ -165,38 +165,26 @@
                                     <label for="new_individual_documents[id_card_1]"
                                         class="col-md-3 label-control">{{ __('content.id_card_1') }}</label>
                                     <div class="input-group col-9">
-                                        <div class="custom-file" x-data="{ state: 0 }"
-                                            x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                            x-on:livewire-upload-error="state=3">
+                                        <div class="custom-file">
                                             <input type="file" id="front_id" name="front_id"
-                                                wire:model.blur="new_individual_documents.id_card_1"
+                                                wire:model="new_individual_documents.id_card_1"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_individual_documents[id_card_1]">
-                                                <div style="display: none" x-show="state==2">
-                                                    <i class="las la-check text-success"></i>
-                                                    <span
-                                                        class="text-success">{{ __('content.document_uploaded') }}</span>
-                                                </div>
-                                                <div style="display: none" x-show="state==3">
-                                                    <i class="las la-times text-danger"></i>
-                                                    <span
-                                                        class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                                </div>
-                                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                                    {{ __('content.choose_file') }}</div>
-                                                <div style="display: none" x-show="state==1" wire:ignore
-                                                    class="spinner-border spinner-border-sm text-info"></div>
-                                            </label>
+                                                                                                    <div wire:loading.remove wire:target="new_individual_documents.id_card_1" class="choose_file">
+                                                        {{ data_get($new_individual_documents, 'id_card_1')?->getClientOriginalName() ?? __('content.choose_file') }}
+                                                    </div>
+                                                    <div wire:loading wire:target="new_individual_documents.id_card_1" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                                         </div>
                                         @if ($new_individual_documents_container && array_key_exists('id_card_1', $new_individual_documents_container))
                                             @php
                                                 $path = $new_individual_documents_container['id_card_1']['path'];
                                                 $file_name = $new_individual_documents_container['id_card_1']['file_name'];
-                                                $path_extention = substr($path, -3);
+                                                $path_extension = substr($path, -3);
                                             @endphp
                                             <div class="input-group-append">
-                                                @if (strtolower($path_extention) == 'pdf')
+                                                @if (strtolower($path_extension) == 'pdf')
                                                     <x-button type="button" class='pdf-viewer-modal'
                                                         href='#pdf-viewer-modal' data-toggle='modal'
                                                         data-asset-url="{{ $path }}">
@@ -232,38 +220,26 @@
                                     <label for="new_individual_documents[id_card_2]"
                                         class="col-md-3 label-control">{{ __('content.id_card_2') }}</label>
                                     <div class="input-group col-9">
-                                        <div class="custom-file" x-data="{ state: 0 }"
-                                            x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                            x-on:livewire-upload-error="state=3">
+                                        <div class="custom-file">
                                             <input type="file" id="back_id" name="back_id"
-                                                wire:model.blur="new_individual_documents.id_card_2"
+                                                wire:model="new_individual_documents.id_card_2"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_individual_documents[id_card_2]">
-                                                <div style="display: none" x-show="state==2">
-                                                    <i class="las la-check text-success"></i>
-                                                    <span
-                                                        class="text-success">{{ __('content.document_uploaded') }}</span>
-                                                </div>
-                                                <div style="display: none" x-show="state==3">
-                                                    <i class="las la-times text-danger"></i>
-                                                    <span
-                                                        class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                                </div>
-                                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                                    {{ __('content.choose_file') }}</div>
-                                                <div style="display: none" x-show="state==1" wire:ignore
-                                                    class="spinner-border spinner-border-sm text-info"></div>
-                                            </label>
+                                                                                                    <div wire:loading.remove wire:target="new_individual_documents.id_card_2" class="choose_file">
+                                                        {{ data_get($new_individual_documents, 'id_card_2')?->getClientOriginalName() ?? __('content.choose_file') }}
+                                                    </div>
+                                                    <div wire:loading wire:target="new_individual_documents.id_card_2" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                                         </div>
                                         @if ($new_individual_documents_container && array_key_exists('id_card_2', $new_individual_documents_container))
                                             @php
                                                 $path = $new_individual_documents_container['id_card_2']['path'];
                                                 $file_name = $new_individual_documents_container['id_card_2']['file_name'];
-                                                $path_extention = substr($path, -3);
+                                                $path_extension = substr($path, -3);
                                             @endphp
                                             <div class="input-group-append">
-                                                @if (strtolower($path_extention) == 'pdf')
+                                                @if (strtolower($path_extension) == 'pdf')
                                                     <x-button type="button" class='pdf-viewer-modal'
                                                         href='#pdf-viewer-modal' data-toggle='modal'
                                                         data-asset-url="{{ $path }}">
@@ -299,37 +275,25 @@
                                     <label for="new_individual_documents[passport]"
                                         class="col-md-3 label-control">{{ __('content.passport') }}</label>
                                     <div class="input-group col-9">
-                                        <div class="custom-file" x-data="{ state: 0 }"
-                                            x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                            x-on:livewire-upload-error="state=3">
+                                        <div class="custom-file">
                                             <input type="file" id="passport" name="passport"
-                                                wire:model.blur="new_individual_documents.passport"
+                                                wire:model="new_individual_documents.passport"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label" for="new_individual_documents[passport]">
-                                                <div style="display: none" x-show="state==2">
-                                                    <i class="las la-check text-success"></i>
-                                                    <span
-                                                        class="text-success">{{ __('content.document_uploaded') }}</span>
-                                                </div>
-                                                <div style="display: none" x-show="state==3">
-                                                    <i class="las la-times text-danger"></i>
-                                                    <span
-                                                        class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                                </div>
-                                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                                    {{ __('content.choose_file') }}</div>
-                                                <div style="display: none" x-show="state==1" wire:ignore
-                                                    class="spinner-border spinner-border-sm text-info"></div>
-                                            </label>
+                                                                                                    <div wire:loading.remove wire:target="new_individual_documents.passport" class="choose_file">
+                                                        {{ data_get($new_individual_documents, 'passport')?->getClientOriginalName() ?? __('content.choose_file') }}
+                                                    </div>
+                                                    <div wire:loading wire:target="new_individual_documents.passport" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                                         </div>
                                         @if ($new_individual_documents_container && array_key_exists('passport', $new_individual_documents_container))
                                             @php
                                                 $path = $new_individual_documents_container['passport']['path'];
                                                 $file_name = $new_individual_documents_container['passport']['file_name'];
-                                                $path_extention = substr($path, -3);
+                                                $path_extension = substr($path, -3);
                                             @endphp
                                             <div class="input-group-append">
-                                                @if (strtolower($path_extention) == 'pdf')
+                                                @if (strtolower($path_extension) == 'pdf')
                                                     <x-button type="button" class='pdf-viewer-modal'
                                                         href='#pdf-viewer-modal' data-toggle='modal'
                                                         data-asset-url="{{ $path }}">
@@ -367,39 +331,27 @@
                                     class="col-md-3 label-control">{{ __('content.proof_of_residence') }}</label>
                                 <div class="input-group col-9">
                                     <div class="custom-file">
-                                        <div class="custom-file" x-data="{ state: 0 }"
-                                            x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                            x-on:livewire-upload-error="state=3">
+                                        <div class="custom-file">
                                             <input type="file" id="utility_bill" name="utility_bill"
-                                                wire:model.blur="new_individual_documents.utility_bill"
+                                                wire:model="new_individual_documents.utility_bill"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_individual_documents[utility_bill]">
-                                                <div style="display: none" x-show="state==2">
-                                                    <i class="las la-check text-success"></i>
-                                                    <span
-                                                        class="text-success">{{ __('content.document_uploaded') }}</span>
-                                                </div>
-                                                <div style="display: none" x-show="state==3">
-                                                    <i class="las la-times text-danger"></i>
-                                                    <span
-                                                        class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                                </div>
-                                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                                    {{ __('content.choose_file') }}</div>
-                                                <div style="display: none" x-show="state==1" wire:ignore
-                                                    class="spinner-border spinner-border-sm text-info"></div>
-                                            </label>
+                                                                                                    <div wire:loading.remove wire:target="new_individual_documents.utility_bill" class="choose_file">
+                                                        {{ data_get($new_individual_documents, 'utility_bill')?->getClientOriginalName() ?? __('content.choose_file') }}
+                                                    </div>
+                                                    <div wire:loading wire:target="new_individual_documents.utility_bill" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                                         </div>
                                     </div>
                                     @if ($new_individual_documents_container && array_key_exists('utility_bill', $new_individual_documents_container))
                                         @php
                                             $path = $new_individual_documents_container['utility_bill']['path'];
                                             $file_name = $new_individual_documents_container['utility_bill']['file_name'];
-                                            $path_extention = substr($path, -3);
+                                            $path_extension = substr($path, -3);
                                         @endphp
                                         <div class="input-group-append">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <x-button type="button" class='pdf-viewer-modal'
                                                     href='#pdf-viewer-modal' data-toggle='modal'
                                                     data-asset-url="{{ $path }}">
@@ -436,30 +388,18 @@
                                     class="col-md-3 label-control">{{ __('content.individual_authorization') }}</label>
                                 <div class="input-group col-9">
                                     <div class="custom-file">
-                                        <div class="custom-file" x-data="{ state: 0 }"
-                                            x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                            x-on:livewire-upload-error="state=3">
+                                        <div class="custom-file">
                                             <input type="file" id="individual_authorization"
                                                 name="individual_authorization"
-                                                wire:model.blur="new_individual_documents.individual_authorization"
+                                                wire:model="new_individual_documents.individual_authorization"
                                                 class="custom-file-input animated">
                                             <label class="custom-file-label"
                                                 for="new_individual_documents[individual_authorization]">
-                                                <div style="display: none" x-show="state==2">
-                                                    <i class="las la-check text-success"></i>
-                                                    <span
-                                                        class="text-success">{{ __('content.document_uploaded') }}</span>
-                                                </div>
-                                                <div style="display: none" x-show="state==3">
-                                                    <i class="las la-times text-danger"></i>
-                                                    <span
-                                                        class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                                </div>
-                                                <div x-show="state == 0" wire:ignore class="choose_file">
-                                                    {{ __('content.choose_file') }}</div>
-                                                <div style="display: none" x-show="state==1" wire:ignore
-                                                    class="spinner-border spinner-border-sm text-info"></div>
-                                            </label>
+                                                                                                    <div wire:loading.remove wire:target="new_individual_documents.individual_authorization" class="choose_file">
+                                                        {{ data_get($new_individual_documents, 'individual_authorization')?->getClientOriginalName() ?? __('content.choose_file') }}
+                                                    </div>
+                                                    <div wire:loading wire:target="new_individual_documents.individual_authorization" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                                         </div>
                                     </div>
 
@@ -469,11 +409,11 @@
                                             @php
                                                 $path = $new_individual_documents_container['individual_authorization']['path'];
                                                 $file_name = $new_individual_documents_container['individual_authorization']['file_name'];
-                                                $path_extention = substr($path, -3);
+                                                $path_extension = substr($path, -3);
                                                 $path_src = asset('/storage/individual-documents/' . $path);
                                             @endphp
                                         <div class="input-group-append">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <x-button type="button" class='pdf-viewer-modal'
                                                     href='#pdf-viewer-modal' data-toggle='modal'
                                                     data-asset-url="{{ $path }}">
@@ -579,7 +519,7 @@
                     </div>
                 @enderror
 
-                <a wire:click="toggle('individual')" class="font-weight-bold float-lg-right mb-1">
+                <a wire:click="toggle('individual')" class="float-lg-right mb-1 add-new-item">
                     <i class="las la-plus"></i> {{ __('content.add') }}
                 </a>
 
@@ -604,7 +544,7 @@
                                     <td>{{ $company_individual->email ?? '-' }}</td>
                                     <td>{{ $company_individual->occupation ?? '-' }}</td>
                                     <td>{{ $company_individual->country->name ?? '-' }}</td>
-                                    <td>{{ $company_individual->created_at }}</td>
+                                    <td>{{ $company_individual->created_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav{{ $company_individual->id }}" data-boundary="window"
@@ -618,7 +558,7 @@
                                                     {{ __('content.show') }}
                                                 </a>
 
-                                                <a class="dropdown-item"
+                                                <a class="dropdown-item delete-exist-item"
                                                     wire:click="deleteToggle({{ $company_individual->id }}, 'individual')">
                                                     {{ __('content.delete') }}
                                                 </a>

@@ -1295,7 +1295,7 @@ class TransactionManagementController extends Controller
                     $assigned_role = Role::assigneeBasedWorkflow(
                         category: 'transaction',
                         type: $transaction_type->name,
-                        affiliate_website_id: $user->application->affiliate_website_id,
+                        affiliate_website_id: $user->application?->affiliate_website_id,
                     );
 
                     $receiver_mt_wallet = null;
@@ -1875,7 +1875,7 @@ class TransactionManagementController extends Controller
         $assigned_role = Role::assigneeBasedWorkflow(
             category: 'transaction',
             type: $transaction_type->name,
-            affiliate_website_id: $user->application->affiliate_website_id,
+            affiliate_website_id: $user->application?->affiliate_website_id,
         );
 
         $transaction = Transaction::query()->create([
@@ -1951,7 +1951,7 @@ class TransactionManagementController extends Controller
         $is_direct_wallet_transactions = in_array($transaction_type, Transaction::$direct_wallet_transactions);
 
         if ($is_direct_wallet_transactions) {
-            $aff_id = $user->application->affiliate_website_id;
+            $aff_id = $user->application?->affiliate_website_id;
 
             $isDepositTransaction = in_array($transaction_type, [Transaction::DEPOSIT_CORRECTION, Transaction::DEPOSIT]);
 
