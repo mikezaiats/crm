@@ -95,7 +95,7 @@
                                                 -
                                             @endforelse
                                         </td>
-                                        <td>{{ $company_type->created_at }}</td>
+                                        <td>{{ $company_type->created_at ?? '-' }}</td>
                                         <td>{{ $company_type->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">

@@ -12,9 +12,10 @@ trait FaqScopes
 
         foreach ($questions as $question) {
             $query->where(function ($q) use ($question) {
-                $q->where('question', 'like', '%' . $question . '%');
-            })->orWhereHas('translations', function ($q) use ($question) {
-                $q->where('field_name', 'question')->where('value', 'like', '%' . $question . '%');
+                $q->where('question', 'like', '%' . $question . '%')
+                    ->orWhereHas('translations', function ($q) use ($question) {
+                        $q->where('field_name', 'question')->where('value', 'like', '%' . $question . '%');
+                    });
             });
         }
 

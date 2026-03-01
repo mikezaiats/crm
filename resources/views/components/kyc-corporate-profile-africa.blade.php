@@ -19,13 +19,11 @@
                         @endif
 
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.profile_information') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.profile_information') }}</label>
                         </div>
                     </div>
 
-                    <div
-                        class="form-group row {{ $errors->has('first_name') || $errors->has('last_name') ? 'has-error' : '' }}">
+                    <div class="form-group row {{ $errors->has('first_name') || $errors->has('last_name') ? 'has-error' : '' }}">
                         <label class="col-md-3 label-control" for="first_name">{{ __('content.name') }}</label>
                         <div class="col-md-4 col-sm-6 col-6 {{ $errors->has('first_name') ? 'has-error' : '' }}">
                             <input type="text" wire:model.blur="first_name" wire:key="item-first_name"
@@ -61,8 +59,7 @@
                         </div>
                     </div>
 
-                    <div
-                        class="form-group row {{ $errors->has('post_code') || $errors->has('phone_number') ? 'has-error' : '' }}">
+                    <div class="form-group row {{ $errors->has('post_code') || $errors->has('phone_number') ? 'has-error' : '' }}">
                         <label class="col-md-3 label-control" for="post_code">{{ __('content.phone_number') }}</label>
                         <div class="col-md-3 col-6 {{ $errors->has('post_code') ? 'has-error' : '' }}">
                             <input type="text" wire:model.blur="post_code" wire:key="item-post_code"
@@ -202,8 +199,7 @@
 
                     @if ($user_as_holder)
                         <div id="container">
-                            <div
-                                class="form-group row {{ $errors->has('shareholding_percentage') ? 'has-error' : '' }}">
+                            <div class="form-group row {{ $errors->has('shareholding_percentage') ? 'has-error' : '' }}">
                                 <label for="shareholding_percentage"
                                     class="col-md-3 label-control">{{ __('content.percentage_shareholding') }}</label>
                                 <div class="col-md-9">
@@ -248,25 +244,14 @@
 
                             <div class="col-md-9">
                                 <div class="input-group">
-                                    <div class="custom-file" x-data="{ state: 0 }"
-                                        x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                        x-on:livewire-upload-error="state=3">
-                                        <input type="file" id="front_id" wire:model.blur="front_id"
+                                    <div class="custom-file">
+                                        <input type="file" id="front_id" wire:model="front_id"
                                             class="custom-file-input animated">
                                         <label class="custom-file-label" for="front_id">
-                                            <div style="display: none" x-show="state==2">
-                                                <i class="las la-check text-success"></i>
-                                                <span
-                                                    class="text-success">{{ __('content.document_uploaded') }}</span>
-                                            </div>
-                                            <div style="display: none" x-show="state==3">
-                                                <i class="las la-times text-danger"></i>
-                                                <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                            </div>
-                                            <div x-show="state == 0" wire:ignore class="choose_file">
-                                                {{ __('content.choose_file') }}</div>
-                                            <div style="display: none" x-show="state==1" wire:ignore
-                                                class="spinner-border spinner-border-sm text-info"></div>
+                                                <div wire:loading.remove wire:target="front_id" class="choose_file">
+                                                    {{ $front_id ? $front_id->getClientOriginalName() : __('content.choose_file') }}
+                                                </div>
+                                                <div wire:loading wire:target="front_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                                         </label>
                                     </div>
 
@@ -274,10 +259,10 @@
                                         @php
                                             $path = $user_documents['id_card_1']['path'];
                                             $file_name = $user_documents['id_card_1']['file_name'];
-                                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                         @endphp
                                         <div class="input-group-append ">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <x-button type="button" class='pdf-viewer-modal'
                                                     href='#pdf-viewer-modal' data-toggle='modal'
                                                     data-asset-url="{{ $path }}">
@@ -319,25 +304,14 @@
 
                             <div class="col-md-9">
                                 <div class="input-group">
-                                    <div class="custom-file" x-data="{ state: 0 }"
-                                        x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                        x-on:livewire-upload-error="state=3">
+                                    <div class="custom-file">
                                         <input type="file" id="back_id" name="back_id"
-                                            wire:model.blur="back_id" class="custom-file-input animated">
+                                            wire:model="back_id" class="custom-file-input animated">
                                         <label class="custom-file-label" for="back_id">
-                                            <div style="display: none" x-show="state==2">
-                                                <i class="las la-check text-success"></i>
-                                                <span
-                                                    class="text-success">{{ __('content.document_uploaded') }}</span>
-                                            </div>
-                                            <div style="display: none" x-show="state==3">
-                                                <i class="las la-times text-danger"></i>
-                                                <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                            </div>
-                                            <div x-show="state == 0" wire:ignore class="choose_file">
-                                                {{ __('content.choose_file') }}</div>
-                                            <div style="display: none" x-show="state==1" wire:ignore
-                                                class="spinner-border spinner-border-sm text-info"></div>
+                                                <div wire:loading.remove wire:target="back_id" class="choose_file">
+                                                    {{ $back_id ? $back_id->getClientOriginalName() : __('content.choose_file') }}
+                                                </div>
+                                                <div wire:loading wire:target="back_id" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                                         </label>
                                     </div>
 
@@ -345,10 +319,10 @@
                                         @php
                                             $path = $user_documents['id_card_2']['path'];
                                             $file_name = $user_documents['id_card_2']['file_name'];
-                                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                         @endphp
                                         <div class="input-group-append">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <x-button type="button"
                                                     class='btn btn-outline-secondary pdf-viewer-modal'
                                                     href='#pdf-viewer-modal' data-toggle='modal'
@@ -394,37 +368,25 @@
 
                             <div class="col-md-9">
                                 <div class="input-group">
-                                    <div class="custom-file" x-data="{ state: 0 }"
-                                        x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                        x-on:livewire-upload-error="state=3">
+                                    <div class="custom-file">
                                         <input type="file" id="passport" name="passport"
-                                            wire:model.blur="passport" class="custom-file-input animated">
+                                            wire:model="passport" class="custom-file-input animated">
                                         <label class="custom-file-label" for="passport">
-                                            <div style="display: none" x-show="state==2">
-                                                <i class="las la-check text-success"></i>
-                                                <span
-                                                    class="text-success">{{ __('content.document_uploaded') }}</span>
-                                            </div>
-                                            <div style="display: none" x-show="state==3">
-                                                <i class="las la-times text-danger"></i>
-                                                <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                            </div>
-                                            <div x-show="state == 0" wire:ignore class="choose_file">
-                                                {{ __('content.choose_file') }}</div>
-                                            <div style="display: none" x-show="state==1" wire:ignore
-                                                class="spinner-border spinner-border-sm text-info"></div>
+                                                <div wire:loading.remove wire:target="passport" class="choose_file">
+                                                    {{ $passport ? $passport->getClientOriginalName() : __('content.choose_file') }}
+                                                </div>
+                                                <div wire:loading wire:target="passport" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                                         </label>
                                     </div>
 
                                     @if ($user_documents && array_key_exists('passport', $user_documents))
-
                                         @php
                                             $path = $user_documents['passport']['path'];
                                             $file_name = $user_documents['passport']['file_name'];
-                                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                         @endphp
                                         <div class="input-group-append">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <x-button type="button" class='pdf-viewer-modal'
                                                     href='#pdf-viewer-modal' data-toggle='modal'
                                                     data-asset-url="{{ $path }}">
@@ -458,46 +420,34 @@
                             </div>
                         </div>
 
-                        <div
-                            class="form-group row {{ $errors->has('back_of_the_proof_of_identification') ? 'has-error' : '' }}">
+                        <div class="form-group row {{ $errors->has('back_of_the_proof_of_identification') ? 'has-error' : '' }}">
                             <label class="col-md-3 label-control">
                                 {{ __('content.back_of_the_proof_of_identification') }}
                             </label>
 
                             <div class="col-md-9">
                                 <div class="input-group">
-                                    <div class="custom-file" x-data="{ state: 0 }"
-                                        x-on:livewire-upload-start="state=1" x-on:livewire-upload-finish="state=2"
-                                        x-on:livewire-upload-error="state=3">
+                                    <div class="custom-file">
                                         <input type="file" id="back_of_the_proof_of_identification"
                                             name="back_of_the_proof_of_identification"
-                                            wire:model.blur="back_of_the_proof_of_identification"
+                                            wire:model="back_of_the_proof_of_identification"
                                             class="custom-file-input animated">
                                         <label class="custom-file-label" for="back_of_the_proof_of_identification">
-                                            <div style="display: none" x-show="state==2">
-                                                <i class="las la-check text-success"></i>
-                                                <span
-                                                    class="text-success">{{ __('content.document_uploaded') }}</span>
-                                            </div>
-                                            <div style="display: none" x-show="state==3">
-                                                <i class="las la-times"></i>
-                                                <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                            </div>
-                                            <div x-show="state == 0" wire:ignore class="choose_file">
-                                                {{ __('content.choose_file') }}</div>
-                                            <div style="display: none" x-show="state==1" wire:ignore
-                                                class="spinner-border spinner-border-sm text-info"></div>
-                                        </label>
+                                                <div wire:loading.remove wire:target="back_of_the_proof_of_identification" class="choose_file">
+                                                    {{ $back_of_the_proof_of_identification ? $back_of_the_proof_of_identification->getClientOriginalName() : __('content.choose_file') }}
+                                                </div>
+                                                <div wire:loading wire:target="back_of_the_proof_of_identification" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                                     </div>
 
                                     @if ($user_documents && array_key_exists('back_of_the_proof_of_identification', $user_documents))
                                         @php
                                             $path = $user_documents['back_of_the_proof_of_identification']['path'];
                                             $file_name = $user_documents['back_of_the_proof_of_identification']['file_name'];
-                                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                         @endphp
                                         <div class="input-group-append">
-                                            @if (strtolower($path_extention) == 'pdf')
+                                            @if (strtolower($path_extension) == 'pdf')
                                                 <x-button type="button" class='pdf-viewer-modal'
                                                     href='#pdf-viewer-modal' data-toggle='modal'
                                                     data-asset-url="{{ $path }}">
@@ -539,34 +489,25 @@
 
                         <div class="col-md-9">
                             <div class="input-group">
-                                <div class="custom-file" x-data="{ state: 0 }" x-on:livewire-upload-start="state=1"
-                                    x-on:livewire-upload-finish="state=2" x-on:livewire-upload-error="state=3">
+                                <div class="custom-file">
                                     <input type="file" id="utility_bills" name="utility_bills"
-                                        wire:model.blur="utility_bills" class="custom-file-input animated">
+                                        wire:model="utility_bills" class="custom-file-input animated">
                                     <label class="custom-file-label" for="utility_bills">
-                                        <div style="display: none" x-show="state==2">
-                                            <i class="las la-check text-success"></i>
-                                            <span class="text-success">{{ __('content.document_uploaded') }}</span>
-                                        </div>
-                                        <div style="display: none" x-show="state==3">
-                                            <i class="las la-times text-danger"></i>
-                                            <span class="text-danger">{{ __('content.failed_to_upload') }}</span>
-                                        </div>
-                                        <div x-show="state == 0" wire:ignore class="choose_file">
-                                            {{ __('content.choose_file') }}</div>
-                                        <div style="display: none" x-show="state==1" wire:ignore
-                                            class="spinner-border spinner-border-sm text-info"></div>
-                                    </label>
+                                            <div wire:loading.remove wire:target="utility_bills" class="choose_file">
+                                                {{ $utility_bills ? $utility_bills->getClientOriginalName() : __('content.choose_file') }}
+                                            </div>
+                                            <div wire:loading wire:target="utility_bills" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+</label>
                                 </div>
 
                                 @if ($user_documents && array_key_exists('utility_bill', $user_documents))
                                     @php
                                         $path = $user_documents['utility_bill']['path'];
                                         $file_name = $user_documents['utility_bill']['file_name'];
-                                        $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                        $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                     @endphp
                                     <div class="input-group-append">
-                                        @if (strtolower($path_extention) == 'pdf')
+                                        @if (strtolower($path_extension) == 'pdf')
                                             <x-button type="button" class='pdf-viewer-modal'
                                                 href='#pdf-viewer-modal' data-toggle='modal'
                                                 data-asset-url="{{ $path }}">
@@ -616,8 +557,7 @@
                             </div>
                         @endif
                         <div class="col-9 @if (!$multiSteps) offset-md-3 @endif align-self-center">
-                            <label
-                                class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.company_profile') }}</label>
+                            <label class="h5 font-weight-bold mb-0 text-uppercase">{{ __('content.company_profile') }}</label>
                         </div>
                     </div>
 
@@ -726,8 +666,7 @@
                         </div>
                     </div>
 
-                    <div
-                        class="form-group row {{ $errors->has('company_post_code') || $errors->has('company_phone_number') ? 'has-error' : '' }}">
+                    <div class="form-group row {{ $errors->has('company_post_code') || $errors->has('company_phone_number') ? 'has-error' : '' }}">
                         <label class="col-md-3 label-control"
                             for="post_code">{{ __('content.phone_number') }}</label>
                         <div class="col-md-3 col-6 {{ $errors->has('company_post_code') ? 'has-error' : '' }}">

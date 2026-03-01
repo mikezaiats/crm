@@ -54,6 +54,9 @@ RUN grep -q '^pm.status_path' /usr/local/etc/php-fpm.d/www.conf \
 RUN grep -q '^ping.path' /usr/local/etc/php-fpm.d/www.conf \
  || echo 'ping.path = /ping' >> /usr/local/etc/php-fpm.d/www.conf
 
+
+RUN echo 'memory_limit=3G' > /usr/local/etc/php/conf.d/memory-limit.ini
+
 ##################
 RUN echo 'opcache.validate_timestamps=0' >>   /usr/local/etc/php/conf.d/99-opcache.ini
 

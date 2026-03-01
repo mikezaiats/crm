@@ -59,7 +59,7 @@ class MembersStoreRealAccount extends Mailable
 
         $leverage_terms = AccountForm::query()
             ->translated(locale: $this->lang)
-            ->whereJsonContains('websites', (string) $user->application->affiliate_website_id)
+            ->whereJsonContains('websites', (string) $user->application?->affiliate_website_id)
             ->where(function ($query) use ($user) {
                 $query->whereJsonContains('countries', 'all')
                     ->orWhereJsonContains('countries', $user->country_id);

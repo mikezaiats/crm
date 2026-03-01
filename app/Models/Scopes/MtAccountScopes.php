@@ -72,24 +72,29 @@ trait MtAccountScopes
         $mt_real_accounts = MTRealAccount::query()
             ->select(['id','mt_account_id'])
             ->whereNotNull('mt_account_id')
-            ->whereHas('mt5Positions')
-            ->orWhereHas('mt4OpenPosition')
-            ->pluck('mt_account_id')
+            ->where(function ($q) {
+                $q->whereHas('mt5Positions')->orWhereHas('mt4OpenPosition');
+            })
             ->toBase()
+            ->pluck('mt_account_id')
             ->toArray();
 
         if ($demoFilter) {
             $mt_demo_accounts = MTDemoAccount::query()
                 ->select(['id','mt_account_id'])
                 ->whereNotNull('mt_account_id')
-                ->whereHas('mt5Positions')
-                ->orWhereHas('mt4OpenPosition')
-                ->pluck('mt_account_id')
+                ->where(function ($q) {
+                    $q->whereHas('mt5Positions')->orWhereHas('mt4OpenPosition');
+                })
                 ->toBase()
+                ->pluck('mt_account_id')
                 ->toArray();
         }
 
-        return $query->whereIntegerInRaw('id', $mt_real_accounts ?? [])->orWhereIntegerInRaw('id', $mt_demo_accounts ?? []);
+        return $query->where(function ($q) use ($mt_real_accounts, $mt_demo_accounts) {
+            $q->whereIntegerInRaw('id', $mt_real_accounts ?? [])
+                ->orWhereIntegerInRaw('id', $mt_demo_accounts ?? []);
+        });
     }
 
     public function scopeHasTransaction($query)

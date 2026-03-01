@@ -437,7 +437,7 @@
                                                         @can('view-ticket') class="pointer" onclick="redirect('{{ route('tickets.show', $l_ticket->id) }}')" @endcan>
                                                         <td>{{ $l_ticket->number }}</td>
                                                         <td>{{ $l_ticket->subject->subject }}</td>
-                                                        <td>{{ $l_ticket->created_at }}</td>
+                                                        <td>{{ $l_ticket->created_at ?? '-' }}</td>
                                                         <td>
                                                             @php $statuses = $ticket::$statuses; @endphp
                                                             <div

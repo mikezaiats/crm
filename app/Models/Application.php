@@ -247,7 +247,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
             $affWebsiteName = $user->application->affiliateWebsite->name ?? null;
             $preApproved = site_config('app_pre_approved', $affWebsiteName);
 
-            $cs_role = Role::assigneeBasedWorkflow('order', 'application_verification', $user->application->affiliate_website_id);
+            $cs_role = Role::assigneeBasedWorkflow('order', 'application_verification', $user->application?->affiliate_website_id);
 
             $applicationVerificationOrderId = OrderType::query()->where('key', 'application_verification')->value('id');
             $isVerificationOrderExists = $user->application->orders()
@@ -3361,6 +3361,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
     {
         return auth()->user()?->can('subscribe-global-ramadan-campaign');
     }
+
     public static function isAppType($type, User $user)
     {
         $account_type = $user->application->appType()->first();

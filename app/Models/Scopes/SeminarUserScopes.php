@@ -6,7 +6,10 @@ trait SeminarUserScopes
 {
     public function scopeUserName($query, $name)
     {
-        return $query->where('first_name', 'like', '%' . $name . '%')->orWhere('last_name', 'like', '%' . $name . '%');
+        return $query->where(function ($q) use ($name) {
+            $q->where('first_name', 'like', '%' . $name . '%')
+                ->orWhere('last_name', 'like', '%' . $name . '%');
+        });
     }
 
     public function scopeEmail($query, $email)
@@ -36,7 +39,7 @@ trait SeminarUserScopes
 
     public function scopeSource($query, $source)
     {
-        return $query->where('source', '%' . $source . '%');
+        return $query->where('source', 'like', '%' . $source . '%');
     }
 
     public function scopeAttend($query, $attend)

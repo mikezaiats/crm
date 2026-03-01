@@ -472,11 +472,6 @@ body.vertical-layout.vertical-menu-modern.menu-collapsed .main-menu .navigation>
     border-left: 1px solid;
 }
 
-.stepper-label {
-    margin-left: 0;
-    margin-right: 12px;
-}
-
 .stepper-item:not(:last-child)::after {
     left: calc(-50% + 22px);
     right: calc(50% + 22px);
@@ -496,7 +491,6 @@ iframe[title*="Messaging"] {
     left: 15px !important;
     right: auto !important;
 }
-
 
 @media (max-width: 1199px) {
     .cover .cover-dark .profile-nav li+li {

@@ -78,8 +78,8 @@
                                     <td>{{ $manaf_bank_account->account_number ?? '-'  }}</td>
                                     <td>{{ $manaf_bank_account->iban ?? '-'  }}</td>
                                     <td>{{ $manaf_bank_account->currency ?? '-'  }}</td>
-                                    <td>{{ $manaf_bank_account->created_at }}</td>
-                                    <td>{{ $manaf_bank_account->updated_at }}</td>
+                                    <td>{{ $manaf_bank_account->created_at ?? '-' }}</td>
+                                    <td>{{ $manaf_bank_account->updated_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

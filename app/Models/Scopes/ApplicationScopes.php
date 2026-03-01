@@ -51,15 +51,17 @@ trait ApplicationScopes
 
     public function scopeReferral($query, $referral_selected)
     {
-        return $query->whereHas('appRelation', function ($relation) use ($referral_selected) {
-            $relation->whereHas('parentApplication', function ($parent) use ($referral_selected) {
-                $parent->whereHas('user', function ($user) use ($referral_selected) {
-                    $user->name($referral_selected);
-                })->orWhereHas('company', function ($company) use ($referral_selected) {
-                    $company->name($referral_selected);
+        return $query->where(function ($q) use ($referral_selected) {
+            $q->whereHas('appRelation', function ($relation) use ($referral_selected) {
+                $relation->whereHas('parentApplication', function ($parent) use ($referral_selected) {
+                    $parent->whereHas('user', function ($user) use ($referral_selected) {
+                        $user->name($referral_selected);
+                    })->orWhereHas('company', function ($company) use ($referral_selected) {
+                        $company->name($referral_selected);
+                    });
                 });
-            });
-        })->orWhere('referral_value_id', 'like', '%' . $referral_selected . '%');
+            })->orWhere('referral_value_id', 'like', '%' . trim($referral_selected) . '%');
+        });
     }
 
     public function scopeCurrency($query, $currency)
@@ -159,9 +161,9 @@ trait ApplicationScopes
     {
         return $query->where(function ($q) use ($status) {
             $q->whereHas('user', function ($u) use ($status) {
-                if ($status == '1') {
+                if ($status === '1') {
                     $u->whereHas('newLicenseConfirmation');
-                } elseif ($status == '-1') {
+                } elseif ($status === '-1') {
                     $u->whereDoesntHave('newLicenseConfirmation');
                 }
             })->whereHas('affiliateWebsite', function ($a) {
@@ -174,7 +176,7 @@ trait ApplicationScopes
 
     public function scopeAnnex3Ticked($query, $status)
     {
-        $status == '1' ? $status = 'approved' : $status = 'rejected';
+        $status = $status === '1' ? 'approved' : 'rejected';
 
         return $query->where(function ($q) use ($status) {
             $q->whereHas('stopOutEvent', function ($u) use ($status) {
@@ -203,7 +205,7 @@ trait ApplicationScopes
 
     public function scopeReferralSource($query, ?string $referral = null)
     {
-        if (empty($referral)) {
+        if ($referral === null || $referral === '') {
             return $query;
         }
 
@@ -255,9 +257,9 @@ trait ApplicationScopes
     {
         return $query->where(function ($q) use ($status) {
             $q->whereHas('user', function ($u) use ($status) {
-                if ($status == '1') {
+                if ($status === '1') {
                     $u->whereHas('userTermConfirmation');
-                } elseif ($status == '-1') {
+                } elseif ($status === '-1') {
                     $u->whereDoesntHave('userTermConfirmation');
                 }
             })->whereHas('affiliateWebsite', function ($a) {
@@ -265,7 +267,7 @@ trait ApplicationScopes
                     $r->where('name', 'like', '%global%');
                 });
             })->whereHas('appType', function ($t) use ($status) {
-                if ($status == '-1') {
+                if ($status === '-1') {
                     $t->where('name', 'like', '%agent%');
                 }
             });
@@ -324,7 +326,7 @@ trait ApplicationScopes
 
     public function scopeLastDepositBeforeDate($query, $date = null)
     {
-        if ($date == null) {
+        if ($date === null) {
             return $query->hasDeposit();
         }
 
@@ -337,7 +339,7 @@ trait ApplicationScopes
 
     public function scopeLastWithdrawnBeforeDate($query, $date = null)
     {
-        if ($date == null) {
+        if ($date === null) {
             return $query->hasWithdrawn();
         }
 
@@ -355,7 +357,7 @@ trait ApplicationScopes
 
     public function scopeHasDepositBeforeDate($query, $date = null)
     {
-        if ($date == null) {
+        if ($date === null) {
             return $query->hasDeposit();
         }
 
@@ -594,13 +596,14 @@ trait ApplicationScopes
 
     public function scopeInActive($query)
     {
-        return $query
-            ->whereHas('disabledApplication')
-            ->orWhereHas('archivedApplication')
-            ->orWhereHas('suspendedApplication');
+        return $query->where(function ($q) {
+            $q->whereHas('disabledApplication')
+                ->orWhereHas('archivedApplication')
+                ->orWhereHas('suspendedApplication');
+        });
     }
 
-    public function scopeNotTraded($query, $date = null)
+    public function scopeNotTraded($query)
     {
         return $query->where(function ($m) {
             $m->whereHas('mtAccount', function ($m) {
@@ -631,22 +634,24 @@ trait ApplicationScopes
 
     public function scopeLastTradeBetween($query, $year_sub_three_months, $month_sub_three_months, $year, $month)
     {
-        $from = date('Y-m-d H:i:s', strtotime("$year_sub_three_months-$month_sub_three_months"));
-        $to = date('Y-m-d H:i:s', strtotime("$year-$month"));
+        $from = Carbon::createFromFormat('Y-n', "$year_sub_three_months-$month_sub_three_months")->startOfMonth()->toDateTimeString();
+        $to = Carbon::createFromFormat('Y-n', "$year-$month")->startOfMonth()->toDateTimeString();
 
         $mt_real_accounts = MTRealAccount::query()
             ->select(['id', 'mt_account_id'])
-            ->whereHas('mt5Deals', function ($q) use ($from, $to) {
-                $q->select('account_id', 'symbol', 'time')
-                    ->whereNot('symbol', '')
-                    ->whereBetween('time', [$from, $to]);
-            })->orWhereHas('mt4Trades', function ($q) use ($from, $to) {
-                $q->select('account_id', 'symbol', 'open_time')
-                    ->whereNot('symbol', '')
-                    ->whereBetween('open_time', [$from, $to]);
+            ->whereNotNull('mt_account_id')
+            ->where(function ($q) use ($from, $to) {
+                $q->whereHas('mt5Deals', function ($q) use ($from, $to) {
+                    $q->select('account_id', 'symbol', 'time')
+                        ->whereNot('symbol', '')
+                        ->whereBetween('time', [$from, $to]);
+                })->orWhereHas('mt4Trades', function ($q) use ($from, $to) {
+                    $q->select('account_id', 'symbol', 'open_time')
+                        ->whereNot('symbol', '')
+                        ->whereBetween('open_time', [$from, $to]);
+                });
             })
             ->toBase()
-            ->whereNotNull('mt_account_id')
             ->pluck('mt_account_id')
             ->toArray();
 
@@ -658,7 +663,7 @@ trait ApplicationScopes
     public function scopeNeverLoggedInForDays($query, $days = 30)
     {
         return $query->whereHas('latestLogin', function ($l) use ($days) {
-            $l->whereDate('created_at', '<=', date('Y-m-d', strtotime("today - $days days")));
+            $l->whereDate('created_at', '<=', Carbon::now()->subDays($days)->toDateString());
         });
     }
 
@@ -726,13 +731,10 @@ trait ApplicationScopes
     public function scopeHasNotActive($query, $date = null)
     {
         if (!$date) {
-            $not_traded_date = null;
             $date = now()->subMonth();
-        } else {
-            $not_traded_date = $date;
         }
 
-        return $query->hasNotDeposit($date)->notTraded(date: $not_traded_date);
+        return $query->hasNotDeposit($date)->notTraded();
     }
 
     public function scopeHasRelations($query)
@@ -870,9 +872,9 @@ trait ApplicationScopes
         });
     }
 
-    public function scopeHasWalletOrMtWallet()
+    public function scopeHasWalletOrMtWallet($query)
     {
-        return self::where(function ($r) {
+        return $query->where(function ($r) {
             $r->whereHas('mainAppWallet')->orWhereHas('appMtWallet');
         });
     }
@@ -982,14 +984,13 @@ trait ApplicationScopes
         });
     }
 
-    public function scopeSingedInternalEvent($query , $eventName)
+    public function scopeSingedInternalEvent($query, $eventName)
     {
         return $query->whereHas('internalEvents', function ($q) use ($eventName) {
             $q->where('event_name', $eventName)
                 ->where('status', 'approved');
         });
     }
-
 
     public function scopeHasAccountManagerRelation($query)
     {
@@ -1016,9 +1017,9 @@ trait ApplicationScopes
         ]);
     }
 
-    public function scopeDisabledWithdraw()
+    public function scopeDisabledWithdraw($query)
     {
-        return $this->whereHas('disableApplicationFeature.disableType', function ($q) {
+        return $query->whereHas('disableApplicationFeature.disableType', function ($q) {
             $q->where('key', 'disable_withdraw');
         });
     }
@@ -1033,16 +1034,16 @@ trait ApplicationScopes
         return $query->whereDoesntHave('applicationUtmData');
     }
 
-    public function scopeDisabledAutomation()
+    public function scopeDisabledAutomation($query)
     {
-        return $this->whereHas('disableApplicationFeature.disableType', function ($q) {
+        return $query->whereHas('disableApplicationFeature.disableType', function ($q) {
             $q->where('key', 'disable_automation');
         });
     }
 
     public function scopeCellxpertId($query, $id)
     {
-        $query->whereHas('cellxpertApplication', function ($c) use ($id) {
+        return $query->whereHas('cellxpertApplication', function ($c) use ($id) {
             $c->where('affiliate_id', $id);
         });
     }

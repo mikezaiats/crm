@@ -47,7 +47,7 @@ trait WebinarScopes
 
     public function scopeStatus($query, $status)
     {
-        if ($status == 'coming') {
+        if ($status === 'coming') {
             return $query->where('start_time', '>', now());
         } else {
             return $query->where('end_time', '<', now());
@@ -65,7 +65,7 @@ trait WebinarScopes
             $affiliate_website = site_current();
         }
 
-        $query->whereHas('entities', function ($e) use ($affiliate_website) {
+        return $query->whereHas('entities', function ($e) use ($affiliate_website) {
             $e->where('entity_id', $affiliate_website->regulation_entity_id);
         });
     }

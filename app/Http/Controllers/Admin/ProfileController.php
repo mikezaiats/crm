@@ -239,7 +239,7 @@ class ProfileController extends Controller
                 ];
 
                 // create order
-                $role_id = Role::assigneeBasedWorkflow('order', 'update_profile_information', $user->application->affiliate_website_id);
+                $role_id = Role::assigneeBasedWorkflow('order', 'update_profile_information', $user->application?->affiliate_website_id);
 
                 $order = Order::query()->updateOrCreate([
                     'user_id' => $user->id,
@@ -267,7 +267,7 @@ class ProfileController extends Controller
                     $notify_roles = Role::notificationListBasedWorkflow(
                         category: 'order',
                         type: 'update_profile_information',
-                        affiliate_website_id: $user->application->affiliate_website_id
+                        affiliate_website_id: $user->application?->affiliate_website_id
                     );
 
                     if ($notify_roles) {
@@ -543,11 +543,11 @@ class ProfileController extends Controller
         $notify_roles = Role::notificationListBasedWorkflow(
             category: 'order',
             type: 'update_profile_documents',
-            affiliate_website_id: $user->application->affiliate_website_id
+            affiliate_website_id: $user->application?->affiliate_website_id
         );
 
         if (!empty($new)) {
-            $role_id = Role::assigneeBasedWorkflow('order', 'update_profile_documents', $user->application->affiliate_website_id);
+            $role_id = Role::assigneeBasedWorkflow('order', 'update_profile_documents', $user->application?->affiliate_website_id);
 
             $order = Order::query()->updateOrCreate([
                 'user_id' => $user->id,

@@ -1896,7 +1896,7 @@ return [
     'user_margin_call' => 'حساب المستخدم الذي وصل لطلب تغطية الهامش',
     'risk_10k_deposit' => 'المخاطر بإيداعات تزيد عن 10 آلاف',
     'campaign_report' => 'تقرير الحملة',
-    'document_uploaded' => 'تم تحديث الوثيقة',
+    'document_uploaded' => 'تم تحميل الوثيقة',
     'users_count' => '{0,1} :count مستخدم|[2,*] :count نحن',
     'webinar_is_end' => 'انتهت مدة هذه الويبنار',
     'join' => 'الانضمام',
@@ -4281,4 +4281,5 @@ return [
     'global_ramadan_campaign_risk_warning' => 'ينطوي تداول عقود الفروقات للسلع ذات الرافعة المالية على درجة عالية من المخاطر وقد لا يكون مناسباً لجميع المستثمرين.',
     'reg_confirm_1_au' => 'I have read and agree to be bound by the',
     'reg_confirm_2_au' => 'I acknowledge that I have been provided access to ( and can download ) the',
+    'signed_internal_event' => 'Signed Event',
 ];

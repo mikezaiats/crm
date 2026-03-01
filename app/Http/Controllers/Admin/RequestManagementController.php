@@ -51,7 +51,7 @@ class RequestManagementController extends Controller
             'application:id,affiliate_website_id',
         ])->findOrFail($request->user_id);
 
-        $role = Role::assigneeBasedWorkflow('order', 'request_new_instrument', $user->application->affiliate_website_id);
+        $role = Role::assigneeBasedWorkflow('order', 'request_new_instrument', $user->application?->affiliate_website_id);
 
         try {
             $new_order = Order::query()->create([
@@ -121,7 +121,7 @@ class RequestManagementController extends Controller
 
         $user = $mt_account->application->mainUser;
 
-        $role = Role::assigneeBasedWorkflow('order', 'update_account_leverage', $user->application->affiliate_website_id);
+        $role = Role::assigneeBasedWorkflow('order', 'update_account_leverage', $user->application?->affiliate_website_id);
 
         $new_order = Order::query()->updateOrCreate([
             'application_id' => $mt_account->application_id,
@@ -439,7 +439,7 @@ class RequestManagementController extends Controller
                 'application:id,affiliate_website_id',
             ])->findOrFail($request->user_id);
 
-            $role = Role::assigneeBasedWorkflow('order', 'request_new_report', $user->application->affiliate_website_id);
+            $role = Role::assigneeBasedWorkflow('order', 'request_new_report', $user->application?->affiliate_website_id);
 
             // create new order
             $new_order = Order::query()->create([

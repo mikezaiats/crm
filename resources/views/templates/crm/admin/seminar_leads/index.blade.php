@@ -136,7 +136,7 @@
                                     <td>{{ $user->email }}</td>
                                     <td>{{ $user->mobile }}</td>
                                     <td>{{ $user->country_name ?? '-' }}</td>
-                                    <td>{{ $user->created_at }}</td>
+                                    <td>{{ $user->created_at ?? '-' }}</td>
                                     <td>
                                         @php $short_source = array_first(array_filter(explode('/', (string) $user->source ))) @endphp
                                         @if ($short_source && strlen($user->source ) > 25 && !in_array(auth()->user()?->role?->name, auth()->user()?->role::$leads_generator_roles))

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\CacheHelper;
 use App\Http\Controllers\Controller;
 use App\Models\AffiliateWebsite;
 use App\Models\AffiliateWebsiteConfig;
@@ -146,6 +147,10 @@ class AffiliateWebsiteConfigController extends Controller
         $affiliateWebsiteConfig->affiliate_website_id = $request->affiliate_website_id;
         $affiliateWebsiteConfig->key = $request->key;
         $affiliateWebsiteConfig->save();
+
+        resolve(CacheHelper::class)->flushTags([
+            'affiliate_website_configs'
+        ]);
 
         $request->session()->flash('success', trans('content.updated_successfully'));
 

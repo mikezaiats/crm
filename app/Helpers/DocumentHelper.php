@@ -16,7 +16,7 @@ class DocumentHelper
 {
     public static $signed_time;
 
-    public static function getUserSignedForms(User $user, int $websiteId, string $locale = 'en', $formKeys = [])
+    public static function getUserSignedForms(User $user, $websiteId, $locale = 'en', $formKeys = [])
     {
         self::$signed_time = now()->format('Y-m-d H:i:s');
 
@@ -76,7 +76,7 @@ class DocumentHelper
 
     public static function getRegisterDocumentKeys($user)
     {
-        $websiteId = $user->application->affiliate_website_id;
+        $websiteId = $user->application?->affiliate_website_id;
         $appType = $user->application->appType?->name ?? null;
 
         // partner registration keys
@@ -189,7 +189,7 @@ class DocumentHelper
         return array_unique($keys);
     }
 
-    private static function appendSignatureToPDF(string $fileName, string $filePath, User $user, int $websiteId, string $locale): string
+    private static function appendSignatureToPDF($fileName, $filePath, User $user, $websiteId, $locale): string
     {
         $pdf = new TCPDI();
         $pdf->SetAutoPageBreak(false);

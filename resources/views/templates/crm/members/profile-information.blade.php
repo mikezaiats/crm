@@ -73,8 +73,7 @@
 
                             <label class="col-md-3 label-control" for="post_code">
                                 {{ $entity->affiliateWebsite->iso }} {{ __('content.number') }}</label>
-                            <div
-                                class="col-md-2 col-4 {{ $errors->has('phones.' . $entity->id . '.post_code') ? ' has-error' : '' }}">
+                            <div class="col-md-2 col-4 {{ $errors->has('phones.' . $entity->id . '.post_code') ? ' has-error' : '' }}">
                                 <input type="text"
                                     value="{{ old('phones.' . $entity->id . '.post_code', $post_code ?? '') }}"
                                     class="form-control" name="phones[{{ $entity->id }}][post_code]"
@@ -85,8 +84,7 @@
                                     </span>
                                 @endif
                             </div>
-                            <div
-                                class="col-md-4 col-7 {{ $errors->has('phones.' . $entity->id . '.v') ? ' has-error' : '' }}">
+                            <div class="col-md-4 col-7 {{ $errors->has('phones.' . $entity->id . '.v') ? ' has-error' : '' }}">
                                 <input type="text"
                                     value="{{ old('phones.' . $entity->id . '.phone_number', $phone_number ?? '') }}"
                                     class="form-control" name="phones[{{ $entity->id }}][phone_number]"

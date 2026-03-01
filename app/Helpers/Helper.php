@@ -335,11 +335,7 @@ if (!function_exists('layout')) {
 
         $entityIsoCode = AffiliateWebsite::query()->where(function ($query) {
             $query->where('name', host_name())->orWhereJsonContains('aliases', host_name());
-        })->pluck('iso')->first();
-
-        if (is_local_env() && !$entityIsoCode) {
-            $entityIsoCode = 'global';
-        }
+        })->pluck('iso')->first() ?? 'global';
 
         $viewPath = implode('/', array_filter(['templates/site/' . $entityIsoCode, $view]));
 
@@ -1055,4 +1051,3 @@ if (!function_exists('ramadan_dates')) {
         ];
     }
 }
-

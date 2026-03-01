@@ -102,7 +102,6 @@ class MtCampaignParticipantsController extends Controller
         /// Only Kurdistan Ramadan 2026 supports multiple levels(daily) ///
         ///////////////////////////////////////////////////////////////////
         if ($participant->campaign_name === MtCampaignParticipant::KURDISTAN_RAMADAN_2026_CAMPAIGN_NAME) {
-
             // only allow daily/weekly
             if (!in_array($winnerLevel, ['daily', 'weekly'])) {
                 return back()->with('error', 'Invalid winner level.');
@@ -115,12 +114,12 @@ class MtCampaignParticipantsController extends Controller
             }
 
             // remove not_set
-            $levels = array_filter($levels, fn($v) => $v !== 'not_set');
+            $levels = array_filter($levels, fn ($v) => $v !== 'not_set');
 
             // TOGGLE logic
             if (in_array($winnerLevel, $levels)) {
                 // remove it
-                $levels = array_filter($levels, fn($v) => $v !== $winnerLevel);
+                $levels = array_filter($levels, fn ($v) => $v !== $winnerLevel);
             } else {
                 // add it
                 $levels[] = $winnerLevel;
@@ -171,6 +170,7 @@ class MtCampaignParticipantsController extends Controller
                 'updated_by' => auth()->user()?->id,
             ]);
         }
+
         return back()->with('success', 'Winner updated successfully.');
     }
 }

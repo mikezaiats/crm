@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Components\UserRequests;
+namespace App\Http\Components;
 
 use App\Models\Gender;
 use App\Models\Role;

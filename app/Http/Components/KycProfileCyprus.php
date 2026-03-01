@@ -531,7 +531,7 @@ class KycProfileCyprus extends Component
 
         $this->genders = Gender::getGenders()->toArray();
 
-        $this->affiliate_website_id = $user->application->affiliate_website_id;
+        $this->affiliate_website_id = $user->application?->affiliate_website_id;
 
         // check if user uploaded his docs
         if ($this->user->userDocumentReviews()->count() > 0 || count($this->user_documents) > 0) {

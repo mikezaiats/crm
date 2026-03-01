@@ -227,7 +227,7 @@
                                             {{ $order->created_at->diffForHumans() }}
                                         </div>
                                     </td>
-                                    <td>{{ $order->created_at }}</td>
+                                    <td>{{ $order->created_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

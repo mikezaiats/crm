@@ -71,8 +71,8 @@
                                                 <tr>
                                                     <td>{{ $counter++ }}</td>
                                                     <td>{{ $accountForm->name }}</td>
-                                                    <td>{{ $accountForm->created_at }}</td>
-                                                    <td>{{ $accountForm->updated_at }}</td>
+                                                    <td>{{ $accountForm->created_at ?? '-' }}</td>
+                                                    <td>{{ $accountForm->updated_at ?? '-' }}</td>
                                                     <td>
                                                         <div class="dropdown">
                                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

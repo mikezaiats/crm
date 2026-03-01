@@ -71,8 +71,8 @@
                                         <td>{{ $options->name }}</td>
                                         <td>{{ $options->display_name }}</td>
                                         <td>{{ $options::$statuses[$options->active] }}</td>
-                                        <td>{{ $options->created_at }}</td>
-                                        <td>{{ $options->updated_at }}</td>
+                                        <td>{{ $options->created_at ?? '-' }}</td>
+                                        <td>{{ $options->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

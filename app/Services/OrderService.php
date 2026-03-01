@@ -29,7 +29,7 @@ class OrderService
             return null;
         }
 
-        $roleId = Role::assigneeBasedWorkflow('order', $orderTypeKey->value, $user->application->affiliate_website_id);
+        $roleId = Role::assigneeBasedWorkflow('order', $orderTypeKey->value, $user->application?->affiliate_website_id);
 
         $order = Order::query()->updateOrCreate([
             'user_id' => $user->id,

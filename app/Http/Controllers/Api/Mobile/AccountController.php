@@ -335,7 +335,7 @@ class AccountController extends Controller
             ], Response::HTTP_NOT_FOUND);
         }
 
-        $entity = $user->application->affiliate_website_id;
+        $entity = $user->application?->affiliate_website_id;
         $country = $user->country_id;
 
         $lookupMessages = PaymentGateway::INGOT_CARD_STATUS;
@@ -1302,7 +1302,7 @@ class AccountController extends Controller
             ], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
 
-        $riskRole = Role::assigneeBasedWorkflow('order', 'update_account_leverage', $user->application->affiliate_website_id);
+        $riskRole = Role::assigneeBasedWorkflow('order', 'update_account_leverage', $user->application?->affiliate_website_id);
 
         $orderTypeId = OrderType::query()->where('key', 'update_account_leverage')->value('id');
 
@@ -1574,7 +1574,7 @@ class AccountController extends Controller
             ], Response::HTTP_NOT_FOUND);
         }
 
-        $entity = $user->application->affiliate_website_id;
+        $entity = $user->application?->affiliate_website_id;
         $entityIso = $user->application->affiliateWebsite->iso ?? null;
         $country = $user->country_id;
 

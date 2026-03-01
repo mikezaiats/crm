@@ -54,7 +54,7 @@ trait TicketScopes
         });
     }
 
-    public function scopeReOpened($query, $status)
+    public function scopeReOpened($query)
     {
         return $query->whereHas('ticketLogs', function ($t) {
             $t->where('status', '5');
