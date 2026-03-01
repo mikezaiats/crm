@@ -96,7 +96,7 @@
         </div>
     </div>
 
-    @if(blank($isAgent))
+    @if(blank($isAgent) || !$isAgent)
         <div class="form-group row @error('other_document') has-error @enderror">
             <label class="col-md-3 label-control">{{ __('content.additional_document') }}</label>
             <div class="col-md-9 col-12">
