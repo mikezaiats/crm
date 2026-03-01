@@ -209,28 +209,47 @@ class Complaint extends Model implements CommentInterface
         });
     }
 
-    public function getFirstResponseTime()
+    public function getFirstResponseTime(): string
     {
-        $complaint_created_at = $this->created_at;
+        $createdAt = $this->created_at?->copy();
+        $firstResponseAt = $this->firstAgentComplaintConversation?->created_at?->copy();
 
-        if ($this->created_at->dayOfWeek == \Carbon\Carbon::SATURDAY// if order opened at saturday add day
-            ||
-            ($this->created_at->dayOfWeek == Carbon::FRIDAY && $this->created_at->hour >= 23 && $this->created_at->minute >= 30) // at friday after 11:30
-            ||
-            ($this->created_at->dayOfWeek == Carbon::SUNDAY && $this->created_at->hour <= 8 && $this->created_at->minute >= 30) // at sunday before 08:30
-        ) {
-            $complaint_created_at = $this->created_at->next(Carbon::SUNDAY)->hour(8)->minute(30); // set date to be sunday at 8:30
-        } else {
-            $complaint_created_at = $this->created_at;
-        }
-
-        if ($this->firstAgentComplaintConversation?->created_at) {
-            $this->total_minutes_to_exceed = $complaint_created_at->diffInMinutes($this->firstAgentComplaintConversation->created_at);
-
-            return $this->total_minutes_to_exceed . ' Mins' . ' /' . self::KPI_COMPLAINT_FIRSTRESPONSETIME . ' Hrs';
-        } else {
+        if (!$createdAt || !$firstResponseAt) {
             return '-';
         }
+
+        // Business start time: Sunday 08:30
+        $businessStartHour = 8;
+        $businessStartMinute = 30;
+
+        // If ticket is created during the weekend/off-hours window, shift start time to Sunday 08:30
+        $isSaturday = $createdAt->dayOfWeek === Carbon::SATURDAY;
+
+        // Friday after 23:30 (incl.)
+        $isLateFriday = $createdAt->dayOfWeek === Carbon::FRIDAY
+            && ($createdAt->hour > 23 || ($createdAt->hour === 23 && $createdAt->minute >= 30));
+
+        // Sunday before 08:30
+        $isEarlySunday = $createdAt->dayOfWeek === Carbon::SUNDAY
+            && ($createdAt->hour < $businessStartHour
+                || ($createdAt->hour === $businessStartHour && $createdAt->minute < $businessStartMinute));
+
+        $effectiveStartAt = $createdAt;
+
+        if ($isSaturday || $isLateFriday || $isEarlySunday) {
+            $effectiveStartAt = $createdAt->dayOfWeek === Carbon::SUNDAY
+                ? $createdAt->setTime($businessStartHour, $businessStartMinute)
+                : $createdAt->next(Carbon::SUNDAY)->setTime($businessStartHour, $businessStartMinute);
+        }
+
+        $total_minutes_to_exceed = round($effectiveStartAt->diffInMinutes($firstResponseAt), 2);
+        $this->total_minutes_to_exceed = $total_minutes_to_exceed;
+
+        return sprintf(
+            '%s Mins / %s Hrs',
+            $total_minutes_to_exceed,
+            self::KPI_COMPLAINT_FIRSTRESPONSETIME
+        );
     }
 
     public function satisfyingKpiFRT()
@@ -239,6 +258,6 @@ class Complaint extends Model implements CommentInterface
             return $this->total_minutes_to_exceed <= self::KPI_COMPLAINT_FIRSTRESPONSETIME * 60;
         }
 
-        return;
+        return false;
     }
 }

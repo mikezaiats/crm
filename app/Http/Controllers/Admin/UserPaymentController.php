@@ -967,6 +967,41 @@ class UserPaymentController extends Controller
         }
     }
 
+    public function storeLocalEgyptTransfer(UserPaymentRequest $request)
+    {
+        $user = $this->user;
+
+        if ($user->can('auth-deposit')) {
+            $validated = $request->validated();
+
+            // add transaction attachment
+            $file_name = null;
+            if ($request->hasFile('proof_of_payment')) {
+                $receipt_file = $request->file('proof_of_payment');
+                $file_name = file_upload('/storage/receipts/', $receipt_file);
+            }
+
+            $fund_token = generate_unique_token();
+
+            TemporaryFund::query()->create([
+                'user_id' => $user->id,
+                'application_id' => $user->application_id,
+                'payment_gateway_id' => $validated['payment_gateway_id'],
+                'req_amount' => (float) $validated['amount'],
+                'req_currency' => $validated['from_currency'],
+                'ip_address' => ip_address(),
+                'status' => '0',
+                'rec_mt_account_id' => $validated['mt_account'] ?? null,
+                'fund_token' => $fund_token,
+                'attachment' => $file_name ?? null,
+            ]);
+
+            return redirect(route('success-deposit', $fund_token));
+        } else {
+            abort(403);
+        }
+    }
+
     public function storeNetworkPayDeposit(UserPaymentRequest $request)
     {
         $user = $this->user;

@@ -217,10 +217,14 @@ class OpenPositionReportController extends Controller
                     } catch (Exception $e) {
                     }
                 } else {
+                    $conn = (new MT5Position())->getConnectionName();
+                    $isPgsql = config("database.connections.{$conn}.driver") === 'pgsql';
+                    $positionColumn = $isPgsql ? 'position_id' : 'position';
+
                     $where_condition['select_arr'] = [
                         'volume',
                         'login',
-                        'position as ticket',
+                        "{$positionColumn} as ticket",
                         'symbol',
                         'action',
                         'time_created as open_time',

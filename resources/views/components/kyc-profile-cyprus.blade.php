@@ -685,9 +685,10 @@
             @if (!$multiSteps)
                 @php
                     $docs = [];
+                    $has_other_docs = false;
                     foreach ($user_identity_documents as $key => $value) {
                         if ('other' == substr($key, 0, 5)) {
-                            $other_docs = true;
+                            $has_other_docs = true;
                             $docs[$key] = $value;
                         }
                     }
@@ -708,10 +709,10 @@
                                 <input type="file" id="other_docs" name="other_docs" wire:model="other_docs"
                                     class="custom-file-input animated">
                                 <label class="custom-file-label" for="other_docs">
-                                        <div wire:loading.remove wire:target="other_docs" class="choose_file">
-                                            {{ $other_docs ? $other_docs->getClientOriginalName() : __('content.choose_file') }}
-                                        </div>
-                                        <div wire:loading wire:target="other_docs" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
+                                    <div wire:loading.remove wire:target="other_docs" class="choose_file">
+                                        {{ $other_docs ? $other_docs->getClientOriginalName() : __('content.choose_file') }}
+                                    </div>
+                                    <div wire:loading wire:target="other_docs" style="display: none" class="spinner-border spinner-border-sm text-info"></div>
                                 </label>
                             </div>
                             @if ($errors->has('other_docs'))
@@ -723,10 +724,9 @@
                     </div>
                 </div>
 
-                @if ($other_docs)
-                    @foreach ($docs as $key => $value)
+                @if ($has_other_docs)
+                    @foreach ($docs as $key => $path)
                         @php
-                            $path = $value;
                             $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                             $path_src = asset('/storage/user-documents/' . $path);
                         @endphp
