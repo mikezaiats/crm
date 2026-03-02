@@ -35,13 +35,7 @@ class InternalTransferCashAccountJob implements ShouldQueue, ShouldBeUnique
 
     public $tries = 1;
 
-    /**
-     * Kill the job after 2 minutes if it is still running — prevents a hung
-     * external API call (exchange rate, MT) from blocking the worker process
-     * and stalling all other transactions behind it in the queue.
-     * Must be less than uniqueFor() (300s) so the unique lock is still held on kill.
-     */
-    public $timeout = 120;
+    public $timeout = 180;
 
     /**
      * Unique key per transaction — prevents duplicate jobs being queued

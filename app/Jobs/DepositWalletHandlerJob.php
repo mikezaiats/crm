@@ -26,6 +26,8 @@ class DepositWalletHandlerJob implements ShouldQueue
 
     public $tries = 1;
 
+    public $timeout = 180;
+
     /**
      * Create a new job instance.
      */
