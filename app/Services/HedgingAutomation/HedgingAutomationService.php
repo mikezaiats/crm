@@ -92,26 +92,21 @@ class HedgingAutomationService
             return;
         }
 
-        // Atomic update - only updates if status is still pending/processing.
-        // PROCESSING transactions are reverted to PENDING when a violation is found,
-        // as they require manual review by the assigned team.
-        $affectedRow = Transaction::query()
+        // Single atomic UPDATE — condition check and write happen in one SQL statement,
+        // preventing a race condition between a SELECT and a separate UPDATE.
+        $updated = Transaction::query()
             ->where('id', $transaction->id)
             ->whereIn('status', [Transaction::STATUS_PENDING, Transaction::STATUS_PROCESSING])
-            ->first();
+            ->update([
+                'role_id' => $roleId,
+                'status' => Transaction::STATUS_PENDING,
+            ]);
 
-        if (!$affectedRow) {
+        if (! $updated) {
             $comment = 'Automation: transaction status changed before processing.';
             $this->addComment($comment);
 
             return;
-        }
-
-        $affectedRow->role_id = $roleId;
-        $affectedRow->status = Transaction::STATUS_PENDING;
-
-        if ($affectedRow->isDirty()) {
-            $affectedRow->save();
         }
 
         $comment = "Automation: {$violation->reason}.";
@@ -137,27 +132,22 @@ class HedgingAutomationService
             return;
         }
 
-        // Atomic update - only updates if status is still pending/processing and role changed.
-        // Status is explicitly reset to PENDING since the job sets it to PROCESSING before
-        // calling evaluate(), and a forwarded transaction requires manual review.
-        $affectedRow = Transaction::query()
+        // Single atomic UPDATE — condition check and write happen in one SQL statement,
+        // preventing a race condition between a SELECT and a separate UPDATE.
+        $updated = Transaction::query()
             ->where('id', $transaction->id)
             ->whereIn('status', [Transaction::STATUS_PENDING, Transaction::STATUS_PROCESSING])
             ->where('role_id', '!=', $roleId)
-            ->first();
+            ->update([
+                'role_id' => $roleId,
+                'status' => Transaction::STATUS_PENDING,
+            ]);
 
-        if (!$affectedRow) {
-            $comment = 'Automation: transaction not pending/processing or already assigned to another role.';
+        if (! $updated) {
+            $comment = 'Automation: transaction not pending/processing or already assigned to this role.';
             $this->addComment($comment);
 
             return;
-        }
-
-        $affectedRow->role_id = $roleId;
-        $affectedRow->status = Transaction::STATUS_PENDING;
-
-        if ($affectedRow->isDirty()) {
-            $affectedRow->save();
         }
 
         $comment = 'Automation: Transaction moved automatically to ' . $assigneeRole;
