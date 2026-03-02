@@ -92,14 +92,16 @@ class HedgingAutomationService
             return;
         }
 
-        // Atomic update - only updates if status is still pending and role changed
+        // Atomic update - only updates if status is still pending/processing.
+        // PROCESSING transactions are reverted to PENDING when a violation is found,
+        // as they require manual review by the assigned team.
         $affectedRow = Transaction::query()
             ->where('id', $transaction->id)
-            ->where('status', Transaction::STATUS_PENDING)
+            ->whereIn('status', [Transaction::STATUS_PENDING, Transaction::STATUS_PROCESSING])
             ->first();
 
         if (!$affectedRow) {
-            $comment = 'Automation: transaction not pending or already assigned to another role.';
+            $comment = 'Automation: transaction status changed before processing.';
             $this->addComment($comment);
 
             return;
@@ -135,17 +137,17 @@ class HedgingAutomationService
             return;
         }
 
-        // Atomic update - only updates if status is still pending and role changed.
+        // Atomic update - only updates if status is still pending/processing and role changed.
         // Status is explicitly reset to PENDING since the job sets it to PROCESSING before
         // calling evaluate(), and a forwarded transaction requires manual review.
         $affectedRow = Transaction::query()
             ->where('id', $transaction->id)
-            ->where('status', Transaction::STATUS_PENDING)
+            ->whereIn('status', [Transaction::STATUS_PENDING, Transaction::STATUS_PROCESSING])
             ->where('role_id', '!=', $roleId)
             ->first();
 
         if (!$affectedRow) {
-            $comment = 'Automation: transaction not pending or already assigned to another role.';
+            $comment = 'Automation: transaction not pending/processing or already assigned to another role.';
             $this->addComment($comment);
 
             return;
