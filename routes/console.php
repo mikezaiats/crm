@@ -41,7 +41,7 @@ Schedule::command('queue:work', [
     '--memory' => 1024,
     '--max-jobs' => 120,
 ])
-->everyMinute()->withoutOverlapping(22)->onOneServer()->runInBackground();
+->withoutOverlapping(22)->onOneServer()->runInBackground();
 
 /* Fast / transaction */
 Schedule::command('queue:work', [
@@ -54,7 +54,7 @@ Schedule::command('queue:work', [
     '--memory' => 512,
     '--max-jobs' => 100,
 ])
-->everyMinute()->withoutOverlapping(7)->onOneServer()->runInBackground();
+->withoutOverlapping(7)->onOneServer()->runInBackground();
 
 /* Notify */
 Schedule::command('queue:work', [
@@ -67,7 +67,7 @@ Schedule::command('queue:work', [
     '--memory' => 512,
     '--max-jobs' => 120,
 ])
-->everyMinute()->withoutOverlapping(12)->onOneServer()->runInBackground();
+->withoutOverlapping(12)->onOneServer()->runInBackground();
 
 /* Third party */
 Schedule::command('queue:work', [
@@ -80,7 +80,7 @@ Schedule::command('queue:work', [
     '--memory' => 512,
     '--max-jobs' => 120,
 ])
-->everyMinute()->withoutOverlapping(7)->onOneServer()->runInBackground();
+->withoutOverlapping(7)->onOneServer()->runInBackground();
 
 /* Auditing */
 Schedule::command('queue:work', [
@@ -93,7 +93,7 @@ Schedule::command('queue:work', [
     '--memory' => 512,
     '--max-jobs' => 120,
 ])
-->everyMinute()->withoutOverlapping(12)->onOneServer()->runInBackground();
+->withoutOverlapping(12)->onOneServer()->runInBackground();
 
 /* Long-run */
 Schedule::command('queue:work', [
@@ -106,4 +106,4 @@ Schedule::command('queue:work', [
     '--memory' => 2048,
     '--max-jobs' => 60,
 ])
-->everyMinute()->withoutOverlapping(62)->onOneServer()->runInBackground();
+->withoutOverlapping(62)->onOneServer()->runInBackground();
