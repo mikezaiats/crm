@@ -18,14 +18,10 @@ use Twilio\Exceptions\TwilioException;
 
 class TwoFactorController extends Controller
 {
-    protected $otpService;
-
-    protected $twilioService;
-
-    public function __construct(OtpService $otpService, TwilioService $twilioService)
-    {
-        $this->otpService = $otpService;
-        $this->twilioService = $twilioService;
+    public function __construct(
+        protected OtpService $otpService,
+        protected TwilioService $twilioService,
+    ) {
     }
 
     public function currentUser2FADevices(): JsonResponse
@@ -531,7 +527,7 @@ class TwoFactorController extends Controller
         return response()->json(['message' => '2FA device removed successfully.']);
     }
 
-    public function showOtpForm($method)
+    public function showOtpForm($method = null)
     {
         // if the user already logged in then redirect to dashboard
         $auth_user = auth()->user();
@@ -683,7 +679,7 @@ class TwoFactorController extends Controller
         return redirect()->route('dashboard');
     }
 
-    public function switchVerifyMethod($method)
+    public function switchVerifyMethod($method = null)
     {
         $user = session()->get('user_login_step');
 

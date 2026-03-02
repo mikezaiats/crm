@@ -4,10 +4,9 @@ namespace App\Models;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class UserArchivedChatConversation extends Model
+class UserArchivedChatConversation extends BaseModel
 {
     use TimezoneAware;
     use ActivityLog;

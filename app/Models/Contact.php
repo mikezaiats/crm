@@ -7,10 +7,9 @@ use App\Models\Scopes\ContactScopes;
 use App\Interfaces\RecipientInterface;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Contact extends Model implements RecipientInterface
+class Contact extends BaseModel implements RecipientInterface
 {
     use SoftDeletes;
     use ContactScopes;

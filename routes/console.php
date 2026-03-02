@@ -9,13 +9,15 @@ use Illuminate\Support\Facades\Schedule;
 |
 | Workers use --stop-when-empty: they drain the queue then exit naturally.
 | everyMinute() re-spawns them as soon as new jobs arrive.
+|   - The crontab runs `php artisan schedule:run` every minute (the trigger).
+|   - everyMinute() tells the framework this command is due on every trigger.
+|   They always work as a pair; removing either breaks the cycle.
 |
-| withoutOverlapping(N): prevents a duplicate worker on the same pod.
-|   The TTL (minutes) is a safety net ONLY for OOM kills and process crashes
-|   (SIGKILL), where schedule:finish never fires and the lock is orphaned.
-|   Normal Kubernetes restarts send SIGTERM → queue:work finishes the current
-|   job, exits cleanly, and releases the lock properly — TTL is not needed
-|   for that case, but protects against crashes.
+| withoutOverlapping(TTL): prevents a duplicate worker on the same pod.
+|   TTL (minutes) must be just slightly above (--timeout / 60) so that if
+|   the process is hard-killed (SIGKILL / pod OOM) and schedule:finish never
+|   fires, the orphaned lock expires quickly and a fresh worker can start.
+|   If TTL is too large, a crash leaves the queue dead for that many minutes.
 |
 | onOneServer(): prevents duplicate workers across pods during rolling deploys.
 |
@@ -39,8 +41,7 @@ Schedule::command('queue:work', [
     '--memory' => 1024,
     '--max-jobs' => 120,
 ])
-->createMutexNameUsing('queue-worker-default')
-->everyMinute()->withoutOverlapping(60)->onOneServer()->runInBackground();
+->everyMinute()->withoutOverlapping(22)->onOneServer()->runInBackground();
 
 /* Fast / transaction */
 Schedule::command('queue:work', [
@@ -53,21 +54,7 @@ Schedule::command('queue:work', [
     '--memory' => 512,
     '--max-jobs' => 100,
 ])
-->createMutexNameUsing('queue-worker-transaction')
-->everyMinute()->withoutOverlapping(30)->onOneServer()->runInBackground();
-
-Schedule::command('queue:work', [
-    '--queue' => $transactionQueue,
-    '--stop-when-empty',
-    '--no-interaction',
-    '--sleep' => 1,
-    '--backoff' => 60,
-    '--timeout' => 300,
-    '--memory' => 512,
-    '--max-jobs' => 100,
-])
-->createMutexNameUsing('queue-worker-transaction-2')
-->everyMinute()->withoutOverlapping(30)->onOneServer()->runInBackground();
+->everyMinute()->withoutOverlapping(7)->onOneServer()->runInBackground();
 
 /* Notify */
 Schedule::command('queue:work', [
@@ -80,8 +67,7 @@ Schedule::command('queue:work', [
     '--memory' => 512,
     '--max-jobs' => 120,
 ])
-->createMutexNameUsing('queue-worker-notify')
-->everyMinute()->withoutOverlapping(45)->onOneServer()->runInBackground();
+->everyMinute()->withoutOverlapping(12)->onOneServer()->runInBackground();
 
 /* Third party */
 Schedule::command('queue:work', [
@@ -89,13 +75,12 @@ Schedule::command('queue:work', [
     '--stop-when-empty',
     '--no-interaction',
     '--sleep' => 4,
-    '--backoff' => 300,
-    '--timeout' => 1800,
-    '--memory' => 1024,
+    '--backoff' => 180,
+    '--timeout' => 300,
+    '--memory' => 512,
     '--max-jobs' => 120,
 ])
-->createMutexNameUsing('queue-worker-third-party')
-->everyMinute()->withoutOverlapping(90)->onOneServer()->runInBackground();
+->everyMinute()->withoutOverlapping(7)->onOneServer()->runInBackground();
 
 /* Auditing */
 Schedule::command('queue:work', [
@@ -108,21 +93,7 @@ Schedule::command('queue:work', [
     '--memory' => 512,
     '--max-jobs' => 120,
 ])
-->createMutexNameUsing('queue-worker-auditing')
-->everyMinute()->withoutOverlapping(45)->onOneServer()->runInBackground();
-
-Schedule::command('queue:work', [
-    '--queue' => $auditingQueue,
-    '--stop-when-empty',
-    '--no-interaction',
-    '--sleep' => 2,
-    '--backoff' => 120,
-    '--timeout' => 600,
-    '--memory' => 512,
-    '--max-jobs' => 120,
-])
-->createMutexNameUsing('queue-worker-auditing-2')
-->everyMinute()->withoutOverlapping(45)->onOneServer()->runInBackground();
+->everyMinute()->withoutOverlapping(12)->onOneServer()->runInBackground();
 
 /* Long-run */
 Schedule::command('queue:work', [
@@ -135,5 +106,4 @@ Schedule::command('queue:work', [
     '--memory' => 2048,
     '--max-jobs' => 60,
 ])
-->createMutexNameUsing('queue-worker-long-run')
-->everyMinute()->withoutOverlapping(240)->onOneServer()->runInBackground();
+->everyMinute()->withoutOverlapping(62)->onOneServer()->runInBackground();

@@ -6,11 +6,10 @@ use App\Models\Scopes\UserDocumentScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class UserDocument extends Model
+class UserDocument extends BaseModel
 {
     use SoftDeletes;
     use UserDocumentScopes;

@@ -7,10 +7,9 @@ use App\Models\Scopes\ExpoCampaignScopes;
 use App\Traits\TimezoneAware;
 use Cviebrock\EloquentSluggable\Sluggable;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class ExpoCampaign extends Model
+class ExpoCampaign extends BaseModel
 {
     use SoftDeletes;
     use ExpoCampaignScopes;

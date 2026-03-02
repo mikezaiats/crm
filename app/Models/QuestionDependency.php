@@ -7,10 +7,9 @@ use App\Models\Scopes\QuestionDependencyScopes;
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class QuestionDependency extends Model
+class QuestionDependency extends BaseModel
 {
     use HasFactory;
     use QuestionDependencyScopes;

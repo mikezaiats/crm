@@ -4,11 +4,10 @@ namespace App\Models;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Scopes\AffiliateLinkKeywordScopes;
 
-class AffiliateLinkKeyword extends Model
+class AffiliateLinkKeyword extends BaseModel
 {
     use SoftDeletes;
     use TimezoneAware;

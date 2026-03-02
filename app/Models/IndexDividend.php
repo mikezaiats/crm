@@ -7,10 +7,9 @@ use App\Models\Scopes\IndexDividendScopes;
 use App\Traits\IngotTrait;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class IndexDividend extends Model
+class IndexDividend extends BaseModel
 {
     use SoftDeletes;
     use IndexDividendScopes;

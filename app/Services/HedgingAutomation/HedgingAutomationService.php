@@ -137,15 +137,18 @@ class HedgingAutomationService
             return;
         }
 
-        // Atomic update - only updates if status is still pending and role changed
+        // Atomic update - only updates if status is still pending/processing and role changed.
+        // Must include STATUS_PROCESSING because InternalTransferCashAccountJob sets PROCESSING
+        // before calling evaluate(); this method is reached on the no-violation path while
+        // the transaction is still PROCESSING.
         $affectedRow = Transaction::query()
             ->where('id', $transaction->id)
-            ->where('status', Transaction::STATUS_PENDING)
+            ->whereIn('status', [Transaction::STATUS_PENDING, Transaction::STATUS_PROCESSING])
             ->where('role_id', '!=', $roleId)
             ->first();
 
         if (!$affectedRow) {
-            $comment = 'Automation: transaction not pending or already assigned to another role.';
+            $comment = 'Automation: transaction not pending/processing or already assigned to another role.';
             $this->addComment($comment);
 
             return;

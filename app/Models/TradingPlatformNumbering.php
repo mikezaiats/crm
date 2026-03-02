@@ -5,10 +5,9 @@ namespace App\Models;
 use App\Traits\IngotTrait;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class TradingPlatformNumbering extends Model
+class TradingPlatformNumbering extends BaseModel
 {
     use IngotTrait;
     use SoftDeletes;

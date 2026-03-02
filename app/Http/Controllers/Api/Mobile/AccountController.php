@@ -48,7 +48,6 @@ use App\Enums\MtGroupAllowLeverageOptions;
 use App\Mail\ApproveUpdateAccountLeverage;
 use App\Helpers\PlatformConfigurationsHelper;
 use Symfony\Component\HttpFoundation\Response;
-use App\Models\Cellxpert\Account as CellxpertAccount;
 
 class AccountController extends Controller
 {
@@ -927,8 +926,6 @@ class AccountController extends Controller
                 'mt_group_id' => $groupDetails->id,
                 'send_reports' => $validatedData['isConfirmationReport'] ?: 0,
             ]);
-
-            CellxpertAccount::createMtAccount($new_account);
 
             // create new order
             $order = Order::query()->create([

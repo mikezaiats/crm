@@ -35,7 +35,6 @@ use App\Models\Application;
 use App\Models\AppPaymentBank;
 use App\Models\AppPaymentGateway;
 use App\Models\AppWallet;
-use App\Models\Cellxpert\Transaction as CellxpertTransaction;
 use App\Models\CheckList;
 use App\Models\Comment;
 use App\Models\Currency;
@@ -746,12 +745,6 @@ class TransactionManagementController extends Controller
                         $transaction->exchange_rate = $exchange_rate;
                     }
 
-                    # Create Cellxpert Transaction record
-                    try {
-                        CellxpertTransaction::createNewTransaction($transaction);
-                    } catch (Exception $e) {
-                    }
-
                     if ($slug == 'mepspay' && $status == 'success') {
                         $appPaymentGateway = $transaction->appPaymentGateway;
                         if ($appPaymentGateway) {
@@ -871,12 +864,6 @@ class TransactionManagementController extends Controller
                                     lang:$user_locale,
                                     transaction: $transaction
                                 ));
-                            }
-
-                            # Create Cellxpert Transaction record
-                            try {
-                                CellxpertTransaction::createNewTransaction($transaction);
-                            } catch (Exception $e) {
                             }
                         }
                     } catch (Exception $e) {

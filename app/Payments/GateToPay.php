@@ -86,7 +86,7 @@ class GateToPay
      */
     public function getCardListAPI(): mixed
     {
-        // first check gt the card list for the customer with prefex N
+        // first check gt the card list for the customer with prefix N
         $data = $this->call('api/Broker/GetCustomerCards?customerId=' . $this->getCustomerId());
         if (!$this->isResponseOk($data)) {
             return false;

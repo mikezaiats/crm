@@ -2,10 +2,10 @@
 
 namespace App\Models\MTSync\Real;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class MT5OrderHistory extends Model
+class MT5OrderHistory extends BaseModel
 {
     protected $connection = 'meta_trader_real';
 
