@@ -92,16 +92,14 @@ class HedgingAutomationService
             return;
         }
 
-        // Atomic update - only updates if status is still pending/processing.
-        // PROCESSING transactions are reverted to PENDING when a violation is found,
-        // as they require manual review by the assigned team.
+        // Atomic update - only updates if status is still pending and role changed
         $affectedRow = Transaction::query()
             ->where('id', $transaction->id)
-            ->whereIn('status', [Transaction::STATUS_PENDING, Transaction::STATUS_PROCESSING])
+            ->where('status', Transaction::STATUS_PENDING)
             ->first();
 
         if (!$affectedRow) {
-            $comment = 'Automation: transaction status changed before processing.';
+            $comment = 'Automation: transaction not pending or already assigned to another role.';
             $this->addComment($comment);
 
             return;
