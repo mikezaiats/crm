@@ -476,9 +476,22 @@ class UserPaymentController extends Controller
             $to_currency = $deposit_order['to_currency'];
 
             $rules = [
-                'tx_hash' => ['required', 'string'],
+                'tx_hash' => [
+                    'required',
+                    'string',
+                ],
                 'acknowledge_payments' => 'nullable',
             ];
+
+            if ($to_currency == 'BTC') {
+                $rules['tx_hash'][] = 'size:64';
+            } elseif (
+                $to_currency == 'ETH' || str_contains($to_currency, 'ERC20') || str_contains($to_currency, 'BEP20')
+            ) {
+                $rules['tx_hash'][] = 'regex:/^(0x)?([A-Fa-f0-9]{64})$/';
+            } elseif (str_contains($to_currency, 'TRC20')) {
+                $rules['tx_hash'][] = 'size:64';
+            }
 
             $this->validate(request(), $rules);
 
