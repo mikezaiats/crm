@@ -285,20 +285,26 @@ class MTRealAccount extends BaseModel
         }
 
         if (!empty($accountsPerPlatform['mt5'])) {
+            $mt5RealAccountIds = self::query()
+                ->whereIn('mt_account_id', $accountsPerPlatform['mt5'])
+                ->pluck('id')
+                ->toArray();
+
             $mt5Profit = MT5Deal::query()
-                ->whereHas('account', function ($q) use ($accountsPerPlatform) {
-                    $q->whereIn('mt_account_id', $accountsPerPlatform['mt5']);
-                })
+                ->whereIn('account_id', $mt5RealAccountIds)
                 ->whereIn('action', [0, 1])
                 ->where('entry', 1)
                 ->sum('profit');
         }
 
         if (!empty($accountsPerPlatform['mt4'])) {
+            $mt4RealAccountIds = self::query()
+                ->whereIn('mt_account_id', $accountsPerPlatform['mt4'])
+                ->pluck('id')
+                ->toArray();
+
             $mt4Profit = MT4Trade::query()
-                ->whereHas('account', function ($q) use ($accountsPerPlatform) {
-                    $q->whereIn('mt_account_id', $accountsPerPlatform['mt4']);
-                })
+                ->whereIn('account_id', $mt4RealAccountIds)
                 ->whereIn('action', [0, 1])
                 ->sum('profit');
         }
