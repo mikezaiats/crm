@@ -98,19 +98,6 @@ class HedgingAutomaticWithdrawJob implements ShouldQueue, ShouldBeUnique
             return;
         }
 
-        // Atomic update to PROCESSING — prevents two concurrent jobs both passing
-        // the PENDING check above and calling evaluate() simultaneously.
-        $updated = Transaction::query()
-            ->where('id', $this->transaction->id)
-            ->where('status', Transaction::STATUS_PENDING)
-            ->update(['status' => Transaction::STATUS_PROCESSING]);
-
-        if (! $updated) {
-            Log::channel('tx_automation')->notice("Transaction {$this->transaction->id}: skipping, status changed before processing");
-
-            return;
-        }
-
         $amount = array_key_exists('amount', $this->request)
             ? $this->request['amount']
             : $this->request['transfer_amount'];

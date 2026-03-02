@@ -26,6 +26,8 @@ class MailingJob implements ShouldQueue
 
     public $backoff = [60, 120, 180];
 
+    public $timeout = 60;
+
     /**
      * Create a new job instance.
      *

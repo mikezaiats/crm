@@ -111,6 +111,10 @@ class InternalTransferCashAccountJob implements ShouldQueue, ShouldBeUnique
             $senderMtAccount = $transaction->senderMtAccount;
             $recMtAccount = $transaction->recMtAccount;
 
+            $recCurrency = $recMtAccount->mtGroup->currency;
+            $reqCurrencyCode = $transaction->reqCurrency->code;
+            $recCurrencyCode = $recCurrency->code;
+
             // do exchange rate to get usd amount
             if ($reqCurrencyCode !== $recCurrencyCode) {
                 $exchangeRate = ExchangeRateHelper::getExchangeRate([

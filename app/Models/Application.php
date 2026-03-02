@@ -40,12 +40,10 @@ use App\Repositories\AffiliateWebsiteConfigRepository;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use App\Models\IngotAe\Registration as IngotAeRegistration;
-use App\Models\Cellxpert\Registration as CellxpertRegistration;
 use App\Repositories\Interfaces\UserPreferenceRepositoryInterface;
 use Staudenmeir\LaravelAdjacencyList\Eloquent\HasGraphRelationships;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
-use App\Models\Cellxpert\Account as CellxpertAccount;
 use App\Jobs\MailingJob;
 use Illuminate\Support\Str;
 
@@ -647,12 +645,6 @@ class Application extends BaseModel implements RecipientInterface, CommentInterf
         $application->profile_strength = json_encode((array) $profileStrength);
         $application->save();
 
-        // dispatch cellxpert job
-        if (array_key_exists('cxd', $appData)) {
-            $cxd = $appData['cxd'];
-            CellxpertRegistration::createNewRegistration($userObj, $cxd);
-        }
-
         // preparing company data and add
         if (in_array($appType, AppType::$corporateAppTypes)) {
             $application->company()->create([
@@ -800,8 +792,8 @@ class Application extends BaseModel implements RecipientInterface, CommentInterf
 
             if (array_key_exists('questionnaire_for_client_risk', $workFlow)) {
                 $questionType = $appType === 'corporate'
-                            ? AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK_CORPORATE
-                            : AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK;
+                        ? AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK_CORPORATE
+                        : AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK;
 
                 $userQuestions = AsicQuestion::query()->where('type', $questionType)->pluck('id')->toArray();
 
@@ -819,7 +811,6 @@ class Application extends BaseModel implements RecipientInterface, CommentInterf
 
             if (array_key_exists('trading_experience', $workFlow)) {
                 $questionType = AsicQuestion::TRADING_EXPERIENCE;
-
                 $userQuestions = AsicQuestion::query()->where('type', $questionType)->pluck('id')->toArray();
                 $questionRows = [];
 
@@ -976,8 +967,6 @@ class Application extends BaseModel implements RecipientInterface, CommentInterf
                             'mt_group_id' => $mtGroup->id,
                             'send_reports' => $receive_mt_confirmation,
                         ]);
-
-                        CellxpertAccount::createMtAccount($newRealAccount);
 
                         // if jsc client create wallet, want to create wallet account on same real account server
                         if ($userObj->can('access-jsc-regulation') && !$userObj->application->appMtWallet) {

@@ -3,7 +3,6 @@
 namespace App\Jobs;
 
 use App\Mail\NewAssignedUser;
-use App\Models\Cellxpert\Registration as CellxpertRegistration;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -48,15 +47,6 @@ class NewAssignedUserJob implements ShouldQueue
             $relatedUserEmails = User::query()->whereIntegerInRaw('application_id', array_unique($receivers))->pluck('email')->toArray();
             $userLocale = 'en';
             Mail::to($relatedUserEmails)->locale($userLocale)->send(new NewAssignedUser($assignedUsers, $userLocale));
-        }
-
-        // handle cellxpert registration
-        if ($this->appRelation->parent_app_id) {
-            $this->appRelation->loadMissing('parentApplication.cellxpertApplication');
-            if ($cellxpertApplication = $this->appRelation->parentApplication?->cellxpertApplication) {
-                $cxd = $cellxpertApplication->affiliate_id . '_0';
-                CellxpertRegistration::createNewRegistration($assignedUsers->first(), $cxd);
-            }
         }
     }
 }

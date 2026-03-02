@@ -2,10 +2,8 @@
 
 namespace App\Models\Cellxpert;
 
-use App\Models\User;
-use App\Jobs\CellxpertLeadRegisterJob;
-use App\Jobs\CellxpertCreateNewLeadJob;
 use App\Models\BaseModel;
+use App\Models\User;
 
 class Lead extends BaseModel
 {
@@ -16,29 +14,57 @@ class Lead extends BaseModel
     protected $guarded = ['id'];
 
     /**
-     * create new cellxpert lead inside a JOB.
-     * @param \App\Models\User $user
-     * @param mixed $affiliate_id
-     * @param mixed $cxd
-     * @return Model|\Illuminate\Database\Eloquent\Builder|Lead|object|null
+     * Create a new Cellxpert lead record synchronously.
      */
-    public static function createNewLead(User $user, $affiliate_id, $cxd)
+    public static function createNewLead(User $user, $affiliate_id, $cxd): void
     {
         if (!$cxd || $user->cannot('access-cellxpert-app')) {
             return;
         }
 
+        if (is_local_env()) {
+            return;
+        }
+
         $ip_address = ip_address();
-        dispatch(new CellxpertCreateNewLeadJob($user, $cxd, $affiliate_id, $ip_address));
+
+        $is_registered = static::query()->where('lead_id', $user->application->id)->exists();
+        if (!$is_registered) {
+            static::query()->updateOrCreate([
+                'lead_id' => $user->application->id,
+            ], [
+                'cxd' => $cxd,
+                'affiliate_id' => $affiliate_id,
+                'registration_date' => date('Y-m-d H:i:s'),
+                'last_modification_date' => date('Y-m-d H:i:s'),
+                'country_iso' => $user->country?->country_code,
+                'ip_address' => $ip_address,
+            ]);
+        }
     }
 
-    /** Register cellxpert inside a JOB.
-     * @param Lead $lead
-     * @return mixed
+    /**
+     * Promote a lead to a registration record synchronously.
      */
-    public static function LeadRegister(self $lead)
+    public static function LeadRegister(self $lead): void
     {
+        if (is_local_env()) {
+            return;
+        }
+
         $ip_address = ip_address();
-        dispatch(new CellxpertLeadRegisterJob($lead, $ip_address));
+
+        Registration::query()->updateOrCreate([
+            'user_id' => $lead->lead_id,
+        ], [
+            'cxd' => $lead->cxd,
+            'affiliate_id' => $lead->affiliate_id,
+            'registration_date' => date('Y-m-d H:i:s'),
+            'last_modification_date' => date('Y-m-d H:i:s'),
+            'country_iso' => $lead->country_iso,
+            'ip_address' => $ip_address,
+        ]);
+
+        $lead->delete();
     }
 }

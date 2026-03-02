@@ -43,7 +43,6 @@ use App\Helpers\ArrayPaginationHelper;
 use App\Mail\NotifyOpenMtAccountIssue;
 use Illuminate\Support\Facades\Validator;
 use App\Helpers\PlatformConfigurationsHelper;
-use App\Models\Cellxpert\Account as CellxpertAccount;
 use Throwable;
 
 class UserMtAccountController extends MtAccountManagementController
@@ -561,11 +560,6 @@ class UserMtAccountController extends MtAccountManagementController
                     'mt_group_id' => $groupDetails->id,
                     'send_reports' => $send_reports ?: 0,
                 ]);
-
-                # Cellxpert create affiliate
-                CellxpertAccount::createMtAccount($new_account);
-
-                # assign lead to retention
 
                 // create new order
                 $order = Order::query()->create([
