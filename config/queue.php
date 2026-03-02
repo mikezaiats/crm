@@ -78,7 +78,7 @@ return [
             'driver' => 'redis',
             'connection' => 'default',
             'queue' => env('QUEUE_DEFAULT_NAME', 'Web_Default'),
-            'retry_after' => 90,
+            'retry_after' => 3900,
             'block_for' => null,
         ],
     ],

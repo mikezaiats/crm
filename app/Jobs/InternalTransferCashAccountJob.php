@@ -35,6 +35,8 @@ class InternalTransferCashAccountJob implements ShouldQueue, ShouldBeUnique
 
     public $tries = 1;
 
+    public $timeout = 180;
+
     /**
      * Unique key per transaction — prevents duplicate jobs being queued
      * for the same transaction.
@@ -108,10 +110,6 @@ class InternalTransferCashAccountJob implements ShouldQueue, ShouldBeUnique
             $reqAmount = $transaction->req_amount;
             $senderMtAccount = $transaction->senderMtAccount;
             $recMtAccount = $transaction->recMtAccount;
-
-            $recCurrency = $recMtAccount->mtGroup->currency;
-            $reqCurrencyCode = $transaction->reqCurrency->code;
-            $recCurrencyCode = $recCurrency->code;
 
             // do exchange rate to get usd amount
             if ($reqCurrencyCode !== $recCurrencyCode) {
@@ -238,5 +236,20 @@ class InternalTransferCashAccountJob implements ShouldQueue, ShouldBeUnique
             'admin_user_id' => $this->transaction->user_id,
             'action_type' => Comment::ACTION_TYPE_COMMENT,
         ]);
+    }
+
+    /**
+     * Called by Laravel on any job failure, including $timeout kills.
+     * Ensures the transaction is never left stuck in STATUS_PROCESSING.
+     */
+    public function failed(Throwable $exception): void
+    {
+        Log::channel('tx_automation')->error("Transaction {$this->transaction->id}: job failed — {$exception->getMessage()}");
+
+        $this->transaction->refresh();
+
+        if ($this->transaction->status === Transaction::STATUS_PROCESSING) {
+            $this->failTransaction('Automation job failed: '.$exception->getMessage());
+        }
     }
 }
