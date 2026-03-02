@@ -170,7 +170,16 @@ class QueryHelper
             ->where('status', Transaction::STATUS_APPROVED)
             ->sum('rec_amount');
 
-        return $deposits - $withdrawals;
+        $refunds = Transaction::query()
+            ->whereIn('application_id', $clientIds)
+            ->whereHas('transactionType', function ($q) {
+                $q->where('name', strtolower(Transaction::REFUND));
+            })
+            ->where('status', Transaction::STATUS_APPROVED)
+            ->sum('rec_amount');
+
+        return ($deposits + $refunds) - $withdrawals;
+
     }
 
     /**
