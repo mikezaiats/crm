@@ -6,9 +6,8 @@ use App\Models\Scopes\MtGroupSpecSwapScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 
-class MtGroupSpecSwap extends Model
+class MtGroupSpecSwap extends BaseModel
 {
     use TimezoneAware;
     use MtGroupSpecSwapScopes;

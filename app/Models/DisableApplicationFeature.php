@@ -4,11 +4,10 @@ namespace App\Models;
 
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Scopes\DisableApplicationFeatureScopes;
 
-class DisableApplicationFeature extends Model
+class DisableApplicationFeature extends BaseModel
 {
     use HasFactory;
     use TimezoneAware;

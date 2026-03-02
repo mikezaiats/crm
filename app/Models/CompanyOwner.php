@@ -6,10 +6,9 @@ use App\Models\Scopes\CompanyOwnerScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class CompanyOwner extends Model
+class CompanyOwner extends BaseModel
 {
     use SoftDeletes;
     use CompanyOwnerScopes;

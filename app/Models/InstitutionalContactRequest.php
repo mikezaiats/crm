@@ -8,10 +8,9 @@ use App\Interfaces\CommentInterface;
 use App\Interfaces\RecipientInterface;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class InstitutionalContactRequest extends Model implements RecipientInterface, CommentInterface
+class InstitutionalContactRequest extends BaseModel implements RecipientInterface, CommentInterface
 {
     use SoftDeletes;
     use InstitutionalContactRequestScopes;

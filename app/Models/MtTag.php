@@ -5,10 +5,9 @@ namespace App\Models;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class MtTag extends Model
+class MtTag extends BaseModel
 {
     use HasFactory;
     use SoftDeletes;

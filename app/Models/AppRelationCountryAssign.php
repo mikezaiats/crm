@@ -6,11 +6,10 @@ use App\Models\Scopes\AppRelationCountryAssignScopes;
 
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
-class AppRelationCountryAssign extends Model
+class AppRelationCountryAssign extends BaseModel
 {
     use ActivityLog;
     use AppRelationCountryAssignScopes;

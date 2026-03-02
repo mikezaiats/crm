@@ -5,9 +5,8 @@ namespace App\Models;
 use App\Models\Scopes\DynamicEmailTagScopes;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 
-class DynamicEmailTag extends Model
+class DynamicEmailTag extends BaseModel
 {
     use HasFactory;
     use DynamicEmailTagScopes;

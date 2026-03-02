@@ -2,9 +2,7 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-
-class MicroRole extends Model
+class MicroRole extends BaseModel
 {
     protected $table = 'micro_roles';
 

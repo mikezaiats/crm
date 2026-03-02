@@ -6,10 +6,9 @@ use App\Models\Scopes\AffiliateWebsiteExceptionScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class AffiliateWebsiteException extends Model
+class AffiliateWebsiteException extends BaseModel
 {
     use SoftDeletes;
     use AffiliateWebsiteExceptionScopes;

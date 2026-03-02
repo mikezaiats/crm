@@ -6,11 +6,10 @@ use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
 use Cviebrock\EloquentSluggable\Sluggable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Whitelabel extends Model
+class Whitelabel extends BaseModel
 {
     use HasFactory;
     use SoftDeletes;

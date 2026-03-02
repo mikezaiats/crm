@@ -2,9 +2,9 @@
 
 namespace App\Models\MTSync\Demo;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 
-class MT4Daily extends Model
+class MT4Daily extends BaseModel
 {
     protected $connection = 'meta_trader_demo';
 

@@ -6,10 +6,9 @@ use App\Models\Scopes\MtGroupAllocationScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class MtGroupAllocation extends Model
+class MtGroupAllocation extends BaseModel
 {
     use SoftDeletes;
     use MtGroupAllocationScopes;

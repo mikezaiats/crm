@@ -4,9 +4,9 @@ namespace App\Models\Cellxpert;
 
 use Illuminate\Support\Str;
 use App\Jobs\CellxpertRegistrationJob;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 
-class Registration extends Model
+class Registration extends BaseModel
 {
     protected $connection = 'cellxpert';
 

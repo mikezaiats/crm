@@ -4,10 +4,9 @@ namespace App\Models;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class UserDocumentReview extends Model
+class UserDocumentReview extends BaseModel
 {
     use SoftDeletes;
     use TimezoneAware;

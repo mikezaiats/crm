@@ -6,11 +6,10 @@ use App\Models\Scopes\MtGroupSharedScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class MtGroupShared extends Model
+class MtGroupShared extends BaseModel
 {
     use SoftDeletes;
     use MtGroupSharedScopes;

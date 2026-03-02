@@ -4,9 +4,9 @@ namespace App\Models\IngotAe;
 
 use App\Models\Application;
 use App\Jobs\IngotAeCreateAppJob;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 
-class Registration extends Model
+class Registration extends BaseModel
 {
     protected $connection = 'ingot_ae';
 

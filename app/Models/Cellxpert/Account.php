@@ -3,11 +3,11 @@
 namespace App\Models\Cellxpert;
 
 use App\Models\MtAccount;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 use App\Jobs\CellxpertCreateMtAccountJob;
 use App\Jobs\CellxpertUpdateMtAccountJob;
 
-class Account extends Model
+class Account extends BaseModel
 {
     protected $connection = 'cellxpert';
 

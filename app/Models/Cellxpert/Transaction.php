@@ -3,9 +3,9 @@
 namespace App\Models\Cellxpert;
 
 use App\Jobs\CellxpertTransactionJob;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 
-class Transaction extends Model
+class Transaction extends BaseModel
 {
     protected $connection = 'cellxpert';
 

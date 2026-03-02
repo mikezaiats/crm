@@ -3,10 +3,9 @@
 namespace App\Models;
 
 use App\Traits\Cacheable;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class UserMobileDevice extends Model
+class UserMobileDevice extends BaseModel
 {
     use Cacheable;
 

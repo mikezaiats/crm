@@ -5,9 +5,9 @@ namespace App\Models\Cellxpert;
 use App\Models\User;
 use App\Jobs\CellxpertLeadRegisterJob;
 use App\Jobs\CellxpertCreateNewLeadJob;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 
-class Lead extends Model
+class Lead extends BaseModel
 {
     protected $connection = 'cellxpert';
 

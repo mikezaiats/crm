@@ -7,10 +7,9 @@ use App\Models\Scopes\BankTransferSpecsScopes;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class BankTransferSpecs extends Model
+class BankTransferSpecs extends BaseModel
 {
     use HasFactory;
     use BankTransferSpecsScopes;

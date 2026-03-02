@@ -6,10 +6,9 @@ use App\Models\Scopes\PopularInstrumentScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class PopularInstrument extends Model
+class PopularInstrument extends BaseModel
 {
     use TimezoneAware;
     use PopularInstrumentScopes;

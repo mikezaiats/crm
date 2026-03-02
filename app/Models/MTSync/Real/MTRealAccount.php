@@ -7,12 +7,12 @@ use App\MetaTrader\MetaTrader4;
 use App\MetaTrader\MetaTrader5;
 use App\Models\MtAccount;
 use App\Traits\CalculatedAttributes;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class MTRealAccount extends Model
+class MTRealAccount extends BaseModel
 {
     use CalculatedAttributes;
 

@@ -4,9 +4,8 @@ namespace App\Models;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 
-class PermissionCategory extends Model
+class PermissionCategory extends BaseModel
 {
     use TimezoneAware;
     use ActivityLog;
