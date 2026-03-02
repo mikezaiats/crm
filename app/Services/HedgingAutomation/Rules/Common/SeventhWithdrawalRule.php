@@ -20,13 +20,17 @@ class SeventhWithdrawalRule extends BaseHedgingRule
             $applicationId = $transaction->application_id;
         }
 
-        $transactions = Transaction::clientLastTransactions($applicationId, 30, $transactionType);
+        $query = Transaction::query()
+            ->where('application_id', $applicationId)
+            ->whereHas('transactionType', fn ($t) => $t->whereIn('key', (array) $transactionType))
+            ->where('created_at', '>=', now()->subDays(30))
+            ->where('status', Transaction::STATUS_APPROVED);
 
-        if ($transactions->count() < 6) {
+        if ($query->count() < 6) {
             return false;
         }
 
-        $cumulativeTotal = $transactions->sum('rec_amount') + $amount;
+        $cumulativeTotal = $query->sum('rec_amount') + $amount;
 
         if ($cumulativeTotal > self::SEVENTH_WITHDRAWAL_THRESHOLD_USD) {
             return $this->fail(self::ASSIGNEE_ROLE, 'Seventh withdrawal with cumulative total exceeding $5,000.');
