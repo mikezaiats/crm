@@ -15,15 +15,20 @@ class ThirdInternalTransfer24HRule extends BaseHedgingRule
     public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
     {
         $applicationId = $transaction->senderMtAccount->application_id;
-        $transactions = Transaction::clientLastTransactions($applicationId, 1, $transactionType);
 
-        if ($transactions->count() < 2) {
+        $query = Transaction::query()
+            ->where('application_id', $applicationId)
+            ->whereHas('transactionType', fn ($t) => $t->whereIn('key', (array) $transactionType))
+            ->where('created_at', '>=', now()->subDays(1))
+            ->where('status', Transaction::STATUS_APPROVED);
+
+        if ($query->count() < 2) {
             return false;
         }
 
-        $totalValue = $transactions->sum('usd_amount') + $amount;
+        $totalValue = $query->sum('usd_amount') + $amount;
 
-        if ($transactions->count() >= 2 && $totalValue >= self::THIRD_WITHDRAWAL_24H_THRESHOLD_USD) {
+        if ($totalValue >= self::THIRD_WITHDRAWAL_24H_THRESHOLD_USD) {
             return $this->fail(self::ASSIGNEE_ROLE, 'Third internal transfer within 24 hours with total value exceeding $1,000.');
         }
 
