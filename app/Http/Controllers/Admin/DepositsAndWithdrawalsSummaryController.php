@@ -44,12 +44,13 @@ class DepositsAndWithdrawalsSummaryController extends Controller
         $transactions = $this->getTransactions($request)->get();
 
         $totalDeposits = $transactions->sum('total_deposits') ?? 0;
+        $totalRefunds = $transactions->sum('total_refunds') ?? 0;
         $totalWithdrawals = $transactions->sum('total_withdrawals') ?? 0;
 
         return response()->json([
             'total_deposits' => $this->numberAbbreviate($totalDeposits),
             'total_withdrawals' => $this->numberAbbreviate($totalWithdrawals),
-            'net_deposits' => $this->numberAbbreviate($totalDeposits - $totalWithdrawals),
+            'net_deposits' => $this->numberAbbreviate(($totalDeposits + $totalRefunds) - $totalWithdrawals),
         ]);
     }
 
@@ -67,7 +68,7 @@ class DepositsAndWithdrawalsSummaryController extends Controller
 
         $datasets = $this->getEntitiesDatasets($request)->map(function ($regulationEntity) use ($transactions) {
             $data = $transactions->where('regulation_entity_id', $regulationEntity['key'])
-                ->map(fn ($transaction) => $transaction->total_deposits - $transaction->total_withdrawals)
+                ->map(fn ($transaction) => ($transaction->total_deposits + $transaction->total_refunds) - $transaction->total_withdrawals)
                 ->values();
 
             return [
@@ -104,7 +105,7 @@ class DepositsAndWithdrawalsSummaryController extends Controller
 
             if ($dataset['key'] == 'net_deposits') {
                 $data = $transactions
-                    ->map(fn ($transaction) => $transaction->total_deposits - $transaction->total_withdrawals)
+                    ->map(fn ($transaction) => ($transaction->total_deposits + $transaction->total_refunds) - $transaction->total_withdrawals)
                     ->values();
             } else {
                 $data = $transactions->where('transaction_type_id', $dataset['id'])
@@ -138,7 +139,7 @@ class DepositsAndWithdrawalsSummaryController extends Controller
 
         $datasets = $this->getEntitiesDatasets($request)->map(function ($regulationEntity) use ($transactions) {
             $data = $transactions->where('regulation_entity_id', $regulationEntity['key'])
-                ->map(fn ($transaction) => $transaction->total_deposits - $transaction->total_withdrawals)
+                ->map(fn ($transaction) => ($transaction->total_deposits + $transaction->total_refunds) - $transaction->total_withdrawals)
                 ->sum();
 
             return [
@@ -213,7 +214,7 @@ class DepositsAndWithdrawalsSummaryController extends Controller
             ->get();
 
         $data = $transactions
-            ->map(fn ($transaction) => $transaction->total_deposits - $transaction->total_withdrawals)
+            ->map(fn ($transaction) => ($transaction->total_deposits + $transaction->total_refunds) - $transaction->total_withdrawals)
             ->values();
 
         return response()->json([
@@ -351,6 +352,7 @@ class DepositsAndWithdrawalsSummaryController extends Controller
             ->leftJoin('affiliate_websites', 'applications.affiliate_website_id', '=', 'affiliate_websites.id')
             ->select(
                 DB::raw('SUM(CASE WHEN transactions.transaction_type_id in ('.$transactionTypes['deposit_ids'].') THEN transactions.usd_amount ELSE 0 END) as total_deposits'),
+                DB::raw('SUM(CASE WHEN transactions.transaction_type_id in ('.$transactionTypes['refund_ids'].') THEN transactions.usd_amount ELSE 0 END) as total_refunds'),
                 DB::raw('SUM(CASE WHEN transactions.transaction_type_id in ('.$transactionTypes['withdrawal_ids'].') THEN transactions.usd_amount ELSE 0 END) as total_withdrawals'),
             )
             ->where('status', Transaction::STATUS_APPROVED)
@@ -427,12 +429,14 @@ class DepositsAndWithdrawalsSummaryController extends Controller
             ->whereIn('key', [
                 'deposit',
                 'withdrawal',
+                're_fund',
             ])
             ->get(['id', 'key']);
 
         return [
             'deposit_ids' => $transactionTypes->whereIn('key', ['deposit'])->implode('id', ','),
             'withdrawal_ids' => $transactionTypes->whereIn('key', ['withdrawal'])->implode('id', ','),
+            'refund_ids' => $transactionTypes->whereIn('key', ['re_fund'])->implode('id', ','),
             'all_ids' => $transactionTypes->pluck('id'),
         ];
     }
