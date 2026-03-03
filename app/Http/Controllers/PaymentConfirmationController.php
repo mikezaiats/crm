@@ -472,7 +472,20 @@ class PaymentConfirmationController extends Controller
 
         try {
             $ipnResponse = Http::timeout(10)
-                ->retry(1, 200)
+                ->retry(3, 3000, function ($exception, $response) {
+                    // Retry when iPay's IPN hasn't confirmed the transaction yet.
+                    // 'fe2707etr5s4wq' means "not all parameters fulfilled" which
+                    // happens when the callback fires before iPay's backend is ready.
+                    if ($response) {
+                        $body = is_array($response->json())
+                            ? ($response->json()['status'] ?? $response->body())
+                            : trim($response->body());
+
+                        return $body === 'fe2707etr5s4wq';
+                    }
+
+                    return $exception !== null;
+                }, throw: false)
                 ->acceptJson()
                 ->when(is_local_env(), function ($http) {
                     return $http->withoutVerifying();
@@ -502,6 +515,8 @@ class PaymentConfirmationController extends Controller
 
         $transactionStatus = match ($status) {
             'aei7p7yrx4ae34' => 'approve',
+            // Pending: mobile money not found yet — iPay says "try again in 5 minutes"
+            'bdi6p2yy76etrs' => 'pending',
             default => 'reject',
         };
 
@@ -528,6 +543,12 @@ class PaymentConfirmationController extends Controller
             return response()->json([
                 'message' => 'Temporary fund not found',
             ], Response::HTTP_BAD_REQUEST);
+        }
+
+        if ($transactionStatus === 'pending') {
+            return response()->json([
+                'message' => 'Transaction pending, awaiting mobile money confirmation',
+            ]);
         }
 
         if ($transactionStatus === 'approve') {
