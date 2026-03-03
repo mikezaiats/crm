@@ -166,9 +166,9 @@ class UserPromotionController extends Controller
                         }
 
                         $mailer = new MembersStorePromotionAccount($user, [
-                            'login' => 123131321,
-                            'password' => 213231321,
-                            'inv_password' => 23132132,
+                            'login' => $mt_account_no,
+                            'password' => $master_password,
+                            'inv_password' => $inv_password,
                             'server_name' => $server_name,
                             'mt_group_name' => $group->display_name,
                             'platform_name' => $group->tradingPlatform->name,
