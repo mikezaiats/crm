@@ -140,22 +140,22 @@ class UserPromotionController extends Controller
                     ->first();
 
                 # add a new account
-//                $mt_account = MtAccount::createUserMtAccount($user, $group, restrict_agent_group: true);
-//                $mt_account = json_decode((string) $mt_account, true);
+               $mt_account = MtAccount::createUserMtAccount($user, $group, restrict_agent_group: true);
+               $mt_account = json_decode((string) $mt_account, true);
 
                 if (true) {
-//                    $mt_account_no = $mt_account['data']['login'];
-//                    $master_password = $mt_account['data']['master_password'];
-//                    $inv_password = $mt_account['data']['inv_password'];
-//
-//                    $new_account = MtAccount::insertNewMtAccount($group->account_type, [
-//                        'login' => $mt_account_no,
-//                        'application_id' => $user->application_id,
-//                        'mt_group_id' => $request->mt_group_id,
-//                        'send_reports' => 1,
-//                    ]);
-//
-//                    CellxpertAccount::createMtAccount($new_account);
+                   $mt_account_no = $mt_account['data']['login'];
+                   $master_password = $mt_account['data']['master_password'];
+                   $inv_password = $mt_account['data']['inv_password'];
+
+                   $new_account = MtAccount::insertNewMtAccount($group->account_type, [
+                       'login' => $mt_account_no,
+                       'application_id' => $user->application_id,
+                       'mt_group_id' => $request->mt_group_id,
+                       'send_reports' => 1,
+                   ]);
+
+                   CellxpertAccount::createMtAccount($new_account);
 
                     try {
                         // get server name
