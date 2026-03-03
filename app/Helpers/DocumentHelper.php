@@ -16,8 +16,7 @@ class DocumentHelper
 {
     public static $signed_time;
 
-    public static function getUserSignedForms(User $user, $websiteId, $locale = 'en', $formKeys = [])
-    {
+    public static function getUserSignedForms($user, $websiteId, $locale = 'en', $formKeys = [], $rawFiles = [], $store = false){
         self::$signed_time = now()->format('Y-m-d H:i:s');
 
         $accountFormsData = AccountForm::getTranslatedContent(AccountForm::getData(new AccountForm(), [
