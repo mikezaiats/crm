@@ -472,7 +472,7 @@ class PaymentConfirmationController extends Controller
 
         try {
             $ipnResponse = Http::timeout(10)
-                ->retry(3, 3000, function ($exception, $response) {
+                ->retry(3, 10000, function ($exception, $response) {
                     // Retry when iPay's IPN hasn't confirmed the transaction yet.
                     // 'fe2707etr5s4wq' means "not all parameters fulfilled" which
                     // happens when the callback fires before iPay's backend is ready.
