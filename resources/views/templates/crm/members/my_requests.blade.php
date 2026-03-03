@@ -19,8 +19,7 @@
                             <tr>
                                 <td>{{ $int_request->orderType->name ?? '-' }}</td>
                                 <td>
-                                    <div
-                                        class="status badge
+                                    <div class="status badge
                                             @if ($int_request->status == '1') badge-outline-success
                                             @elseif ($int_request->status == '-1') badge-outline-danger
                                             @elseif ($int_request->status == '0') badge-outline-warning

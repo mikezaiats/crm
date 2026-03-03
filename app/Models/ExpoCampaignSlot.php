@@ -4,11 +4,10 @@ namespace App\Models;
 
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class ExpoCampaignSlot extends Model
+class ExpoCampaignSlot extends BaseModel
 {
     use SoftDeletes;
     use TimezoneAware;

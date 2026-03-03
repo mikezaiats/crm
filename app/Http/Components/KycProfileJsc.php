@@ -67,6 +67,8 @@ class KycProfileJsc extends Component
 
     public $countries;
 
+    public $place_of_birth_countries;
+
     public $nationalities;
 
     public $genders;
@@ -415,12 +417,16 @@ class KycProfileJsc extends Component
                 all: !$this->multiSteps
             );
 
+            $this->place_of_birth_countries = collect(resolve(CountryRepositoryInterface::class)->getAllCountries())->pluck('name', 'id')->toArray();
+
             $this->nationalities = resolve(CountryRepositoryInterface::class)->getAllActiveCitizenshipsPluckNameAndId(
                 all: !$this->multiSteps
             );
 
             $this->genders = Gender::getGenders()->toArray();
+
             $this->marital_statuses = MaritalStatus::getStatuses()->toArray();
+
             $this->userTitles = UserTitle::getTitles()->toArray();
         }
 
@@ -528,7 +534,7 @@ class KycProfileJsc extends Component
         $this->user = $user;
 
         $this->joCountryId = Country::query()->where('country_code', 'JO')->value('id');
-        $this->affiliate_website_id = $user->application->affiliate_website_id;
+        $this->affiliate_website_id = $user->application?->affiliate_website_id;
         $this->app_strength = Application::getApplicationStrength($this->user);
 
         if (!in_array(auth()->user()?->role?->name, Role::$client_roles)

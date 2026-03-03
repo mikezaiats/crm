@@ -6,10 +6,9 @@ use App\Models\Scopes\CronjobConfigurationScopes;
 
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class CronjobConfiguration extends Model
+class CronjobConfiguration extends BaseModel
 {
     use SoftDeletes;
     use CronjobConfigurationScopes;

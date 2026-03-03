@@ -302,6 +302,7 @@ Route::group([
     Route::put('/store-payid-deposit', 'UserPaymentController@storePayidDeposit')->name('store-payid-deposit');
     Route::put('/store-local-exchanger-transfer', 'UserPaymentController@storeLocalExchangerTransfer')->name('store-local-exchanger-transfer');
     Route::put('/store-local-bangladesh-transfer', 'UserPaymentController@storeLocalBangladeshTransfer')->name('store-local-bangladesh-transfer');
+    Route::put('/store-local-egypt-transfer', 'UserPaymentController@storeLocalEgyptTransfer')->name('store-local-egypt-transfer');
     Route::put('/store-skrill-deposit', 'UserPaymentController@storeSkrillDeposit')->name('store-skrill-deposit');
     Route::put('/store-tazapay-deposit', 'UserPaymentController@storeTazapayDeposit')->name('store-tazapay-deposit');
     Route::get('/deposit-fund/callback/skrill', 'UserPaymentController@skrillCallback')->name('skrill-callback');
@@ -397,5 +398,5 @@ Route::group([
     });
 
     Route::post('/verify-financial-information', 'UserTransactionController@verifyFinancialInformation')->name('verify-financial-information');
-    Route::post('/step-two-submit', 'ProfileController@storeStepTowRegistration')->name('step-two-submit');
+    Route::post('/step-two-submit', 'ProfileController@storeStepTwoRegistration')->name('step-two-submit');
 });

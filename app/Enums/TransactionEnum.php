@@ -434,6 +434,8 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'jr-bo-admin',
+                        'partnership-product',
                         'dealing',
                     ],
                     'approval_role' => [
@@ -444,6 +446,7 @@ enum TransactionEnum
                     'rejectal_role' => [
                         'hedging',
                         'jr-bo-admin',
+                        'partnership-product',
                         'dealing',
                     ],
                     'suspend_role' => [
@@ -1161,6 +1164,8 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'jr-bo-admin',
+                        'partnership-product',
                         'dealing',
                     ],
                     'approval_role' => [
@@ -1171,6 +1176,7 @@ enum TransactionEnum
                     'rejectal_role' => [
                         'hedging',
                         'jr-bo-admin',
+                        'partnership-product',
                         'dealing',
                     ],
                     'suspend_role' => [
@@ -1888,6 +1894,8 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'jr-bo-admin',
+                        'partnership-product',
                         'dealing',
                     ],
                     'approval_role' => [
@@ -1898,6 +1906,7 @@ enum TransactionEnum
                     'rejectal_role' => [
                         'hedging',
                         'jr-bo-admin',
+                        'partnership-product',
                         'dealing',
                     ],
                     'suspend_role' => [
@@ -2615,6 +2624,8 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'jr-bo-admin',
+                        'partnership-product',
                         'dealing',
                     ],
                     'approval_role' => [
@@ -2625,6 +2636,7 @@ enum TransactionEnum
                     'rejectal_role' => [
                         'hedging',
                         'jr-bo-admin',
+                        'partnership-product',
                         'dealing',
                     ],
                     'suspend_role' => [
@@ -3269,6 +3281,8 @@ enum TransactionEnum
                     ],
                     'departments' => [
                         'hedging',
+                        'jr-bo-admin',
+                        'partnership-product',
                         'dealing',
                     ],
                     'approval_role' => [
@@ -3279,6 +3293,7 @@ enum TransactionEnum
                     'rejectal_role' => [
                         'hedging',
                         'jr-bo-admin',
+                        'partnership-product',
                         'dealing',
                     ],
                     'suspend_role' => [

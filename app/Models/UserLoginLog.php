@@ -6,12 +6,11 @@ use App\Models\Scopes\UserLoginLogScopes;
 
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use hisorange\BrowserDetect\Parser as Browser;
 use App\Casts\ConfidentialMaskCast;
 
-class UserLoginLog extends Model
+class UserLoginLog extends BaseModel
 {
     use SoftDeletes;
     use UserLoginLogScopes;

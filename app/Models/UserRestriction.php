@@ -6,12 +6,11 @@ use App\Models\Scopes\UserRestrictionScopes;
 
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-class UserRestriction extends Model
+class UserRestriction extends BaseModel
 {
     use HasFactory;
     use UserRestrictionScopes;

@@ -8,7 +8,7 @@
             </h4>
             @can('export-transactions-manage_mt_account')
                 <div class="heading-elements">
-                    <a class="btn btn-warning text-white" 
+                    <a class="btn btn-warning text-white"
                         data-title="tooltip" data-original-title="{{ __('content.export_limit_note') }}"
                         href="{{ route('manage-mt-accounts.export-transactions', $mt_account->id) }}{{ $request ? '?' . http_build_query($request->query()) : '' }}">
                         <i class="la la-download"></i>
@@ -20,7 +20,7 @@
         <div class="card-content">
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table id="transactions-table" class="table table-bordered table-hover table-striped">
                         <thead>
                             <tr>
                                 <th>{{ __('content.ticket') }}</th>
@@ -29,26 +29,13 @@
                                 <th>{{ __('content.amount') }}</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            @if ($transactions && count($transactions) > 0)
-                                @foreach ($transactions as $transaction)
-                                    <tr>
-                                        <td>{{ $transaction->ticket }}</td>
-                                        <td>{{ $transaction->time }}</td>
-                                        <td>{{ $transaction->comment }}</td>
-                                        <td>{{ $transaction->profit }}</td>
-                                    </tr>
-                                @endforeach
-                            @else
-                                <tr>
-                                    <td colspan="4">
-                                        {{ __('content.no_data_available') }}
-                                    </td>
-                                </tr>
-                            @endif
-                        </tbody>
+                        <tbody></tbody>
                     </table>
                 </div>
+                <div id="scroll-loading" class="text-center p-2" style="display:none;">
+                    <i class="la la-spinner la-spin"></i> {{ __('content.loading') }}...
+                </div>
+                <div id="record-count" class="text-muted small p-1"></div>
             </div>
         </div>
     </div>
@@ -94,4 +81,18 @@
         </div>
     </div>
 
+@endsection
+
+@section('scripts')
+@include('templates.crm.admin.mt_account_management._datatable_scroll', [
+    'tableSelector' => '#transactions-table',
+    'dtColumns' => json_encode([
+        ['data' => 'ticket'],
+        ['data' => 'time'],
+        ['data' => 'comment'],
+        ['data' => 'profit'],
+    ]),
+    'defaultSortCol' => 1,
+    'defaultSortDir' => 'desc',
+])
 @endsection

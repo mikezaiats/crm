@@ -209,7 +209,7 @@
                                         <td rowspan="{{ $countamlResult }}">{{ $item->referral_id != null ? __('content.yes') : __('content.no') }}</td>
                                         <td rowspan="{{ $countamlResult }}">{{ $item->mainUser?->age }}</td>
                                         <td rowspan="{{ $countamlResult }}">{{ $item->isActive() == true ?  __('content.yes') : __('content.no')}}</td>
-                                        <td rowspan="{{ $countamlResult }}">{{ $item->created_at }}</td>
+                                        <td rowspan="{{ $countamlResult }}">{{ $item->created_at ?? '-' }}</td>
                                     </tr>
                                 @foreach((array) $item->mainUser?->amlResult?->result as $detail)
                                     <tr>

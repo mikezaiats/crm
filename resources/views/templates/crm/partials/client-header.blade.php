@@ -123,27 +123,24 @@
                                 {{ __('content.change_password') }}
                             </a>
 
+                            <a class="dropdown-item" href="{{ route('profile-preferences') }}">
+                                {{ __('content.profile_preferences') }}
+                            </a>
+
+                            @can('access-security-preferences')
+                                <a class="dropdown-item" href="{{ route('security-preferences') }}">
+                                    {{ __('content.security_preferences') }}
+                                </a>
+                            @endcan
+
                             @canany(['access-deposit-account', 'access-withdraw-account', 'access-transfer-account'])
                                 <a class="dropdown-item"
                                     href="{{ route('financial-information') }}">{{ __('content.financial_information') }}
                                 </a>
                             @endcanany
 
-                            <a class="dropdown-item user-image"  href="#">{{ __('content.profile_picture') }}</a>
-                            <form enctype="multipart/form-data" action="{{ route('store-profile-image') }}" method="POST">
-                                @method('PUT')
-                                @csrf
-                                <input type="file" class="file form-control d-none profile_pic" name="profile_pic">
-                            </form>
-
                             <div class="dropdown-divider"></div>
-
-                            @if ($can_access_user_account && auth()->user()->can('has-cellxpert-app'))
-                                <a class="dropdown-item" target="_blank" href="https://affiliates.ingotpartners.com/login/">
-                                    {{ __('content.partners_portal') }}
-                                </a>
-                            @endif
-
+                         
                             <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                                 {{ __('content.logout') }}
                             </a>

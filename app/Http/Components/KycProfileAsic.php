@@ -674,7 +674,7 @@ class KycProfileAsic extends Component
             'userPoliticallyPersonAnswers'
         ]);
 
-        $this->affiliate_website_id = $user->application->affiliate_website_id;
+        $this->affiliate_website_id = $user->application?->affiliate_website_id;
         $this->is_user = auth()->user()?->can('access-user-account');
         $this->app_strength = Application::getApplicationStrength($this->user);
         $this->auCountryId = Country::query()->where('country_code', 'AU')->value('id');

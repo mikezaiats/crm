@@ -5,12 +5,12 @@ namespace App\Models\MTSync\Demo;
 use App\Enums\DatabaseConnectionsEnum;
 use App\Models\MtAccount;
 use App\Traits\CalculatedAttributes;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class MTDemoAccount extends Model
+class MTDemoAccount extends BaseModel
 {
     use CalculatedAttributes;
 

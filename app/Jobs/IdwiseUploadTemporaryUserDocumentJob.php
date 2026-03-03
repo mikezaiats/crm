@@ -30,6 +30,12 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
+    public $tries = 3;
+
+    public $timeout = 120;
+
+    public $backoff = [60, 120, 180];
+
     private const SUPPORTED_MIME_TYPES = ['image/png', 'image/jpeg'];
 
     private const DOCUMENT_STORAGE_PATH = 'storage/temp-user-documents/';

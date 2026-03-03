@@ -78,7 +78,7 @@
                                         <td>{{ $dependency->dependentAnswer?->question_answer ?? '-'  }}</td>
                                         <td>{{ $dependency->dependentQuestionSecond?->question ?? '-'  }}</td>
                                         <td>{{ $dependency->dependentAnswerSecond?->question_answer ?? '-'  }}</td>
-                                        <td>{{ $dependency->created_at }}</td>
+                                        <td>{{ $dependency->created_at ?? '-' }}</td>
                                         <td>{{ $dependency->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">

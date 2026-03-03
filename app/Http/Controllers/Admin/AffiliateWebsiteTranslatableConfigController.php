@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\CacheHelper;
 use App\Http\Controllers\Controller;
 use App\Models\AffiliateWebsite;
 use App\Models\AffiliateWebsiteTranslatableConfig;
@@ -155,6 +156,10 @@ class AffiliateWebsiteTranslatableConfigController extends Controller
         $affiliateWebsiteConfig->key = $request->get('key');
         $affiliateWebsiteConfig->locale = $request->get('locale');
         $affiliateWebsiteConfig->save();
+
+        resolve(CacheHelper::class)->flushTags([
+            'affiliate_website_translatable_configs'
+        ]);
 
         $request->session()->flash('success', trans('content.updated_successfully'));
 

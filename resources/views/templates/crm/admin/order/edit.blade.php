@@ -294,10 +294,10 @@
                                             <div class="col-md-3">
                                                 @php
                                                     $path = $order->offer;
-                                                    $path_extention = substr($path, -3);
+                                                    $path_extension = substr($path, -3);
                                                     $path_src = asset('/storage/ib-offers/' . $path);
                                                 @endphp
-                                                @if (strtolower($path_extention) == 'pdf')
+                                                @if (strtolower($path_extension) == 'pdf')
                                                     <a class='pdf-viewer-modal thumbnail' href='#pdf-viewer-modal'
                                                         data-toggle='modal' data-asset-url="{{ $path_src }}">
                                                         <span class="bg-image"
@@ -963,7 +963,7 @@
                                                     @endif
                                                 </div>
                                             </td>
-                                            <td>{{ $log->created_at }}</td>
+                                            <td>{{ $log->created_at ?? '-' }}</td>
                                         </tr>
                                     @endforeach
                                 @else

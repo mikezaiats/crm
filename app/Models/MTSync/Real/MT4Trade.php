@@ -4,11 +4,11 @@ namespace App\Models\MTSync\Real;
 
 use App\Models\Comment;
 use App\Models\MtAccount;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class MT4Trade extends Model
+class MT4Trade extends BaseModel
 {
     protected $connection = 'meta_trader_real';
 
@@ -62,7 +62,7 @@ class MT4Trade extends Model
         }
 
         return $query
-//            ->with('comments')->withCount('comments') @TODO need to check
+            // ->with('comments')->withCount('comments') @TODO need to check
             ->get()->toArray();
     }
 

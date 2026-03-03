@@ -28,6 +28,8 @@ class ProcessUserNotificationsJob implements ShouldQueue
      */
     public function __construct(AccountFormVersion $accountFormVersion, $users)
     {
+        $this->onQueue(config('queue.queues_names.web.notify'));
+
         $this->accountFormVersion = $accountFormVersion;
         $this->users = $users;
     }

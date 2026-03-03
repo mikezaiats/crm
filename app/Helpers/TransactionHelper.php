@@ -12,7 +12,6 @@ use App\Mail\FirstDeposit;
 use App\Mail\NotifyAccountManagerOnFailedDeposits;
 use App\Models\AppPaymentBank;
 use App\Models\AppPaymentGateway;
-use App\Models\Cellxpert\Transaction as CellxpertTransaction;
 use App\Models\Comment;
 use App\Models\Currency;
 use App\Models\PaymentGateway;
@@ -279,10 +278,6 @@ class TransactionHelper
                         }
 
                         DepositApproved::dispatch($transaction);
-
-                        if ($transaction->status == Transaction::STATUS_APPROVED) {
-                            CellxpertTransaction::createNewTransaction($transaction);
-                        }
                     } catch (Throwable $e) {
                     }
 

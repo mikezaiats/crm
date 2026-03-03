@@ -17,7 +17,7 @@
                         </h4>
                         <div class="heading-elements">
                             @can('export-deals-manage_mt_account')
-                                <a class="btn btn-warning text-white @if (isset($history) && count($history) == '0') disabled @endif"
+                                <a class="btn btn-warning text-white"
                                     data-title="tooltip" data-original-title="{{ __('content.export_limit_note') }}"
                                     href="{{ route('manage-mt-accounts.export-deals', $mt_account->id) }}{{ $request ? '?' . http_build_query($request->query()) : '' }}">
                                     <i class="la la-download"></i>
@@ -29,8 +29,7 @@
                     <div class="card-content">
                         <div class="card-body">
                             <div class="table-responsive">
-                                <table class="table table-bordered table-hover table-striped datatable-filter"
-                                    data-paging="false" data-info="false" data-searching="false" data-order='[[1, "desc"]]'>
+                                <table id="mt4-history-table" class="table table-bordered table-hover table-striped">
                                     <thead>
                                         <tr>
                                             <th>{{ __('content.deal') }}</th>
@@ -50,47 +49,13 @@
                                             <th>{{ __('content.comment') }}</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
-                                        @if (isset($history) && count($history) > 0)
-                                            @foreach ($history as $item)
-                                                @php
-                                                    $action = $actions[$item->action];
-                                                    $extended = in_array($action, ['Balance']) ? true : false;
-                                                @endphp
-                                                <tr>
-                                                    <td>{{ $item->ticket }}</td>
-                                                    <td>{{ $item->open_time }}</td>
-                                                    <td class="text-uppercase">{{ $action }}</td>
-                                                    <td @if ($extended) colspan="10" @endif>
-                                                        @if ($extended)
-                                                            {{ $item->comment }}
-                                                        @else
-                                                            {{ $item->symbol }}
-                                                        @endif
-                                                    </td>
-                                                    <td @if ($extended) style='display:none' @endif>{{ $item->volume }}</td>
-                                                    <td @if ($extended) style='display:none' @endif>{{ $item->open_price }}</td>
-                                                    <td @if ($extended) style='display:none' @endif>{{ $item->sl_price }}</td>
-                                                    <td @if ($extended) style='display:none' @endif>{{ $item->tp_price }}</td>
-                                                    <td @if ($extended) style='display:none' @endif>{{ $item->close_time }}</td>
-                                                    <td @if ($extended) style='display:none' @endif>{{ $item->close_price }}</td>
-                                                    <td class="text-uppercase" @if ($extended) style='display:none' @endif>{{ $reasons[$item->reason] }}</td>
-                                                    <td @if ($extended) style='display:none' @endif>{{ $item->commission }}</td>
-                                                    <td @if ($extended) style='display:none' @endif>{{ $item->swaps }}</td>
-                                                    <td>{{ $item->profit }}</td>
-                                                    <td>{{ $item->comment }}</td>
-                                                </tr>
-                                            @endforeach
-                                        @else
-                                            <tr>
-                                                <td colspan="15">
-                                                    {{ __('content.no_data_available') }}
-                                                </td>
-                                            </tr>
-                                        @endif
-                                    </tbody>
+                                    <tbody></tbody>
                                 </table>
                             </div>
+                            <div id="scroll-loading" class="text-center p-2" style="display:none;">
+                                <i class="la la-spinner la-spin"></i> {{ __('content.loading') }}...
+                            </div>
+                            <div id="record-count" class="text-muted small p-1"></div>
                         </div>
                     </div>
                 </div>
@@ -98,4 +63,48 @@
         </div>
     </section>
 
+@endsection
+
+@section('scripts')
+@include('templates.crm.admin.mt_account_management._datatable_scroll', [
+    'tableSelector' => '#mt4-history-table',
+    'dtColumns' => '[
+        { data: "ticket" },
+        { data: "open_time" },
+        { data: "action", render: function (data) { return \'<span class="text-uppercase">\' + (data || "") + \'</span>\'; } },
+        { data: "symbol" },
+        { data: "volume" },
+        { data: "open_price" },
+        { data: "sl_price" },
+        { data: "tp_price" },
+        { data: "close_time" },
+        { data: "close_price" },
+        { data: "reason", render: function (data) { return \'<span class="text-uppercase">\' + (data || "") + \'</span>\'; } },
+        { data: "commission" },
+        { data: "swaps" },
+        { data: "profit" },
+        { data: "comment" }
+    ]',
+    'defaultSortCol' => 1,
+    'defaultSortDir' => 'desc',
+    'getFiltersJs' => '{
+        from_date: $("[name=from_date]").val(),
+        to_date: $("[name=to_date]").val(),
+        symbol: $("[name=symbol]").val()
+    }',
+    'onReadyJs' => '
+        $(".card-filters form").on("submit", function (e) {
+            e.preventDefault();
+            resetAndReload();
+        });
+
+        $(".card-filters form .btn-outline-danger").on("click", function (e) {
+            e.preventDefault();
+            $("[name=from_date]").val("");
+            $("[name=to_date]").val("");
+            $("[name=symbol]").val("");
+            resetAndReload();
+        });
+    ',
+])
 @endsection

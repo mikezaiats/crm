@@ -7,13 +7,12 @@ use App\Models\Scopes\TradingServerScopes;
 use App\Traits\Cacheable;
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
-class TradingServer extends Model
+class TradingServer extends BaseModel
 {
     use SoftDeletes;
     use TradingServerScopes;

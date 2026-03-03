@@ -80,7 +80,7 @@
                                                 <tr>
                                                     <td>{{ $counter++ }}</td>
                                                     <td>{{ $title->name }}</td>
-                                                    <td>{{ $title->created_at }}</td>
+                                                    <td>{{ $title->created_at ?? '-' }}</td>
                                                     <td>{{ $title->updated_at ?? '-' }}</td>
                                                     <td>
                                                         <div class="dropdown">

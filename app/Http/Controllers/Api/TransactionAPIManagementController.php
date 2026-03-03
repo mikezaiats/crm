@@ -173,7 +173,7 @@ class TransactionAPIManagementController extends Controller
         $assignedRole = Role::assigneeBasedWorkflow(
             category: 'transaction',
             type: $transaction_type->name,
-            affiliate_website_id: $user->application->affiliate_website_id,
+            affiliate_website_id: $user->application?->affiliate_website_id,
         );
 
         $transaction = Transaction::query()->create([

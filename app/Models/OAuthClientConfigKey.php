@@ -4,14 +4,13 @@ namespace App\Models;
 
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * @mixin Builder
  */
-class OAuthClientConfigKey extends Model
+class OAuthClientConfigKey extends BaseModel
 {
     use TimezoneAware;
     use ActivityLog;

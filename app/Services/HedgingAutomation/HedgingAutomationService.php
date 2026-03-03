@@ -137,15 +137,14 @@ class HedgingAutomationService
             return;
         }
 
-        // Atomic update - only updates if status is still pending and role changed
         $affectedRow = Transaction::query()
             ->where('id', $transaction->id)
-            ->where('status', Transaction::STATUS_PENDING)
+            ->whereIn('status', [Transaction::STATUS_PENDING, Transaction::STATUS_PROCESSING])
             ->where('role_id', '!=', $roleId)
             ->first();
 
         if (!$affectedRow) {
-            $comment = 'Automation: transaction not pending or already assigned to another role.';
+            $comment = 'Automation: transaction not pending/processing or already assigned to another role.';
             $this->addComment($comment);
 
             return;

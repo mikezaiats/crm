@@ -112,8 +112,8 @@
 
                                                 <td>{{ $city->name }}</td>
 
-                                                <td>{{ $city->created_at }}</td>
-                                                <td>{{ $city->updated_at }}</td>
+                                                <td>{{ $city->created_at ?? '-' }}</td>
+                                                <td>{{ $city->updated_at ?? '-' }}</td>
 
                                                 <td>
                                                     <div class="dropdown">

@@ -156,6 +156,11 @@ class ClosedPositionReportController extends Controller
 
             if ($trading_platform_selected == '1') {
                 $platform = 'mt4';
+
+                $conn = (new MT4Trade())->getConnectionName();
+                $isPgsql = config("database.connections.{$conn}.driver") === 'pgsql';
+                $reasonColumn = $isPgsql ? 'comment as reason' : 'reason';
+
                 $mt_positions_obj = MT4Trade::query()
                     ->when($start_date, function ($query) use ($start_date) {
                         $query->whereDate('close_time', '>=', $start_date);
@@ -194,7 +199,7 @@ class ClosedPositionReportController extends Controller
                         'close_time',
                         'close_price',
                         'profit',
-                        'reason',
+                        $reasonColumn,
                         'account_id',
                     ]);
             } else {

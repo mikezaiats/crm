@@ -79,6 +79,10 @@ class MtPendingOrdersController extends Controller
             if ($trading_platform_selected == 1) {
                 $platform = 'mt4';
 
+                $conn = (new MT4Trade())->getConnectionName();
+                $isPgsql = config("database.connections.{$conn}.driver") === 'pgsql';
+                $reasonColumn = $isPgsql ? 'comment as reason' : 'reason';
+
                 $pending_orders = MT4Trade::query()
                     ->where('close_time', '>', MetaTrader4Enum::OPENED_TRADE_DATE)
                     ->whereNot('symbol', '')
@@ -96,7 +100,7 @@ class MtPendingOrdersController extends Controller
                         'open_price as price',
                         'sl_price',
                         'tp_price',
-                        'reason',
+                        $reasonColumn,
                     ]);
             } else {
                 $platform = 'mt5';

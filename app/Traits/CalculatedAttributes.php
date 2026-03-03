@@ -21,10 +21,17 @@ trait CalculatedAttributes
         $pgsql = config("database.connections.{$this->getConnectionName()}.driver") === 'pgsql';
         $volume = $pgsql ? 'volume::numeric' : 'volume';
 
-        return $model
+        $query = $model
             ->select(DB::raw('SUM(profit) as total_profit'), DB::raw("SUM({$volume}) as total_volume"))
-            ->where('reason', '1')
-            ->whereIn('action', ['0', '1'])->first();
+            ->whereIn('action', ['0', '1']);
+
+        if ($this->isMt4()) {
+            $query->where($pgsql ? 'comment' : 'reason', '1');
+        } else {
+            $query->where('reason', '1');
+        }
+
+        return $query->first();
     }
 
     public function historicalEquity($date = null)
@@ -383,7 +390,7 @@ trait CalculatedAttributes
         return $model
             ->select(DB::raw('SUM(profit) as total_profit'), DB::raw("SUM({$volume}) as total_volume"))
             ->where('login', $this->login)
-            ->where('reason', '1')
+            ->where($pgsql ? 'comment' : 'reason', '1')
             ->whereIn('action', ['0', '1'])
             ->value('total_profit');
     }

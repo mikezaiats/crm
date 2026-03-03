@@ -24,6 +24,7 @@ class CorrectTransactionsBalanceJob implements ShouldQueue
 
     public function __construct(private $app_id)
     {
+        $this->onQueue((string) config('queue.queues_names.web.transaction'));
     }
 
     public function handle(): void
@@ -39,10 +40,8 @@ class CorrectTransactionsBalanceJob implements ShouldQueue
 
     private function correctTransactionsBalance(): void
     {
-        $withdrawals_ids = TransactionType::query()->whereIn('direction', 'out')->pluck('id')->toArray();
-
-        $deposit_ids = TransactionType::query()->whereNotIn('direction', 'in')->pluck('id')->toArray();
-
+        $withdrawals_ids = TransactionType::query()->whereIn('direction', ['out'])->pluck('id')->toArray();
+        $deposit_ids = TransactionType::query()->whereNotIn('direction', ['in'])->pluck('id')->toArray();
         $currentBalance = 0;
 
         $chunkSize = 100;

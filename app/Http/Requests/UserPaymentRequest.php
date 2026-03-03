@@ -173,6 +173,7 @@ class UserPaymentRequest extends FormRequest
 
             case 'local-exchanger-transfer':
             case 'local-bangladesh-transfer':
+            case 'local-egypt-transfer':
                 $rules = [
                     'amount' => ['required', 'numeric'],
                     'from_currency' => ['required', 'numeric'],

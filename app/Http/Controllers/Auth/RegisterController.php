@@ -24,7 +24,7 @@ class RegisterController extends Controller
 
         // If token already in request (via URL), no redirect needed
         if (!empty($token) || request()->query()) {
-            return layout('auth.open-' . $app_type . '-account');
+            return view('templates.site.auth.open-' . $app_type . '-account');
         }
 
         $queryParams = [];
@@ -51,7 +51,7 @@ class RegisterController extends Controller
             ]);
         }
 
-        return layout('auth.open-' . $app_type . '-account');
+        return view('templates.site.auth.open-' . $app_type . '-account');
     }
 
     public function showCodeForm()
@@ -60,6 +60,6 @@ class RegisterController extends Controller
             return redirect()->route('login');
         }
 
-        return layout('auth.otp-verify-register');
+        return view('templates.site.auth.otp-verify-register');
     }
 }

@@ -5,11 +5,10 @@ namespace App\Models;
 use App\Models\Scopes\User2FADeviceScopes;
 
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use App\Traits\TimezoneAware;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class User2FADevice extends Model
+class User2FADevice extends BaseModel
 {
     use ActivityLog;
     use User2FADeviceScopes;

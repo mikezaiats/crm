@@ -5,10 +5,9 @@ namespace App\Models;
 use App\Casts\ConfidentialMaskCast;
 use App\Enums\OrderTypesEnum;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class UserPassword extends Model
+class UserPassword extends BaseModel
 {
     use HasFactory;
 

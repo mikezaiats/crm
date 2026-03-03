@@ -7,13 +7,12 @@ use App\Models\Scopes\MtGroupScopes;
 use App\Enums\MtGroupEnum;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
-class MtGroup extends Model
+class MtGroup extends BaseModel
 {
     use SoftDeletes;
     use MtGroupScopes;
@@ -669,7 +668,7 @@ class MtGroup extends Model
         $currency_id = $request['currency_id'] ?? null;
         $trading_platform_id = $request['trading_platform'] ?? null;
 
-        $affiliate_website_id = $user->application->affiliate_website_id;
+        $affiliate_website_id = $user->application?->affiliate_website_id;
         $app_relation = $user->application->appRelation;
         if ($app_relation) {
             $parent_relation = $app_relation->parentApplication;

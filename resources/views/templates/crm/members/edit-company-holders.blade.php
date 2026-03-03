@@ -198,11 +198,11 @@
                         @if ($user_documents && array_key_exists('id_card_1', $user_documents))
                             @php
                                 $path = $user_documents['id_card_1'];
-                                $path_extention = substr($path, -3);
+                                $path_extension = substr($path, -3);
                                 $path_src = asset('/storage/user-documents/' . $path);
                             @endphp
                             <div class="input-group-append">
-                                @if (strtolower($path_extention) == 'pdf')
+                                @if (strtolower($path_extension) == 'pdf')
                                     <x-button type="button" outlined color="secondary" class='pdf-viewer-modal'
                                         href='#pdf-viewer-modal' data-toggle='modal'
                                         data-asset-url="{{ $path_src }}">
@@ -238,11 +238,11 @@
                         @if ($user_documents && array_key_exists('id_card_2', $user_documents))
                             @php
                                 $path = $user_documents['id_card_2'];
-                                $path_extention = substr($path, -3);
+                                $path_extension = substr($path, -3);
                                 $path_src = asset('/storage/user-documents/' . $path);
                             @endphp
                             <div class="input-group-append">
-                                @if (strtolower($path_extention) == 'pdf')
+                                @if (strtolower($path_extension) == 'pdf')
                                     <x-button type="button" outlined color="secondary" class='pdf-viewer-modal'
                                         href='#pdf-viewer-modal' data-toggle='modal'
                                         data-asset-url="{{ $path_src }}">
@@ -278,11 +278,11 @@
                         @if ($user_documents && array_key_exists('utility_bill', $user_documents))
                             @php
                                 $path = $user_documents['utility_bill'];
-                                $path_extention = substr($path, -3);
+                                $path_extension = substr($path, -3);
                                 $path_src = asset('/storage/user-documents/' . $path);
                             @endphp
                             <div class="input-group-append">
-                                @if (strtolower($path_extention) == 'pdf')
+                                @if (strtolower($path_extension) == 'pdf')
                                     <x-button type="button" outlined color="secondary" class='pdf-viewer-modal'
                                         href='#pdf-viewer-modal' data-toggle='modal'
                                         data-asset-url="{{ $path_src }}">

@@ -25,7 +25,7 @@
                                 </tr>
                                 <tr>
                                     <td>{{ __('content.created_at_time') }}</td>
-                                    <td>{{ $webhookLog->created_at }}</td>
+                                    <td>{{ $webhookLog->created_at ?? '-' }}</td>
                                 </tr>
                             </table>
                         </div>

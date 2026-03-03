@@ -3,9 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 
-class TransactionHashAttempt extends Model
+class TransactionHashAttempt extends BaseModel
 {
     use HasFactory;
 

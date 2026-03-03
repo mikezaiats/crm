@@ -35,7 +35,6 @@ use App\Models\Application;
 use App\Models\AppPaymentBank;
 use App\Models\AppPaymentGateway;
 use App\Models\AppWallet;
-use App\Models\Cellxpert\Transaction as CellxpertTransaction;
 use App\Models\CheckList;
 use App\Models\Comment;
 use App\Models\Currency;
@@ -168,6 +167,10 @@ class TransactionManagementController extends Controller
             $transactions->whereHas('application.lastFlagType', fn ($q) => $q->content($request->get('flag_text')));
         }
 
+        if ($request->filled('status')) {
+            $transactions->status($request->get('status'));
+        }
+
         $transactions->whereIn('status', [Transaction::STATUS_PENDING, Transaction::STATUS_PROCESSING])
             ->when($request->get('sort_by') == 'entity', fn ($q) => $q->orderBy('application.affiliateWebsite.regulationEntity.name', 'DESC'))
             ->when($request->get('sort_by') == 'payment_method', fn ($q) => $q->orderBy('paymentGateway.name', 'DESC'))
@@ -223,6 +226,11 @@ class TransactionManagementController extends Controller
 
         $account_manager = Application::getApplicationsManagers(clone $all_apps, Role::$account_manager_roles);
 
+        // i need only 0 and 2
+        $statuses = array_filter(Transaction::$statuses, function ($key) {
+            return in_array($key, [Transaction::STATUS_PENDING, Transaction::STATUS_PROCESSING]);
+        }, ARRAY_FILTER_USE_KEY);
+
         return view(
             'templates.crm.admin.transactions_management.index',
             compact(
@@ -233,7 +241,8 @@ class TransactionManagementController extends Controller
                 'departments',
                 'payment_gateways',
                 'account_manager',
-                'flag_type_colors'
+                'flag_type_colors',
+                'statuses'
             )
         );
     }
@@ -748,12 +757,6 @@ class TransactionManagementController extends Controller
                         $transaction->exchange_rate = $exchange_rate;
                     }
 
-                    # Create Cellxpert Transaction record
-                    try {
-                        CellxpertTransaction::createNewTransaction($transaction);
-                    } catch (Exception $e) {
-                    }
-
                     if ($slug == 'mepspay' && $status == 'success') {
                         $appPaymentGateway = $transaction->appPaymentGateway;
                         if ($appPaymentGateway) {
@@ -873,12 +876,6 @@ class TransactionManagementController extends Controller
                                     lang:$user_locale,
                                     transaction: $transaction
                                 ));
-                            }
-
-                            # Create Cellxpert Transaction record
-                            try {
-                                CellxpertTransaction::createNewTransaction($transaction);
-                            } catch (Exception $e) {
                             }
                         }
                     } catch (Exception $e) {
@@ -1297,7 +1294,7 @@ class TransactionManagementController extends Controller
                     $assigned_role = Role::assigneeBasedWorkflow(
                         category: 'transaction',
                         type: $transaction_type->name,
-                        affiliate_website_id: $user->application->affiliate_website_id,
+                        affiliate_website_id: $user->application?->affiliate_website_id,
                     );
 
                     $receiver_mt_wallet = null;
@@ -1877,7 +1874,7 @@ class TransactionManagementController extends Controller
         $assigned_role = Role::assigneeBasedWorkflow(
             category: 'transaction',
             type: $transaction_type->name,
-            affiliate_website_id: $user->application->affiliate_website_id,
+            affiliate_website_id: $user->application?->affiliate_website_id,
         );
 
         $transaction = Transaction::query()->create([
@@ -1953,7 +1950,7 @@ class TransactionManagementController extends Controller
         $is_direct_wallet_transactions = in_array($transaction_type, Transaction::$direct_wallet_transactions);
 
         if ($is_direct_wallet_transactions) {
-            $aff_id = $user->application->affiliate_website_id;
+            $aff_id = $user->application?->affiliate_website_id;
 
             $isDepositTransaction = in_array($transaction_type, [Transaction::DEPOSIT_CORRECTION, Transaction::DEPOSIT]);
 
