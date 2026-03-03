@@ -32,7 +32,6 @@ $auditingQueue = (string) config('queue.queues_names.web.auditing');
 $metatraderQueue = (string) config('queue.queues_names.web.metatrader');
 $legalQueue = (string) config('queue.queues_names.web.legal');
 
-/* Fast / transaction */
 Schedule::command('queue:work', [
     '--queue' => $transactionQueue,
     '--stop-when-empty',
@@ -43,7 +42,21 @@ Schedule::command('queue:work', [
     '--memory' => 512,
     '--max-jobs' => 100,
 ])
-->withoutOverlapping(7)->onOneServer()->runInBackground();
+->createMutexNameUsing('transaction-worker-1')
+->everyMinute()->withoutOverlapping(7)->onOneServer()->runInBackground();
+
+Schedule::command('queue:work', [
+    '--queue' => $transactionQueue,
+    '--stop-when-empty',
+    '--no-interaction',
+    '--sleep' => 1,
+    '--backoff' => 60,
+    '--timeout' => 300,
+    '--memory' => 512,
+    '--max-jobs' => 100,
+])
+->createMutexNameUsing('transaction-worker-2')
+->everyMinute()->withoutOverlapping(7)->onOneServer()->runInBackground();
 
 Schedule::command('queue:work', [
     '--queue' => $auditingQueue,
@@ -55,7 +68,21 @@ Schedule::command('queue:work', [
     '--memory' => 512,
     '--max-jobs' => 120,
 ])
-->withoutOverlapping(12)->onOneServer()->runInBackground();
+->createMutexNameUsing('auditing-worker-1')
+->everyMinute()->withoutOverlapping(12)->onOneServer()->runInBackground();
+
+Schedule::command('queue:work', [
+    '--queue' => $auditingQueue,
+    '--stop-when-empty',
+    '--no-interaction',
+    '--sleep' => 2,
+    '--backoff' => 120,
+    '--timeout' => 600,
+    '--memory' => 512,
+    '--max-jobs' => 120,
+])
+->createMutexNameUsing('auditing-worker-2')
+->everyMinute()->withoutOverlapping(12)->onOneServer()->runInBackground();
 
 Schedule::command('queue:work', [
     '--queue' => $metatraderQueue,
@@ -67,7 +94,8 @@ Schedule::command('queue:work', [
     '--memory' => 512,
     '--max-jobs' => 120,
 ])
-->withoutOverlapping(62)->onOneServer()->runInBackground();
+->createMutexNameUsing('metatrader-worker-1')
+->everyMinute()->withoutOverlapping(62)->onOneServer()->runInBackground();
 
 Schedule::command('queue:work', [
     '--queue' => $defaultQueue,
@@ -79,7 +107,8 @@ Schedule::command('queue:work', [
     '--memory' => 1024,
     '--max-jobs' => 120,
 ])
-->withoutOverlapping(22)->onOneServer()->runInBackground();
+->createMutexNameUsing('default-worker-1')
+->everyMinute()->withoutOverlapping(22)->onOneServer()->runInBackground();
 
 Schedule::command('queue:work', [
     '--queue' => $legalQueue,
@@ -91,7 +120,8 @@ Schedule::command('queue:work', [
     '--memory' => 1024,
     '--max-jobs' => 120,
 ])
-->withoutOverlapping(22)->onOneServer()->runInBackground();
+->createMutexNameUsing('legal-worker-1')
+->everyMinute()->withoutOverlapping(22)->onOneServer()->runInBackground();
 
 Schedule::command('queue:work', [
     '--queue' => $notifyQueue,
@@ -103,7 +133,21 @@ Schedule::command('queue:work', [
     '--memory' => 512,
     '--max-jobs' => 120,
 ])
-->withoutOverlapping(12)->onOneServer()->runInBackground();
+->createMutexNameUsing('notify-worker-1')
+->everyMinute()->withoutOverlapping(12)->onOneServer()->runInBackground();
+
+Schedule::command('queue:work', [
+    '--queue' => $notifyQueue,
+    '--stop-when-empty',
+    '--no-interaction',
+    '--sleep' => 2,
+    '--backoff' => 120,
+    '--timeout' => 600,
+    '--memory' => 512,
+    '--max-jobs' => 120,
+])
+->createMutexNameUsing('notify-worker-2')
+->everyMinute()->withoutOverlapping(12)->onOneServer()->runInBackground();
 
 Schedule::command('queue:work', [
     '--queue' => $thirdPartyQueue,
@@ -115,7 +159,8 @@ Schedule::command('queue:work', [
     '--memory' => 512,
     '--max-jobs' => 120,
 ])
-->withoutOverlapping(7)->onOneServer()->runInBackground();
+->createMutexNameUsing('third-party-worker-1')
+->everyMinute()->withoutOverlapping(7)->onOneServer()->runInBackground();
 
 Schedule::command('queue:work', [
     '--queue' => $longRunQueue,
@@ -127,4 +172,5 @@ Schedule::command('queue:work', [
     '--memory' => 2048,
     '--max-jobs' => 60,
 ])
-->withoutOverlapping(62)->onOneServer()->runInBackground();
+->createMutexNameUsing('long-run-worker-1')
+->everyMinute()->withoutOverlapping(62)->onOneServer()->runInBackground();
