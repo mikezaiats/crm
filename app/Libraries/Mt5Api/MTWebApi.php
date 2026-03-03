@@ -2,9 +2,8 @@
 
 namespace App\Libraries\Mt5Api;
 
-define('WebAPIVersion', 4755);
-//--- web api date
-define('WebAPIDate', '13 Dec 2024');
+define('WebAPIVersion', 5570);
+define('WebAPIDate', '30 Jan 2026');
 
 class MTWebApi
 {

@@ -5,12 +5,11 @@ namespace App\Models;
 use App\Traits\ActivityLog;
 use App\Traits\IngotTrait;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Scopes\PaymentGatewayWithdrawalLimitScopes;
 
-class PaymentGatewayWithdrawalLimit extends Model
+class PaymentGatewayWithdrawalLimit extends BaseModel
 {
     use SoftDeletes;
     use IngotTrait;

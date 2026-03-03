@@ -26,7 +26,7 @@
                         </tr>
                         <tr>
                             <th>{{ __('content.created_at') }}</th>
-                            <td>{{ $log->created_at }}</td>
+                            <td>{{ $log->created_at ?? '-' }}</td>
                         </tr>
                         <tr>
                             <th>{{ __('content.oauth_client') }}</th>

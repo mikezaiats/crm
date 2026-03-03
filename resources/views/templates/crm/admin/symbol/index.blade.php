@@ -108,8 +108,8 @@
                                 <td>{{ $symbol->profit_currency ?? '-' }}</td>
                                 <td>{{ $symbol->digits ?? '-' }}</td>
                                 <td>{{ $symbol->contract_size }}</td>
-                                <td>{{ $symbol->created_at }}</td>
-                                <td>{{ $symbol->updated_at }}</td>
+                                <td>{{ $symbol->created_at ?? '-' }}</td>
+                                <td>{{ $symbol->updated_at ?? '-' }}</td>
                                 <td>
                                     <div class="dropdown">
                                         <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

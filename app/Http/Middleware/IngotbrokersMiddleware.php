@@ -18,7 +18,9 @@ class IngotbrokersMiddleware
      */
     public function handle($request, Closure $next)
     {
-        $this->registerApplicationPolicies();
+        if (auth()->check()) {
+            $this->registerApplicationPolicies();
+        }
 
         return $next($request);
     }

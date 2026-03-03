@@ -606,7 +606,7 @@ class FraudManagementController extends Controller
             $assignedRole = Role::assigneeBasedWorkflow(
                 category: 'transaction',
                 type: $transactionType->name,
-                affiliate_website_id: $user->application->affiliate_website_id,
+                affiliate_website_id: $user->application?->affiliate_website_id,
             );
 
             Transaction::query()->create([

@@ -160,7 +160,7 @@
                                             @endif
                                         </td>
                                         <td>{{ $user->affiliate_website_name ?? '-' }}</td>
-                                        <td>{{ $user->created_at }}</td>
+                                        <td>{{ $user->created_at ?? '-' }}</td>
                                         <td>{{ $user::$statues[$user->status] ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">

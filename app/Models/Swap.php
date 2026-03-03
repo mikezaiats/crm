@@ -7,10 +7,9 @@ use App\Models\Scopes\SwapScopes;
 use App\Traits\IngotTrait;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Swap extends Model
+class Swap extends BaseModel
 {
     use SoftDeletes;
     use SwapScopes;

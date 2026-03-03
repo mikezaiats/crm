@@ -84,7 +84,7 @@
                                                     <td>{{ $counter++ }}</td>
                                                     <td>{{ $item->full_dimension }}</td>
                                                     <td>{{ $item->name ?? '-' }}</td>
-                                                    <td>{{ $item->created_at }}</td>
+                                                    <td>{{ $item->created_at ?? '-' }}</td>
                                                     <td>
                                                         <div class="dropdown">
                                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

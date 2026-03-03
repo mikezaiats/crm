@@ -22,6 +22,7 @@ class SendBulkSMS implements ShouldQueue
 
     public function __construct(public array $payload)
     {
+        $this->onQueue((string) config('queue.queues_names.web.notify'));
     }
 
     /**

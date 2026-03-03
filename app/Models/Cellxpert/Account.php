@@ -2,12 +2,10 @@
 
 namespace App\Models\Cellxpert;
 
+use App\Models\BaseModel;
 use App\Models\MtAccount;
-use Illuminate\Database\Eloquent\Model;
-use App\Jobs\CellxpertCreateMtAccountJob;
-use App\Jobs\CellxpertUpdateMtAccountJob;
 
-class Account extends Model
+class Account extends BaseModel
 {
     protected $connection = 'cellxpert';
 
@@ -16,11 +14,9 @@ class Account extends Model
     protected $guarded = ['id'];
 
     /**
-     * It creates a new account in the cellxpert database inside a JOB.
-     *
-     * @param MtAccount $account
+     * Create a new MT account record in the Cellxpert database synchronously.
      */
-    public static function createMtAccount(MtAccount $account)
+    public static function createMtAccount(MtAccount $account): void
     {
         if (!$account) {
             return;
@@ -32,25 +28,66 @@ class Account extends Model
             return;
         }
 
-        dispatch(new CellxpertCreateMtAccountJob($account));
+        if (is_local_env()) {
+            return;
+        }
+
+        $is_registered = Registration::query()->where('user_id', $account->application_id)->exists();
+        if ($is_registered) {
+            $account->loadMissing([
+                'mtGroup.tradingPlatform:id,name',
+                'mtGroup.tradingServer:id,name',
+            ]);
+
+            if ($account->mtGroup->account_type == 'real') {
+                static::query()->updateOrCreate([
+                    'login' => $account?->login,
+                    'platform' => $account?->mtGroup?->tradingPlatform?->name,
+                    'server_name' => $account?->mtGroup?->tradingServer?->name,
+                    'type' => $account?->mtGroup?->account_type,
+                ], [
+                    'user_id' => $account?->application_id,
+                ]);
+            }
+        }
     }
 
     /**
-     * It updates a new account in the cellxpert database inside a JOB.
-     *
-     * @param MtAccount $account
+     * Update an existing MT account record in the Cellxpert database synchronously.
      */
-    public static function updateMtAccount(MtAccount $account)
+    public static function updateMtAccount(MtAccount $account): void
     {
         if (!$account) {
             return;
         }
 
         $account->loadMissing(['application.mainUser']);
+
         if ($account->application->mainUser->cannot('access-cellxpert-app')) {
             return;
         }
 
-        dispatch(new CellxpertUpdateMtAccountJob($account));
+        if (is_local_env()) {
+            return;
+        }
+
+        $is_registered = Registration::query()->where('user_id', $account->application_id)->exists();
+        if ($is_registered) {
+            $account->loadMissing([
+                'mtGroup.tradingPlatform',
+                'mtGroup.tradingServer',
+            ]);
+
+            if ($account->mtGroup->account_type == 'real') {
+                static::query()->updateOrCreate([
+                    'login' => $account?->login,
+                    'platform' => $account?->mtGroup?->tradingPlatform?->name,
+                    'type' => $account?->mtGroup?->account_type,
+                    'user_id' => $account?->application_id,
+                ], [
+                    'server_name' => $account?->mtGroup?->tradingServer?->name,
+                ]);
+            }
+        }
     }
 }

@@ -48,8 +48,8 @@ class MtCampaignParticipantsController extends Controller
             $query->where('is_winner', $request->is_winner);
         }
 
-        if ($request->has('type') && $request->type !== '') {
-            $query->where('type', $request->type);
+        if ($request->filled('type')) {
+            $query->whereJsonContains('winner_level', $request->type);
         }
 
         if ($request->has('sort_per')) {
@@ -74,7 +74,7 @@ class MtCampaignParticipantsController extends Controller
         }
 
         $mt_campaign_participants = $query
-            ->with(['mtAccount.application.mainUser'])
+            ->with(['mtAccount.application.mainUser', 'updatedBy'])
             ->latest('id')
             ->paginate();
 
@@ -91,16 +91,83 @@ class MtCampaignParticipantsController extends Controller
 
     public function updateWinner(Request $request, $id)
     {
-        $mt_campaign_participant = MtCampaignParticipant::query()->findOrFail($id);
+        $participant = MtCampaignParticipant::query()->findOrFail($id);
 
-        if ($request->has('winner_level')) {
-            $mt_campaign_participant->update([
-                'is_winner' => true,
-                'winner_level' => $request->input('winner_level'),
+        if (!$request->filled('winner_level')) {
+            return back()->with('error', 'Winner level is required.');
+        }
+        $winnerLevel = $request->input('winner_level'); // daily / weekly
+
+        ///////////////////////////////////////////////////////////////////
+        /// Only Kurdistan Ramadan 2026 supports multiple levels(daily) ///
+        ///////////////////////////////////////////////////////////////////
+        if ($participant->campaign_name === MtCampaignParticipant::KURDISTAN_RAMADAN_2026_CAMPAIGN_NAME) {
+            // only allow daily/weekly
+            if (!in_array($winnerLevel, ['daily', 'weekly'])) {
+                return back()->with('error', 'Invalid winner level.');
+            }
+
+            $levels = $participant->winner_level ?? [];
+
+            if (!is_array($levels)) {
+                $levels = [$levels];
+            }
+
+            // remove not_set
+            $levels = array_filter($levels, fn ($v) => $v !== 'not_set');
+
+            // TOGGLE logic
+            if (in_array($winnerLevel, $levels)) {
+                // remove it
+                $levels = array_filter($levels, fn ($v) => $v !== $winnerLevel);
+            } else {
+                // add it
+                $levels[] = $winnerLevel;
+            }
+
+            $levels = array_values($levels);
+
+            $participant->update([
+                'is_winner' => count($levels) > 0,
+                'winner_level' => count($levels) > 0 ? $levels : ['not_set'],
+                'updated_by' => auth()->user()?->id,
+            ]);
+
+            return back()->with('success', 'Winner updated successfully.');
+        }
+
+        ////////////////////////////////////////////
+        /// Other campaigns: single level toggle ///
+        ///////////////////////////////////////////
+        $currentLevels = $participant->winner_level ?? ['not_set'];
+
+        if (!is_array($currentLevels)) {
+            $currentLevels = $currentLevels ? [$currentLevels] : ['not_set'];
+        }
+
+        // remove "not_set" always before toggling
+        $currentLevels = array_values(array_diff($currentLevels, ['not_set']));
+
+        // toggle selected level
+        if (in_array($winnerLevel, $currentLevels)) {
+            $currentLevels = array_values(array_diff($currentLevels, [$winnerLevel]));
+        } else {
+            $currentLevels[] = $winnerLevel;
+            $currentLevels = array_values(array_unique($currentLevels));
+        }
+
+        // if empty -> back to not_set
+        if (empty($currentLevels)) {
+            $participant->update([
+                'is_winner' => false,
+                'winner_level' => ['not_set'],
+                'updated_by' => auth()->user()?->id,
             ]);
         } else {
-            $mt_campaign_participant->update([
+            $participant->update([
                 'is_winner' => true,
+                'winner_level' => $currentLevels,
+                'updated_by' => auth()->user()?->id,
             ]);
         }
 

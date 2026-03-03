@@ -2,9 +2,9 @@
 
 namespace App\Models\MTSync\Demo;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 
-class MT5Price extends Model
+class MT5Price extends BaseModel
 {
     protected $connection = 'meta_trader_demo';
 

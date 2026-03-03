@@ -6,10 +6,9 @@ use App\Models\Scopes\AppPaymentGatewayScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class AppPaymentGateway extends Model
+class AppPaymentGateway extends BaseModel
 {
     use SoftDeletes;
     use AppPaymentGatewayScopes;

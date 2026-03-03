@@ -8,11 +8,10 @@ use App\Enums\CareerStatusesEnum;
 use App\Traits\IngotTrait;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Career extends Model
+class Career extends BaseModel
 {
     use SoftDeletes;
     use CareerScopes;

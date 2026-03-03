@@ -4,10 +4,9 @@ namespace App\Models;
 
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class ComplaintConversations extends Model
+class ComplaintConversations extends BaseModel
 {
     use TimezoneAware;
     use ActivityLog;

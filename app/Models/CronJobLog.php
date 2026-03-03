@@ -6,9 +6,8 @@ use App\Models\Scopes\CronJobLogScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 
-class CronJobLog extends Model
+class CronJobLog extends BaseModel
 {
     use TimezoneAware;
     use CronJobLogScopes;

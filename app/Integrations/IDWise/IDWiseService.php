@@ -74,6 +74,12 @@ class IDWiseService
             $journeyId = $startResponse->json('journey_summary.journey_id');
 
             if (!$journeyId) {
+                ErrorLog::query()->create([
+                    'table_name' => 'Execute IDWise Upload Journey',
+                    'error' => "Failed to get journey ID for reference {$referenceNo}",
+                    'ip_address' => ip_address(),
+                    'request' => "Reference No: {$referenceNo}, Flow ID: {$flowId}",
+                ]);
                 Log::channel('idwise_api')->error("Failed to get journey ID for reference {$referenceNo}");
 
                 return null;
@@ -103,8 +109,13 @@ class IDWiseService
                 $stepResponse = $request->post("{$this->baseUrl}/v2/process-journey-step");
 
                 if ($stepResponse->failed()) {
+                    ErrorLog::query()->create([
+                        'table_name' => 'Execute IDWise Upload Journey',
+                        'error' => "Failed to process journey step {$stepId} for journey {$journeyId}: ".$stepResponse->body(),
+                        'ip_address' => ip_address(),
+                        'request' => "Reference No: {$referenceNo}, Flow ID: {$flowId}",
+                    ]);
                     Log::channel('idwise_api')->error("Failed to process journey step {$stepId} for journey {$journeyId}: ".$stepResponse->body());
-
                     continue;
                 }
             }
@@ -121,6 +132,13 @@ class IDWiseService
                 ]);
 
             if ($completeResponse->failed()) {
+                ErrorLog::query()->create([
+                    'table_name' => 'Execute IDWise Upload Journey',
+                    'error' => "Failed to complete journey {$journeyId}: ".$completeResponse->body(),
+                    'ip_address' => ip_address(),
+                    'request' => "Reference No: {$referenceNo}, Flow ID: {$flowId}",
+                ]);
+
                 Log::channel('idwise_api')->error("Failed to complete journey {$journeyId}: ".$completeResponse->body());
 
                 return null;
@@ -132,6 +150,7 @@ class IDWiseService
                 journeyId: $journeyId,
                 journeySummary: $startResponse->json('journey_summary')
             );
+
         } catch (Exception $e) {
             ErrorLog::query()->create([
                 'table_name' => 'Execute IDWise Upload Journey',

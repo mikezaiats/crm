@@ -82,7 +82,7 @@
                                         <td>{{ $category->name }}</td>
                                         <td>{{ $category->key }}</td>
                                         <td>{{ $category->status ? 'active' : 'inactive' }}</td>
-                                        <td>{{ $category->created_at }}</td>
+                                        <td>{{ $category->created_at ?? '-' }}</td>
                                         <td>{{ $category->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">

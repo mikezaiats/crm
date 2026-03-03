@@ -34,7 +34,7 @@ trait ComplaintScopes
         });
     }
 
-    public function scopeReOpened($query, $status)
+    public function scopeReOpened($query)
     {
         return $query->whereHas('complaintLogs', function ($t) {
             $t->where('status', '5');

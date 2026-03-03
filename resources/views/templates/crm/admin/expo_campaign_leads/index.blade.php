@@ -94,7 +94,7 @@
                                         <td>{{ $expoCampaignLead->expoCampaignSlot?->expoCampaign?->name ?? 'N/A' }}</td>
                                         <td>{{ $expoCampaignLead->expoCampaignSlot?->date->format('Y-m-d') ?? 'N/A' }}</td>
                                         <td>{{ $expoCampaignLead->expoCampaignSlot?->start_time?->format('H:i') . ' - ' . $expoCampaignLead->expoCampaignSlot?->end_time?->format('H:i')  }}</td>
-                                        <td>{{ $expoCampaignLead->created_at }}</td>
+                                        <td>{{ $expoCampaignLead->created_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

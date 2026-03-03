@@ -8,10 +8,9 @@ use App\Traits\Cacheable;
 use App\Traits\IngotTrait;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class TradingPlatform extends Model
+class TradingPlatform extends BaseModel
 {
     use IngotTrait;
     use TradingPlatformScopes;
@@ -137,7 +136,7 @@ class TradingPlatform extends Model
 
         // if international
         if (!$trading_platforms) {
-            $affiliate_website_id = $user->application->affiliate_website_id;
+            $affiliate_website_id = $user->application?->affiliate_website_id;
             $groups = MtGroup::query()
                 ->active()
                 ->testingClassification($isTestingUser)

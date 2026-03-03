@@ -42,11 +42,11 @@
                                                     <span aria-labelledby="ActionNav" class="dropdown-menu">
                                                         @php
                                                             $path = $offer->offer_document;
-                                                            $path_extention = pathinfo($path, PATHINFO_EXTENSION);
+                                                            $path_extension = pathinfo($path, PATHINFO_EXTENSION);
                                                             $path_src = asset('/storage/ib-offers/' . $path);
                                                         @endphp
                                                         @if($path)
-                                                            @if (strtolower($path_extention) == 'pdf')
+                                                            @if (strtolower($path_extension) == 'pdf')
                                                                 <a class='pdf-viewer-modal dropdown-item'
                                                                     href='#pdf-viewer-modal' data-toggle='modal'
                                                                     data-asset-url="{{ $path_src }}">

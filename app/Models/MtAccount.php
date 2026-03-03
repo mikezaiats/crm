@@ -15,14 +15,13 @@ use App\MetaTrader\MetaTrader5;
 use App\Models\Views\MtDetails;
 use App\Mail\IbCodeChangeReminder;
 use App\Traits\MetaTraderRelations;
-use Illuminate\Database\Eloquent\Model;
 use App\Models\MTSync\Demo\MTDemoAccount;
 use App\Models\MTSync\Real\MTRealAccount;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-class MtAccount extends Model
+class MtAccount extends BaseModel
 {
     use SoftDeletes;
     use MtAccountScopes;

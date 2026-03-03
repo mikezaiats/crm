@@ -2,10 +2,10 @@
 
     @php
         $path = $user_document->path;
-        $path_extention = substr($path, -3);
+        $path_extension = substr($path, -3);
         $path_src = asset('/storage/user-documents/'. $path);
     @endphp
-    @if ($path_extention == "pdf" || $path_extention == "PDF")
+    @if ($path_extension == "pdf" || $path_extension == "PDF")
         <a class='pdf-viewer-modal thumbnail mb-1' href='#pdf-viewer-modal' data-toggle='modal' data-asset-url="{{ $path_src }}">
             <span class="bg-image" style="background-image:url({{ asset_local('templates/crm/default/imgs/pdf-icon.png') }})"></span>
         @can('delete-user_document')

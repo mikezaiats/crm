@@ -6,9 +6,8 @@ use App\Models\Scopes\WebhookLogScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 
-class WebhookLog extends Model
+class WebhookLog extends BaseModel
 {
     use TimezoneAware;
     use WebhookLogScopes;

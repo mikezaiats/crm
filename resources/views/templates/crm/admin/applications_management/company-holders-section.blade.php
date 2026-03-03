@@ -49,7 +49,7 @@
                                                 <td>{{ $company_holder->email ?? '-' }}</td>
                                                 <td>{{ $company_holder->country->name ?? '-' }}</td>
                                                 <td>{{ $company_holder->birthdate ?? '-' }}</td>
-                                                <td>{{ $company_holder->created_at }}</td>
+                                                <td>{{ $company_holder->created_at ?? '-' }}</td>
                                                 @canany(['view-company_holder', 'delete-company_holder'])
                                                     <td>
                                                         <div class="dropdown">

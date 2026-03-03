@@ -73,8 +73,8 @@
                                         <td>{{ $number->regulationEntity->name ?? '-' }}</td>
                                         <td>{{ $number->minimum }}</td>
                                         <td>{{ $number->maximum }}</td>
-                                        <td>{{ $number->created_at }}</td>
-                                        <td>{{ $number->updated_at }}</td>
+                                        <td>{{ $number->created_at ?? '-' }}</td>
+                                        <td>{{ $number->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

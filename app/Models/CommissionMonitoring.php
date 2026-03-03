@@ -4,10 +4,9 @@ namespace App\Models;
 
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class CommissionMonitoring extends Model
+class CommissionMonitoring extends BaseModel
 {
     use ActivityLog;
     use TimezoneAware;

@@ -45,7 +45,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         // Prepend session middleware to global stack so auth() works in controller constructors
         $middleware->prepend([
-            \App\Http\Middleware\TrustProxies::class,
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
             \App\Http\Middleware\SetTenantSessionCookie::class,

@@ -112,6 +112,20 @@
                         </div>
 
                         <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
+                            <select name="status" class="form-control selectpicker" data-live-search="true"
+                                data-live-search-placeholder="{{ __('content.status') }}"
+                                title="{{ __('content.status') }}">
+                                <option value=''>{{ __('content.status') }}</option>
+                                @foreach ($statuses as $key => $status)
+                                    <option value="{{ $key }}"
+                                        @if ($request->get('status') != '' && $request->get('status') == $key) selected @endif>
+                                        {{ $status }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+
+                        <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
                             <select name="sort_by" id="sort_by" class="form-control selectpicker"
                                     title="{{ __('content.sort_by') }}"
                                     data-live-search="true" data-live-search-placeholder="{{ __('content.sort_by') }}">

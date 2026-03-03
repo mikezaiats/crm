@@ -7,10 +7,9 @@ use App\Models\Scopes\SeminarUserScopes;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class SeminarUser extends Model
+class SeminarUser extends BaseModel
 {
     use HasFactory;
     use SeminarUserScopes;

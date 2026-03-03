@@ -5,10 +5,9 @@ namespace App\Models;
 use App\Models\Scopes\DynamicEmailLogScopes;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class DynamicEmailLog extends Model
+class DynamicEmailLog extends BaseModel
 {
     use HasFactory;
     use DynamicEmailLogScopes;

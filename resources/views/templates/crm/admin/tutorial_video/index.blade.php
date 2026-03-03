@@ -85,8 +85,8 @@
                                         </td>
                                         <td>{{ $video->key }}</td>
                                         <td>{{ $video->featured ? __('content.yes') : __('content.no') }}</td>
-                                        <td>{{ $video->created_at }}</td>
-                                        <td>{{ $video->updated_at }}</td>
+                                        <td>{{ $video->created_at ?? '-' }}</td>
+                                        <td>{{ $video->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

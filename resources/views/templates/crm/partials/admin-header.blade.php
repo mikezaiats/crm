@@ -91,12 +91,15 @@
                                 href="{{ route('profile-password') }}">{{ __('content.change_password') }}
                             </a>
 
-                            <a class="dropdown-item user-image" href="#">{{ __('content.profile_picture') }}</a>
-                            <form enctype="multipart/form-data" action="{{ route('store-profile-image' )}}" method="POST">
-                                @method('PUT')
-                                @csrf
-                                <input type="file" class="file form-control d-none profile_pic" name="profile_pic">
-                            </form>
+                            @can('access-security-preferences')
+                                <a class="dropdown-item" href="{{ route('security-preferences') }}">
+                                    {{ __('content.security_preferences') }}
+                                </a>
+                            @endcan
+
+                            <a class="dropdown-item" href="{{ route('security-preferences') }}">
+                                {{ __('content.security_preferences') }}
+                            </a>
 
                             <div class="dropdown-divider"></div>
 

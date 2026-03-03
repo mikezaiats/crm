@@ -63,8 +63,8 @@
                                             {{ $statuses[$offer_term->status] ?? '-'}}
                                         </div>
                                     </td>
-                                    <td>{{ $offer_term->created_at }}</td>
-                                    <td>{{ $offer_term->updated_at }}</td>
+                                    <td>{{ $offer_term->created_at ?? '-' }}</td>
+                                    <td>{{ $offer_term->updated_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

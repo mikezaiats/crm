@@ -3,13 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Scopes\PortfolioScopes;
 
-class Portfolio extends Model
+class Portfolio extends BaseModel
 {
     use HasFactory;
     use ActivityLog;

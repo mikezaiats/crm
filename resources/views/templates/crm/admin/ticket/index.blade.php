@@ -200,6 +200,7 @@
                       <table class="table table-hover">
                         <thead>
                             <tr>
+                                <th>#</th>
                                 <th>{{ __('content.ticket_number') }}</th>
                                 <th>{{ __('content.user_name') }}</th>
                                 <th>{{ __('content.country') }}</th>
@@ -226,14 +227,19 @@
                         </thead>
                         <tbody>
                             @if (count($tickets) > 0)
+                            @php $counter = ($tickets->currentpage()-1) * $tickets->perpage() + 1; @endphp
                                 @foreach ($tickets as $t)
                                     <tr>
-                                        <td>{{ $t->number }}</td>
+                                        <td>{{ $counter++ }}</td>
                                         <td>
-                                            <a target="_blank" class="border-dashed"
-                                                href="{{ route('manage-applications.show', $t->user->application_id) }}">
-                                                {{ $t->user->getUserHolderName() }}
+                                            <a href="{{ route('tickets.show', $t->id) }}" target="_blank" class="border-dashed">
+                                                {{ $t->number }}
                                             </a>
+                                        </td>
+                                        <td>
+                                            <x-permission-link permission="view-manage_application" href="{{ route('manage-applications.show', $t->user->application_id) }}">
+                                                {{ $t->user->getUserHolderName() }}
+                                            </x-permission-link>
                                         </td>
                                         <td>{{ $t->user->getUserCountry() }}</td>
                                         <td>{{ $t->subject_subject ?? $t->subject_id }}</td>
@@ -243,8 +249,8 @@
                                         <td>{{ trans_choice('content.replies_count', $t->ticket_conversations_count) }}</td>
                                         <td>{{ trans_choice('content.re_opened_count', $t->openedCount()) }} </td>
                                         <td>{{ $t->role_display_name }}</td>
-                                        <td>{{ $t->created_at }}</td>
-                                        <td>{{ $t->updated_at }}</td>
+                                        <td>{{ $t->created_at ?? '-' }}</td>
+                                        <td>{{ $t->updated_at ?? '-' }}</td>
                                         <td>{{ $t?->closedBy?->full_name ?? '-' }}</td>
                                         @if($access_cs_kpi_audit)
                                             <td>
@@ -275,7 +281,9 @@
                                             </div>
                                         </td>
                                         <td>
-                                            {{ isset($t->ticket_rate_rate) && isset($rates[$t->ticket_rate_rate])? $t->ticketRate::$rates[$t->ticket_rate_rate] : __('content.not_rated') }}
+                                            {{ isset($t->ticket_rate_rate) && isset($rates[$t->ticket_rate_rate]) 
+                                                ? $t->ticketRate::$rates[$t->ticket_rate_rate] 
+                                                : __('content.not_rated') }}
                                         </td>
                                         <td>
                                             <div class="dropdown">
@@ -302,7 +310,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="@if($access_cs_kpi_audit) 22 @else 18 @endif">{{ __('content.no_tickets_ano_data_availablevailable') }}</td>
+                                    <td colspan="@if($access_cs_kpi_audit) 23 @else 19 @endif">{{ __('content.no_data_available') }}</td>
                                 </tr>
                             @endif
                         </tbody>

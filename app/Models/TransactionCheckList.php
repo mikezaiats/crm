@@ -3,9 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 
-class TransactionCheckList extends Model
+class TransactionCheckList extends BaseModel
 {
     use HasFactory;
 

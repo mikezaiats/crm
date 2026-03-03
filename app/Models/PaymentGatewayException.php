@@ -6,10 +6,9 @@ use App\Models\Scopes\PaymentGatewayExceptionScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class PaymentGatewayException extends Model
+class PaymentGatewayException extends BaseModel
 {
     use SoftDeletes;
     use PaymentGatewayExceptionScopes;

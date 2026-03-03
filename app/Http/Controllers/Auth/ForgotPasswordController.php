@@ -27,6 +27,6 @@ class ForgotPasswordController extends Controller
      */
     public function showLinkRequestForm()
     {
-        return layout('auth.passwords.email');
+        return view('templates.site.auth.passwords.email');
     }
 }

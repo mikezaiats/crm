@@ -47,7 +47,7 @@
                                         {{ __('content.no_comment') }}
                                     @endif
                                 </td>
-                                <td>{{ $doc_review->created_at }}</td>
+                                <td>{{ $doc_review->created_at ?? '-' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -5,11 +5,10 @@ namespace App\Models;
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-class OAuthClient extends Model
+class OAuthClient extends BaseModel
 {
     use TimezoneAware;
     use ActivityLog;

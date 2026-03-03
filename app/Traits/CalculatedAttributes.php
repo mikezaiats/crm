@@ -21,10 +21,17 @@ trait CalculatedAttributes
         $pgsql = config("database.connections.{$this->getConnectionName()}.driver") === 'pgsql';
         $volume = $pgsql ? 'volume::numeric' : 'volume';
 
-        return $model
+        $query = $model
             ->select(DB::raw('SUM(profit) as total_profit'), DB::raw("SUM({$volume}) as total_volume"))
-            ->where('reason', '1')
-            ->whereIn('action', ['0', '1'])->first();
+            ->whereIn('action', ['0', '1']);
+
+        if ($this->isMt4()) {
+            $query->where($pgsql ? 'comment' : 'reason', '1');
+        } else {
+            $query->where('reason', '1');
+        }
+
+        return $query->first();
     }
 
     public function historicalEquity($date = null)
@@ -68,7 +75,9 @@ trait CalculatedAttributes
             $query[] = DB::raw("SUM(CASE WHEN open_time >= {$subDays7} THEN commission ELSE 0 END) AS seven_days_commissions");
         }
 
-        return $model->select($query)->first();
+        return $model
+            ->when(!empty($query), fn ($q) => $q->select($query))
+            ->first();
     }
 
     public function mt5CommissionSummary($data = [])
@@ -90,7 +99,9 @@ trait CalculatedAttributes
             $query[] = DB::raw("SUM(CASE WHEN time >= {$subDays7} THEN commission ELSE 0 END) AS seven_days_commissions");
         }
 
-        return $model->select($query)->first();
+        return $model
+            ->when(!empty($query), fn ($q) => $q->select($query))
+            ->first();
     }
 
     public function mt4AccountTradesSummary($data = [])
@@ -131,8 +142,10 @@ trait CalculatedAttributes
             $query[] = DB::raw("SUM(CASE WHEN close_time > '1970-01-01 00:00:00' THEN {$volume} ELSE {$zero} END) AS total_closed_trades_vol");
         }
 
-        return $model->select($query)
-            ->whereIn('action', ['0', '1'])->first();
+        return $model
+            ->when(!empty($query), fn ($q) => $q->select($query))
+            ->whereIn('action', ['0', '1'])
+            ->first();
     }
 
     public function mt5AccountTradesSummary($data = [])
@@ -179,7 +192,7 @@ trait CalculatedAttributes
         $open_positions = $this->getTotalMt5OpenPositions($this->login);
 
         $positions = $model
-            ->select($query)
+            ->when(!empty($query), fn ($q) => $q->select($query))
             ->whereIn('entry', ['1', '3'])
             ->first();
 
@@ -260,7 +273,7 @@ trait CalculatedAttributes
             ->where('action', '6')
             ->where('comment', 'not like', '%' . 'agent' . '%')
             ->where('comment', 'not like', '%' . 'rebate' . '%')
-            ->select($query)
+            ->when(!empty($query), fn ($q) => $q->select($query))
             ->first();
     }
 
@@ -299,7 +312,7 @@ trait CalculatedAttributes
         return $model->where('action', '2')
             ->where('comment', 'not like', '%' . 'agent' . '%')
             ->where('comment', 'not like', '%' . 'rebate' . '%')
-            ->select($query)
+            ->when(!empty($query), fn ($q) => $q->select($query))
             ->first();
     }
 
@@ -324,7 +337,7 @@ trait CalculatedAttributes
         }
 
         return $model->whereIn('action', ['0', '1'])
-            ->select($query)
+            ->when(!empty($query), fn ($q) => $q->select($query))
             ->first();
     }
 
@@ -348,8 +361,9 @@ trait CalculatedAttributes
             $query[] = DB::raw("SUM(CASE WHEN time >= {$subDays7} THEN profit ELSE 0 END) AS seven_days_profit");
         }
 
-        return $model->whereIn('action', ['0', '1'])
-            ->select($query)
+        return $model
+            ->whereIn('action', ['0', '1'])
+            ->when(!empty($query), fn ($q) => $q->select($query))
             ->first();
     }
 
@@ -376,7 +390,7 @@ trait CalculatedAttributes
         return $model
             ->select(DB::raw('SUM(profit) as total_profit'), DB::raw("SUM({$volume}) as total_volume"))
             ->where('login', $this->login)
-            ->where('reason', '1')
+            ->where($pgsql ? 'comment' : 'reason', '1')
             ->whereIn('action', ['0', '1'])
             ->value('total_profit');
     }

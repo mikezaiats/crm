@@ -99,8 +99,8 @@
                                                 <span class="badge badge-primary">{{ $action }}</span>
                                             @endforeach
                                         </td>
-                                        <td>{{ $user->created_at }}</td>
-                                        <td>{{ $user->updated_at }}</td>
+                                        <td>{{ $user->created_at ?? '-' }}</td>
+                                        <td>{{ $user->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

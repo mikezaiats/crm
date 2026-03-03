@@ -6,10 +6,9 @@ use App\Models\Scopes\FlagTypeScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class FlagType extends Model
+class FlagType extends BaseModel
 {
     use SoftDeletes;
     use FlagTypeScopes;

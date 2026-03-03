@@ -211,8 +211,7 @@
     <div class="main-sections header">
         <div class=" wd-50-prc">
             <div class="img-box" style="width: 130px">
-                <img src="{{ asset_local('/templates/pub/imgs/dark-logo.png') }}"
-                    alt="INGOT Brokers">
+                <img src="{{ asset_local('/templates/pub/imgs/dark-logo.png') }}"  alt="INGOT Brokers">
             </div>
         </div>
 
@@ -494,7 +493,7 @@
                                                 </td>
                                                 <td>{{ $company_holder->email ?? '-' }}</td>
                                                 <td>{{ $company_holder->country->name ?? '-' }}</td>
-                                                <td>{{ $company_holder->created_at }}</td>
+                                                <td>{{ $company_holder->created_at ?? '-' }}</td>
                                             </tr>
                                         @empty
                                             <tr>

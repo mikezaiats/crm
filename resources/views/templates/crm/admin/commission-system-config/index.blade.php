@@ -32,7 +32,7 @@
                                     <td>{{ $counter++ }}</td>
                                     <td>{{ $config->key }}</td>
                                     <td>{{ $config->value }}</td>
-                                    <td>{{ $config->created_at }}</td>
+                                    <td>{{ $config->created_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

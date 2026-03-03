@@ -3,12 +3,11 @@
 namespace App\Models;
 
 use App\Enums\TaxInvoiceStatusesEnum;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-class TaxInvoice extends Model
+class TaxInvoice extends BaseModel
 {
     protected $perPage = 50;
 
