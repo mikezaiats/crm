@@ -230,13 +230,13 @@ class DashboardController extends Controller
                     foreach ($view_data['total_deposits'] as $currency => $value) {
                         $view_data['net_deposits'][$currency] =
                             isset($view_data['total_withdrawals'][$currency]) ?
-                            ($view_data['total_deposits'][$currency] + $refund_amount) - $view_data['total_withdrawals'][$currency] :
+                            ($view_data['total_deposits'][$currency] + ($refund_amount[$currency] ?? 0)) - $view_data['total_withdrawals'][$currency] :
                             $view_data['total_deposits'][$currency];
                     }
 
                     foreach ($view_data['total_withdrawals'] as $currency => $value) {
                         if (!isset($view_data['total_deposits'][$currency])) {
-                            $view_data['net_deposits'][$currency] = 0 - $view_data['total_withdrawals'][$currency];
+                            $view_data['net_deposits'][$currency] = ($refund_amount[$currency] ?? 0) - $view_data['total_withdrawals'][$currency];
                         }
                     }
 
@@ -258,7 +258,7 @@ class DashboardController extends Controller
                     // Get total withdrawals for IB child for the current month
                     $view_data['total_withdrawals_mtd'] = Transaction::query()
                         ->whereIntegerInRaw('application_id', (array) $my_child_relation_ids)
-                        ->select([DB::raw('SUM(rec_amount) as total_amount'), 'code'])
+                        ->select([DB::raw('SUM(req_amount) as total_amount'), 'code'])
                         ->join('currencies', 'currencies.id', '=', 'transactions.rec_currency')
                         ->status(Transaction::STATUS_APPROVED)
                         ->whereHas('transactionType', function ($t) {
@@ -290,13 +290,13 @@ class DashboardController extends Controller
                     foreach ($view_data['total_deposits_mtd'] as $currency => $value) {
                         $view_data['net_deposits_mtd'][$currency] =
                             isset($view_data['total_withdrawals_mtd'][$currency]) ?
-                            ($view_data['total_deposits_mtd'][$currency] + $refund_amount) - $view_data['total_withdrawals_mtd'][$currency] :
+                            ($view_data['total_deposits_mtd'][$currency] + ($refund_amount[$currency] ?? 0)) - $view_data['total_withdrawals_mtd'][$currency] :
                             $view_data['total_deposits_mtd'][$currency];
                     }
 
                     foreach ($view_data['total_withdrawals_mtd'] as $currency => $value) {
                         if (!isset($view_data['total_deposits_mtd'][$currency])) {
-                            $view_data['net_deposits_mtd'][$currency] = 0 - $view_data['total_withdrawals_mtd'][$currency];
+                            $view_data['net_deposits_mtd'][$currency] = ($refund_amount[$currency] ?? 0) - $view_data['total_withdrawals_mtd'][$currency];
                         }
                     }
                 }

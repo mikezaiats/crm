@@ -29,6 +29,8 @@ $notifyQueue = (string) config('queue.queues_names.web.notify');
 $thirdPartyQueue = (string) config('queue.queues_names.web.third_party');
 $longRunQueue = (string) config('queue.queues_names.web.long_run');
 $auditingQueue = (string) config('queue.queues_names.web.auditing');
+$metatraderQueue = (string) config('queue.queues_names.web.metatrader');
+$legalQueue = (string) config('queue.queues_names.web.legal');
 
 /* Fast / transaction */
 Schedule::command('queue:work', [
@@ -43,46 +45,6 @@ Schedule::command('queue:work', [
 ])
 ->withoutOverlapping(7)->onOneServer()->runInBackground();
 
-/* Default */
-Schedule::command('queue:work', [
-    '--queue' => $defaultQueue,
-    '--stop-when-empty',
-    '--no-interaction',
-    '--sleep' => 3,
-    '--backoff' => 180,
-    '--timeout' => 1200,
-    '--memory' => 1024,
-    '--max-jobs' => 120,
-])
-->withoutOverlapping(22)->onOneServer()->runInBackground();
-
-/* Notify */
-Schedule::command('queue:work', [
-    '--queue' => $notifyQueue,
-    '--stop-when-empty',
-    '--no-interaction',
-    '--sleep' => 2,
-    '--backoff' => 120,
-    '--timeout' => 600,
-    '--memory' => 512,
-    '--max-jobs' => 120,
-])
-->withoutOverlapping(12)->onOneServer()->runInBackground();
-
-/* Third party */
-Schedule::command('queue:work', [
-    '--queue' => $thirdPartyQueue,
-    '--stop-when-empty',
-    '--no-interaction',
-    '--sleep' => 4,
-    '--backoff' => 180,
-    '--timeout' => 300,
-    '--memory' => 512,
-    '--max-jobs' => 120,
-])
-->withoutOverlapping(7)->onOneServer()->runInBackground();
-
-/* Auditing */
 Schedule::command('queue:work', [
     '--queue' => $auditingQueue,
     '--stop-when-empty',
@@ -95,7 +57,66 @@ Schedule::command('queue:work', [
 ])
 ->withoutOverlapping(12)->onOneServer()->runInBackground();
 
-/* Long-run */
+Schedule::command('queue:work', [
+    '--queue' => $metatraderQueue,
+    '--stop-when-empty',
+    '--no-interaction',
+    '--sleep' => 4,
+    '--backoff' => 180,
+    '--timeout' => 300,
+    '--memory' => 512,
+    '--max-jobs' => 120,
+])
+->withoutOverlapping(62)->onOneServer()->runInBackground();
+
+Schedule::command('queue:work', [
+    '--queue' => $defaultQueue,
+    '--stop-when-empty',
+    '--no-interaction',
+    '--sleep' => 3,
+    '--backoff' => 180,
+    '--timeout' => 1200,
+    '--memory' => 1024,
+    '--max-jobs' => 120,
+])
+->withoutOverlapping(22)->onOneServer()->runInBackground();
+
+Schedule::command('queue:work', [
+    '--queue' => $legalQueue,
+    '--stop-when-empty',
+    '--no-interaction',
+    '--sleep' => 3,
+    '--backoff' => 180,
+    '--timeout' => 1200,
+    '--memory' => 1024,
+    '--max-jobs' => 120,
+])
+->withoutOverlapping(22)->onOneServer()->runInBackground();
+
+Schedule::command('queue:work', [
+    '--queue' => $notifyQueue,
+    '--stop-when-empty',
+    '--no-interaction',
+    '--sleep' => 2,
+    '--backoff' => 120,
+    '--timeout' => 600,
+    '--memory' => 512,
+    '--max-jobs' => 120,
+])
+->withoutOverlapping(12)->onOneServer()->runInBackground();
+
+Schedule::command('queue:work', [
+    '--queue' => $thirdPartyQueue,
+    '--stop-when-empty',
+    '--no-interaction',
+    '--sleep' => 4,
+    '--backoff' => 180,
+    '--timeout' => 300,
+    '--memory' => 512,
+    '--max-jobs' => 120,
+])
+->withoutOverlapping(7)->onOneServer()->runInBackground();
+
 Schedule::command('queue:work', [
     '--queue' => $longRunQueue,
     '--stop-when-empty',
