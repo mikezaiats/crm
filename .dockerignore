@@ -1,4 +1,6 @@
 Dockerfile
+Dockerfile.nginx
+nginx-healthcheck.conf
 *.md
 .git
 .github
