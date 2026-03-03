@@ -58,10 +58,10 @@
                                     @if ($user_documents && array_key_exists('id_card_1', $user_documents))
                                         @php
                                             $path = $user_documents['id_card_1'];
-                                            $path_extention = substr($path, -3);
+                                            $path_extension = substr($path, -3);
                                             $path_src = asset('/storage/user-documents/' . $path);
                                         @endphp
-                                        @if ($path_extention == 'pdf' || $path_extention == 'PDF')
+                                        @if ($path_extension == 'pdf' || $path_extension == 'PDF')
                                             <a class='pdf-viewer-modal' href='#pdf-viewer-modal' data-toggle='modal'
                                                 data-asset-url="{{ $path_src }}">
                                                 <div><i class="las la-eye la-5x text-primary primary-filter"></i></div>
@@ -104,10 +104,10 @@
                                     @if ($user_documents && array_key_exists('id_card_2', $user_documents))
                                         @php
                                             $path = $user_documents['id_card_2'];
-                                            $path_extention = substr($path, -3);
+                                            $path_extension = substr($path, -3);
                                             $path_src = asset('/storage/user-documents/' . $path);
                                         @endphp
-                                        @if ($path_extention == 'pdf' || $path_extention == 'PDF')
+                                        @if ($path_extension == 'pdf' || $path_extension == 'PDF')
                                             <a class='pdf-viewer-modal' href='#pdf-viewer-modal' data-toggle='modal'
                                                 data-asset-url="{{ $path_src }}">
                                                 <div><i class="las la-eye la-5x text-primary primary-filter"></i></div>
@@ -190,10 +190,10 @@
                                     @if ($user_documents && array_key_exists('utility_bill', $user_documents))
                                         @php
                                             $path = $user_documents['utility_bill'];
-                                            $path_extention = substr($path, -3);
+                                            $path_extension = substr($path, -3);
                                             $path_src = asset('/storage/user-documents/' . $path);
                                         @endphp
-                                        @if ($path_extention == 'pdf' || $path_extention == 'PDF')
+                                        @if ($path_extension == 'pdf' || $path_extension == 'PDF')
                                             <a class='pdf-viewer-modal' href='#pdf-viewer-modal' data-toggle='modal'
                                                 data-asset-url="{{ $path_src }}">
                                                 <div><i class="las la-eye la-5x text-primary primary-filter"></i></div>

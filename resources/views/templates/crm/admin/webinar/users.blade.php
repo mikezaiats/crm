@@ -126,7 +126,7 @@
                                         <td>{{ $user->source ?? '-' }}</td>
                                         <td>{{ $user->confirm_disclaimer ? __('content.yes') : __('content.no') }}</td>
                                         <td>{{ $user->affiliate_website_name ?? '-' }}</td>
-                                        <td>{{ $user->created_at }}</td>
+                                        <td>{{ $user->created_at ?? '-' }}</td>
 
                                         @if($user->webinarGuestUsers)
                                             <td>

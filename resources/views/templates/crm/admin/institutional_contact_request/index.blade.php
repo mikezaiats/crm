@@ -115,7 +115,7 @@
                                                         @endif
                                                     </td>
                                                     <td>{{ $item->inCharge->first_name ?? '-' }} {{ $item->inCharge->last_name ?? '' }}</td>
-                                                    <td>{{ $item->created_at }}</td>
+                                                    <td>{{ $item->created_at ?? '-' }}</td>
                                                     <td>
                                                         <div class="dropdown">
                                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

@@ -80,7 +80,7 @@ trait CommissionTransactionScopes
 
     public function scopePaid($query, $paid)
     {
-        return $query->where('paid', strtolower($paid) == 'yes');
+        return $query->where('paid', strtolower($paid) === 'yes');
     }
 
     public function scopeOrderType($query, $type)
@@ -103,11 +103,7 @@ trait CommissionTransactionScopes
 
     public function scopeDirection($query, $direction)
     {
-        if ($direction == 'direct') {
-            $expression = '=';
-        } else {
-            $expression = '!=';
-        }
+        $expression = $direction === 'direct' ? '=' : '!=';
 
         return $query->whereHas('mtAccount', function ($mtAccount) use ($expression) {
             $mtAccount->whereHas('application', function ($application) use ($expression) {
@@ -127,7 +123,7 @@ trait CommissionTransactionScopes
     {
         $user = User::query()->where('application_id', $app_id)->first();
         if ($user && $user->role) {
-            if ($user->role->name == 'agent' && $user->can('access-commission-profit-report')) {
+            if ($user->role->name === 'agent' && $user->can('access-commission-profit-report')) {
                 return $query->where('agent_app_id', $app_id);
             }
         }

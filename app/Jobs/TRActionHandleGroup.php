@@ -20,6 +20,8 @@ class TRActionHandleGroup implements ShouldQueue
 
     public $backoff = [60, 120, 180];
 
+    public $timeout = 120;
+
     /**
      * Create a new job instance.
      */

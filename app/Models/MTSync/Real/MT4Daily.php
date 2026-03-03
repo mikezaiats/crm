@@ -3,9 +3,9 @@
 namespace App\Models\MTSync\Real;
 
 use App\Traits\CalculatedAttributes;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 
-class MT4Daily extends Model
+class MT4Daily extends BaseModel
 {
     use CalculatedAttributes;
 

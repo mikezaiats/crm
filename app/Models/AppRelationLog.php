@@ -6,11 +6,10 @@ use App\Models\Scopes\AppRelationLogScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-class AppRelationLog extends Model
+class AppRelationLog extends BaseModel
 {
     use SoftDeletes;
     use AppRelationLogScopes;

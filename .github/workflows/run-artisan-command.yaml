@@ -1,0 +1,62 @@
+name: run artisan command
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Select environment"
+        required: true
+        type: choice
+        options:
+          - prod
+          - dev
+      artisan_command:
+        description: 'artisan command'
+        required: true
+        type: choice
+        options:
+          - migrate
+          - migrate-and-seed
+
+jobs:
+  set-command:
+    runs-on: wh-dev-runner
+    steps: 
+      - name: convert action to number
+        id: mode
+        run: |
+          if [ "${{ github.event.inputs.artisan_command }}" = "migrate" ]; then
+            echo "mode=1" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.inputs.artisan_command }}" = "migrate-and-seed" ]; then
+            echo "mode=2" >> $GITHUB_OUTPUT
+          else
+            echo "Unknown artisan_command"
+            exit 1
+          fi
+      - name: change command
+        uses: ti/github-actions-update-helm-values@v1.0.0
+        with:
+          repository: IngotWholesale/wh-helm
+          github_token: ${{ secrets.WH_GITBOT_TOKEN }}
+          #version: ${{ steps.mode.outputs.mode }}
+          version: ${{ github.event.inputs.artisan_command }}
+          branch: main
+          values_file: portal/artisan-tasks/${{ github.event.inputs.environment }}/values.yaml
+          version_key: artisan.mode
+          commit_message: "set artisan-task command to ${{ github.event.inputs.artisan_command }} for portal ${{ github.event.inputs.environment }}"
+
+  sync:
+    needs: set-command
+    runs-on: ${{ inputs.environment == 'prod' && 'prod-arc-runner-set' || 'wh-dev-runner' }}
+    steps:
+      - name: Choose secret
+        id: token
+        run: echo "argo_tkn=${{ inputs.environment == 'prod' && secrets.WH_ARGOCD_PROD_TOKEN || secrets.WH_ARGOCD_DEV_TOKEN }}" >> $GITHUB_OUTPUT
+
+      - name: Sync ArgoCD app
+        run: |
+          curl -k -X POST \
+            -H "Authorization: Bearer $ARGOCD_TOKEN" -H 'Content-Type: application/json' \
+            "http://argocd-server.argocd.svc.cluster.local/api/v1/applications/portal-artisan-task-${{ github.event.inputs.environment }}/sync";
+        env:
+          ARGOCD_TOKEN: ${{ steps.token.outputs.argo_tkn }}

@@ -2,11 +2,11 @@
 
 namespace App\Models\Cellxpert;
 
+use App\Models\Application;
+use App\Models\BaseModel;
 use Illuminate\Support\Str;
-use App\Jobs\CellxpertRegistrationJob;
-use Illuminate\Database\Eloquent\Model;
 
-class Registration extends Model
+class Registration extends BaseModel
 {
     protected $connection = 'cellxpert';
 
@@ -15,21 +15,45 @@ class Registration extends Model
     protected $guarded = ['id'];
 
     /**
-     * create new cellxpert registration inside a JOB.
-     * @param mixed $user
-     * @param mixed $cxd
-     * @return mixed
+     * Create a new Cellxpert registration record synchronously.
      */
-    public static function createNewRegistration($user, $cxd = null)
+    public static function createNewRegistration($user, $cxd = null): void
     {
         if (!$cxd || $user->cannot('access-cellxpert-app')) {
+            return;
+        }
+
+        if (is_local_env()) {
             return;
         }
 
         $ip_address = ip_address();
         $affiliate_id = self::getAffiliateIdFromCXD($cxd);
 
-        dispatch(new CellxpertRegistrationJob($user, $cxd, $affiliate_id, $ip_address));
+        $application_id = Affiliate::query()->where('affiliate_id', $affiliate_id)->first()?->user_id;
+        if ($application_id) {
+            $parent_app = Application::query()->where('id', $application_id)->withAggregate('appType', 'name')->first();
+            if ($parent_app) {
+                $parent_app_type = $parent_app->app_type_name;
+
+                $cxd = str_replace(['cxd=', 'bta='], ['', ''], $cxd);
+
+                if (in_array($parent_app_type, ['affiliate', 'hybrid'])) {
+                    Lead::createNewLead($user, $affiliate_id, $cxd);
+                } else {
+                    $cxd = !Str::contains($cxd, '_') ? ($cxd . '_0') : $cxd;
+                    static::query()->updateOrCreate([
+                        'user_id' => $user->application_id,
+                    ], [
+                        'cxd' => $cxd,
+                        'affiliate_id' => $affiliate_id,
+                        'last_modification_date' => now(),
+                        'country_iso' => $user->country?->country_code,
+                        'ip_address' => $ip_address,
+                    ]);
+                }
+            }
+        }
     }
 
     public static function getAffiliateIdFromCXD($cxd)

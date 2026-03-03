@@ -6,11 +6,10 @@ use App\Models\Scopes\ApiKeyScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
-class ApiKey extends Model
+class ApiKey extends BaseModel
 {
     use SoftDeletes;
     use ApiKeyScopes;

@@ -263,7 +263,7 @@ class KycProfileAfrica extends Component
 
         $this->multiSteps = $multiSteps;
         $this->user = $user;
-        $this->affiliate_website_id = $user->application->affiliate_website_id;
+        $this->affiliate_website_id = $user->application?->affiliate_website_id;
         $this->app_strength = Application::getApplicationStrength($this->user);
         $this->is_user = auth()->user()?->can('access-user-account');
 
@@ -385,6 +385,12 @@ class KycProfileAfrica extends Component
                 }
             }
 
+            $order = ['checkbox', 'radio', 'number', 'text', 'dropdown', 'file'];
+
+            usort($this->source_of_fund_questions, function ($a, $b) use ($order) {
+                return array_search($a['type'], $order) - array_search($b['type'], $order);
+            });
+
             $user_answers = $this->user->userSourceOfFundAnswers()
                 ->with(['sourceOfFundQuestion'])
                 ->get()
@@ -456,8 +462,28 @@ class KycProfileAfrica extends Component
     {
         $newNamesArray = [];
 
-        if ($this->source_of_fund_answers || !$this->multiSteps) {
-            $this->source_of_fund_multi_answers = array_filter($this->source_of_fund_multi_answers);
+        if (($this->source_of_fund_answers || !$this->multiSteps) && is_array($this->source_of_fund_multi_answers)) {
+            $this->source_of_fund_multi_answers = array_filter(
+                $this->source_of_fund_multi_answers,
+                function ($value) {
+                    if (is_array($value)) {
+                        return true;
+                    }
+
+                    return $value !== '' && $value !== null;
+                }
+            );
+
+            foreach ($this->source_of_fund_multi_answers as $question_id => $answer) {
+                if (is_array($answer)) {
+                    $this->source_of_fund_multi_answers[$question_id] = array_filter(
+                        $answer,
+                        function ($value) {
+                            return $value !== '' && $value !== null;
+                        }
+                    );
+                }
+            }
         }
 
         $previewNames = [
@@ -547,8 +573,6 @@ class KycProfileAfrica extends Component
         $userExtra->employment_source_of_fund = $this->employment_source_of_fund;
         $userExtra->age_risk_acknowledged_at = $this->client_is_in_advanced_age ? now() : null;
 
-        $professionalisms_data = true;
-
         if ($this->multiSteps) {
             $value = $this->professionalism;
             $professionalism = Arr::first($this->professionalisms ?? [], function ($x) use ($value) {
@@ -563,10 +587,6 @@ class KycProfileAfrica extends Component
                 if ($this->$key) {
                     $answers++;
                 }
-            }
-
-            if (count($this->professionalism_fields) != $answers) {
-                $professionalisms_data = false;
             }
         }
 
@@ -640,18 +660,12 @@ class KycProfileAfrica extends Component
                 }
             }
 
-            if ($this->source_of_fund_answers) {
-                if (count(array_merge($this->source_of_fund_answers, $this->source_of_fund_multi_answers)) != count($this->source_of_fund_questions)) {
-                    $answers_data = false;
-                }
-            }
             if ($user->userSourceOfFundAnswers()->exists()) {
                 $this->markStepCompleted();
                 Application::updateApplicationStrength('source_of_income', $this->user);
             }
         }
 
-        $professionalisms_data = true;
         if ($this->professionalism && !$this->multiSteps) {
             $value = $this->professionalism;
             $professionalism = Arr::first($this->professionalisms, function ($x) use ($value) {
@@ -666,10 +680,6 @@ class KycProfileAfrica extends Component
                 if ($this->$key) {
                     $answers++;
                 }
-            }
-
-            if (count($this->professionalism_fields) != $answers) {
-                $professionalisms_data = false;
             }
         }
 
@@ -770,6 +780,7 @@ class KycProfileAfrica extends Component
                 ($userExtra->address_confirm || $this->address_confirm) &&
                 ($userExtra->signature || $this->signature)) {
                 $this->affidavit_completed = true;
+                $this->user->userDocument->where('type', 'kra')->first()?->delete();
             }
 
             if (array_key_exists('id_card_1', $this->user_identity_documents)
@@ -801,7 +812,7 @@ class KycProfileAfrica extends Component
                         user: $this->user,
                         websiteId: $this->user?->application?->affiliate_website_id,
                         locale: locale() ?? 'en',
-                        formKeys: 'risk-warning-disclosure-2',
+                        formKeys: ['risk-warning-disclosure-2'],
                     );
 
                     if ($signedForms) {
@@ -868,8 +879,6 @@ class KycProfileAfrica extends Component
 
             case 'affidavit':
                 $this->show_kra = false;
-                $this->kra = null;
-                $this->user->userDocument->where('type', 'kra')->first()?->delete();
                 unset($this->user_identity_documents['kra']);
                 $this->show_affidavit = true;
                 $this->kra = null;
@@ -1208,7 +1217,10 @@ class KycProfileAfrica extends Component
                 'address_confirm' => 'nullable|' . Rule::requiredIf($this->multiSteps && $this->proof_of_residence_type == 'affidavit'),
             ],
             'africa-terms-and-conditions' => [
-                'citizenship_confirmed_at' => 'nullable',
+                'citizenship_confirmed_at' => [
+                    'nullable',
+                    Rule::when($this->multiSteps && $this->us_citizen == '0', ['required', 'accepted']),
+                ],
                 'politically_person' => 'nullable|in:0,1|' . Rule::requiredIf($this->multiSteps),
                 'political_position' => 'nullable|' . Rule::requiredIf($this->multiSteps && $this->politically_person == '1'),
                 'politically_exposed_confirm' => 'nullable',
@@ -1278,10 +1290,6 @@ class KycProfileAfrica extends Component
         if ($this->form == 'africa-terms-and-conditions') {
             if ($this->politically_person == '0') {
                 $rules['africa-terms-and-conditions']['politically_exposed_confirm'] = 'required|in:1';
-            }
-
-            if ($this->us_citizen == '0') {
-                $rules['africa-terms-and-conditions']['citizenship_confirmed_at'] = 'required';
             }
         }
 

@@ -17,8 +17,7 @@
 
                 <div class="form-group row">
                     <div class="offset-md-3 col-md-6">
-                        <div
-                            class="custom-control custom-checkbox text-justify {{ $errors->has('swap_confirmation') ? ' has-error' : '' }}">
+                        <div class="custom-control custom-checkbox text-justify {{ $errors->has('swap_confirmation') ? ' has-error' : '' }}">
                             <input type="checkbox" value="1" class="custom-control-input font-weight-bold"
                                 name="swap_confirmation" id="swap_confirmation"
                                 @if (old('swap_confirmation')) checked @endif>

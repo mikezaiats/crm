@@ -83,8 +83,8 @@
 									<td>{{ $instrumentCategoryTier->volume_to ?? '-' }}</td>
 									<td>{{ ($instrumentCategoryTier->volume_to - $instrumentCategoryTier->volume_from) ?? '-' }}</td>
 									<td>{{ $instrumentCategoryTier->max_leverage ?? '-' }}</td>
-									<td>{{ $instrumentCategoryTier->created_at }}</td>
-									<td>{{ $instrumentCategoryTier->updated_at }}</td>
+									<td>{{ $instrumentCategoryTier->created_at ?? '-' }}</td>
+									<td>{{ $instrumentCategoryTier->updated_at ?? '-' }}</td>
 									<td>
 										<div class="dropdown">
 											<a id="ActionNav" data-boundary="window" data-toggle="dropdown"

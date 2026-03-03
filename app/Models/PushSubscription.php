@@ -4,10 +4,9 @@ namespace App\Models;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class PushSubscription extends Model
+class PushSubscription extends BaseModel
 {
     use SoftDeletes;
     use TimezoneAware;

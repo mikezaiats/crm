@@ -5,9 +5,8 @@ namespace App\Models;
 use App\Models\Scopes\TranslationModelScopes;
 
 use App\Helpers\TranslationHelper;
-use Illuminate\Database\Eloquent\Model;
 
-class TranslationModel extends Model
+class TranslationModel extends BaseModel
 {
     use TranslationModelScopes;
 

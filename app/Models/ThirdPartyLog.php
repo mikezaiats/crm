@@ -2,12 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\Response;
 
-class ThirdPartyLog extends Model
+class ThirdPartyLog extends BaseModel
 {
     use SoftDeletes;
 

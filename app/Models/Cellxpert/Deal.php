@@ -2,9 +2,9 @@
 
 namespace App\Models\Cellxpert;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 
-class Deal extends Model
+class Deal extends BaseModel
 {
     protected $connection = 'cellxpert';
 

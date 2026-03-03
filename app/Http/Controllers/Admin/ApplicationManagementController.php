@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\InternalEvent;
 use App\Models\Order;
 use App\Models\OrderType;
 use stdClass;
@@ -376,10 +377,18 @@ class ApplicationManagementController extends Controller
             $applications->signedPipsAndPowerTerms();
         }
 
+        if ($request->has('signed_internal_event')) {
+            $applications->singedInternalEvent($request->get('signed_internal_event'));
+        }
+
         if ($request->has('device_token')) {
             $applications->whereHas('mainUser.mobileDevices', function ($u) use ($request) {
                 $u->where('device_token', $request->get('device_token'));
             });
+        }
+
+        if ($request->has('assigned_to_disabled_manager')) {
+            $applications->assignedToDisabledRelation();
         }
 
         if (!$request->hasAny(['email'])) {
@@ -847,6 +856,12 @@ class ApplicationManagementController extends Controller
             ->pluck('name', 'id')
             ->toArray();
 
+        $internalEvents = InternalEvent::query()
+            ->select('event_name')
+            ->distinct()
+            ->pluck('event_name')
+            ->toArray();
+
         return view(
             'templates.crm.admin.applications_management.index',
             compact(
@@ -869,6 +884,7 @@ class ApplicationManagementController extends Controller
                 'countries',
                 'trading_platforms',
                 'languages',
+                'internalEvents',
             )
         );
     }
@@ -1416,7 +1432,7 @@ class ApplicationManagementController extends Controller
 
                 $view_data['available_groups'] = $application->appAvailableGroups()->with([
                     'mtGroup' => function ($g) {
-                        $g->with(['tradingPlatform'])->withTrashed();
+                        $g->with(['tradingPlatform:id,name'])->withTrashed();
                     }
                 ])
                 ->withTrashed()

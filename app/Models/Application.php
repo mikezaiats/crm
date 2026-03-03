@@ -29,7 +29,6 @@ use App\Enums\DatabaseConnectionsEnum;
 use App\Events\User\UserPhoneVerified;
 use App\Interfaces\RecipientInterface;
 use App\Jobs\IdwiseUploadTemporaryUserDocumentJob;
-use Illuminate\Database\Eloquent\Model;
 use App\Libraries\Mt5Api\MTEnUsersRights;
 use App\Models\MTSync\Real\MTRealAccount;
 use App\Jobs\RegisterWithLegalDocumentsJob;
@@ -41,16 +40,14 @@ use App\Repositories\AffiliateWebsiteConfigRepository;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use App\Models\IngotAe\Registration as IngotAeRegistration;
-use App\Models\Cellxpert\Registration as CellxpertRegistration;
 use App\Repositories\Interfaces\UserPreferenceRepositoryInterface;
 use Staudenmeir\LaravelAdjacencyList\Eloquent\HasGraphRelationships;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
-use App\Models\Cellxpert\Account as CellxpertAccount;
 use App\Jobs\MailingJob;
 use Illuminate\Support\Str;
 
-class Application extends Model implements RecipientInterface, CommentInterface
+class Application extends BaseModel implements RecipientInterface, CommentInterface
 {
     use SoftDeletes;
     use TimezoneAware;
@@ -247,7 +244,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
             $affWebsiteName = $user->application->affiliateWebsite->name ?? null;
             $preApproved = site_config('app_pre_approved', $affWebsiteName);
 
-            $cs_role = Role::assigneeBasedWorkflow('order', 'application_verification', $user->application->affiliate_website_id);
+            $cs_role = Role::assigneeBasedWorkflow('order', 'application_verification', $user->application?->affiliate_website_id);
 
             $applicationVerificationOrderId = OrderType::query()->where('key', 'application_verification')->value('id');
             $isVerificationOrderExists = $user->application->orders()
@@ -648,12 +645,6 @@ class Application extends Model implements RecipientInterface, CommentInterface
         $application->profile_strength = json_encode((array) $profileStrength);
         $application->save();
 
-        // dispatch cellxpert job
-        if (array_key_exists('cxd', $appData)) {
-            $cxd = $appData['cxd'];
-            CellxpertRegistration::createNewRegistration($userObj, $cxd);
-        }
-
         // preparing company data and add
         if (in_array($appType, AppType::$corporateAppTypes)) {
             $application->company()->create([
@@ -801,8 +792,8 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
             if (array_key_exists('questionnaire_for_client_risk', $workFlow)) {
                 $questionType = $appType === 'corporate'
-                            ? AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK_CORPORATE
-                            : AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK;
+                        ? AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK_CORPORATE
+                        : AsicQuestion::QUESTIONNAIRE_FOR_CLIENT_RISK;
 
                 $userQuestions = AsicQuestion::query()->where('type', $questionType)->pluck('id')->toArray();
 
@@ -820,7 +811,6 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
             if (array_key_exists('trading_experience', $workFlow)) {
                 $questionType = AsicQuestion::TRADING_EXPERIENCE;
-
                 $userQuestions = AsicQuestion::query()->where('type', $questionType)->pluck('id')->toArray();
                 $questionRows = [];
 
@@ -977,8 +967,6 @@ class Application extends Model implements RecipientInterface, CommentInterface
                             'mt_group_id' => $mtGroup->id,
                             'send_reports' => $receive_mt_confirmation,
                         ]);
-
-                        CellxpertAccount::createMtAccount($newRealAccount);
 
                         // if jsc client create wallet, want to create wallet account on same real account server
                         if ($userObj->can('access-jsc-regulation') && !$userObj->application->appMtWallet) {
@@ -1327,7 +1315,8 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
             // we are sending the welcome email with legal documents only if the client has first and last name and agree the legal documents in the first step
             // get legal files and sign it
-            $hasFullName = array_key_exists('first_name', $appData) && !empty($appData['first_name']) && array_key_exists('last_name', $appData) && !empty($appData['last_name']);
+            $hasFullName = array_key_exists('first_name', $appData) && !empty($appData['first_name'])
+                && array_key_exists('last_name', $appData) && !empty($appData['last_name']);
             // clients has step 2, all account types except registered from Expo
             // Registered from Expo has ib_offer in the appData
             $hasIbOfferSigned = isset($appData['ib_offer']);
@@ -1590,6 +1579,11 @@ class Application extends Model implements RecipientInterface, CommentInterface
     public function stopOutEvent()
     {
         return $this->hasOne(InternalEvent::class)->where('event_name', InternalEvent::STOP_OUT_EVENT);
+    }
+
+    public function subscribeGlobalRamadanCampaign()
+    {
+        return $this->hasOne(InternalEvent::class)->where('event_name', InternalEvent::SUBSCRIBE_GLOBAL_RAMADAN_CAMPAIGN_2026);
     }
 
     public function internalEvents(): HasMany
@@ -2063,6 +2057,11 @@ class Application extends Model implements RecipientInterface, CommentInterface
     public function appRelationLogs()
     {
         return $this->hasMany(AppRelationLog::class, 'child_app_id');
+    }
+
+    public function latestAppRelationLog()
+    {
+        return $this->hasOne(AppRelationLog::class, 'child_app_id')->latestOfMany();
     }
 
     public function appOffers()
@@ -2939,12 +2938,14 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
     public function getRecipient($id)
     {
-        $app_ids = AppRelation::query()->where('child_app_id', $id)
+        $app_ids = AppRelation::query()
+            ->where('child_app_id', $id)
             ->whereNotIn('follower_app_id', [auth()->user()?->application_id])
             ->pluck('follower_app_id')
             ->toArray();
 
-        $rec_users = User::query()->whereIntegerInRaw('application_id', $app_ids)
+        $rec_users = User::query()
+            ->whereIntegerInRaw('application_id', $app_ids)
             ->select('first_name', 'last_name', 'application_id')
             ->get();
 
@@ -3084,9 +3085,7 @@ class Application extends Model implements RecipientInterface, CommentInterface
 
     public function getApplicationWallet()
     {
-        return $this->mainAppWallet
-            ? $this->mainAppWallet
-            : $this->appMtWallet;
+        return $this->mainAppWallet ? $this->mainAppWallet : $this->appMtWallet;
     }
 
     public function getApplicationWalletBalance()
@@ -3344,6 +3343,11 @@ class Application extends Model implements RecipientInterface, CommentInterface
     public function isEligibleForDubaiExpo()
     {
         return $this->referral?->ref_code == 'expo-dubai-2025';
+    }
+
+    public function isEligibleForGlobalCampaign()
+    {
+        return auth()->user()?->can('subscribe-global-ramadan-campaign');
     }
 
     public static function isAppType($type, User $user)

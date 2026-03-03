@@ -58,8 +58,10 @@ trait FlagTypeScopes
 
     public function scopeContent($query, $content)
     {
-        return $query->where('title', 'like', '%' . $content . '%')
-            ->orWhere('comment', 'like', '%' . $content . '%');
+        return $query->where(function ($q) use ($content) {
+            $q->where('title', 'like', '%' . $content . '%')
+                ->orWhere('comment', 'like', '%' . $content . '%');
+        });
     }
 
     public function scopeColor($query, $color)

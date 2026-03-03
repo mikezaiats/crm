@@ -5,11 +5,10 @@ namespace App\Models;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class TemporaryUserDocument extends Model
+class TemporaryUserDocument extends BaseModel
 {
     use SoftDeletes;
     use TimezoneAware;

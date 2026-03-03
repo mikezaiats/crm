@@ -37,6 +37,7 @@ class AuthServiceProvider extends ServiceProvider
         # DEFINE APPLICATION AND USER POLICY / BUSINESS PROCESS
         Gate::define('complete-step-two-form', 'App\Policies\UserPolicy@complete_second_step_form');
         Gate::define('change-stop-out-level', 'App\Policies\UserPolicy@change_stop_out_level');
+        Gate::define('subscribe-global-ramadan-campaign', 'App\Policies\UserPolicy@subscribe_global_ramadan_campaign');
         Gate::define('approved-account', 'App\Policies\UserPolicy@approved_account');
         Gate::define('completed-account', 'App\Policies\UserPolicy@completed_account');
         Gate::define('pre-approved-account', 'App\Policies\UserPolicy@pre_approved_account');
@@ -152,7 +153,6 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('is-account-manager', 'App\Policies\UserPolicy@is_account_manager');
         Gate::define('show-whatsapp-icon-for-client', 'App\Policies\UserPolicy@show_whatsapp_icon_for_client');
         Gate::define('show-whatsapp-icon-for-account-manager', 'App\Policies\UserPolicy@show_whatsapp_icon_for_account_manager');
-
         Gate::define('confirm-partnership-registration', 'App\Policies\UserPolicy@confirm_partnership_registration');
         Gate::define('confirm-cpa-regulation', 'App\Policies\UserPolicy@confirm_cpa_regulation');
         Gate::define('confirm-referral-regulation', 'App\Policies\UserPolicy@confirm_referral_regulation');

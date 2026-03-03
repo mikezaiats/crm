@@ -5,12 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Model;
 
 /**
  * @mixin Builder
  */
-class ConversAccount extends Model
+class ConversAccount extends BaseModel
 {
     use SoftDeletes;
 

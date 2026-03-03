@@ -13,10 +13,8 @@ trait WebinarUserScopes
 
     public function scopeAffiliateWebsite($query, $aff_web)
     {
-        return $query->whereHas('affiliateWebsite', function ($s) use ($aff_web) {
-            $s->whereHas('regulationEntity', function ($r) use ($aff_web) {
-                $r->where('id', $aff_web);
-            });
+        return $query->whereHas('affiliateWebsite.regulationEntity', function ($r) use ($aff_web) {
+            $r->where('id', $aff_web);
         });
     }
 
@@ -67,10 +65,12 @@ trait WebinarUserScopes
 
     public function scopeCountry($query, $country)
     {
-        return $query->whereHas('user', function ($u) use ($country) {
-            $u->whereHas('country', fn ($c) => $c->name($country));
-        })->orWhereHas('webinarGuestUsers', function ($guset) use ($country) {
-            $guset->whereHas('country', fn ($c) => $c->name($country));
+        return $query->where(function ($q) use ($country) {
+            $q->whereHas('user', function ($u) use ($country) {
+                $u->whereHas('country', fn ($c) => $c->name($country));
+            })->orWhereHas('webinarGuestUsers', function ($guset) use ($country) {
+                $guset->whereHas('country', fn ($c) => $c->name($country));
+            });
         });
     }
 }

@@ -324,8 +324,6 @@ class KycPartnerProfile extends Component
 
             case 'affidavit':
                 $this->show_kra = false;
-                $this->kra = null;
-                $this->user->userDocument->where('type', 'kra')->first()?->delete();
                 unset($this->user_documents['kra']);
                 $this->show_affidavit = true;
                 $this->kra = null;
@@ -483,6 +481,7 @@ class KycPartnerProfile extends Component
                 ($userExtra->address_confirm || $this->address_confirm) &&
                 ($userExtra->signature || $this->signature)) {
                 $this->affidavit_completed = true;
+                $this->user->userDocument->where('type', 'kra')->first()?->delete();
             }
         }
 
@@ -582,7 +581,24 @@ class KycPartnerProfile extends Component
 
         $this->genders = Gender::getGenders()->toArray();
 
-        $this->forms = array_filter(array_keys(array_reverse($this->app_strength['strength_data'] ?? [])), function ($value) {
+        // get the correct strength data keys
+        $prepare_profile_strength = Application::prepareProfileStrength($this->user->application->appType->name, $this->user);
+        $prepare_profile_strength_keys = array_keys($prepare_profile_strength);
+        sort($prepare_profile_strength_keys);
+
+        // get the current strength data keys
+        $strength_data = $this->app_strength['strength_data'] ?? [];
+        $strength_data_keys = array_keys($strength_data);
+        sort($strength_data_keys);
+
+        if ($prepare_profile_strength_keys !== $strength_data_keys) {
+            $this->user->application->profile_strength = json_encode($prepare_profile_strength);
+            $this->user->application->save();
+
+            $strength_data = $prepare_profile_strength;
+        }
+
+        $this->forms = array_filter(array_keys(array_reverse($strength_data)), function ($value) {
             return $value != 'ib_offer';
         });
 

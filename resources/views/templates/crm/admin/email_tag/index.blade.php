@@ -105,8 +105,8 @@
                                             -
                                         @endforelse
                                     </td>
-                                    <td>{{ $email->created_at }}</td>
-                                    <td>{{ $email->updated_at }}</td>
+                                    <td>{{ $email->created_at ?? '-' }}</td>
+                                    <td>{{ $email->updated_at ?? '-' }}</td>
                                     <td>
                                         <div class="dropdown">
                                             <a id="ActionNav" data-boundary="window" data-toggle="dropdown"

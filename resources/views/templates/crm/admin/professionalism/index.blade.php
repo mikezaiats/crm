@@ -85,7 +85,7 @@
                                         <td>{{ $counter++ }}</td>
                                         <td>{{ $professionalism->name }}</td>
                                         <td>{{ $professionalism->key }}</td>
-                                        <td>{{ $professionalism->created_at }}</td>
+                                        <td>{{ $professionalism->created_at ?? '-' }}</td>
                                         <td>{{ $professionalism->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">

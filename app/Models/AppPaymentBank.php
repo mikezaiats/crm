@@ -6,10 +6,9 @@ use App\Models\Scopes\AppPaymentBankScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class AppPaymentBank extends Model
+class AppPaymentBank extends BaseModel
 {
     use SoftDeletes;
     use AppPaymentBankScopes;

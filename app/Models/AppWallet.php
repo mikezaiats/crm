@@ -6,10 +6,9 @@ use App\Models\Scopes\AppWalletScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class AppWallet extends Model
+class AppWallet extends BaseModel
 {
     use SoftDeletes;
     use AppWalletScopes;

@@ -517,6 +517,12 @@ class KycCorporateProfileAfrica extends Component
                 }
             }
 
+            $order = ['checkbox', 'radio', 'number', 'text', 'dropdown', 'file'];
+
+            usort($this->source_of_fund_questions, function ($a, $b) use ($order) {
+                return array_search($a['type'], $order) - array_search($b['type'], $order);
+            });
+
             $user_answers = $this->user->userSourceOfFundAnswers()
                 ->with(['sourceOfFundQuestion'])
                 ->get()
@@ -912,7 +918,7 @@ class KycCorporateProfileAfrica extends Component
 
         $this->company_documents = $this->user->application->company->companyDocuments()->pluck('path', 'type')->toArray();
         $this->seychel = Country::query()->where('name', 'Seychelles')->value('id');
-        $this->affiliate_website_id = $user->application->affiliate_website_id;
+        $this->affiliate_website_id = $user->application?->affiliate_website_id;
         $this->source_of_fund_questions = SourceOfFundQuestion::getTranslatedContent(SourceOfFundQuestion::query()->where('affiliate_website_id', $this->affiliate_website_id)->get(), session('locale'));
 
         $this->multiSteps = $multiSteps;

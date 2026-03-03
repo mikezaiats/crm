@@ -11,7 +11,7 @@ trait DynamicEmailLogScopes
 
     public function scopeStatus($query, $status)
     {
-        $query->whereHas('activityLogs', function ($query) use ($status) {
+        return $query->whereHas('activityLogs', function ($query) use ($status) {
             $query->where('status', $status);
         });
     }

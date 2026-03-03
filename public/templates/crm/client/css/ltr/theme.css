@@ -428,9 +428,19 @@ nav.navbar.navbar-expand-md.profile-nav {
     right: calc(-50% + 22px);
 }
 
-.stepper-label {
-    margin-left: 12px;
-    margin-right: 0px;
+iframe#launcher,
+.zEWidget-launcher,
+[data-testid="launcher"] {
+    right: 15px !important;
+    left: auto !important;
+}
+
+iframe#webWidget,
+.zEWidget-webWidget,
+iframe[title*="Zendesk"],
+iframe[title*="Messaging"] {
+    right: 15px !important;
+    left: auto !important;
 }
 
 @media (max-width: 1199px) {

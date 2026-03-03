@@ -9,6 +9,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class InternalTransferHedgingJob implements ShouldQueue
 {
@@ -23,6 +25,8 @@ class InternalTransferHedgingJob implements ShouldQueue
     }
 
     public $tries = 1;
+
+    public $timeout = 180;
 
     public function handle()
     {
@@ -80,5 +84,22 @@ class InternalTransferHedgingJob implements ShouldQueue
         }
 
         $transaction->save();
+    }
+
+    /**
+     * Called by Laravel on any job failure, including $timeout kills.
+     * Ensures the transaction is never left stuck in STATUS_PROCESSING.
+     */
+    public function failed(Throwable $exception): void
+    {
+        Log::channel('tx_automation')->error("Transaction {$this->transaction->id}: InternalTransferHedgingJob failed — {$exception->getMessage()}");
+
+        $transaction = Transaction::query()->find($this->transaction->id);
+
+        if ($transaction && $transaction->status === Transaction::STATUS_PROCESSING) {
+            $transaction->status = Transaction::STATUS_PENDING;
+            $transaction->comment = 'Automation job failed: '.$exception->getMessage();
+            $transaction->save();
+        }
     }
 }

@@ -134,7 +134,7 @@
                                     <td>{{ $user->email }}</td>
                                     <td>{{ $user->mobile }}</td>
                                     <td>{{ $user->country->name }}</td>
-                                    <td>{{ $user->created_at }}</td>
+                                    <td>{{ $user->created_at ?? '-' }}</td>
                                     <td>{{ $user->source ?? '-' }}</td>
                                     <td>
                                         <div class="status badge

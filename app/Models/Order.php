@@ -10,10 +10,9 @@ use App\Traits\IngotTrait;
 use App\Traits\TimezoneAware;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Order extends Model implements CommentInterface
+class Order extends BaseModel implements CommentInterface
 {
     use SoftDeletes;
     use OrderScopes;
@@ -62,6 +61,7 @@ class Order extends Model implements CommentInterface
         'admin',
         'ceo',
         'cco',
+        'cto',
         'jr-customer-service',
         'sr-customer-service',
         'mg-customer-service',
@@ -107,6 +107,7 @@ class Order extends Model implements CommentInterface
             $order->orderLog()->delete();
             $order->comments()->delete();
             $order->viewers()->delete();
+            $order->temporaryData()->delete();
         });
     }
 

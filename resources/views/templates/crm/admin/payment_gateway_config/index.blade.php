@@ -110,8 +110,8 @@
                                         <td>{{ $config->affiliateWebsite?->name ?? '-' }} </td>
                                         <td>{{ $config->paymentGateway->name }} </td>
                                         <td>{{ $config->key }}</td>
-                                        <td>{{ $config->created_at }}</td>
-                                        <td>{{ $config->updated_at }}</td>
+                                        <td>{{ $config->created_at ?? '-' }}</td>
+                                        <td>{{ $config->updated_at ?? '-' }}</td>
                                         <td>
                                             <div class="dropdown">
                                                 <a id="ActionNav" data-boundary="window" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">

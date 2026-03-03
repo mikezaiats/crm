@@ -37,6 +37,8 @@ class MigrateAppAvailableGroups implements ShouldQueue
         $this->toMtGroupId = $request->to_mt_group_id;
         $this->options = $request->options;
         $this->agentAppId = $request->agent_app_id;
+
+        $this->onQueue((string) config('queue.queues_names.web.long_run'));
     }
 
     /**
