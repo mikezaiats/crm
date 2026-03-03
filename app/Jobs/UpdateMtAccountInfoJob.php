@@ -35,6 +35,8 @@ class UpdateMtAccountInfoJob implements ShouldQueue
         $this->data = $data;
 
         $this->application = $application;
+
+        $this->onQueue(config('queue.queues_names.web.metatrader'));
     }
 
     /**

@@ -24,6 +24,7 @@ class CorrectTransactionsBalanceJob implements ShouldQueue
 
     public function __construct(private $app_id)
     {
+        $this->onQueue((string) config('queue.queues_names.web.transaction'));
     }
 
     public function handle(): void

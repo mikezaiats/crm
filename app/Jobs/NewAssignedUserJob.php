@@ -25,6 +25,7 @@ class NewAssignedUserJob implements ShouldQueue
      */
     public function __construct(public $appRelation, public array $receivers)
     {
+        $this->onQueue(config('queue.queues_names.web.notify'));
     }
 
     /**

@@ -27,6 +27,8 @@ class SendNotificationToUsersJob implements ShouldQueue
     {
         $this->userIds = $userIds;
         $this->mail_notifier = $mail_notifier;
+
+        $this->onQueue(config('queue.queues_names.web.notify'));
     }
 
     public function handle()
@@ -36,7 +38,8 @@ class SendNotificationToUsersJob implements ShouldQueue
               ->with([
                   'application.affiliateWebsite:id,name',
                   'language:id,abbreviation',
-              ])->get();
+              ])
+              ->get();
 
         foreach ($users as $user) {
             try {
