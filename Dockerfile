@@ -1,6 +1,6 @@
 # # ---------- base with PHP extensions ----------
 # FROM php:8.4-fpm-alpine AS php-base
-
+FROM 183300739804.dkr.ecr.eu-central-1.amazonaws.com/php-fpm:8.4.1-alpine AS php-base
 # # install system dependencies and PHP extensions for Laravel
 # RUN apk add --no-cache \
 #         unzip icu-dev oniguruma-dev libzip-dev libpng-dev freetype-dev libjpeg-turbo-dev \
@@ -15,9 +15,9 @@
 # # RUN usermod -u 1000 www-data || true && groupmod -g 1000 www-data || true
 
 # ---------- composer builder ----------
-# FROM php-base AS vendor-builder
 
-FROM 183300739804.dkr.ecr.eu-central-1.amazonaws.com/php-fpm:8.4.1-alpine AS vendor-builder
+
+FROM php-base AS vendor-builder
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
 ADD https://getcomposer.org/installer  installer
