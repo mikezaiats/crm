@@ -40,7 +40,7 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
      */
     public function __construct(protected $userObj, protected $mailer, protected $bcc = null, protected $appType = null, protected $formKeys = [])
     {
-        $this->onQueue(config('queue.queues_names.web.legal'));
+        $this->onQueue(config('queue.queues_names.web.default'));
 
         $this->lang = $userObj?->language?->abbreviation ?? 'en';
 

@@ -39,7 +39,9 @@ class CampaignLeadImport implements WithHeadingRow, WithValidation, OnEachRow, W
     public function __construct(public $user)
     {
         $this->countries = Country::query()->pluck('id', 'name')->toArray();
+
         $this->affiliateWebsites = AffiliateWebsite::query()->pluck('id', 'site_name')->toArray();
+
         $this->queue = (string) config('queue.queues_names.web.long_run');
     }
 

@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Exception;
+use Throwable;
 
 class RequestCallController extends Controller
 {
@@ -33,29 +34,30 @@ class RequestCallController extends Controller
      */
     public function store(Request $request): \Illuminate\Http\RedirectResponse
     {
-        $time_zone = null;
         $user = auth()->user();
-        $last_ip = $user->application->mainUser->latestLogin?->ip_address;
-        if ($last_ip) {
+        
+        $time_zone = null;
+        if ($last_ip = $user->application->mainUser->latestLogin?->ip_address) {
             $location = geo_location($last_ip);
+            $time_zone = config('app.timezone');
             if ($location && isset($location->time_zone)) {
                 $time_zone = $location->time_zone->name;
-            } else {
-                $time_zone = config('app.timezone');
             }
         }
+
         $request->validate([
             'date' => 'required|date|after_or_equal:today',
         ]);
+
         $time = $request->get('time');
         $date = $request->get('date');
         $account_manager = $user->getAccountManager();
         $userLocale = $account_manager->language->abbreviation ?? 'en';
-        $contact_time = Carbon::create($date . ' ' . $time, tz:$time_zone)->format('Y-m-d H:i:s');
+        $contact_time = Carbon::parse($date . ' ' . $time, $time_zone)->format('Y-m-d H:i:s');
 
         // Check the timezone of user and set the timezone of the contact time
         if ($time_zone != config('app.timezone')) {
-            $contact_time = Carbon::create($date . ' ' . $time, tz:$time_zone)
+            $contact_time = Carbon::parse($date . ' ' . $time, $time_zone)
                 ->setTimezone(config('app.timezone'))
                 ->format('Y-m-d H:i:s');
         }
@@ -72,7 +74,7 @@ class RequestCallController extends Controller
             Mail::to($account_manager->email)->locale($userLocale)->send(
                 new NotifyAccountManagerCallRequest($user, $contact_time, $userLocale)
             );
-        } catch (Exception$e) {
+        } catch (Throwable  $e) {
         }
 
         return back()->with('success', __('content.added_successfully'));
