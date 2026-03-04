@@ -7,10 +7,28 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
+use Illuminate\Support\LazyCollection;
 
 class CustomBuilder extends EloquentBuilder
 {
-    protected int $chunkSize = 1000;
+    /**
+     * Max values per PDO-bound WHERE IN chunk.
+     * PDO binding limit per query is 65535; 5000 balances query count vs query size.
+     */
+    protected int $chunkSize = 5000;
+
+    /**
+     * Max values per raw integer WHERE IN chunk (no PDO bindings, no param limit).
+     * Higher than $chunkSize since there are no PDO params involved.
+     * Constrained only by SQL string length and query optimizer performance.
+     */
+    protected int $rawChunkSize = 10000;
+
+    /**
+     * Maximum number of query combinations allowed from the cartesian chunk product.
+     * If exceeded, deferred conditions are resolved directly to avoid a query explosion.
+     */
+    private const MAX_CHUNK_COMBINATIONS = 100;
 
     /**
      * Deferred large IN/NOT IN conditions to be chunked at query execution time.
@@ -73,7 +91,7 @@ class CustomBuilder extends EloquentBuilder
     {
         $values = $this->flattenIntegerValues($values);
 
-        if (count($values) > $this->chunkSize) {
+        if (count($values) > $this->rawChunkSize) {
             if ($not && $boolean === 'or') {
                 $this->getQuery()->whereIntegerInRaw($column, $values, $boolean, $not);
 
@@ -115,7 +133,7 @@ class CustomBuilder extends EloquentBuilder
             $id = $id->toArray();
         }
 
-        if (is_array($id) && count($id) > $this->chunkSize) {
+        if (is_array($id) && count($id) > $this->rawChunkSize) {
             $column = $this->model->getQualifiedKeyName();
 
             return in_array($this->model->getKeyType(), ['int', 'integer'])
@@ -135,7 +153,7 @@ class CustomBuilder extends EloquentBuilder
             $id = $id->toArray();
         }
 
-        if (is_array($id) && count($id) > $this->chunkSize) {
+        if (is_array($id) && count($id) > $this->rawChunkSize) {
             $column = $this->model->getQualifiedKeyName();
 
             return in_array($this->model->getKeyType(), ['int', 'integer'])
@@ -185,6 +203,22 @@ class CustomBuilder extends EloquentBuilder
         }
 
         $inConditions = !empty($andIn) ? $andIn : $orIn;
+
+        // Guard against cartesian explosion before building combinations.
+        // e.g. 3 AND IN conditions each with 5 chunks = 125 combinations = 125 queries.
+        $totalCombinations = (int) array_reduce(
+            $inConditions,
+            fn ($carry, $c) => $carry * ceil(count($c['values']) / $this->chunkSize),
+            1
+        );
+
+        if ($totalCombinations > self::MAX_CHUNK_COMBINATIONS) {
+            foreach ($inConditions as $condition) {
+                $this->applyConditionToBuilder($base, $condition['column'], $condition['values'], $condition['boolean'], false, $condition['raw']);
+            }
+
+            return $base->get($columns);
+        }
 
         // Build cartesian product of chunks across all IN conditions.
         //
@@ -236,6 +270,34 @@ class CustomBuilder extends EloquentBuilder
     }
 
     /**
+     * Streams rows one at a time using a DB cursor — no full collection in PHP memory.
+     * Resolves chunked IN conditions first into a single SQL statement before opening the cursor.
+     * Use this instead of get() when processing large result sets.
+     */
+    public function cursor(): LazyCollection
+    {
+        if (!empty($this->chunkedConditions)) {
+            return $this->resolveChunkedConditionsDirectly()->cursor();
+        }
+
+        return parent::cursor();
+    }
+
+    /**
+     * Yields results in chunks from the database, keeping only $chunkSize models in memory at once.
+     * Resolves chunked IN conditions first into a single SQL statement.
+     * Use this instead of get() when processing large result sets.
+     */
+    public function lazy($chunkSize = 1000): LazyCollection
+    {
+        if (!empty($this->chunkedConditions)) {
+            return $this->resolveChunkedConditionsDirectly()->lazy($chunkSize);
+        }
+
+        return parent::lazy($chunkSize);
+    }
+
+    /**
      * Apply a single IN/NOT IN condition directly to the underlying Query Builder,
      * bypassing the Eloquent-level override to avoid re-triggering chunking logic.
      */
@@ -267,10 +329,14 @@ class CustomBuilder extends EloquentBuilder
 
     protected function flattenValues(mixed $values): array
     {
-        return collect($values)
-            ->flatten()
-            ->map(fn ($v) => is_array($v) ? reset($v) : $v)
-            ->all();
+        if ($values instanceof Arrayable) {
+            $values = $values->toArray();
+        }
+
+        return array_map(
+            fn ($v) => is_array($v) ? reset($v) : $v,
+            Arr::flatten((array) $values)
+        );
     }
 
     protected function flattenIntegerValues(mixed $values): array
