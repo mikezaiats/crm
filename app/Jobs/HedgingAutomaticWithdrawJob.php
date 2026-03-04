@@ -29,34 +29,15 @@ class HedgingAutomaticWithdrawJob implements ShouldQueue, ShouldBeUnique
 
     public $tries = 1;
 
-    /**
-     * Kill the job after 2 minutes if it is still running — prevents a hung
-     * external API call (exchange rate, MT) from blocking the worker process
-     * and stalling all other transactions behind it in the queue.
-     * Must be less than uniqueFor() (300s) so the unique lock is still held on kill.
-     */
     public $timeout = 120;
 
-    /**
-     * The role_id at job creation time, used to detect manual reassignments.
-     * If the role has changed since job creation, we skip the automation
-     * to avoid overriding manual team assignments (e.g., forwarding to CX).
-     */
     protected ?int $initialRoleId;
 
-    /**
-     * Unique key per transaction — prevents duplicate jobs from being queued
-     * for the same transaction across the multiple dispatch sites.
-     */
     public function uniqueId(): string
     {
         return (string) $this->transaction->id;
     }
 
-    /**
-     * Lock TTL in seconds — auto-releases the unique lock if the job
-     * crashes (OOM/SIGKILL) before it can release it normally.
-     */
     public function uniqueFor(): int
     {
         return 300;
@@ -80,50 +61,60 @@ class HedgingAutomaticWithdrawJob implements ShouldQueue, ShouldBeUnique
      */
     public function handle(): void
     {
-        if (site_config('hedging_automation', $this->transaction->application?->affiliateWebsite?->name) !== 'true') {
+        $transaction = $this->transaction;
+
+        if (site_config('hedging_automation', $transaction->application?->affiliateWebsite?->name) !== 'true') {
             return;
         }
 
-        $this->transaction->refresh();
+        $transaction->refresh();
 
-        if ($this->transaction->status != Transaction::STATUS_PENDING) {
-            Log::channel('tx_automation')->notice("Transaction {$this->transaction->id}: skipping the automation, status is {$this->transaction->status}");
-
-            return;
-        }
-
-        if ($this->transaction->role_id != $this->initialRoleId) {
-            Log::channel('tx_automation')->notice("Transaction {$this->transaction->id}: skipping the automation, role was manually changed from {$this->initialRoleId} to {$this->transaction->role_id}");
+        if ($transaction->status != Transaction::STATUS_PENDING) {
+            Log::channel('tx_automation')->notice("Transaction {$transaction->id}: skipping the automation, status is {$transaction->status}");
 
             return;
         }
 
-        $amount = array_key_exists('amount', $this->request)
-            ? $this->request['amount']
-            : $this->request['transfer_amount'];
+        if ($transaction->role_id != $this->initialRoleId) {
+            Log::channel('tx_automation')->notice("Transaction {$transaction->id}: skipping the automation, role was manually changed from {$this->initialRoleId} to {$transaction->role_id}");
 
-        // From here the transaction is STATUS_PROCESSING. Any uncaught exception
-        // must roll it back to PENDING so it does not get stuck.
+            return;
+        }
+
+        $transaction->status = Transaction::STATUS_PROCESSING;
+        $transaction->save();
+
         try {
+            $amount = array_key_exists('amount', $this->request)
+                ? $this->request['amount']
+                : $this->request['transfer_amount'];
+
             resolve(HedgingAutomationService::class)->evaluate(
-                transaction: $this->transaction,
+                transaction: $transaction,
                 amount: $amount,
                 currencyId: $this->request['currency'] ?? null
             );
         } catch (Throwable $exception) {
-            Log::channel('tx_automation')->error("Transaction {$this->transaction->id}: Unexpected exception: {$exception->getMessage()}");
+            Log::channel('tx_automation')->error("Transaction {$transaction->id}: Unexpected exception: {$exception->getMessage()}");
 
-            $this->transaction->status = Transaction::STATUS_PENDING;
-            $this->transaction->save();
+            $transaction->status = Transaction::STATUS_PENDING;
+            $transaction->save();
 
-            Comment::query()->create([
-                'comment' => 'Unexpected error: '.$exception->getMessage(),
-                'model_id' => $this->transaction->id,
-                'model_type' => Transaction::class,
-                'admin_user_id' => $this->transaction->user_id,
-                'action_type' => Comment::ACTION_TYPE_COMMENT,
-            ]);
+            $this->addComment('Unexpected error: '.$exception->getMessage());
         }
+    }
+
+    private function addComment(string $comment): void
+    {
+        Log::channel('tx_automation')->notice("Transaction {$this->transaction->id} failed: $comment");
+
+        Comment::query()->create([
+            'comment' => $comment,
+            'model_id' => $this->transaction->id,
+            'model_type' => Transaction::class,
+            'admin_user_id' => $this->transaction->user_id,
+            'action_type' => Comment::ACTION_TYPE_COMMENT,
+        ]);
     }
 
     /**
@@ -132,21 +123,17 @@ class HedgingAutomaticWithdrawJob implements ShouldQueue, ShouldBeUnique
      */
     public function failed(Throwable $exception): void
     {
-        Log::channel('tx_automation')->error("Transaction {$this->transaction->id}: job failed — {$exception->getMessage()}");
+        $transaction = $this->transaction;
 
-        $this->transaction->refresh();
+        Log::channel('tx_automation')->error("Transaction {$transaction->id}: job failed — {$exception->getMessage()}");
 
-        if ($this->transaction->status === Transaction::STATUS_PROCESSING) {
-            $this->transaction->status = Transaction::STATUS_PENDING;
-            $this->transaction->save();
+        $transaction->refresh();
 
-            Comment::query()->create([
-                'comment' => 'Automation job failed: '.$exception->getMessage(),
-                'model_id' => $this->transaction->id,
-                'model_type' => Transaction::class,
-                'admin_user_id' => $this->transaction->user_id,
-                'action_type' => Comment::ACTION_TYPE_COMMENT,
-            ]);
+        if ($transaction->status === Transaction::STATUS_PROCESSING) {
+            $transaction->status = Transaction::STATUS_PENDING;
+            $transaction->save();
+
+            $this->addComment('Automation job failed: '.$exception->getMessage());
         }
     }
 }

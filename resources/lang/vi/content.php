@@ -4289,4 +4289,5 @@ return [
     'global_ramadan_campaign_legal_confirm' => 'I acknowledge that I have read and understood the :link',
     'global_ramadan_campaign_risk_warning' => 'Trading leveraged CFDs carries a high level of risk and may not be suitable for all investors.',
     'signed_internal_event' => 'Signed Event',
+    'application_type' => 'Application Type',
 ];

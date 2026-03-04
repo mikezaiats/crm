@@ -17,7 +17,7 @@
                         </h4>
                         <div class="heading-elements">
                             @can('export-deals-manage_mt_account')
-                                <a class="btn btn-warning text-white @if (count($history) == '0') disabled @endif"
+                                <a class="btn btn-warning text-white"
                                     data-title="tooltip" data-original-title="{{ __('content.export_limit_note') }}"
                                     href="{{ route('manage-mt-accounts.export-deals', $mt_account->id) }}{{ $request ? '?' . http_build_query($request->query()) : '' }}">
                                     <i class="la la-download"></i>
@@ -29,8 +29,7 @@
                     <div class="card-content">
                         <div class="card-body">
                             <div class="table-responsive">
-                                <table class="table table-bordered table-hover table-striped datatable-filter-details" 
-                                    data-paging="false" data-info="false" data-searching="false" data-order='[[3, "desc"]]'>
+                                <table id="mt5-history-table" class="table table-bordered table-hover table-striped">
                                     <thead>
                                         <tr>
                                             <th></th>
@@ -49,124 +48,15 @@
                                             <th>{{ __('content.swap') }}</th>
                                             <th>{{ __('content.profit') }}</th>
                                             <th>{{ __('content.comment') }}</th>
-                                            <th class="none"></th>
                                         </tr>
                                     </thead>
-                                    <tbody>
-                                        @if (count($history) > 0)
-                                            @foreach ($history as $type => $deals)
-                                                @if ($type == 'transaction')
-                                                    @foreach ($deals as $trans)
-                                                        @php $action = $actions[$trans['action']]; @endphp
-                                                        <tr>
-                                                            <td></td>
-                                                            <td>{{ $trans['time'] }}</td>
-                                                            <td>{{ $trans['deal'] }}</td>
-                                                            <td>{{ $trans['position_id'] }}</td>
-                                                            <td></td>
-                                                            <td class="text-uppercase">{{ $action }}</td>
-                                                            <td class="text-uppercase">{{ $trans['entry'] }}</td>
-                                                            <td colspan="7"></td>
-                                                            <td class="d-none"></td>
-                                                            <td class="d-none"></td>
-                                                            <td class="d-none"></td>
-                                                            <td class="d-none"></td>
-                                                            <td class="d-none"></td>
-                                                            <td class="d-none"></td>
-                                                            <td>{{ $trans['profit'] }}</td>
-                                                            <td>{{ $trans['comment'] }}</td>
-                                                            <td class="d-none">
-                                                                <table class="table table-bordered mb-0">
-                                                                    <thead>
-                                                                        <th>{{ __('content.deal') }}</th>
-                                                                        <th>{{ __('content.time') }}</th>
-                                                                        <th>{{ __('content.type') }}</th>
-                                                                        <th>{{ __('content.entry') }}</th>
-                                                                        <th>{{ __('content.profit') }}</th>
-                                                                    </thead>
-                                                                    <tbody>
-                                                                        <tr>
-                                                                            <td>{{ $trans['deal'] }}</td>
-                                                                            <td>{{ $trans['time'] }}</td>
-                                                                            <td>{{ $action }}</td>
-                                                                            <td>{{ $trans['entry']  }}</td>
-                                                                            <td>{{ $trans['profit'] }}</td>
-                                                                        </tr>
-                                                                    </tbody>
-                                                                </table>
-                                                            </td>
-                                                        </tr>
-                                                    @endforeach
-                                                @else
-                                                    @foreach ($deals as $deal)
-                                                        @php 
-                                                            $action = $actions[$deal['action']];
-                                                            $class = ($action == 'buy') ? "filter-hue-rotate-100" : "filter-hue-rotate-240";
-                                                            $sub_deals = $positions[$deal['position_id']] ?? [];
-                                                        @endphp
-                                                        <tr>
-                                                            <td class="{{ $class }}"></td>
-                                                            <td>{{ $deal['time'] }}</td>
-                                                            <td>{{ $deal['deal'] }}</td>
-                                                            <td>{{ $deal['position_id'] }}</td>
-                                                            <td>{{ $deal['symbol'] }}</td>
-                                                            <td class="text-uppercase">{{ $action }}</td>
-                                                            <td class="text-uppercase">{{ $deal['entry'] }}</td>
-                                                            <td>{{ $deal['volume'] }}</td>
-                                                            <td>{{ $deal['price'] }}</td>
-                                                            <td>{{ $deal['price_sl'] }}</td>
-                                                            <td>{{ $deal['price_sl'] }}</td>
-                                                            <td class="text-uppercase">{{ $reasons[$deal['reason']] }}</td>
-                                                            <td>{{ $deal['commission'] }}</td>
-                                                            <td>{{ $deal['storage'] }}</td>
-                                                            <td>{{ $deal['profit'] }}</td>
-                                                            <td>{{ $deal['comment'] }}</td>
-                                                            <td class="none">
-                                                                <table class="table table-bordered mb-0">
-                                                                    <thead>
-                                                                        <th>{{ __('content.deal') }}</th>
-                                                                        <th>{{ __('content.time') }}</th>
-                                                                        <th>{{ __('content.type') }}</th>
-                                                                        <th>{{ __('content.volume') }}</th>
-                                                                        <th>{{ __('content.commission') }}</th>
-                                                                        <th>{{ __('content.entry') }}</th>
-                                                                        <th>{{ __('content.profit') }}</th>
-                                                                        <th>{{ __('content.comment') }}</th>
-                                                                    </thead>
-                                                                    <tbody>
-                                                                        @forelse ($sub_deals as $position)
-                                                                            <tr>
-                                                                                <td>{{ $position['deal'] }}</td>
-                                                                                <td>{{ $position['time'] }}</td>
-                                                                                <td class="text-uppercase">{{ $actions[$position['action']] }}</td>
-                                                                                <td>{{ $position['volume'] }}</td>
-                                                                                <td>{{ $position['commission'] }}</td>
-                                                                                <td class="text-uppercase">{{ $position['entry'] }}</td>
-                                                                                <td>{{ $position['profit'] }}</td>
-                                                                                <td>{{ $position['comment'] }}</td>
-                                                                            </tr>
-                                                                        @empty
-                                                                            <tr>
-                                                                                <td colspan="8">{{ __('content.no_data_available') }}</td>
-                                                                            </tr>
-                                                                        @endforelse
-                                                                    </tbody>
-                                                                </table>
-                                                            </td>
-                                                        </tr>
-                                                    @endforeach
-                                                @endif
-                                            @endforeach
-                                        @else
-                                            <tr>
-                                                <td colspan="17">
-                                                    {{ __('content.no_data_available') }}
-                                                </td>
-                                            </tr>
-                                        @endif
-                                    </tbody>
+                                    <tbody></tbody>
                                 </table>
                             </div>
+                            <div id="scroll-loading" class="text-center p-2" style="display:none;">
+                                <i class="la la-spinner la-spin"></i> {{ __('content.loading') }}...
+                            </div>
+                            <div id="record-count" class="text-muted small p-1"></div>
                         </div>
                     </div>
                 </div>
@@ -174,4 +64,142 @@
         </div>
     </section>
 
+@endsection
+
+@section('scripts')
+@include('templates.crm.admin.mt_account_management._datatable_scroll', [
+    'tableSelector' => '#mt5-history-table',
+    'dtColumns' => '[
+        {
+            data: null,
+            defaultContent: "",
+            orderable: false,
+            className: "details-control",
+            render: function (data, type, row) {
+                if (row.is_transaction || row.position_id === "0") {
+                    return "";
+                }
+                return "";
+            }
+        },
+        { data: "time" },
+        { data: "deal" },
+        { data: "position_id" },
+        { data: "symbol", render: function (data, type, row) { return row.is_transaction ? "" : (data || ""); } },
+        { data: "action", render: function (data) { return \'<span class="text-uppercase">\' + (data || "") + \'</span>\'; } },
+        { data: "entry", render: function (data) { return \'<span class="text-uppercase">\' + (data || "") + \'</span>\'; } },
+        { data: "volume", render: function (data, type, row) { return row.is_transaction ? "" : (data || ""); } },
+        { data: "price", render: function (data, type, row) { return row.is_transaction ? "" : (data || ""); } },
+        { data: "price_sl", render: function (data, type, row) { return row.is_transaction ? "" : (data || ""); } },
+        { data: "price_tp", render: function (data, type, row) { return row.is_transaction ? "" : (data || ""); } },
+        { data: "reason", render: function (data, type, row) { return row.is_transaction ? "" : \'<span class="text-uppercase">\' + (data || "") + \'</span>\'; } },
+        { data: "commission", render: function (data, type, row) { return row.is_transaction ? "" : (data || ""); } },
+        { data: "storage", render: function (data, type, row) { return row.is_transaction ? "" : (data || ""); } },
+        { data: "profit" },
+        { data: "comment" }
+    ]',
+    'defaultSortCol' => 3,
+    'defaultSortDir' => 'desc',
+    'getFiltersJs' => '{
+        from_date: $("[name=from_date]").val(),
+        to_date: $("[name=to_date]").val(),
+        symbol: $("[name=symbol]").val()
+    }',
+    'createdRowJs' => '
+        if (data.is_transaction || data.position_id === "0") {
+            $(row).find("td.details-control").css("background", "none").css("cursor", "default");
+        } else if (data.raw_action !== undefined) {
+            var actionLabel = (data.action || "").toLowerCase();
+            if (actionLabel === "buy") {
+                $(row).find(".details-control").addClass("filter-hue-rotate-100");
+            } else if (actionLabel === "sell") {
+                $(row).find(".details-control").addClass("filter-hue-rotate-240");
+            }
+        }
+    ',
+    'onReadyJs' => '
+        var positionDealsUrl = \'' . route("manage-mt-accounts.position-deals", [$mt_account->id, "__POSITION_ID__"]) . '\';
+
+        function formatSubDeals(deals) {
+            if (!deals || !deals.length) {
+                return \'<em>' . __("content.no_data_available") . '</em>\';
+            }
+
+            var html = \'<table class="table table-bordered mb-0">\';
+            html += \'<thead><tr>\';
+            html += \'<th>' . __("content.deal") . '</th>\';
+            html += \'<th>' . __("content.time") . '</th>\';
+            html += \'<th>' . __("content.type") . '</th>\';
+            html += \'<th>' . __("content.volume") . '</th>\';
+            html += \'<th>' . __("content.commission") . '</th>\';
+            html += \'<th>' . __("content.entry") . '</th>\';
+            html += \'<th>' . __("content.profit") . '</th>\';
+            html += \'<th>' . __("content.comment") . '</th>\';
+            html += \'</tr></thead><tbody>\';
+
+            for (var i = 0; i < deals.length; i++) {
+                var d = deals[i];
+                html += \'<tr>\';
+                html += \'<td>\' + (d.deal || "") + \'</td>\';
+                html += \'<td>\' + (d.time || "") + \'</td>\';
+                html += \'<td class="text-uppercase">\' + (d.action || "") + \'</td>\';
+                html += \'<td>\' + (d.volume || "") + \'</td>\';
+                html += \'<td>\' + (d.commission || "") + \'</td>\';
+                html += \'<td class="text-uppercase">\' + (d.entry || "") + \'</td>\';
+                html += \'<td>\' + (d.profit || "") + \'</td>\';
+                html += \'<td>\' + (d.comment || "") + \'</td>\';
+                html += \'</tr>\';
+            }
+
+            html += \'</tbody></table>\';
+            return html;
+        }
+
+        $("#mt5-history-table").on("click", "td.details-control", function () {
+            var tr = $(this).closest("tr");
+            var row = table.row(tr);
+            var rowData = row.data();
+
+            if (!rowData || rowData.is_transaction || rowData.position_id === "0") return;
+
+            if (row.child.isShown()) {
+                row.child.hide();
+                tr.removeClass("shown");
+            } else {
+                var positionId = rowData.position_id;
+                if (!positionId || positionId === "0") return;
+
+                row.child(\'<div class="text-center p-3"><i class="la la-spinner la-spin" style="font-size:1.5em;"></i> ' . __("content.loading") . '...</div>\').show();
+                tr.addClass("shown");
+
+                var url = positionDealsUrl.replace("__POSITION_ID__", positionId);
+                $.ajax({
+                    url: url,
+                    type: "GET",
+                    dataType: "json",
+                    success: function (response) {
+                        row.child(formatSubDeals(response.data)).show();
+                    },
+                    error: function () {
+                        row.child.hide();
+                        tr.removeClass("shown");
+                    }
+                });
+            }
+        });
+
+        $(".card-filters form").on("submit", function (e) {
+            e.preventDefault();
+            resetAndReload();
+        });
+
+        $(".card-filters form .btn-outline-danger").on("click", function (e) {
+            e.preventDefault();
+            $("[name=from_date]").val("");
+            $("[name=to_date]").val("");
+            $("[name=symbol]").val("");
+            resetAndReload();
+        });
+    ',
+])
 @endsection

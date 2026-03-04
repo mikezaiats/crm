@@ -633,7 +633,7 @@ class User extends Authenticatable
             $name = $this->full_name;
         }
 
-        return Str::limit(trim($name), 30);
+        return Str::limit(trim($name));
     }
 
     public function getUserCountry()

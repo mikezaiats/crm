@@ -426,91 +426,20 @@ class PaymentConfirmationController extends Controller
             ],
         ]);
 
-        // Hard fail if gateway missing
         if (!$paymentGateway) {
             return response()->json([
                 'message' => 'Payment gateway not found',
             ]);
         }
 
-        // Load config and validate required keys
-        $config = PaymentGatewayConfig::getPaymentGatewayConfig($paymentGateway->slug);
-        if (empty($config['IPAY_VENDOR_ID']) ||
-            empty($config['IPAY_IPN_URL'])
-        ) {
-            return response()->json([
-                'message' => 'Payment gateway configuration incomplete',
-            ], Response::HTTP_BAD_REQUEST);
-        }
+        $orderId = $request->input('id');
+        $fundToken = $request->input('p2');
 
-        $vendorId = $config['IPAY_VENDOR_ID'];
-        $ipnUrl = rtrim($config['IPAY_IPN_URL'], '/');
-
-        // Extract only what we actually need from the callback
-        $data = $request->only([
-            'id', 'ivm', 'qwh', 'afd', 'poi', 'uyt', 'ifd', 'p2', 'txncd'
-        ]);
-
-        // Guard: must have order id and fund token to proceed later
-        if (empty($data['id']) || empty($data['p2'])) {
-            return response()->json([
-                'message' => 'Invalid callback data',
-            ]);
-        }
-
-        // 1) Validate callback authenticity with iPay IPN
-        $query = [
-            'vendor' => $vendorId,
-            'id' => $data['id'] ?? null,
-            'ivm' => $data['ivm'] ?? null,
-            'qwh' => $data['qwh'] ?? null,
-            'afd' => $data['afd'] ?? null,
-            'poi' => $data['poi'] ?? null,
-            'uyt' => $data['uyt'] ?? null,
-            'ifd' => $data['ifd'] ?? null,
-        ];
-
-        try {
-            $ipnResponse = Http::timeout(10)
-                ->retry(1, 200)
-                ->acceptJson()
-                ->when(is_local_env(), function ($http) {
-                    return $http->withoutVerifying();
-                })
-                ->get($ipnUrl, $query);
-
-            // iPay returns a status code string (e.g., 'aei7p7yrx4ae34').
-            $status = is_array($ipnResponse->json())
-                ? ($ipnResponse->json()['status'] ?? $ipnResponse->body())
-                : trim($ipnResponse->body());
-        } catch (Throwable $e) {
-            // On any connectivity/timeout error, fail closed
-            $status = null;
-        }
-
-        // Status map from iPay docs
-        $statusMessages = [
-            'aei7p7yrx4ae34' => 'Success: The transaction is valid. Therefore you can update this transaction.',
-            'fe2707etr5s4wq' => 'Failed transaction. Not all parameters fulfilled. A notification of this transaction sent to the merchant.',
-            'cr5i3pgy9867e1' => 'Used: This code has been used already. A notification of this transaction sent to the merchant.',
-            'bdi6p2yy76etrs' => 'Pending: Incoming Mobile Money Transaction Not found. Please try again in 5 minutes.',
-            'dtfi4p7yty45wq' => 'Less: The amount sent is LESS than required to validate this transaction.',
-            'eq3i7p5yt7645e' => 'More: The amount sent is MORE than required to validate this transaction.',
-        ];
-
-        $comment = $statusMessages[$status] ?? '';
-
-        $transactionStatus = match ($status) {
-            'aei7p7yrx4ae34' => 'approve',
-            default => 'reject',
-        };
-
-        // 2) Locate the pending temp fund using order + gateway + token
         $tempFund = TemporaryFund::query()
             ->where([
-                'order_id' => $data['id'],
+                'order_id' => $orderId,
                 'payment_gateway_id' => $paymentGateway->id,
-                'fund_token' => $data['p2'],
+                'fund_token' => $fundToken,
                 'status' => Order::STATUS_PENDING,
             ])
             ->with([
@@ -521,7 +450,7 @@ class PaymentConfirmationController extends Controller
                 'paymentGateway',
                 'recMtAccount.mtGroup.currency',
             ])
-            ->withTrashed() // it might get the response before the return URL is hit
+            ->withTrashed()
             ->first();
 
         if (!$tempFund) {
@@ -530,7 +459,66 @@ class PaymentConfirmationController extends Controller
             ], Response::HTTP_BAD_REQUEST);
         }
 
-        if ($transactionStatus === 'approve') {
+        $config = PaymentGatewayConfig::getPaymentGatewayConfig(
+            slug: $paymentGateway->slug,
+            affiliateName: $tempFund->application?->affiliateWebsite?->name
+        );
+
+        if (empty($config['IPAY_VENDOR_ID']) || empty($config['IPAY_HASH_KEY']) || empty($config['IPAY_BASE_API'])) {
+            return response()->json([
+                'message' => 'Payment gateway configuration incomplete',
+            ], Response::HTTP_BAD_REQUEST);
+        }
+
+        $vendorId = $config['IPAY_VENDOR_ID'];
+        $hashKey = $config['IPAY_HASH_KEY'];
+        $baseApi = $config['IPAY_BASE_API'];
+
+        if (empty($orderId) || empty($fundToken)) {
+            return response()->json([
+                'message' => 'Invalid callback data',
+            ]);
+        }
+
+        // Query iPay transaction search endpoint to verify the payment
+        $hash = hash_hmac('sha256', $orderId . $vendorId, $hashKey);
+
+        try {
+            $searchResponse = Http::timeout(10)
+                ->when(is_local_env(), function ($http) {
+                    return $http->withoutVerifying();
+                })
+                ->throw()
+                ->post("$baseApi/transaction/search", [
+                    'vid' => $vendorId,
+                    'oid' => $orderId,
+                    'hash' => $hash,
+                ]);
+
+            $responseData = $searchResponse->json();
+        } catch (Throwable $e) {
+            ErrorLog::query()->create([
+                'user_id' => auth()->user()?->id,
+                'application_id' => auth()->user()?->application_id,
+                'table_name' => 'ipay',
+                'error' => $e->getMessage(),
+                'ip_address' => ip_address(),
+                'request' => json_encode([
+                    ...$request->request->all(),
+                    'hash' => $hash,
+                ]),
+            ]);
+
+            $responseData = [];
+        }
+
+        // status: 1 means "payment record found" (paid successfully)
+        $isApproved = isset($responseData['status']) && $responseData['status'] === 1;
+
+        if ($isApproved) {
+            $tempFund->extra_transaction_id = $responseData['data']['transaction_code'] ?? null;
+            $tempFund->save();
+
             TransactionHelper::approve($tempFund);
 
             return response()->json([
@@ -538,6 +526,7 @@ class PaymentConfirmationController extends Controller
             ]);
         }
 
+        $comment = $responseData['text'] ?? '';
         if ($comment) {
             $tempFund->comment = $comment;
         }

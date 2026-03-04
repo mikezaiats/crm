@@ -22,6 +22,7 @@ class NewAccountFormVersionReleasedJob implements ShouldQueue
     public function __construct(
         protected AccountFormVersion $accountFormVersion
     ) {
+        $this->onQueue(config('queue.queues_names.web.notify'));
     }
 
     /**

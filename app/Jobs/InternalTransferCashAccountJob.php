@@ -37,19 +37,11 @@ class InternalTransferCashAccountJob implements ShouldQueue, ShouldBeUnique
 
     public $timeout = 180;
 
-    /**
-     * Unique key per transaction — prevents duplicate jobs being queued
-     * for the same transaction.
-     */
     public function uniqueId(): string
     {
         return (string) $this->transaction->id;
     }
 
-    /**
-     * Lock TTL in seconds — auto-releases the unique lock if the job
-     * crashes (OOM/SIGKILL) before it can release it normally.
-     */
     public function uniqueFor(): int
     {
         return 300;
@@ -73,13 +65,6 @@ class InternalTransferCashAccountJob implements ShouldQueue, ShouldBeUnique
 
         $transaction->refresh();
 
-        Log::channel('tx_automation')->info('start internal transfer cash account job', [
-            'ID' => $transaction->id,
-            'Sender' => $transaction->senderMtAccount?->login,
-            'Receiver' => $transaction->recMtAccount?->login,
-            'Amount' => $transaction->req_amount,
-        ]);
-
         if ($transaction->status !== Transaction::STATUS_PENDING) {
             Log::channel('tx_automation')->notice("Transaction {$transaction->id}: skipping, status is {$transaction->status}");
 
@@ -92,17 +77,8 @@ class InternalTransferCashAccountJob implements ShouldQueue, ShouldBeUnique
             return;
         }
 
-        // Atomic update to processing - prevents race condition with admin actions
-        $updated = Transaction::query()
-            ->where('id', $transaction->id)
-            ->where('status', Transaction::STATUS_PENDING)
-            ->update(['status' => Transaction::STATUS_PROCESSING]);
-
-        if (!$updated) {
-            Log::channel('tx_automation')->notice("Transaction {$transaction->id}: skipping, status changed before processing");
-
-            return;
-        }
+        $transaction->status = Transaction::STATUS_PROCESSING;
+        $transaction->save();
 
         // From here the transaction is STATUS_PROCESSING. Any uncaught exception
         // must roll it back to PENDING so it doesn't get stuck.
@@ -216,14 +192,6 @@ class InternalTransferCashAccountJob implements ShouldQueue, ShouldBeUnique
         }
     }
 
-    private function failTransaction(string $comment): void
-    {
-        $this->transaction->status = Transaction::STATUS_PENDING;
-        $this->transaction->save();
-
-        $this->addComment($comment);
-    }
-
     private function hasExceededWithdrawalLimit(int $applicationId, int $days, string $transactionType, int $limit): bool
     {
         return Transaction::clientLastTransactions($applicationId, $days, $transactionType)->count() >= $limit;
@@ -242,18 +210,31 @@ class InternalTransferCashAccountJob implements ShouldQueue, ShouldBeUnique
         ]);
     }
 
+    private function failTransaction(string $comment): void
+    {
+        $this->transaction->status = Transaction::STATUS_PENDING;
+        $this->transaction->save();
+
+        $this->addComment($comment);
+    }
+
     /**
      * Called by Laravel on any job failure, including $timeout kills.
      * Ensures the transaction is never left stuck in STATUS_PROCESSING.
      */
     public function failed(Throwable $exception): void
     {
-        Log::channel('tx_automation')->error("Transaction {$this->transaction->id}: job failed — {$exception->getMessage()}");
+        $transaction = $this->transaction;
 
-        $this->transaction->refresh();
+        Log::channel('tx_automation')->error("Transaction {$transaction->id}: job failed — {$exception->getMessage()}");
 
-        if ($this->transaction->status === Transaction::STATUS_PROCESSING) {
-            $this->failTransaction('Automation job failed: '.$exception->getMessage());
+        $transaction->refresh();
+
+        if ($transaction->status === Transaction::STATUS_PROCESSING) {
+            $transaction->status = Transaction::STATUS_PENDING;
+            $transaction->save();
+
+            $this->addComment('Automation job failed: '.$exception->getMessage());
         }
     }
 }

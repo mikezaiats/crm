@@ -19,6 +19,7 @@ class SendMarketReportEmailJob implements ShouldQueue
 
     public function __construct(protected $id, protected $lang, protected $user_email, protected $source, protected $user_name)
     {
+        $this->onQueue(config('queue.queues_names.web.notify'));
     }
 
     public function handle(): void
