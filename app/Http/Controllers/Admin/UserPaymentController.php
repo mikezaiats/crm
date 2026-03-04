@@ -485,12 +485,8 @@ class UserPaymentController extends Controller
 
             if ($to_currency == 'BTC') {
                 $rules['tx_hash'][] = 'size:64';
-            } elseif (
-                $to_currency == 'ETH' || str_contains($to_currency, 'ERC20') || str_contains($to_currency, 'BEP20')
-            ) {
-                $rules['tx_hash'][] = 'regex:/^(0x)?([A-Fa-f0-9]{64})$/';
-            } elseif (str_contains($to_currency, 'TRC20')) {
-                $rules['tx_hash'][] = 'size:64';
+            } else {
+                $rules['tx_hash'][] = 'regex:/^(0x)?[A-Fa-f0-9]{64}$/';
             }
 
             $this->validate(request(), $rules);
