@@ -200,6 +200,7 @@
                       <table class="table table-hover">
                         <thead>
                             <tr>
+                                <th>#</th>
                                 <th>{{ __('content.ticket_number') }}</th>
                                 <th>{{ __('content.user_name') }}</th>
                                 <th>{{ __('content.country') }}</th>
@@ -226,8 +227,10 @@
                         </thead>
                         <tbody>
                             @if (count($tickets) > 0)
+                            @php $counter = ($tickets->currentpage()-1) * $tickets->perpage() + 1; @endphp
                                 @foreach ($tickets as $t)
                                     <tr>
+                                        <td>{{ $counter++ }}</td>
                                         <td>
                                             <a href="{{ route('tickets.show', $t->id) }}" target="_blank" class="border-dashed">
                                                 {{ $t->number }}
@@ -307,7 +310,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="@if($access_cs_kpi_audit) 22 @else 18 @endif">{{ __('content.no_data_available') }}</td>
+                                    <td colspan="@if($access_cs_kpi_audit) 23 @else 19 @endif">{{ __('content.no_data_available') }}</td>
                                 </tr>
                             @endif
                         </tbody>

@@ -91,7 +91,7 @@
                                     <td>{{ $order->symbol }}</td>
                                     <td class="text-uppercase">{{ $order->action ? $actions[$platform][$order->action] : '-' }}</td>
                                     <td>{{ floatval($order->volume) }}</td>
-                                    <td>{{ $reasons[$platform][$order->reason] }}</td>
+                                    <td>{{ $reasons[$platform][$order->reason] ?? $order->reason ?? '-' }}</td>
                                     <td>{{ $order->price }}</td>
                                     <td>{{ $order->tp_price }}</td>
                                     <td>{{ $order->sl_price }}</td>

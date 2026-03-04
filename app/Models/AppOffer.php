@@ -5,14 +5,13 @@ namespace App\Models;
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
-class AppOffer extends Model
+class AppOffer extends BaseModel
 {
     use HasFactory;
     use SoftDeletes;

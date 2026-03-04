@@ -6,9 +6,8 @@ use App\Models\Scopes\AmlResultScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 
-class AmlResult extends Model
+class AmlResult extends BaseModel
 {
     use TimezoneAware;
     use AmlResultScopes;

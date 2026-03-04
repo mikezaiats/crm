@@ -4,11 +4,11 @@ namespace App\Models\MTSync\Real;
 
 use App\Enums\MetaTrader5Enum;
 use App\Models\Comment;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class MT5Deal extends Model
+class MT5Deal extends BaseModel
 {
     protected $connection = 'meta_trader_real';
 

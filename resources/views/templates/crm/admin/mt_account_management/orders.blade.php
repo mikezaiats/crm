@@ -14,7 +14,7 @@
                 </a>
 
                 @can('export-orders-manage_mt_account')
-                    <a class="btn btn-warning text-white @if (count($orders) == '0') disabled @endif"
+                    <a class="btn btn-warning text-white"
                         data-title="tooltip" data-original-title="{{ __('content.export_limit_note') }}"
                         href="{{ route('manage-mt-accounts.export-orders', $mt_account->id) }}{{ $request ? '?' . http_build_query($request->query()) : '' }}">
                         <i class="la la-download"></i>
@@ -26,8 +26,7 @@
         <div class="card-content">
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-hover table-striped datatable-filter"
-                        data-paging="false" data-info="false" data-searching="false">
+                    <table id="orders-table" class="table table-bordered table-hover table-striped">
                         <thead>
                             <tr>
                                 <th>{{ __('content.order') }}</th>
@@ -41,31 +40,34 @@
                                 <th>{{ __('content.order_state') }}</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            @if (count($orders) > 0)
-                                @foreach ($orders as $item)
-                                    <tr>
-                                        <td>{{ $item->order }} </td>
-                                        <td>{{ $item->symbol }} </td>
-                                        <td>{{ $reasons[$item->reason] }}</td>
-                                        <td>{{ $item->time_setup }} </td>
-                                        <td>{{ $types[$item->type] ?? '-' }}</td>
-                                        <td>{{ $item->volume_initial ? $item->volume_initial : '-' }} </td>
-                                        <td>{{ $item->order_price }} </td>
-                                        <td>{{ $item->current_price }} </td>
-                                        <td>{{ $states[$item->state] ?? '-' }}</td>
-                                    </tr>
-                                @endforeach
-                            @else
-                                <tr>
-                                    <td colspan="9"> {{ __('content.no_data_available') }}</td>
-                                </tr>
-                            @endif
-                        </tbody>
+                        <tbody></tbody>
                     </table>
                 </div>
+                <div id="scroll-loading" class="text-center p-2" style="display:none;">
+                    <i class="la la-spinner la-spin"></i> {{ __('content.loading') }}...
+                </div>
+                <div id="record-count" class="text-muted small p-1"></div>
             </div>
         </div>
     </div>
 
+@endsection
+
+@section('scripts')
+@include('templates.crm.admin.mt_account_management._datatable_scroll', [
+    'tableSelector' => '#orders-table',
+    'dtColumns' => json_encode([
+        ['data' => 'order'],
+        ['data' => 'symbol'],
+        ['data' => 'reason'],
+        ['data' => 'time_setup'],
+        ['data' => 'type'],
+        ['data' => 'volume_initial'],
+        ['data' => 'order_price'],
+        ['data' => 'current_price'],
+        ['data' => 'state'],
+    ]),
+    'defaultSortCol' => 3,
+    'defaultSortDir' => 'desc',
+])
 @endsection

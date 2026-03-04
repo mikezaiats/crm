@@ -6,10 +6,9 @@ use App\Models\Scopes\PartnershipLeadScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class PartnershipLead extends Model
+class PartnershipLead extends BaseModel
 {
     use SoftDeletes;
     use PartnershipLeadScopes;

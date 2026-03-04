@@ -29,7 +29,9 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
 
     protected $attachLegalForms = false;
 
-    public $tries = 1;
+    public $tries = 3;
+
+    public $backoff = [60, 120, 180];
 
     /**
      * Create a new job instance.
@@ -38,6 +40,8 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
      */
     public function __construct(protected $userObj, protected $mailer, protected $bcc = null, protected $appType = null, protected $formKeys = [])
     {
+        $this->onQueue(config('queue.queues_names.web.legal'));
+
         $this->lang = $userObj?->language?->abbreviation ?? 'en';
 
         $this->formKeys = $formKeys;

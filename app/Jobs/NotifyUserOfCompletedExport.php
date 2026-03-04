@@ -27,6 +27,7 @@ class NotifyUserOfCompletedExport implements ShouldQueue
         protected string $fileName,
         protected string $filePath,
     ) {
+        $this->onQueue(config('queue.queues_names.web.notify'));
     }
 
     /**

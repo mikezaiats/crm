@@ -4,10 +4,9 @@ namespace App\Models;
 
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class InternalEvent extends Model
+class InternalEvent extends BaseModel
 {
     use ActivityLog;
     use SoftDeletes;

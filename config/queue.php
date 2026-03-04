@@ -36,6 +36,8 @@ return [
             'transaction' => env('QUEUE_TRANSACTION_NAME', 'Web_Transaction'),
             'long_run' => env('QUEUE_LONG_RUN_NAME', 'Web_LongRun'),
             'auditing' => env('QUEUE_AUDITING_NAME', 'Web_Auditing'),
+            'metatrader' => env('QUEUE_METATRADER_NAME', 'Web_Metatrader'),
+            'legal' => env('QUEUE_LEGAL_NAME', 'Web_Legal'),
         ],
         'cron' => [
             'default' => env('CRON_QUEUE_DEFAULT_NAME', 'Cron_Default'),
@@ -78,7 +80,7 @@ return [
             'driver' => 'redis',
             'connection' => 'default',
             'queue' => env('QUEUE_DEFAULT_NAME', 'Web_Default'),
-            'retry_after' => 90,
+            'retry_after' => 3900,
             'block_for' => null,
         ],
     ],

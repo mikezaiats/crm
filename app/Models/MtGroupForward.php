@@ -4,9 +4,8 @@ namespace App\Models;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 
-class MtGroupForward extends Model
+class MtGroupForward extends BaseModel
 {
     use TimezoneAware;
     use ActivityLog;

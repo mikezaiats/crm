@@ -594,6 +594,8 @@ trait KYCSubmission
             $old['phone_number'],
             $old['professionalism_titles'],
             $new['professionalism_titles'],
+            $old['place_of_birth_countries'],
+            $new['place_of_birth_countries'],
         );
 
         if (blank($new)) {

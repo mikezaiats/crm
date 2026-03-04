@@ -6,10 +6,9 @@ use App\Models\Scopes\UniversityLeadScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class UniversityLead extends Model
+class UniversityLead extends BaseModel
 {
     use SoftDeletes;
     use UniversityLeadScopes;

@@ -6,10 +6,9 @@ use App\Models\Scopes\CampaignTemplateScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class CampaignTemplate extends Model
+class CampaignTemplate extends BaseModel
 {
     use SoftDeletes;
     use CampaignTemplateScopes;
