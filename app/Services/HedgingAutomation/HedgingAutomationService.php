@@ -30,7 +30,7 @@ class HedgingAutomationService
 
         if (empty($rules) || !$amountInUsd) {
             $comment = 'No applicable hedging rules or failed to convert amount to USD.';
-            $this->addComment($comment);
+            $this->failTransaction($comment);
 
             return false;
         }
@@ -87,14 +87,11 @@ class HedgingAutomationService
 
         if (!$roleId) {
             $comment = "Automation: No valid role found for assignment to {$violation->role}.";
-            $this->addComment($comment);
+            $this->failTransaction($comment);
 
             return;
         }
 
-        // Atomic update - only updates if status is still pending/processing.
-        // PROCESSING transactions are reverted to PENDING when a violation is found,
-        // as they require manual review by the assigned team.
         $affectedRow = Transaction::query()
             ->where('id', $transaction->id)
             ->whereIn('status', [Transaction::STATUS_PENDING, Transaction::STATUS_PROCESSING])
@@ -102,20 +99,13 @@ class HedgingAutomationService
 
         if (!$affectedRow) {
             $comment = 'Automation: transaction status changed before processing.';
-            $this->addComment($comment);
+            $this->failTransaction($comment);
 
             return;
         }
 
-        $affectedRow->role_id = $roleId;
-        $affectedRow->status = Transaction::STATUS_PENDING;
-
-        if ($affectedRow->isDirty()) {
-            $affectedRow->save();
-        }
-
         $comment = "Automation: {$violation->reason}.";
-        $this->addComment($comment);
+        $this->failTransaction($comment);
     }
 
     /**
@@ -132,7 +122,7 @@ class HedgingAutomationService
 
         if (!$roleId) {
             $comment = "Automation: No valid assignee role found for forwarding to {$assigneeRole}.";
-            $this->addComment($comment);
+            $this->failTransaction($comment);
 
             return;
         }
@@ -145,7 +135,7 @@ class HedgingAutomationService
 
         if (!$affectedRow) {
             $comment = 'Automation: transaction not pending/processing or already assigned to another role.';
-            $this->addComment($comment);
+            $this->failTransaction($comment);
 
             return;
         }
@@ -157,7 +147,7 @@ class HedgingAutomationService
         }
 
         $comment = 'Automation: Transaction moved automatically to ' . $assigneeRole;
-        $this->addComment($comment);
+        $this->failTransaction($comment);
     }
 
     /**
@@ -184,6 +174,14 @@ class HedgingAutomationService
         }
 
         return $exchangeRateResult['data']['net_amount'];
+    }
+
+    private function failTransaction(string $comment): void
+    {
+        $this->transaction->status = Transaction::STATUS_PENDING;
+        $this->transaction->save();
+
+        $this->addComment($comment);
     }
 
     private function addComment(string $comment): void
