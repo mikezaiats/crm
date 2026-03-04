@@ -116,6 +116,7 @@ class IDWiseService
                         'request' => "Reference No: {$referenceNo}, Flow ID: {$flowId}",
                     ]);
                     Log::channel('idwise_api')->error("Failed to process journey step {$stepId} for journey {$journeyId}: ".$stepResponse->body());
+
                     continue;
                 }
             }
@@ -150,7 +151,6 @@ class IDWiseService
                 journeyId: $journeyId,
                 journeySummary: $startResponse->json('journey_summary')
             );
-
         } catch (Exception $e) {
             ErrorLog::query()->create([
                 'table_name' => 'Execute IDWise Upload Journey',

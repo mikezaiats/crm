@@ -29,8 +29,6 @@ $notifyQueue = (string) config('queue.queues_names.web.notify');
 $thirdPartyQueue = (string) config('queue.queues_names.web.third_party');
 $longRunQueue = (string) config('queue.queues_names.web.long_run');
 $auditingQueue = (string) config('queue.queues_names.web.auditing');
-$metatraderQueue = (string) config('queue.queues_names.web.metatrader');
-$legalQueue = (string) config('queue.queues_names.web.legal');
 
 Schedule::command('queue:work', [
     '--queue' => $transactionQueue,
@@ -85,19 +83,6 @@ Schedule::command('queue:work', [
 ->everyMinute()->withoutOverlapping(12)->onOneServer()->runInBackground();
 
 Schedule::command('queue:work', [
-    '--queue' => $metatraderQueue,
-    '--stop-when-empty',
-    '--no-interaction',
-    '--sleep' => 4,
-    '--backoff' => 180,
-    '--timeout' => 300,
-    '--memory' => 512,
-    '--max-jobs' => 120,
-])
-->createMutexNameUsing('metatrader-worker-1')
-->everyMinute()->withoutOverlapping(62)->onOneServer()->runInBackground();
-
-Schedule::command('queue:work', [
     '--queue' => $defaultQueue,
     '--stop-when-empty',
     '--no-interaction',
@@ -108,19 +93,6 @@ Schedule::command('queue:work', [
     '--max-jobs' => 120,
 ])
 ->createMutexNameUsing('default-worker-1')
-->everyMinute()->withoutOverlapping(22)->onOneServer()->runInBackground();
-
-Schedule::command('queue:work', [
-    '--queue' => $legalQueue,
-    '--stop-when-empty',
-    '--no-interaction',
-    '--sleep' => 3,
-    '--backoff' => 180,
-    '--timeout' => 1200,
-    '--memory' => 1024,
-    '--max-jobs' => 120,
-])
-->createMutexNameUsing('legal-worker-1')
 ->everyMinute()->withoutOverlapping(22)->onOneServer()->runInBackground();
 
 Schedule::command('queue:work', [
