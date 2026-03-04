@@ -4,11 +4,11 @@ namespace App\Models\MTSync\Real;
 
 use App\Enums\MetaTrader5Enum;
 use App\Models\Comment;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class MT5Deal extends Model
+class MT5Deal extends BaseModel
 {
     protected $connection = 'meta_trader_real';
 
@@ -65,11 +65,7 @@ class MT5Deal extends Model
 
         if (!empty($where_in_arr)) {
             foreach ($where_in_arr as $k => $v) {
-                $obj = $obj->where(function ($q) use ($k, $v) {
-                    foreach (array_chunk($v, 30000) as $i => $chunk) {
-                        $i === 0 ? $q->whereIn($k, $chunk) : $q->orWhereIn($k, $chunk);
-                    }
-                });
+                $obj = $obj->whereIn($k, $v);
             }
         }
 
@@ -169,21 +165,13 @@ class MT5Deal extends Model
 
         if (!empty($where_in_arr)) {
             foreach ($where_in_arr as $k => $v) {
-                $obj = $obj->where(function ($q) use ($k, $v) {
-                    foreach (array_chunk($v, 30000) as $i => $chunk) {
-                        $i === 0 ? $q->whereIn($k, $chunk) : $q->orWhereIn($k, $chunk);
-                    }
-                });
+                $obj = $obj->whereIn($k, $v);
             }
         }
 
         if (!empty($where_not_in_arr)) {
             foreach ($where_not_in_arr as $k => $v) {
-                $obj = $obj->where(function ($q) use ($k, $v) {
-                    foreach (array_chunk($v, 30000) as $chunk) {
-                        $q->whereNotIn($k, $chunk);
-                    }
-                });
+                $obj = $obj->whereNotIn($k, $v);
             }
         }
 

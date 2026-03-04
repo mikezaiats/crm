@@ -15,7 +15,6 @@ use App\Models\UserPromotion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Helpers\PlatformConfigurationsHelper;
-use App\Models\Cellxpert\Account as CellxpertAccount;
 use Throwable;
 
 class UserPromotionController extends Controller
@@ -186,8 +185,6 @@ class UserPromotionController extends Controller
                         'mt_group_id' => $request->mt_group_id,
                         'send_reports' => 1,
                     ]);
-
-                    CellxpertAccount::createMtAccount($new_account);
 
                     try {
                         // get server name

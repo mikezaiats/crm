@@ -4,11 +4,10 @@ namespace App\Models;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class UserPhone extends Model
+class UserPhone extends BaseModel
 {
     use SoftDeletes;
     use TimezoneAware;

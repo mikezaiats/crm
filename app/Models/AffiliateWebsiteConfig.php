@@ -10,10 +10,9 @@ use App\Traits\ActivityLog;
 use App\Traits\Cacheable;
 use App\Traits\IngotTrait;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class AffiliateWebsiteConfig extends Model
+class AffiliateWebsiteConfig extends BaseModel
 {
     use ActivityLog;
     use AffiliateWebsiteConfigScopes;

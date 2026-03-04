@@ -9,7 +9,6 @@ use App\Mail\MembersChangeLeverage;
 use App\Models\Application;
 use App\Models\AppType;
 use App\Models\AppWallet;
-use App\Models\Cellxpert\Account;
 use App\Models\CoveringSymbol;
 use App\Models\MtAccount;
 use App\Models\MtGroup;
@@ -132,15 +131,6 @@ class MtAccountController extends Controller
             );
         }
 
-        // handle cellxpert account
-        $mt_account->loadMissing('application.appRelation');
-        if ($mt_account->application?->appRelation?->parent_app_id) {
-            $mt_account->application->appRelation->loadMissing('parentApplication.cellxpertApplication');
-            if ($mt_account->application->appRelation->parentApplication?->cellxpertApplication) {
-                Account::createMtAccount($mt_account);
-            }
-        }
-
         $request->session()->flash('success', trans('content.added_successfully'));
 
         return $request->referrer ? redirect()->to($request->referrer) : redirect()->route('mt-accounts.index');
@@ -245,15 +235,6 @@ class MtAccountController extends Controller
 
         // change application type
         $this->changeAppType($mt_account->application_id, $mt_account['mt_group_id']);
-
-        // handle cellxpert account
-        $mt_account->loadMissing('application.appRelation');
-        if ($mt_account->application?->appRelation?->parent_app_id) {
-            $mt_account->application->appRelation->loadMissing('parentApplication.cellxpertApplication');
-            if ($mt_account->application->appRelation->parentApplication?->cellxpertApplication) {
-                Account::updateMtAccount($mt_account);
-            }
-        }
 
         $request->session()->flash('success', trans('content.updated_successfully'));
 

@@ -1369,6 +1369,14 @@ $models_config = [
                 'params' => ['id'],
                 'gates' => 'access-mt-statistics',
             ],
+            'position-deals' => [
+                'name' => 'position-deals',
+                'fname' => 'accountHistoryPositionDeals',
+                'method' => 'get',
+                'permission' => 'view-manage_mt_account',
+                'params' => ['id', 'position_id'],
+                'gates' => 'access-mt-statistics',
+            ],
             'not-synced-filter' => [
                 'name' => 'not-synced-filter',
                 'fname' => 'notSyncedFilter',

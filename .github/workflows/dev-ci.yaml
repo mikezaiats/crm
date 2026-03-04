@@ -21,12 +21,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.WH_GITBOT_TOKEN }}
           DEFAULT_BUMP: patch
 
-      - name: portal image
-        run: docker build . --file Dockerfile --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal:${{ steps.tag.outputs.new_tag }}
-
-      - name: nginx-portal image
-        run: docker build . --file Dockerfile.nginx --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal-nginx:${{ steps.tag.outputs.new_tag }}
-
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -36,6 +30,14 @@ jobs:
 
       - name: Login to Amazon ECR
         uses: aws-actions/amazon-ecr-login@v2
+        
+      - name: portal image
+        run: docker build . --file Dockerfile --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal:${{ steps.tag.outputs.new_tag }}
+
+      - name: nginx-portal image
+        run: docker build . --file Dockerfile.nginx --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal-nginx:${{ steps.tag.outputs.new_tag }}
+
+
 
       - name: push portal to ECR
         run: docker push 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal:${{ steps.tag.outputs.new_tag }}

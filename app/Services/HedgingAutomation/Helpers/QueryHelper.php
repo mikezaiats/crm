@@ -179,7 +179,6 @@ class QueryHelper
             ->sum('rec_amount');
 
         return ($deposits + $refunds) - $withdrawals;
-
     }
 
     /**
@@ -326,63 +325,40 @@ class QueryHelper
     }
 
     /**
-     * Get MT5 fully closed scalping trades count.
+     * Get MT5 fully closed scalping trades count (all time).
+     *
+     * Uses a pure SQL join so no rows are loaded into PHP memory,
+     * which avoids OOM on million-row MT5 deals tables.
      */
     public function getMT5FullyClosedScalpingCount(array $mt5MetaIds): int
     {
-        // fetch all buy and sell deals for the accounts
-        $deals = MT5Deal::query()
-            ->select([
-                'position_id',
-                'entry',
-                'volume',
-                'time',
-            ])
+        $pgsql = config('database.connections.' . self::MT_CONNECTION . '.driver') === 'pgsql';
+        $diffExpr = $pgsql
+            ? 'EXTRACT(EPOCH FROM (closes.last_close_time - opens.time)) / 60'
+            : 'TIME_TO_SEC(TIMEDIFF(closes.last_close_time, opens.time)) / 60';
+
+        // Subquery: one row per opening deal
+        $opens = MT5Deal::query()
+            ->select(['position_id', 'volume', 'time'])
             ->whereIn('account_id', $mt5MetaIds)
-            ->whereIn('action', ['0', '1']) // buy and sell
-            ->orderBy('time')
-            ->get()
+            ->whereIn('action', ['0', '1'])
+            ->where('entry', '0');
+
+        // Subquery: per-position closing aggregates (last close time + total closed volume)
+        $closes = MT5Deal::query()
+            ->selectRaw('position_id, MAX(time) as last_close_time, SUM(volume) as total_close_volume')
+            ->whereIn('account_id', $mt5MetaIds)
+            ->whereIn('action', ['0', '1'])
+            ->where('entry', '1')
             ->groupBy('position_id');
 
-        $scalpingCount = 0;
-
-        foreach ($deals as $positionId => $positionDeals) {
-            // opening deal (entry = 0)
-            $openDeal = $positionDeals->firstWhere('entry', '0');
-
-            if (!$openDeal) {
-                continue;
-            }
-
-            $openingVolume = (float) $openDeal->volume;
-            $openingTime = strtotime($openDeal->time);
-
-            // closing deals (entry = 1)
-            $closingDeals = $positionDeals->where('entry', '1');
-            if ($closingDeals->isEmpty()) {
-                continue;
-            }
-
-            // sum of all closing volumes
-            $totalClosedVolume = $closingDeals->sum('volume');
-
-            // position must be fully closed
-            if ($totalClosedVolume < $openingVolume) {
-                continue;
-            }
-
-            // time when the position became fully closed (last closing deal)
-            $finalCloseDeal = $closingDeals->sortBy('time')->last();
-            $finalCloseTime = strtotime($finalCloseDeal->time);
-
-            $diffMinutes = ($finalCloseTime - $openingTime) / 60;
-
-            if ($diffMinutes >= 0 && $diffMinutes <= 2) {
-                $scalpingCount++;
-            }
-        }
-
-        return $scalpingCount;
+        return MT5Deal::query()
+            ->fromSub($opens, 'opens')
+            ->joinSub($closes, 'closes', 'opens.position_id', '=', 'closes.position_id')
+            ->whereRaw('closes.total_close_volume >= opens.volume') // fully closed
+            ->whereRaw("{$diffExpr} >= 0")
+            ->whereRaw("{$diffExpr} <= 2")
+            ->count();
     }
 
     /**

@@ -26,6 +26,7 @@ class EnableTradingAccountTradeRight implements ShouldQueue
      */
     public function __construct(public $user)
     {
+        $this->onQueue((string) config('queue.queues_names.web.metatrader'));
     }
 
     /**

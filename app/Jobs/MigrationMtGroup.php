@@ -33,6 +33,8 @@ class MigrationMtGroup implements ShouldQueue
         $this->fromMtGroup = $request->from_mt_group_id;
         $this->toMtGroup = $request->to_mt_group_id;
         $this->options = $request->options;
+
+        $this->onQueue((string) config('queue.queues_names.web.long_run'));
     }
 
     /**

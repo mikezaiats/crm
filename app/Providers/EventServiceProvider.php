@@ -56,8 +56,8 @@ class EventServiceProvider extends ServiceProvider
     ];
 
     protected $subscribe = [
-        CustomerIOSubscriber::class,
-        AdjustSubscriber::class
+        // CustomerIOSubscriber::class,
+        // AdjustSubscriber::class
     ];
 
     /**

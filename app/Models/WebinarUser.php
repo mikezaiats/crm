@@ -6,11 +6,10 @@ use App\Models\Scopes\WebinarUserScopes;
 
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-class WebinarUser extends Model
+class WebinarUser extends BaseModel
 {
     use HasFactory;
     use WebinarUserScopes;

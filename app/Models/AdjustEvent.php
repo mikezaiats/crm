@@ -2,10 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-class AdjustEvent extends Model
+class AdjustEvent extends BaseModel
 {
     protected $guarded = ['id'];
 

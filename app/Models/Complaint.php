@@ -9,11 +9,10 @@ use App\Traits\ActivityLog;
 use App\Traits\CustomPermissionTrait;
 use App\Traits\IngotTrait;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
-class Complaint extends Model implements CommentInterface
+class Complaint extends BaseModel implements CommentInterface
 {
     use SoftDeletes;
     use ComplaintScopes;

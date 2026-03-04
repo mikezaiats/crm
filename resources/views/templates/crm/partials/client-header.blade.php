@@ -140,13 +140,7 @@
                             @endcanany
 
                             <div class="dropdown-divider"></div>
-
-                            @if ($can_access_user_account && auth()->user()->can('has-cellxpert-app'))
-                                <a class="dropdown-item" target="_blank" href="https://affiliates.ingotpartners.com/login/">
-                                    {{ __('content.partners_portal') }}
-                                </a>
-                            @endif
-
+                         
                             <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                                 {{ __('content.logout') }}
                             </a>

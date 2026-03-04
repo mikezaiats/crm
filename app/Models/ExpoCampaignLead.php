@@ -6,11 +6,10 @@ use App\Models\Scopes\ExpoCampaignLeadScopes;
 
 use App\Traits\ActivityLog;
 use App\Traits\TimezoneAware;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 
-class ExpoCampaignLead extends Model
+class ExpoCampaignLead extends BaseModel
 {
     use SoftDeletes;
     use ExpoCampaignLeadScopes;

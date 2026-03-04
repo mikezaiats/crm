@@ -6,12 +6,11 @@ use App\Models\Scopes\AccountTypeScopes;
 
 use App\Traits\TimezoneAware;
 use App\Traits\ActivityLog;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class AccountType extends Model
+class AccountType extends BaseModel
 {
     use SoftDeletes;
     use AccountTypeScopes;
