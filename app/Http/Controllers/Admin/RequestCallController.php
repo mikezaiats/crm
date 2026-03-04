@@ -8,7 +8,6 @@ use App\Models\ContactReminder;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-use Exception;
 use Throwable;
 
 class RequestCallController extends Controller
@@ -35,7 +34,7 @@ class RequestCallController extends Controller
     public function store(Request $request): \Illuminate\Http\RedirectResponse
     {
         $user = auth()->user();
-        
+
         $time_zone = null;
         if ($last_ip = $user->application->mainUser->latestLogin?->ip_address) {
             $location = geo_location($last_ip);
