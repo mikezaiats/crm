@@ -8,7 +8,6 @@ use App\Models\User2FADevice;
 use App\Models\UserVerification;
 use App\Services\OtpService;
 use App\Services\TwilioService;
-use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -195,7 +194,7 @@ class TwoFactorController extends Controller
             }
 
             cache([$cacheKey => json_encode($cache)], now()->addMinutes(10));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             return response()->json(['error' => 'Failed to send OTP.'], 500);
         }
 
@@ -615,7 +614,7 @@ class TwoFactorController extends Controller
                 }
 
                 cache([$cacheKey => json_encode($cache)], now()->addMinutes(10));
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
                 return response()->json([
                     'error' => 'Failed to send OTP.',
                     'message' => $e->getMessage()
