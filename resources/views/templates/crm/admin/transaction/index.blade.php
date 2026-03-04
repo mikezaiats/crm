@@ -381,6 +381,7 @@
                                 <th>{{ __('content.app_id') }}</th>
                                 <th>{{ __('content.reference_id') }}</th>
                                 <th>{{ __('content.user_name') }}</th>
+                                <th>{{ __('content.application_type') }}</th>
                                 <th>{{ __('content.country') }}</th>
                                 <th>{{ __('content.entity') }}</th>
                                 <th>{{ __('content.transaction') }}</th>
@@ -442,6 +443,7 @@
                                                 </a>
                                             @endcan
                                         </td>
+                                        <td>{{ $transaction->user?->application?->appType?->display_name ?? '-' }}</td>
                                         <td>{{ $transaction->user->country->name ?? '-' }} </td>
                                         <td>
                                             <div class="status badge badge-light-{{ $transaction->application->affiliateWebsite?->getBadgeClass() ?? 'primary' }}">
@@ -582,7 +584,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="@can('is-payment') 23 @else 22 @endif">{{ __('content.no_data_available') }}</td>
+                                    <td colspan="@can('is-payment') 24 @else 23 @endif">{{ __('content.no_data_available') }}</td>
                                 </tr>
                             @endif
                             </tbody>
