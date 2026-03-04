@@ -599,7 +599,7 @@ class KycCorporateProfileAsic extends Component
                 $this->signature = $userExtra->signature;
                 $this->date = $userExtra->date;
                 $this->address_confirm = isset($userExtra->address_confirm) && $userExtra->address_confirm == '1' ? true : false;
-                $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at;
+                $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? true : false;
             }
         }
 
@@ -841,7 +841,7 @@ class KycCorporateProfileAsic extends Component
             $this->show_political_position_confirm = isset($userExtra->politically_person) && $userExtra->politically_person == '0' ? true : false;
             $this->politically_person = $userExtra->politically_person;
             $this->political_position = $userExtra->political_position;
-            $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at;
+            $this->citizenship_confirmed_at = $userExtra->citizenship_confirmed_at ? true : false;
 
             if ($userExtra->politically_person == '0') {
                 $this->politically_exposed_confirm = true;
@@ -2099,7 +2099,12 @@ class KycCorporateProfileAsic extends Component
                 'company_holders_owners' => ['array', $this->user_as_holder || !$this->multiSteps ? 'min:0' : 'min:1'],
             ],
             'terms-and-conditions' => [
-                'citizenship_confirmed_at' => 'nullable|' . Rule::requiredIf($this->multiSteps),
+                'citizenship_confirmed_at' => [
+                    Rule::when($this->multiSteps, [
+                        'required',
+                        'accepted',
+                    ]),
+                ],
                 'politically_person' => 'nullable|in:0,1|' . Rule::requiredIf($this->multiSteps),
                 'trading_on_behalf' => 'nullable|in:0,1|' . Rule::requiredIf($this->multiSteps),
                 'real_beneficiary_name' => 'nullable|' . Rule::requiredIf($this->trading_on_behalf == '1'),
