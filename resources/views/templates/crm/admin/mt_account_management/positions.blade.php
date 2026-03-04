@@ -8,7 +8,7 @@
             </h4>
             <div class="heading-elements">
                 @can('export-positions-manage_mt_account')
-                    <a class="btn btn-warning text-white @if ($positions->count() == '0') disabled @endif"
+                    <a class="btn btn-warning text-white"
                         data-title="tooltip" data-original-title="{{ __('content.export_limit_note') }}"
                         href="{{ route('manage-mt-accounts.export-positions', $mt_account->id) }}{{ $request ? '?' . http_build_query($request->query()) : '' }}">
                         <i class="la la-download"></i>
@@ -20,8 +20,7 @@
         <div class="card-content">
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-hover table-striped datatable-filter"
-                        data-paging="false" data-info="false" data-searching="false" data-order='[[7, "desc"]]'>
+                    <table id="positions-table" class="table table-bordered table-hover table-striped">
                         <thead>
                             <tr>
                                 <th>{{ __('content.ticket') }}</th>
@@ -35,33 +34,42 @@
                                 <th>{{ __('content.profit') }}</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            @if ($positions->count())
-                                @foreach ($positions as $position)
-                                    <tr>
-                                        <td>{{ $position->ticket }} </td>
-                                        <td>{{ $position->symbol }}</td>
-                                        <td>{{ $actions[$position->action] }}</td>
-                                        <td>{{ $position->volume }}</td>
-                                        <td>{{ $reasons[$position->reason] }}</td>
-                                        <td>{{ $position->swaps ?? '' }}</td>
-                                        <td>{{ $position->open_price }}</td>
-                                        <td>{{ $position->time_created }}</td>
-                                        <td class="@if ($position->profit > 0) text-success @elseif ($position->profit < 0) text-danger @endif">
-                                            {{ $position->profit }}
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            @else
-                                <tr>
-                                    <td colspan="9"> {{ __('content.no_data_available') }}</td>
-                                </tr>
-                            @endif
-                        </tbody>
+                        <tbody></tbody>
                     </table>
                 </div>
+                <div id="scroll-loading" class="text-center p-2" style="display:none;">
+                    <i class="la la-spinner la-spin"></i> {{ __('content.loading') }}...
+                </div>
+                <div id="record-count" class="text-muted small p-1"></div>
             </div>
         </div>
     </div>
 
+@endsection
+
+@section('scripts')
+@include('templates.crm.admin.mt_account_management._datatable_scroll', [
+    'tableSelector' => '#positions-table',
+    'dtColumns' => '[
+        { data: "ticket" },
+        { data: "symbol" },
+        { data: "action" },
+        { data: "volume" },
+        { data: "reason" },
+        { data: "swaps" },
+        { data: "open_price" },
+        { data: "time_created" },
+        {
+            data: "profit",
+            render: function (data) {
+                var cls = "";
+                if (parseFloat(data) > 0) cls = "text-success";
+                else if (parseFloat(data) < 0) cls = "text-danger";
+                return \'<span class="\' + cls + \'">\' + (data || "") + \'</span>\';
+            }
+        }
+    ]',
+    'defaultSortCol' => 7,
+    'defaultSortDir' => 'desc',
+])
 @endsection

@@ -92,7 +92,6 @@ class InternalTransferCashAccountJob implements ShouldQueue, ShouldBeUnique
             return;
         }
 
-        // Atomic update to processing - prevents race condition with admin actions
         $updated = Transaction::query()
             ->where('id', $transaction->id)
             ->where('status', Transaction::STATUS_PENDING)
