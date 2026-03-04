@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\AffiliateWebsiteConfig;
 use App\Models\PaymentGateway;
 use App\Models\PaymentGatewayConfig;
 use Illuminate\Database\Seeder;
