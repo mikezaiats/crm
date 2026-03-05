@@ -3,12 +3,10 @@
 namespace App\Models;
 
 use App\Models\Scopes\ManafActivityLogScopes;
-
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class ManafActivityLog extends BaseModel
 {
-    use HasFactory;
     use ManafActivityLogScopes;
 
     protected $guarded = ['id'];
