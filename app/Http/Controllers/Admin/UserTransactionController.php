@@ -153,7 +153,7 @@ class UserTransactionController extends Controller
         $payment_slug = $validated_data['slugname'];
 
         // OTP verification for crypto
-        if ((in_array($payment_slug, PaymentGateway::$crypto_gateways) || $payment_slug == 'new-age-crypto' || $payment_slug == 'deus-x-pay') && !$request->session()->has('financial_otp_verified')) {
+        if ((in_array($payment_slug, PaymentGateway::$all_crypto_gateways)) && !$request->session()->has('financial_otp_verified')) {
             return $this->initiateFinancialOtpVerification($request, $validated_data, 'store');
         }
 
@@ -404,7 +404,7 @@ class UserTransactionController extends Controller
         $request->session()->flash('success', trans('content.financial_information_added'));
 
         // Clear OTP verification flag for crypto
-        if (in_array($payment_slug, PaymentGateway::$crypto_gateways) || $payment_slug == 'new-age-crypto' || $payment_slug == 'deus-x-pay') {
+        if (in_array($payment_slug, PaymentGateway::$all_crypto_gateways)) {
             $request->session()->forget('financial_otp_verified');
         }
 
@@ -460,7 +460,7 @@ class UserTransactionController extends Controller
             affiliateName: $this->user->application->getLeadSource()
         );
 
-        if (in_array($payment_type, PaymentGateway::$crypto_gateways) || $payment_type == 'new-age-crypto' || $payment_type == 'deus-x-pay') {
+        if (in_array($payment_type, PaymentGateway::$all_crypto_gateways)) {
             $newAgePayment = resolve(NewAgeCryptoPay::class, [
                 'paymentConfig' => $paymentConfig
             ]);
@@ -689,7 +689,7 @@ class UserTransactionController extends Controller
         $validated_data = $request->validated();
 
         // OTP verification for crypto
-        if ((in_array($payment_type, PaymentGateway::$crypto_gateways) || $payment_type == 'new-age-crypto' || $payment_type == 'deus-x-pay') && !$request->session()->has('financial_otp_verified')) {
+        if ((in_array($payment_type, PaymentGateway::$all_crypto_gateways)) && !$request->session()->has('financial_otp_verified')) {
             $validated_data['_record_id'] = $id;
 
             return $this->initiateFinancialOtpVerification($request, $validated_data, 'update', $payment_type);
@@ -851,7 +851,7 @@ class UserTransactionController extends Controller
         $request->session()->flash('success', trans('content.updated_successfully'));
 
         // Clear OTP verification flag for crypto
-        if (in_array($payment_type, PaymentGateway::$crypto_gateways) || $payment_type == 'new-age-crypto' || $payment_type == 'deus-x-pay') {
+        if (in_array($payment_type, PaymentGateway::$all_crypto_gateways)) {
             $request->session()->forget('financial_otp_verified');
         }
 
