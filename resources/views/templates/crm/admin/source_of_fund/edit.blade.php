@@ -76,13 +76,16 @@
                                     <label class="col-12 col-md-3 label-control">{{ __('content.answers') }}</label>
                                     <div class="col-12 col-md-9">
                                         <div class="row align-items-center">
-                                            <div class="col-12 col-md-4 mb-2 mb-md-0">
+                                            <div class="col-12 col-md-3 mb-2 mb-md-0">
                                                 <input type="text" name="answers[0]" class="form-control">
                                             </div>
-                                            <div class="col-12 col-md-4 mb-2 mb-md-0">
+                                            <div class="col-12 col-md-3 mb-2 mb-md-0">
                                                 <input type="text" name="placeholders[0]" class="form-control">
                                             </div>
-                                            <div class="col-12 col-md-4 mb-2 mb-md-0">
+                                            <div class="col-12 col-md-2 mb-2 mb-md-0">
+                                                <input type="text" name="scores[0]" value="0" class="form-control">
+                                            </div>
+                                            <div class="col-12 col-md-3 mb-2 mb-md-0">
                                                 <div class="custom-control custom-checkbox custom-control-inline">
                                                     <input type="hidden" name="is_text[0]" value="0">
                                                     <input type="checkbox" class="custom-control-input" id="is_text_0" name="is_text[0]" value="1">
@@ -106,19 +109,25 @@
                                     <label class="col-12 col-md-3 label-control">{{ $loop->first ? __('content.answers') : null }}</label>
                                     <div class="col-12 col-md-9">
                                         <div class="row align-items-center">
-                                            <div class="col-12 col-md-4 mb-2 mb-md-0">
+                                            <div class="col-12 col-md-3 mb-2 mb-md-0">
                                                 <input type="text" name="answers[{{ $answerId }}]" value="{{ $answerName }}" class="form-control">
                                                 @error("answers.$answerId")
                                                     <span class="help-block"><strong>{{ $message }}</strong></span>
                                                 @enderror
                                             </div>
-                                            <div class="col-12 col-md-4 mb-2 mb-md-0">
+                                            <div class="col-12 col-md-3 mb-2 mb-md-0">
                                                 <input type="text" name="placeholders[{{ $answerId }}]" value="{{ $placeholder }}" class="form-control">
                                                 @error("placeholders.$answerId")
                                                     <span class="help-block"><strong>{{ $message }}</strong></span>
                                                 @enderror
                                             </div>
-                                            <div class="col-12 col-md-4 d-flex align-items-center">
+                                            <div class="col-12 col-md-2 mb-2 mb-md-0">
+                                                <input type="text" name="scores[{{ $answerId }}]" value="{{ old("scores.$answerId") ?? (is_object($answer) ? $answer->score : 0) }}" class="form-control">
+                                                @error("scores.$answerId")
+                                                    <span class="help-block"><strong>{{ $message }}</strong></span>
+                                                @enderror
+                                            </div>
+                                            <div class="col-12 col-md-3 d-flex align-items-center">
                                                 <div class="custom-control custom-checkbox custom-control-inline">
                                                     <input type="hidden" name="is_text[{{ $answerId }}]" value="0">
                                                     <input type="checkbox" class="custom-control-input" id="is_text_{{ $answerId }}" name="is_text[{{ $answerId }}]" value="1" @checked($isTextChecked)>

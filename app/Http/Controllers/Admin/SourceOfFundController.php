@@ -67,6 +67,7 @@ class SourceOfFundController extends Controller
             'answers.*' => 'required_unless:type,text,file,number|nullable|string|max:191',
             'placeholders.*' => 'required_unless:type,text,file,number|nullable|string|max:191',
             'is_text.*' => 'nullable|boolean',
+            'scores.*' => 'required_unless:type,text,file,number|nullable|numeric|min:0',
         ]);
 
         ///  restructure answers to insert into db
@@ -77,6 +78,7 @@ class SourceOfFundController extends Controller
                         'name' => $answer,
                         'is_text' => $request->input("is_text.$index", 0), // default 0 if not checked
                         'placeholder' => $request->input("placeholders.$index") ?: 'Please specify',
+                        'score' => $request->input("scores.$index", 0), // default 0 if not provided
                     ];
                 }
             }
@@ -140,6 +142,7 @@ class SourceOfFundController extends Controller
             'answers.*' => 'required_unless:type,text,file,number|nullable|string|max:191',
             'placeholders.*' => 'required_unless:type,text,file,number|nullable|string|max:191',
             'is_text.*' => 'required_unless:type,text,file,number|nullable|boolean',
+            'scores.*' => 'required_unless:type,text,file,number|nullable|numeric|min:0',
         ]);
 
         $previous_name = $question->translationObject($locale)->name;
@@ -160,18 +163,20 @@ class SourceOfFundController extends Controller
             $answers = $request->input('answers', []);
             $is_texts = $request->input('is_text', []);
             $placeholders = $request->input('placeholders', []);
+            $scores = $request->input('scores', []);
 
             foreach ($answers as $key => $answerName) {
                 $isText = $is_texts[$key] ?? 0;
                 $placeholder = $placeholders[$key] ?? 'Please specify';
-
+                $score = $scores[$key] ?? 0;
                 $answer = is_numeric($key) ? SourceOfFundAnswer::find($key) : null;
 
                 if ($answer) {
-                    if ($answer->name != $answerName || $answer->is_text != $isText || $answer->placeholder != $placeholder) {
+                    if ($answer->name != $answerName || $answer->is_text != $isText || $answer->placeholder != $placeholder || $answer->score != $score) {
                         $answer->name = $answerName;
                         $answer->is_text = $isText;
                         $answer->placeholder = $placeholder;
+                        $answer->score = $score;
                         $answer->save();
                         $is_edited = true;
                     }
@@ -180,6 +185,7 @@ class SourceOfFundController extends Controller
                         'name' => $answerName,
                         'is_text' => $isText,
                         'placeholder' => $placeholder,
+                        'score' => $score,
                     ]);
                     $is_edited = true;
                 }
