@@ -5312,17 +5312,16 @@ class UserTransactionController extends Controller
 
         $otpChannel = session('financial_otp_channel', 'email');
         $user = auth()->user();
-        $otpService = new OtpService();
 
         // Validate OTP based on channel (only email and sms supported)
         if ($otpChannel === 'sms') {
-            $isValid = $otpService->validateOtp(
-                identifier: $user->phone,
-                otp: $request->otp
+            $isValid = resolve(TwilioService::class)->verifyVerificationCode(
+                code: $request->otp,
+                to: $user->phone,
             );
         } else {
             // Email or any other fallback
-            $isValid = $otpService->validateOtp(
+            $isValid = resolve(OtpService::class)->validateOtp(
                 identifier: $user->email,
                 otp: $request->otp
             );
