@@ -219,7 +219,6 @@ class ChangePasswordWithOtp extends Component
 
             return true;
         } catch (Throwable $e) {
-            dd($e);
             return false;
         }
     }
