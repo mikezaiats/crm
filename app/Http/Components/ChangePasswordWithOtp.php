@@ -153,17 +153,11 @@ class ChangePasswordWithOtp extends Component
             'mobile_otp' => 'required|string|min:6|max:6',
         ]);
 
-        $expectedOtp = config('app.env') === 'production'
-            ? $this->generateMobileOtp()
-            : '123456';
-
-        $otpService = new OtpService();
-        $isValid = config('app.env') === 'production'
-            ? $otpService->validateOtp(
-                identifier: auth()->user()->phone,
-                otp: $this->mobile_otp
-            )
-            : $this->mobile_otp === $expectedOtp;
+        $otpService = new TwilioService();
+        $isValid = $otpService->verifyVerificationCode(
+            code: $this->mobile_otp,
+            to: auth()->user()->phone,
+        );
 
         if (!$isValid) {
             $this->addError('mobile_otp', trans('validation.invalid_otp'));
@@ -215,6 +209,8 @@ class ChangePasswordWithOtp extends Component
 
             if ($isResend) {
                 session()->flash('info', trans('content.otp_resent_successfully'));
+                $this->reset('email_otp');
+                $this->resetErrorBag('email_otp');
             }
 
             return true;
@@ -244,6 +240,8 @@ class ChangePasswordWithOtp extends Component
 
             if ($isResend) {
                 session()->flash('info', trans('content.otp_resent_successfully'));
+                $this->reset('mobile_otp');
+                $this->resetErrorBag('mobile_otp');
             }
 
             return true;
