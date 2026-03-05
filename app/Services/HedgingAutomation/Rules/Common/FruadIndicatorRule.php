@@ -22,6 +22,6 @@ class FruadIndicatorRule extends BaseHedgingRule
             return $this->fail(self::ASSIGNEE_ROLE, 'Account has a high fraud score of ' . $fraudScore);
         }
 
-        return $this->pass(self::ASSIGNEE_ROLE, 'Checks have been completed successfully. Fraud score: ' . $fraudScore);
+        return $this->pass(self::ASSIGNEE_ROLE, 'Checks have been completed successfully.');
     }
 }

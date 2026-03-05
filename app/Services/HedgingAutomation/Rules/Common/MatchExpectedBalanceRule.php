@@ -77,6 +77,6 @@ class MatchExpectedBalanceRule extends BaseHedgingRule
             );
         }
 
-        return $this->pass(self::ASSIGNEE_ROLE, 'Expected balance matches wallet balance (' . number_format($walletBalance, 2) . ').');
+        return $this->pass(self::ASSIGNEE_ROLE, 'Checks have been completed successfully.');
     }
 }

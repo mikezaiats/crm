@@ -26,10 +26,10 @@ class IBRulesCollection
             new IBQuickWithdrawalRule(),
             new ThirdWithdrawalOrMaxAmount24hRule(),
             new MaxDepositSamePSPRule(),
+            new CardholderMatchRule(),
+            new HeldBalanceRule(),
             new FruadIndicatorRule(),
             new MatchExpectedBalanceRule(),
-            new HeldBalanceRule(),
-            new CardholderMatchRule()
         ];
     }
 }

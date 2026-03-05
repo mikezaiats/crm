@@ -14,16 +14,18 @@ class MaxDepositSamePSPRule extends BaseHedgingRule
 
     public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
     {
-        $lastTransactionAmount = Transaction::where('application_id', $user->application_id)
+        $totalDeposits = Transaction::where('application_id', $user->application_id)
             ->where('source', $transaction->source)
             ->whereHas('transactionType', function ($query) {
                 $query->where('name', Transaction::DEPOSIT);
             })
-            ->latest()
-            ->value('amount') ?? 0;
+            ->where('status', Transaction::STATUS_APPROVED)
+            ->sum('usd_amount');
 
-        if ($lastTransactionAmount > 0 && $amount > $lastTransactionAmount * self::MAX_AMOUNT_PERCENTAGE) {
-            return $this->fail(self::ASSIGNEE_ROLE, 'Deposit amount exceeds 25% of the last deposit amount for the same PSP');
+        $allowedAmount = $totalDeposits * self::MAX_AMOUNT_PERCENTAGE;
+
+        if ($amount > $allowedAmount) {
+            return $this->fail(self::ASSIGNEE_ROLE, 'Withdrawal amount exceeds allowed limit (Total deposits + 25%) for the same PSP');
         }
 
         return $this->pass(self::ASSIGNEE_ROLE, 'Checks have been completed successfully.');
