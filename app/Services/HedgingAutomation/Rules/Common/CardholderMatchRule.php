@@ -2,6 +2,7 @@
 
 namespace App\Services\HedgingAutomation\Rules\Common;
 
+use App\Models\AppPaymentGateway;
 use App\Models\Country;
 use App\Models\PaymentMethodWebhookLog;
 use App\Models\TemporaryFund;
@@ -28,7 +29,7 @@ class CardholderMatchRule extends BaseHedgingRule
             return false;
         }
 
-        $cardholderData = $this->getCardholderData($user, $paymentGateway->id);
+        $cardholderData = $this->getCardholderData($user, $paymentGateway->id, $transaction);
         if (!$cardholderData) {
             return false;
         }
@@ -55,7 +56,49 @@ class CardholderMatchRule extends BaseHedgingRule
     /**
      * @return array{name: string, country: string}|null
      */
-    private function getCardholderData(User $user, int $paymentGatewayId): ?array
+    private function getCardholderData(User $user, int $paymentGatewayId, ?Transaction $transaction = null): ?array
+    {
+        $appPaymentGateway = $transaction?->appPaymentGateway;
+
+        if (!$appPaymentGateway) {
+            $appPaymentGateway = AppPaymentGateway::query()
+                ->where('application_id', $user->application_id)
+                ->where('payment_gateway_id', $paymentGatewayId)
+                ->latest()
+                ->first();
+        }
+
+        if (!$appPaymentGateway) {
+            return null;
+        }
+
+        // If extra_data exists, use it directly
+        $extraData = $appPaymentGateway->extra_data;
+        if ($extraData && !empty($extraData['name'])) {
+            return [
+                'name' => $extraData['name'],
+                'country' => $extraData['country'] ?? null,
+            ];
+        }
+
+        // Fallback: query webhook logs, backfill extra_data for future calls
+        $webhookData = $this->getCardholderDataFromWebhook($user, $paymentGatewayId);
+        if (!$webhookData) {
+            return null;
+        }
+
+        $appPaymentGateway->update(['extra_data' => $webhookData]);
+
+        return [
+            'name' => $webhookData['name'],
+            'country' => $webhookData['country'] ?? null,
+        ];
+    }
+
+    /**
+     * @return array{name: ?string, country: ?string, state: ?string, card_number: ?string, bank_name: ?string, currency: ?string, payment_method: ?string, card_scheme: ?string}|null
+     */
+    private function getCardholderDataFromWebhook(User $user, int $paymentGatewayId): ?array
     {
         $latestFund = TemporaryFund::query()
             ->where('user_id', $user->id)
@@ -78,14 +121,23 @@ class CardholderMatchRule extends BaseHedgingRule
             return null;
         }
 
-        $customerDetails = $webhookLog->response['request']['customer_details'] ?? null;
-        if (!$customerDetails || empty($customerDetails['name'])) {
+        $request = $webhookLog->response['request'] ?? [];
+        $customerDetails = $request['customer_details'] ?? [];
+        $paymentInfo = $request['payment_info'] ?? [];
+
+        if (empty($customerDetails['name'])) {
             return null;
         }
 
         return [
-            'name' => $customerDetails['name'],
+            'name' => $customerDetails['name'] ?? null,
             'country' => $customerDetails['country'] ?? null,
+            'state' => $customerDetails['state'] ?? null,
+            'card_number' => $paymentInfo['payment_description'] ?? null,
+            'bank_name' => $paymentInfo['issuerName'] ?? null,
+            'currency' => $request['cart_currency'] ?? null,
+            'payment_method' => $paymentInfo['payment_method'] ?? null,
+            'card_scheme' => $paymentInfo['card_scheme'] ?? null,
         ];
     }
 
