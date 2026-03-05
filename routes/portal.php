@@ -401,5 +401,4 @@ Route::group([
     Route::post('/verify-financial-information-otp', 'UserTransactionController@verifyFinancialOtp')->name('submit-financial-otp');
     Route::post('/resend-financial-otp', 'UserTransactionController@resendFinancialOtp')->name('resend-financial-otp');
     Route::post('/cancel-financial-otp', 'UserTransactionController@cancelFinancialOtp')->name('cancel-financial-otp');
-    Route::post('/step-two-submit', 'ProfileController@storeStepTowRegistration')->name('step-two-submit');
 });

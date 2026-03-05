@@ -246,127 +246,126 @@
         </div>
     @endif
 
-    <script>
-        let emailResendAttempts = 0;
-        let mobileResendAttempts = 0;
-        let maxResendAttempts = 3;
-        let emailCountdownInterval = null;
-        let mobileCountdownInterval = null;
-        let emailCountdownStarted = false;
-        let mobileCountdownStarted = false;
+<script>
+    if (typeof window.emailResendAttempts === 'undefined') {
+        window.emailResendAttempts = 0;
+        window.mobileResendAttempts = 0;
+        window.maxResendAttempts = 3;
+        window.emailCountdownInterval = null;
+        window.mobileCountdownInterval = null;
+        window.emailCountdownStarted = false;
+        window.mobileCountdownStarted = false;
+    }
 
-        document.addEventListener('livewire:init', () => {
-            Livewire.on('otpResent', (event) => {
-                if (event.channel === 'email') {
-                    emailResendAttempts = event.attempts;
-                    emailCountdownStarted = false;
-                    startEmailCountdown();
-                } else if (event.channel === 'mobile') {
-                    mobileResendAttempts = event.attempts;
-                    mobileCountdownStarted = false;
-                    startMobileCountdown();
-                }
-            });
+    document.addEventListener('livewire:init', () => {
+        Livewire.on('otpResent', (event) => {
+            if (event.channel === 'email') {
+                window.emailResendAttempts = event.attempts;
+                window.emailCountdownStarted = false;
+                startEmailCountdown();
+            } else if (event.channel === 'mobile') {
+                window.mobileResendAttempts = event.attempts;
+                window.mobileCountdownStarted = false;
+                startMobileCountdown();
+            }
         });
+    });
 
-        function startEmailCountdown() {
-            if (emailCountdownInterval) {
-                clearInterval(emailCountdownInterval);
-            }
-
-            let countdownTime = 60;
-            const countdownNumber = document.getElementById('email-countdown-number');
-            const countdownWrapper = document.getElementById('email-countdown-wrapper');
-            const resendWrapper = document.getElementById('email-resend-otp-wrapper');
-            const maxAttemptsWrapper = document.getElementById('email-max-attempts-wrapper');
-
-            if (!countdownNumber) {
-                return;
-            }
-
-            emailCountdownStarted = true;
-            countdownNumber.textContent = countdownTime;
-            resendWrapper.style.display = 'none';
-            countdownWrapper.style.display = 'block';
-            maxAttemptsWrapper.style.display = 'none';
-
-            emailCountdownInterval = setInterval(function() {
-                countdownTime--;
-                countdownNumber.textContent = countdownTime;
-
-                if (countdownTime <= 0) {
-                    clearInterval(emailCountdownInterval);
-                    emailCountdownInterval = null;
-
-                    if (emailResendAttempts >= maxResendAttempts) {
-                        resendWrapper.style.display = 'none';
-                        countdownWrapper.style.display = 'none';
-                        maxAttemptsWrapper.style.display = 'block';
-                    } else {
-                        countdownWrapper.style.cssText = 'display: none !important';
-                        maxAttemptsWrapper.style.cssText = 'display: none !important';
-                        resendWrapper.style.cssText = 'display: block !important';
-                    }
-                }
-            }, 1000);
+    function startEmailCountdown() {
+        if (window.emailCountdownInterval) {
+            clearInterval(window.emailCountdownInterval);
         }
 
-        function startMobileCountdown() {
-            if (mobileCountdownInterval) {
-                clearInterval(mobileCountdownInterval);
-            }
+        let countdownTime = 60;
+        const countdownNumber = document.getElementById('email-countdown-number');
+        const countdownWrapper = document.getElementById('email-countdown-wrapper');
+        const resendWrapper = document.getElementById('email-resend-otp-wrapper');
+        const maxAttemptsWrapper = document.getElementById('email-max-attempts-wrapper');
 
-            let countdownTime = 60;
-            const countdownNumber = document.getElementById('mobile-countdown-number');
-            const countdownWrapper = document.getElementById('mobile-countdown-wrapper');
-            const resendWrapper = document.getElementById('mobile-resend-otp-wrapper');
-            const maxAttemptsWrapper = document.getElementById('mobile-max-attempts-wrapper');
+        if (!countdownNumber) return;
 
-            if (!countdownNumber) {
-                return;
-            }
+        window.emailCountdownStarted = true;
+        countdownNumber.textContent = countdownTime;
+        resendWrapper.style.display = 'none';
+        countdownWrapper.style.display = 'block';
+        maxAttemptsWrapper.style.display = 'none';
 
-            mobileCountdownStarted = true;
+        window.emailCountdownInterval = setInterval(function () {
+            countdownTime--;
             countdownNumber.textContent = countdownTime;
-            resendWrapper.style.display = 'none';
-            countdownWrapper.style.display = 'block';
-            maxAttemptsWrapper.style.display = 'none';
 
-            mobileCountdownInterval = setInterval(function() {
-                countdownTime--;
-                countdownNumber.textContent = countdownTime;
+            if (countdownTime <= 0) {
+                clearInterval(window.emailCountdownInterval);
+                window.emailCountdownInterval = null;
 
-                if (countdownTime <= 0) {
-                    clearInterval(mobileCountdownInterval);
-                    mobileCountdownInterval = null;
-
-                    if (mobileResendAttempts >= maxResendAttempts) {
-                        resendWrapper.style.display = 'none';
-                        countdownWrapper.style.display = 'none';
-                        maxAttemptsWrapper.style.display = 'block';
-                    } else {
-                        countdownWrapper.style.cssText = 'display: none !important';
-                        maxAttemptsWrapper.style.cssText = 'display: none !important';
-                        resendWrapper.style.cssText = 'display: block !important';
-                    }
+                if (window.emailResendAttempts >= window.maxResendAttempts) {
+                    resendWrapper.style.display = 'none';
+                    countdownWrapper.style.display = 'none';
+                    maxAttemptsWrapper.style.display = 'block';
+                } else {
+                    countdownWrapper.style.cssText = 'display: none !important';
+                    maxAttemptsWrapper.style.cssText = 'display: none !important';
+                    resendWrapper.style.cssText = 'display: block !important';
                 }
-            }, 1000);
+            }
+        }, 1000);
+    }
+
+    function startMobileCountdown() {
+        if (window.mobileCountdownInterval) {
+            clearInterval(window.mobileCountdownInterval);
         }
 
-        // Auto-start countdown when modals appear
-        const observer = new MutationObserver(function(mutations) {
+        let countdownTime = 60;
+        const countdownNumber = document.getElementById('mobile-countdown-number');
+        const countdownWrapper = document.getElementById('mobile-countdown-wrapper');
+        const resendWrapper = document.getElementById('mobile-resend-otp-wrapper');
+        const maxAttemptsWrapper = document.getElementById('mobile-max-attempts-wrapper');
+
+        if (!countdownNumber) return;
+
+        window.mobileCountdownStarted = true;
+        countdownNumber.textContent = countdownTime;
+        resendWrapper.style.display = 'none';
+        countdownWrapper.style.display = 'block';
+        maxAttemptsWrapper.style.display = 'none';
+
+        window.mobileCountdownInterval = setInterval(function () {
+            countdownTime--;
+            countdownNumber.textContent = countdownTime;
+
+            if (countdownTime <= 0) {
+                clearInterval(window.mobileCountdownInterval);
+                window.mobileCountdownInterval = null;
+
+                if (window.mobileResendAttempts >= window.maxResendAttempts) {
+                    resendWrapper.style.display = 'none';
+                    countdownWrapper.style.display = 'none';
+                    maxAttemptsWrapper.style.display = 'block';
+                } else {
+                    countdownWrapper.style.cssText = 'display: none !important';
+                    maxAttemptsWrapper.style.cssText = 'display: none !important';
+                    resendWrapper.style.cssText = 'display: block !important';
+                }
+            }
+        }, 1000);
+    }
+
+    if (!window._otpObserver) {
+        window._otpObserver = new MutationObserver(function () {
             const emailModal = document.getElementById('emailOtpModal');
             const mobileModal = document.getElementById('mobileOtpModal');
 
-            if (emailModal && !emailCountdownStarted) {
+            if (emailModal && !window.emailCountdownStarted) {
                 setTimeout(startEmailCountdown, 100);
             }
 
-            if (mobileModal && !mobileCountdownStarted) {
+            if (mobileModal && !window.mobileCountdownStarted) {
                 setTimeout(startMobileCountdown, 100);
             }
         });
 
-        observer.observe(document.body, { childList: true, subtree: true });
-    </script>
+        window._otpObserver.observe(document.body, { childList: true, subtree: true });
+    }
+</script>
 </div>

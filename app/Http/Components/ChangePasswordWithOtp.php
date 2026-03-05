@@ -92,7 +92,15 @@ class ChangePasswordWithOtp extends Component
             return;
         }
 
-        $this->sendEmailOtp();
+        $emailSent = $this->sendEmailOtp();
+
+        if (!$emailSent) {
+            $smsSent = $this->sendMobileOtp();
+
+            if (!$smsSent) {
+                $this->changePassword();
+            }
+        }
     }
 
     public function acknowledgeDisclaimer(): void
@@ -192,7 +200,7 @@ class ChangePasswordWithOtp extends Component
         return view('components.change-password-with-otp');
     }
 
-    private function sendEmailOtp(bool $isResend = false): void
+    private function sendEmailOtp(bool $isResend = false): bool
     {
         $user = auth()->user();
         $otpService = new OtpService();
@@ -208,8 +216,11 @@ class ChangePasswordWithOtp extends Component
             if ($isResend) {
                 session()->flash('info', trans('content.otp_resent_successfully'));
             }
+
+            return true;
         } catch (Throwable $e) {
-            $this->addError('email', trans('content.failed_to_send_otp'));
+            dd($e);
+            return false;
         }
     }
 
@@ -238,9 +249,6 @@ class ChangePasswordWithOtp extends Component
 
             return true;
         } catch (Throwable $e) {
-            if ($isResend) {
-                $this->addError('mobile_otp', trans('content.failed_to_send_otp'));
-            }
 
             return false;
         }
