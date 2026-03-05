@@ -54,7 +54,7 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
 
     private const IDWISE_COMPRESSION_QUALITIES = [75, 70, 65, 60];
 
-    private const API_THROTTLE_DELAY_SECONDS = 3;
+    private const API_THROTTLE_DELAY_SECONDS = 7;
 
     public function __construct(
         private User $user,
