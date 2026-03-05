@@ -18,10 +18,10 @@ class ThirdWithdrawalOrMaxAmount24hRule extends BaseHedgingRule
 
         $totalValue = $transactions->sum('rec_amount') + $amount;
 
-        if ($transactions->count() >= 2 && $totalValue > self::THIRD_WITHDRAWAL_24H_THRESHOLD_USD) {
-            return $this->fail(self::ASSIGNEE_ROLE, 'Third withdrawal within 24 hours with total value exceeding $300.');
+        if ($transactions->count() >= 2 || $totalValue > self::THIRD_WITHDRAWAL_24H_THRESHOLD_USD) {
+            return $this->fail(self::ASSIGNEE_ROLE, 'Client has made 2 or more withdrawals in the last 24 hours OR the total withdrawal amount exceeds $300 in the last 24 hours');
         }
 
-        return $this->pass(self::ASSIGNEE_ROLE, 'Checks have been completed successfully');
+        return $this->pass(self::ASSIGNEE_ROLE, 'Checks have been completed successfully.');
     }
 }
