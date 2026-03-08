@@ -2569,11 +2569,7 @@ if (!window._otpObserver) {
         const emailModal = document.getElementById('emailOtpModal');
         const mobileModal = document.getElementById('mobileOtpModal');
 
-        // Reset and start email countdown if modal exists
-        if (emailModal) {
-            // Reset state so resend works again
-            window.emailCountdownStarted = false;
-            window.emailResendAttempts = 0; // reset attempts if needed
+        if (emailModal && !window.emailCountdownStarted) {
             if (window.emailCountdownInterval) {
                 clearInterval(window.emailCountdownInterval);
                 window.emailCountdownInterval = null;
@@ -2581,16 +2577,32 @@ if (!window._otpObserver) {
             setTimeout(startEmailCountdown, 100);
         }
 
-        // Reset and start mobile countdown if modal exists
-        if (mobileModal) {
-            window.mobileCountdownStarted = false;
-            window.mobileResendAttempts = 0; // reset attempts if needed
+        if (mobileModal && !window.mobileCountdownStarted) {
             if (window.mobileCountdownInterval) {
                 clearInterval(window.mobileCountdownInterval);
                 window.mobileCountdownInterval = null;
             }
             setTimeout(startMobileCountdown, 100);
         }
+
+        if (!emailModal) {
+            window.emailCountdownStarted = false;
+            window.emailResendAttempts = 0;
+            if (window.emailCountdownInterval) {
+                clearInterval(window.emailCountdownInterval);
+                window.emailCountdownInterval = null;
+            }
+        }
+
+        if (!mobileModal) {
+            window.mobileCountdownStarted = false;
+            window.mobileResendAttempts = 0;
+            if (window.mobileCountdownInterval) {
+                clearInterval(window.mobileCountdownInterval);
+                window.mobileCountdownInterval = null;
+            }
+        }
+
     });
 
     window._otpObserver.observe(document.body, {
