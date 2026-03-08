@@ -2332,6 +2332,7 @@ $('body').on('change', "#wmd-kuwait-withdraw select[name=type]", function () {
     }
 });
 
+// Financial OTP JS
 let financialResendAttempts = 0;
 let maxFinancialResendAttempts = 3;
 let financialCountdownInterval = null;
@@ -2430,7 +2431,9 @@ function resendFinancialOtp() {
 document.addEventListener('DOMContentLoaded', function () {
     setTimeout(startFinancialCountdown, 100);
 });
+// End of Financial OTP JS
 
+// Change Password OTP JS
 if (typeof window.emailResendAttempts === 'undefined') {
     window.emailResendAttempts = 0;
     window.mobileResendAttempts = 0;
@@ -2566,11 +2569,26 @@ if (!window._otpObserver) {
         const emailModal = document.getElementById('emailOtpModal');
         const mobileModal = document.getElementById('mobileOtpModal');
 
-        if (emailModal && !window.emailCountdownStarted) {
+        // Reset and start email countdown if modal exists
+        if (emailModal) {
+            // Reset state so resend works again
+            window.emailCountdownStarted = false;
+            window.emailResendAttempts = 0; // reset attempts if needed
+            if (window.emailCountdownInterval) {
+                clearInterval(window.emailCountdownInterval);
+                window.emailCountdownInterval = null;
+            }
             setTimeout(startEmailCountdown, 100);
         }
 
-        if (mobileModal && !window.mobileCountdownStarted) {
+        // Reset and start mobile countdown if modal exists
+        if (mobileModal) {
+            window.mobileCountdownStarted = false;
+            window.mobileResendAttempts = 0; // reset attempts if needed
+            if (window.mobileCountdownInterval) {
+                clearInterval(window.mobileCountdownInterval);
+                window.mobileCountdownInterval = null;
+            }
             setTimeout(startMobileCountdown, 100);
         }
     });
@@ -2579,8 +2597,8 @@ if (!window._otpObserver) {
         childList: true,
         subtree: true
     });
-
 }
+// End of Change Password OTP JS
 
 $('body').on('change', ".market-instrument #product_category_id, #swap_category_id", function () {
     var catId;

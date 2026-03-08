@@ -251,14 +251,6 @@ class ChangePasswordWithOtp extends Component
         }
     }
 
-    private function generateMobileOtp(): string
-    {
-        $user = auth()->user();
-        $otpService = new OtpService();
-
-        return (string) $otpService->generateOtp($user->phone);
-    }
-
     private function changePassword(): void
     {
         $user = auth()->user();
