@@ -5341,11 +5341,11 @@ class UserTransactionController extends Controller
 
         // Process the financial information based on action
         if ($pendingData['action'] === 'store') {
-            return $this->saveNewAgeCryptoFinancialInfo($pendingData['data'], $request);
+            return $this->saveCryptoPaymentFinancialInfo($pendingData['data'], $request);
         } elseif ($pendingData['action'] === 'update') {
             $recordId = $pendingData['data']['_record_id'] ?? null;
 
-            return $this->updateNewAgeCryptoFinancialInfo($pendingData['data'], $recordId, $pendingData['payment_type'], $request);
+            return $this->updateCryptoPaymentFinancialInfo($pendingData['data'], $recordId, $pendingData['payment_type'], $request);
         }
 
         return redirect()->route('financial-information');
@@ -5385,7 +5385,7 @@ class UserTransactionController extends Controller
         return response()->json(['success' => true]);
     }
 
-    private function saveNewAgeCryptoFinancialInfo(array $data, Request $request)
+    private function saveCryptoPaymentFinancialInfo(array $data, Request $request)
     {
         // For crypto, create the payment gateway record
         $new_info = AppPaymentGateway::query()->create([
@@ -5408,7 +5408,7 @@ class UserTransactionController extends Controller
         return redirect()->route('financial-information');
     }
 
-    private function updateNewAgeCryptoFinancialInfo(array $data, $id, string $payment_type, Request $request)
+    private function updateCryptoPaymentFinancialInfo(array $data, $id, string $payment_type, Request $request)
     {
         $app_payment_gateway = auth()->user()->application->appPaymentGateway()->findOrFail($id);
 
