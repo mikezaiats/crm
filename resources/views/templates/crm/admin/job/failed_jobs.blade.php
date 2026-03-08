@@ -20,6 +20,11 @@
                             <input type="text" value="{{ $request->get('name') ?? '' }}" name="name"
                                 placeholder="{{ __('content.name') }}" class="form-control" />
                         </div>
+
+                        <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
+                            <input type="text" value="{{ $request->get('exception') ?? '' }}" name="exception"
+                                placeholder="{{ __('content.exception') }}" class="form-control" />
+                        </div>
                     </div>
                     <div class="form-group row mb-0">
                         <div class="col-xl-12 col-lg-12 col-md-12">

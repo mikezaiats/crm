@@ -106,6 +106,10 @@ class JobController extends Controller
             $failed_jobs->where('payload', 'like', '%' . $request->get('name') . '%');
         }
 
+        if ($request->has('exception')) {
+            $failed_jobs->where('exception', 'like', '%' . $request->get('exception') . '%');
+        }
+
         $failed_jobs = $failed_jobs->latest('id')->paginate();
 
         return view('templates.crm.admin.job.failed_jobs', compact(
