@@ -2896,7 +2896,7 @@ return [
     'server_name' => 'Server Name',
     'trading_server_configs' => 'Trading Server Configs',
     'trading_server_config' => 'Trading Server Config',
-    'account_is_hidden' => 'The MetaTrader account was hidden or disabled',
+    'account_is_hidden' => 'The account is disabled',
     'zain_cash_iraq' => 'Zain Cash Iraq',
     'wallet_after_trans' => 'Wallet Balance After Transaction',
     'otp_has_sent' => 'OTP has been sent to your mobile number',

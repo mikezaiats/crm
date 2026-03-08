@@ -879,8 +879,12 @@ class MtAccountManagementController extends Controller
             $query = $metaTraderRelation?->mt5Positions()
                 ->select(['position_id as ticket', 'symbol', 'action', 'volume', 'reason', 'open_price', 'time_created', 'profit']);
         } else {
+            $conn = (new MT4Trade())->getConnectionName();
+            $isPgsql = config("database.connections.{$conn}.driver") === 'pgsql';
+            $reasonColumn = $isPgsql ? 'comment as reason' : 'reason';
+
             $query = $metaTraderRelation?->mt4OpenPosition()
-                ->select(['ticket', 'symbol', 'action', 'volume', 'reason', 'swaps', 'open_price', 'open_time as time_created', 'profit']);
+                ->select(['ticket', 'symbol', 'action', 'volume', $reasonColumn, 'swaps', 'open_price', 'open_time as time_created', 'profit']);
         }
 
         if ($request->ajax()) {
@@ -1370,6 +1374,10 @@ class MtAccountManagementController extends Controller
             $reasons = MetaTrader4Enum::REASON;
             $actions = MetaTrader4Enum::DEAL_ACTION;
 
+            $conn = (new MT4Trade())->getConnectionName();
+            $isPgsql = config("database.connections.{$conn}.driver") === 'pgsql';
+            $reasonRawColumn = $isPgsql ? 'comment' : 'reason';
+
             $query = $metaTraderRelation?->mt4Trades()
                 ->when(!empty($from_date), function ($q) use ($from_date) {
                     $q->where('open_time', '>=', $from_date);
@@ -1383,9 +1391,11 @@ class MtAccountManagementController extends Controller
                 });
 
             if ($request->ajax()) {
-                $mt4SortableColumns = ['ticket', 'open_time', 'action', 'symbol', 'volume', 'open_price', 'sl_price', 'tp_price', 'close_time', 'close_price', 'reason', 'commission', 'swaps', 'profit', 'comment'];
+                $mt4SortableColumns = ['ticket', 'open_time', 'action', 'symbol', 'volume', 'open_price', 'sl_price', 'tp_price', 'close_time', 'close_price', $reasonRawColumn, 'commission', 'swaps', 'profit', 'comment'];
 
-                return $this->dataTableJsonResponse($request, $query, $mt4SortableColumns, function ($trade) use ($actions, $reasons) {
+                return $this->dataTableJsonResponse($request, $query, $mt4SortableColumns, function ($trade) use ($actions, $reasons, $reasonRawColumn) {
+                    $reasonValue = $trade->{$reasonRawColumn};
+
                     return [
                         'ticket' => $trade->ticket,
                         'open_time' => $trade->open_time,
@@ -1398,7 +1408,7 @@ class MtAccountManagementController extends Controller
                         'tp_price' => $trade->tp_price,
                         'close_time' => $trade->close_time,
                         'close_price' => $trade->close_price,
-                        'reason' => $reasons[$trade->reason] ?? $trade->reason,
+                        'reason' => $reasons[$reasonValue] ?? $reasonValue,
                         'commission' => $trade->commission,
                         'swaps' => $trade->swaps,
                         'profit' => $trade->profit,
