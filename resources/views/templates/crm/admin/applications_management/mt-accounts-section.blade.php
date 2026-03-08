@@ -20,7 +20,7 @@
                 @if ($trashed_mt_accounts && count($trashed_mt_accounts) > 0)
                     <h6 class="font-weight-bold text-uppercase text-secondary">{{ __('content.active_accounts') }}</h5>
                 @endif
-                <div class="table-responsive">
+                <div class="table-responsive max-height-400">
                     <table class="table table-hover">
                         <thead>
                             <tr>
@@ -53,7 +53,11 @@
                                     <tr class="{{ $mt_account->hidden || $mt_account->disabled_at ? 'bg-secondary ' : '' }}">
                                         <td>{{ $loop->index + 1 }}</td>
                                         <td>{{ $mt_account->id }}</td>
-                                        <td>{{ $mt_account->login }}</td>
+                                        <td>
+                                            <x-permission-link permission="view-mt_account" href="{{ route('mt-accounts.show', $mt_account->id) }}">
+                                                {{ $mt_account->login ?? '-' }}
+                                            </x-permission-link>
+                                        </td>
                                         <td class="text-uppercase">
                                             {{ $mt_account->mtGroup?->tradingPlatform?->name ?? '-' }}
                                         </td>
@@ -215,7 +219,7 @@
 
                 @if ($trashed_mt_accounts && count($trashed_mt_accounts) > 0)
                     <h6 class="font-weight-bold text-uppercase text-secondary mt-3">{{ __('content.archived_accounts') }}</h5>
-                    <div class="table-responsive mb-0">
+                    <div class="table-responsive max-height-400 mb-0">
                         <table class="table table-hover">
                             <thead>
                                 <tr>
@@ -241,7 +245,11 @@
                                         <td class="text-uppercase">
                                             {{ !empty($trashed_account->mtGroup?->tradingPlatform) ? $trashed_account->mtGroup?->tradingPlatform->name : '-' }}
                                         </td>
-                                        <td>{{ $trashed_account->mtGroup?->name ?? '-' }}</td>
+                                        <td>
+                                            <x-permission-link permission="view-mt_group" href="{{ route('mt-groups.show', $trashed_account->mt_group_id) }}">
+                                                {{ $trashed_account->mtGroup?->name ?? '-' }}
+                                            </x-permission-link>
+                                        </td>
                                         <td>{{ $trashed_account->mtGroup?->display_name ?? '-' }}</td>
                                         <td>{{ $trashed_account->mtGroup?->currency->code ??'-' }}</td>
                                         <td class="text-capitalize">{{ $trashed_account->mtGroup?->account_type ?? '-' }}</td>

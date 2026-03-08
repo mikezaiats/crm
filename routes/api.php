@@ -284,17 +284,18 @@ Route::group([
     Route::get('/get-applications', 'UserController@getApplications')->name('get-applications');
     Route::get('/get-account-form-versions', 'UserController@getAccountFormVersions')->name('get-account-form-versions');
     Route::post('/store-account-form-acceptance', 'AcceptNewAccountFormVersionController')->name('store-account-form-acceptance');
-    Route::get('/get-symbols-by-name', 'GenericApiController@getSymbolsPluckNameAndId')->name('get-symbols-by-name');
-    Route::get('/get-agents-by-name', 'GenericApiController@getAgentsPluckNameAndId')->name('get-agents-by-name');
-    Route::get('/get-mt-accounts-by-server-id/{server_id}', 'GenericApiController@getMtAccountsByServerId')->name('get-mt-accounts-by-server-id');
-    Route::get('/get-clients-by-agent-id/{id}', 'GenericApiController@getClientByAgentIdPluckNameAndId')->name('get-clients-by-agent-id');
-    Route::get('/get-groups-by-type/{type?}', 'GenericApiController@getGroupsByTypeIdPluckNameAndId')->name('get-groups-by-type');
     Route::get('/get-map-data', 'DashboardController@getMapData')->name('get-map-data');
     Route::get('/get-transaction-types/{user_id}', 'UserTransactionController@getTransactionTypes')->name('get-transaction-types');
     Route::post('/change-stop-out-level', 'InternalEventsController@storeChangeStopOutLevel')->name('change-stop-out-level');
     Route::post('/subscribe-global-ramadan-campaign', 'InternalEventsController@subscribeGlobalRamadanCampaign')->name('subscribe-global-ramadan-campaign');
     Route::get('/get-user-internal-events/{applicationId}', 'InternalEventsController@getInternalEvents')->name('get-user-internal-events');
     Route::get('/get-user-aml-results/{applicationId}', 'AmlReportController@getAmlResults')->name('get-user-aml-results');
+
+    Route::get('/get-symbols-by-name', 'GenericApiController@getSymbolsPluckNameAndId')->name('get-symbols-by-name');
+    Route::get('/get-agents-by-name', 'GenericApiController@getAgentsPluckNameAndId')->name('get-agents-by-name');
+    Route::get('/get-mt-accounts-by-server-id/{server_id}', 'GenericApiController@getMtAccountsByServerId')->name('get-mt-accounts-by-server-id');
+    Route::get('/get-clients-by-agent-id/{id}', 'GenericApiController@getClientByAgentIdPluckNameAndId')->name('get-clients-by-agent-id');
+    Route::get('/get-groups-by-type/{type?}', 'GenericApiController@getGroupsByTypeIdPluckNameAndId')->name('get-groups-by-type');
     Route::get('/get-model-viewers-results/{model}/{id}', 'GenericApiController@getModelViewersResults')->name('get-model-viewers-results');
 });
 
