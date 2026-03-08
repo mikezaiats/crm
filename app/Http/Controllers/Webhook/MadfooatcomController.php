@@ -90,7 +90,9 @@ class MadfooatcomController extends Controller
             ])
             ->first();
 
-        if (!$mtAccount) {
+        $max_deposit_cap = PaymentGateway::MAX_DEPOSIT_PRE_APPROVED;
+        $deposit = $request->dueAmt;
+        if (!$mtAccount || (!$mtAccount->application->mainUser->can('direct-deposit-account') && $deposit < $max_deposit_cap)) {
             return response()->json([
                 'status' => 0,
                 'customerName' => '',
