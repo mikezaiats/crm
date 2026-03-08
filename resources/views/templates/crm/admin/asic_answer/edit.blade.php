@@ -74,6 +74,20 @@
                                         </div>
                                     @endif
 
+                                    @if(in_array('correct', $translatable_fields) || $asicAnswers->locale == 'en')
+                                        <div class="form-group row {{ $errors->has('score') ? ' has-error' : '' }}">
+                                            <label class="col-md-3 label-control" for="score">{{__('content.score')}}</label>
+                                                <div class="col-md-9">
+                                                <input type="text" id="score" name="score" value="{{ (old('score')) ?: $asicAnswers->score }}" class="form-control">
+                                                @if ($errors->has('score'))
+                                                    <span class="help-block">
+                                                        <strong>{{ $errors->first('score') }}</strong>
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    @endif 
+
                                     <div class="form-group row {{ $errors->has('is_text') ? ' has-error' : '' }}">
                                         <div class="offset-md-3 col-md-9">
                                             <div class="custom-control custom-checkbox custom-control-inline">
