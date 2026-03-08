@@ -2332,6 +2332,256 @@ $('body').on('change', "#wmd-kuwait-withdraw select[name=type]", function () {
     }
 });
 
+let financialResendAttempts = 0;
+let maxFinancialResendAttempts = 3;
+let financialCountdownInterval = null;
+let financialCountdownStarted = false;
+
+function closeFinancialOtpModal() {
+    fetch(window.financialOtpConfig.cancelUrl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': window.financialOtpConfig.csrfToken
+        }
+    }).then(() => {
+        window.location.href = window.financialOtpConfig.redirectUrl;
+    }).catch(() => {
+        window.location.href = window.financialOtpConfig.redirectUrl;
+    });
+}
+
+function startFinancialCountdown() {
+    if (financialCountdownInterval) {
+        clearInterval(financialCountdownInterval);
+    }
+
+    let countdownTime = 60;
+    const countdownNumber = document.getElementById('financial-countdown-number');
+    const countdownWrapper = document.getElementById('financial-countdown-wrapper');
+    const resendWrapper = document.getElementById('financial-resend-otp-wrapper');
+    const maxAttemptsWrapper = document.getElementById('financial-max-attempts-wrapper');
+
+    if (!countdownNumber) return;
+
+    financialCountdownStarted = true;
+    countdownNumber.textContent = countdownTime;
+    resendWrapper.style.display = 'none';
+    countdownWrapper.style.display = 'block';
+    maxAttemptsWrapper.style.display = 'none';
+
+    financialCountdownInterval = setInterval(function () {
+        countdownTime--;
+        countdownNumber.textContent = countdownTime;
+
+        if (countdownTime <= 0) {
+            clearInterval(financialCountdownInterval);
+            financialCountdownInterval = null;
+
+            if (financialResendAttempts >= maxFinancialResendAttempts) {
+                resendWrapper.style.display = 'none';
+                countdownWrapper.style.display = 'none';
+                maxAttemptsWrapper.style.display = 'block';
+            } else {
+                countdownWrapper.style.cssText = 'display: none !important';
+                maxAttemptsWrapper.style.cssText = 'display: none !important';
+                resendWrapper.style.cssText = 'display: block !important';
+            }
+        }
+    }, 1000);
+}
+
+function resendFinancialOtp() {
+    if (financialResendAttempts >= maxFinancialResendAttempts) {
+        return;
+    }
+
+    const btn = document.getElementById('resend-financial-otp-btn');
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status"></span> ${window.financialOtpConfig.sendingText}...`;
+
+    fetch(window.financialOtpConfig.resendUrl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': window.financialOtpConfig.csrfToken
+        }
+    })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                financialResendAttempts++;
+                financialCountdownStarted = false;
+                startFinancialCountdown();
+            } else {
+                alert(data.message || window.financialOtpConfig.failedText);
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = window.financialOtpConfig.resendText;
+        })
+        .catch(() => {
+            alert(window.financialOtpConfig.failedText);
+            btn.disabled = false;
+            btn.innerHTML = window.financialOtpConfig.resendText;
+        });
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(startFinancialCountdown, 100);
+});
+
+if (typeof window.emailResendAttempts === 'undefined') {
+    window.emailResendAttempts = 0;
+    window.mobileResendAttempts = 0;
+    window.emailCountdownInterval = null;
+    window.mobileCountdownInterval = null;
+    window.emailCountdownStarted = false;
+    window.maxResendAttempts = 3;
+    window.mobileCountdownStarted = false;
+}
+
+document.addEventListener('livewire:init', () => {
+    Livewire.on('otpResent', (event) => {
+
+        if (event.channel === 'email') {
+            window.emailResendAttempts = event.attempts;
+            window.emailCountdownStarted = false;
+            startEmailCountdown();
+        }
+
+        if (event.channel === 'mobile') {
+            window.mobileResendAttempts = event.attempts;
+            window.mobileCountdownStarted = false;
+            startMobileCountdown();
+        }
+
+    });
+});
+
+function startEmailCountdown() {
+
+    if (window.emailCountdownInterval) {
+        clearInterval(window.emailCountdownInterval);
+    }
+
+    let countdownTime = 60;
+
+    const countdownNumber = document.getElementById('email-countdown-number');
+    const countdownWrapper = document.getElementById('email-countdown-wrapper');
+    const resendWrapper = document.getElementById('email-resend-otp-wrapper');
+    const maxAttemptsWrapper = document.getElementById('email-max-attempts-wrapper');
+
+    if (!countdownNumber) return;
+
+    window.emailCountdownStarted = true;
+
+    countdownNumber.textContent = countdownTime;
+    resendWrapper.style.display = 'none';
+    countdownWrapper.style.display = 'block';
+    maxAttemptsWrapper.style.display = 'none';
+
+    window.emailCountdownInterval = setInterval(function () {
+
+        countdownTime--;
+        countdownNumber.textContent = countdownTime;
+
+        if (countdownTime <= 0) {
+
+            clearInterval(window.emailCountdownInterval);
+            window.emailCountdownInterval = null;
+
+            if (window.emailResendAttempts >= window.maxResendAttempts) {
+
+                resendWrapper.style.display = 'none';
+                countdownWrapper.style.display = 'none';
+                maxAttemptsWrapper.style.display = 'block';
+
+            } else {
+
+                countdownWrapper.style.cssText = 'display: none !important';
+                maxAttemptsWrapper.style.cssText = 'display: none !important';
+                resendWrapper.style.cssText = 'display: block !important';
+
+            }
+
+        }
+
+    }, 1000);
+}
+
+function startMobileCountdown() {
+
+    if (window.mobileCountdownInterval) {
+        clearInterval(window.mobileCountdownInterval);
+    }
+
+    let countdownTime = 60;
+
+    const countdownNumber = document.getElementById('mobile-countdown-number');
+    const countdownWrapper = document.getElementById('mobile-countdown-wrapper');
+    const resendWrapper = document.getElementById('mobile-resend-otp-wrapper');
+    const maxAttemptsWrapper = document.getElementById('mobile-max-attempts-wrapper');
+
+    if (!countdownNumber) return;
+
+    window.mobileCountdownStarted = true;
+
+    countdownNumber.textContent = countdownTime;
+    resendWrapper.style.display = 'none';
+    countdownWrapper.style.display = 'block';
+    maxAttemptsWrapper.style.display = 'none';
+
+    window.mobileCountdownInterval = setInterval(function () {
+
+        countdownTime--;
+        countdownNumber.textContent = countdownTime;
+
+        if (countdownTime <= 0) {
+            clearInterval(window.mobileCountdownInterval);
+            window.mobileCountdownInterval = null;
+
+            if (window.mobileResendAttempts >= window.maxResendAttempts) {
+
+                resendWrapper.style.display = 'none';
+                countdownWrapper.style.display = 'none';
+                maxAttemptsWrapper.style.display = 'block';
+
+            } else {
+
+                countdownWrapper.style.cssText = 'display: none !important';
+                maxAttemptsWrapper.style.cssText = 'display: none !important';
+                resendWrapper.style.cssText = 'display: block !important';
+
+            }
+
+        }
+
+    }, 1000);
+}
+
+if (!window._otpObserver) {
+    window._otpObserver = new MutationObserver(function () {
+
+        const emailModal = document.getElementById('emailOtpModal');
+        const mobileModal = document.getElementById('mobileOtpModal');
+
+        if (emailModal && !window.emailCountdownStarted) {
+            setTimeout(startEmailCountdown, 100);
+        }
+
+        if (mobileModal && !window.mobileCountdownStarted) {
+            setTimeout(startMobileCountdown, 100);
+        }
+    });
+
+    window._otpObserver.observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+
+}
+
 $('body').on('change', ".market-instrument #product_category_id, #swap_category_id", function () {
     var catId;
     if ($(this).attr('id') == "swap_category_id") {

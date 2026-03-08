@@ -5264,8 +5264,6 @@ class UserTransactionController extends Controller
 
                 return ['sent' => true, 'channel' => 'email'];
             } elseif ($channel === 'sms') {
-                $otp = $otpService->generateOtp($user->phone);
-
                 try {
                     $twilioService = new TwilioService();
                     $smsResponse = $twilioService->sendVerificationCode($user->phone);

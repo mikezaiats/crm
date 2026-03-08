@@ -67,106 +67,14 @@
 </div>
 
 <script>
-    let financialResendAttempts = 0;
-    let maxFinancialResendAttempts = {{ $maxResendAttempts }};
-    let financialCountdownInterval = null;
-    let financialCountdownStarted = false;
-
-    function closeFinancialOtpModal() {
-        // Clear the session data on the server
-        fetch('{{ route('cancel-financial-otp') }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-            }
-        }).then(() => {
-            window.location.href = '{{ route('financial-information') }}';
-        }).catch(() => {
-            // Even if the request fails, redirect anyway
-            window.location.href = '{{ route('financial-information') }}';
-        });
-    }
-
-    function startFinancialCountdown() {
-        if (financialCountdownInterval) {
-            clearInterval(financialCountdownInterval);
-        }
-
-        let countdownTime = 60;
-        const countdownNumber = document.getElementById('financial-countdown-number');
-        const countdownWrapper = document.getElementById('financial-countdown-wrapper');
-        const resendWrapper = document.getElementById('financial-resend-otp-wrapper');
-        const maxAttemptsWrapper = document.getElementById('financial-max-attempts-wrapper');
-
-        if (!countdownNumber) {
-            return;
-        }
-
-        financialCountdownStarted = true;
-        countdownNumber.textContent = countdownTime;
-        resendWrapper.style.display = 'none';
-        countdownWrapper.style.display = 'block';
-        maxAttemptsWrapper.style.display = 'none';
-
-        financialCountdownInterval = setInterval(function() {
-            countdownTime--;
-            countdownNumber.textContent = countdownTime;
-
-            if (countdownTime <= 0) {
-                clearInterval(financialCountdownInterval);
-                financialCountdownInterval = null;
-
-                if (financialResendAttempts >= maxFinancialResendAttempts) {
-                    resendWrapper.style.display = 'none';
-                    countdownWrapper.style.display = 'none';
-                    maxAttemptsWrapper.style.display = 'block';
-                } else {
-                    countdownWrapper.style.cssText = 'display: none !important';
-                    maxAttemptsWrapper.style.cssText = 'display: none !important';
-                    resendWrapper.style.cssText = 'display: block !important';
-                }
-            }
-        }, 1000);
-    }
-
-    function resendFinancialOtp() {
-        if (financialResendAttempts >= maxFinancialResendAttempts) {
-            return;
-        }
-
-        const btn = document.getElementById('resend-financial-otp-btn');
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> {{ __('content.sending') }}...';
-
-        fetch('{{ route('resend-financial-otp') }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                financialResendAttempts++;
-                financialCountdownStarted = false;
-                startFinancialCountdown();
-            } else {
-                alert(data.message || '{{ __('content.failed_to_send_otp') }}');
-            }
-            btn.disabled = false;
-            btn.innerHTML = '{{ __('content.resend_otp_info') }}';
-        })
-        .catch(error => {
-            alert('{{ __('content.failed_to_send_otp') }}');
-            btn.disabled = false;
-            btn.innerHTML = '{{ __('content.resend_otp_info') }}';
-        });
-    }
-
-    // Auto-start countdown when modal is shown
-    document.addEventListener('DOMContentLoaded', function() {
-        setTimeout(startFinancialCountdown, 100);
-    });
+    window.financialOtpConfig = {
+        maxResendAttempts: {{ $maxResendAttempts }},
+        cancelUrl: "{{ route('cancel-financial-otp') }}",
+        resendUrl: "{{ route('resend-financial-otp') }}",
+        redirectUrl: "{{ route('financial-information') }}",
+        csrfToken: "{{ csrf_token() }}",
+        sendingText: "{{ __('content.sending') }}",
+        resendText: "{{ __('content.resend_otp_info') }}",
+        failedText: "{{ __('content.failed_to_send_otp') }}"
+    };
 </script>
