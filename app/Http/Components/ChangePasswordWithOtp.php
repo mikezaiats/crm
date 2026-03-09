@@ -37,31 +37,6 @@ class ChangePasswordWithOtp extends Component
 
     protected $listeners = ['otpResent'];
 
-    public function rules(): array
-    {
-        $rules = [
-            'current_password' => 'required',
-            'new_password' => [
-                'required',
-                'different:current_password',
-                'confirmed',
-                'min:8',
-                new StrongPassword(auth()->user()),
-            ],
-            'new_password_confirmation' => 'required',
-        ];
-
-        if ($this->step === 'email_otp') {
-            $rules['email_otp'] = 'required|string|min:6|max:6';
-        }
-
-        if ($this->step === 'mobile_otp') {
-            $rules['mobile_otp'] = 'required|string|min:6|max:6';
-        }
-
-        return $rules;
-    }
-
     public function submitPasswordForm(): void
     {
         $this->validate([
@@ -90,6 +65,10 @@ class ChangePasswordWithOtp extends Component
             $this->showDisclaimer = true;
 
             return;
+        }
+
+        if (!$user->can('access-user-account')) {
+            $this->changePassword();
         }
 
         $emailSent = $this->sendEmailOtp();
@@ -223,9 +202,6 @@ class ChangePasswordWithOtp extends Component
     {
         $user = auth()->user();
 
-        $otpService = new OtpService();
-        $otp = $otpService->generateOtp($user->phone);
-
         try {
             $twilioService = new TwilioService();
             $smsResponse = $twilioService->sendVerificationCode($user->phone);
@@ -238,6 +214,8 @@ class ChangePasswordWithOtp extends Component
                 return false;
             }
 
+            $this->step = 'mobile_otp';
+
             if ($isResend) {
                 session()->flash('info', trans('content.otp_resent_successfully'));
                 $this->reset('mobile_otp');
@@ -246,7 +224,6 @@ class ChangePasswordWithOtp extends Component
 
             return true;
         } catch (Throwable $e) {
-
             return false;
         }
     }
