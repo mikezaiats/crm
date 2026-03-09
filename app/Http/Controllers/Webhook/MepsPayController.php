@@ -140,6 +140,19 @@ class MepsPayController extends Controller
 
                     if ($financialInfo) {
                         $tempFundsObj->app_payment_id = $financialInfo->id;
+
+                        $customerDetails = $request->get('customer_details') ?? [];
+                        $paymentInfo = $request->get('payment_info') ?? [];
+                        $financialInfo->update(['extra_data' => [
+                            'name' => $customerDetails['name'] ?? null,
+                            'country' => $customerDetails['country'] ?? null,
+                            'state' => $customerDetails['state'] ?? null,
+                            'card_number' => $paymentInfo['payment_description'] ?? null,
+                            'bank_name' => $paymentInfo['issuerName'] ?? null,
+                            'currency' => $request->get('cart_currency'),
+                            'payment_method' => $paymentInfo['payment_method'] ?? null,
+                            'card_scheme' => $paymentInfo['card_scheme'] ?? null,
+                        ]]);
                     } else {
                         $tempFundsObj->extra_data = [
                             'application_id' => $tempFundsObj->application_id,

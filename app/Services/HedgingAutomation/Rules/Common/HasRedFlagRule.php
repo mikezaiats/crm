@@ -8,7 +8,7 @@ use App\Services\HedgingAutomation\Rules\BaseHedgingRule;
 
 class HasRedFlagRule extends BaseHedgingRule
 {
-    private const ASSIGNEE_ROLE = 'hedging';
+    private const ASSIGNEE_ROLE = 'jr-payment-analyst';
 
     public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
     {
@@ -16,6 +16,6 @@ class HasRedFlagRule extends BaseHedgingRule
             return $this->fail(self::ASSIGNEE_ROLE, 'Account flagged for suspicious trading behavior');
         }
 
-        return false;
+        return $this->pass(self::ASSIGNEE_ROLE, 'Checks have been completed successfully.');
     }
 }

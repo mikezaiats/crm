@@ -8,6 +8,7 @@ use App\Models\Currency;
 use App\Models\Role;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\HedgingAutomation\DTO\RulePass;
 use App\Services\HedgingAutomation\DTO\RuleViolation;
 use App\Services\HedgingAutomation\Rules\BaseHedgingRule;
 use App\Services\HedgingAutomation\Rules\IB\IBRulesCollection;
@@ -37,13 +38,19 @@ class HedgingAutomationService
 
         $transactionType = $transaction->transactionType->key;
         $violation = null;
+        $passedRules = null;
 
         foreach ($rules as $rule) {
-            if ($rule->matches($user, $amountInUsd, $transactionType, $transaction)) {
-                // if a rule matches, get the violation details and break
-                $violation = $rule->violation();
 
+            $rule->matches($user, $amountInUsd, $transactionType, $transaction);
+
+            if ($rule->violation()) {
+                $violation = $rule->violation();
                 break;
+            }
+
+            if ($rule->passInfo()) {
+                $passedRules = $rule->passInfo();
             }
         }
 
@@ -53,7 +60,7 @@ class HedgingAutomationService
             return true;
         }
 
-        $this->forwardToDefaultAssignee($transaction, $user);
+        $this->forwardToDefaultAssignee($transaction, $passedRules);
 
         return false;
     }
@@ -104,6 +111,12 @@ class HedgingAutomationService
             return;
         }
 
+        // for the payment request to assign the transaction to him, change assignee from hedging to payment
+        if ($affectedRow->role_id !== $roleId) {
+            $affectedRow->role_id = $roleId;
+            $affectedRow->save();
+        }
+
         $comment = "Automation: {$violation->reason}.";
         $this->failTransaction($comment);
     }
@@ -111,14 +124,16 @@ class HedgingAutomationService
     /**
      * Forward the transaction to the default assignee when no violations are found.
      */
-    private function forwardToDefaultAssignee(Transaction $transaction, User $user): void
+    private function forwardToDefaultAssignee(Transaction $transaction, RulePass|null $passedRules): void
     {
         $assigneeRole = $transaction->role->name;
-        if ($transaction->transactionType->key != 'internal_transfer') {
+        if ($transaction->transactionType->key != 'internal_transfer' && empty($passedRules)) {
             $assigneeRole = 'jr-payment-analyst';
         }
 
         $roleId = Role::query()->where('name', $assigneeRole)->value('id');
+        $assigneeRoleFromPassInfo = $passedRules->role ?? $assigneeRole;
+        $assigneeRoleId = Role::query()->where('name', $assigneeRoleFromPassInfo)->value('id') ?? $roleId;
 
         if (!$roleId) {
             $comment = "Automation: No valid assignee role found for forwarding to {$assigneeRole}.";
@@ -130,7 +145,7 @@ class HedgingAutomationService
         $affectedRow = Transaction::query()
             ->where('id', $transaction->id)
             ->whereIn('status', [Transaction::STATUS_PENDING, Transaction::STATUS_PROCESSING])
-            ->where('role_id', '!=', $roleId)
+            ->where('role_id', '!=', $assigneeRoleId)
             ->first();
 
         if (!$affectedRow) {
@@ -140,13 +155,14 @@ class HedgingAutomationService
             return;
         }
 
-        $affectedRow->role_id = $roleId;
+        $affectedRow->role_id = $assigneeRoleId;
 
         if ($affectedRow->isDirty()) {
             $affectedRow->save();
         }
 
-        $comment = 'Automation: Transaction moved automatically to ' . $assigneeRole;
+        $comment = !empty($passedRules) ? $passedRules->reason : 'Automation: Transaction moved automatically to ' . $assigneeRole;
+
         $this->failTransaction($comment);
     }
 
@@ -178,6 +194,7 @@ class HedgingAutomationService
 
     private function failTransaction(string $comment): void
     {
+        $this->transaction->refresh();
         $this->transaction->status = Transaction::STATUS_PENDING;
         $this->transaction->save();
 
