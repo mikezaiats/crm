@@ -1198,7 +1198,7 @@ class KycProfileAfrica extends Component
                             && (!$this->front_id && !array_key_exists('id_card_1', $this->user_identity_documents) || (!$this->back_id && !array_key_exists('id_card_2', $this->user_identity_documents)))
                     ),
                 'optional_passport' => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:12288',
-                'expiry_date' => 'nullable|date|date_format:Y-m-d|after_or_equal:' .  now()->addMonths(6)->format('Y-m-d'),
+                'expiry_date' => 'nullable|date|date_format:Y-m-d|after_or_equal:' .  now()->addMonths(3)->format('Y-m-d'),
                 'id_number' => 'nullable|unique:user_extras,id_number,' . $this->user_extra_id . ',id,deleted_at,NULL|'
                     . Rule::requiredIf(!$this->id_wise_enabled),
                 'passport_number' => 'nullable|unique:user_extras,passport_id,' . $this->user_extra_id . ',id,deleted_at,NULL|max:10|'

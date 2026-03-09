@@ -10,6 +10,7 @@
                 <form id="edit-mt-account" class="form-horizontal" action="{{ route('mt-accounts.update', $mt_account->id) }}" method="POST">
                     @csrf
                     @method('PUT')
+
                     <input type="hidden" name="referrer" value="{{$referrer}}"/>
 
                     <div class="form-body">
@@ -27,10 +28,29 @@
                             </div>
                         </div>
 
-                        <div class="form-group row">
-                            <label class="col-md-3 label-control" for="login">{{ __('content.mt_group') }}</label>
+                        <div class="form-group row {{ $errors->has('mt_group_id') ? ' has-error' : '' }}">
+                            <label class="col-md-3 label-control" for="mt_group_id">
+                                {{__('content.mt_group')}}
+                            </label>
                             <div class="col-md-9">
-                                <input type="text" name="mt_group_id" class="form-control" value="{{ $mt_account->mtGroup->name ?? '-' }}" disabled>
+                                <select {{ $readonly ?? '' }}
+                                    id="mt_group_id"
+                                    name="mt_group_id"
+                                    class="form-control selectpicker ajax-api-selectpicker"
+                                    data-live-search="true"
+                                    data-abs-ajax-url="{{ route('get-groups-by-type') }}"
+                                    title="{{ __('content.mt_group') }}">
+
+                                    @if ($mt_account->mtGroup)
+                                        <option value="{{ $mt_account->mt_group_id }}" selected>{{ $mt_account->mtGroup->name }}</option>
+                                    @endif
+                                </select>
+
+                                @if ($errors->has('mt_group_id'))
+                                    <span class="help-block">
+                                        <strong>{{ $errors->first('mt_group_id') }}</strong>
+                                    </span>
+                                @endif
                             </div>
                         </div>
 
@@ -78,7 +98,7 @@
                                         data-abs-ajax-url="{{ route('get-symbols-by-name') }}"
                                         title="{{ __('content.fifty_covered_symbol_ids') }}">
 
-                                        @foreach ($selcted_fifty_covered_symbols as $sId => $sName)
+                                        @foreach ($selected_fifty_covered_symbols as $sId => $sName)
                                             <option value="{{ $sId }}" selected>{{ $sName }}</option>
                                         @endforeach
                                     </select>
