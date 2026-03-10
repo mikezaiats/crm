@@ -29,7 +29,7 @@ class IndividualRulesCollection
             new MaxProfitRule(),
             new InactiveAccountRule(),
             new HighVolumePerDepositRule(),
-//            new ExcessiveScalpingRule(),
+            new ExcessiveScalpingRule(),
             new NegativeEquityRule(),
             new LargeNegativeBalanceRule(),
             new ThirdWithdrawalOrMaxAmount24hRule(),
