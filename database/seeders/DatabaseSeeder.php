@@ -16,7 +16,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PermissionsTableSeeder::class,
             FixDataSeeder::class,
-            AddIPayPaymentConfigKeySeeder::class
+            // FixAeClientsDataSeeder::class,
+            // HandleOrganicAppsSeeder::class,
         ]);
     }
 }
