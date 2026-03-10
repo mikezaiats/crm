@@ -25,7 +25,7 @@ class IBCommission24HRule extends BaseHedgingRule
         $affWebsiteName = $user->application?->affiliateWebsite->name ?? null;
         $hasMtConfig = site_config('mt_statistics', $affWebsiteName);
 
-        if (!$hasMtConfig) {
+        if ($hasMtConfig === 'no') {
             return false;
         }
 
