@@ -82,7 +82,7 @@ class MadfooatcomController extends Controller
             ->whereHas('application', function ($app) use ($birthYear, $websites, $countries) {
                 $app->whereHas('mainUser', function ($user) use ($birthYear, $countries) {
                     $user->whereYear('birthdate', $birthYear)
-                        ->when(!in_array('all', $countries), fn($query) => $query->whereIn('country_id', $countries));
+                        ->when(!in_array('all', $countries), fn ($query) => $query->whereIn('country_id', $countries));
                 })->whereIn('affiliate_website_id', $websites);
             })
             ->where('login', $loginNumber)
@@ -103,7 +103,7 @@ class MadfooatcomController extends Controller
         $application = $mtAccount->application;
 
         // Also allow if the user has approved account regardless of the deposit amount
-        if ($application?->mainUser?->can('approved-account')){
+        if ($application?->mainUser?->can('approved-account')) {
             return response()->json([
                 'status' => 1,
                 'customerName' => $mtAccount->application->mainUser->getUserHolderName(),

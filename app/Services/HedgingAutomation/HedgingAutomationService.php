@@ -41,11 +41,11 @@ class HedgingAutomationService
         $passedRules = null;
 
         foreach ($rules as $rule) {
-
             $rule->matches($user, $amountInUsd, $transactionType, $transaction);
 
             if ($rule->violation()) {
                 $violation = $rule->violation();
+
                 break;
             }
 
