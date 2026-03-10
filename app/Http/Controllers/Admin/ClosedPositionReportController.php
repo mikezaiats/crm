@@ -285,27 +285,30 @@ class ClosedPositionReportController extends Controller
         try {
             $trading_platform_selected = $request->get('trading_platform');
 
+            if (!$trading_platform_selected && $request->get('login')) {
+                $trading_platform_selected = MtAccount::query()
+                    ->where('login', $request->get('login'))
+                    ->whereHas('mtGroup', function ($q) {
+                        $q->whereIn('account_type', ['real']);
+                    })
+                    ->with('mtGroup:id,trading_platform_id')
+                    ->first()
+                    ?->mtGroup
+                    ?->trading_platform_id;
+            }
+
             $query = $this->index(request: $request, export: true);
 
-            if ($trading_platform_selected == '1') {
-                ProcessDataExportJob::dispatch(
-                    exportType: 'mt4_close_positions',
-                    baseQuery: $query->toSql(),
-                    bindings: $query->getBindings(),
-                    filters: $request->all(),
-                    user: auth()->user(),
-                    fileName: 'Closed Positions Report'
-                );
-            } else {
-                ProcessDataExportJob::dispatch(
-                    exportType: 'mt5_close_positions',
-                    baseQuery: $query->toSql(),
-                    bindings: $query->getBindings(),
-                    filters: $request->all(),
-                    user: auth()->user(),
-                    fileName: 'Closed Positions Report'
-                );
-            }
+            $isMt4 = $trading_platform_selected == '1';
+
+            ProcessDataExportJob::dispatch(
+                exportType: $isMt4 ? 'mt4_close_positions' : 'mt5_close_positions',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: array_merge($request->all(), ['trading_platform' => $isMt4 ? '1' : '2']),
+                user: auth()->user(),
+                fileName: 'Closed Positions Report'
+            );
 
             session()->flash('info', __('content.export_send_by_mail'));
         } catch (Exception $e) {
