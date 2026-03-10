@@ -15,6 +15,13 @@ class FruadIndicatorRule extends BaseHedgingRule
 
     public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
     {
+        $affWebsiteName = $user->application?->affiliateWebsite->name ?? null;
+        $hasMtConfig = site_config('mt_statistics', $affWebsiteName);
+
+        if (!$hasMtConfig) {
+            return false;
+        }
+
         $result = app(FraudScoreService::class)->calculate($user->application_id);
         $fraudScore = $result['fraudScore'];
 
