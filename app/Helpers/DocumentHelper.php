@@ -16,12 +16,11 @@ class DocumentHelper
 {
     public static $signed_time;
 
-    public static function getUserSignedForms(User $user, $websiteId, $locale = 'en', $formKeys = [])
-    {
+    public static function getUserSignedForms($user, $websiteId, $locale = 'en', $formKeys = [], $rawFiles = [], $store = false){
         self::$signed_time = now()->format('Y-m-d H:i:s');
 
         $accountFormsData = AccountForm::getTranslatedContent(AccountForm::getData(new AccountForm(), [
-            'where_in_arr' => ['key' => empty($formKeys) ? static::getRegisterDocumentKeys($user) : (array) $formKeys],
+            'where_in_arr' => ['key' => empty($formKeys) && empty($rawFiles) ? static::getRegisterDocumentKeys($user) : (array) $formKeys],
             'where_json_contains' => ['countries' => ['all', $user->country_id]],
             'with_relations' => ['translations'],
             'host' => $user->application->affiliateWebsite->name ?? null,
@@ -58,8 +57,22 @@ class DocumentHelper
             }
         }
 
+        // Process raw files (e.g., promotion terms PDFs)
+        foreach ($rawFiles as $displayName => $storagePath) {
+            $fileContent = Storage::get($storagePath);
+            if (!$fileContent) {
+                continue;
+            }
+
+            $fileKey = str($displayName)->slug()->toString();
+            $tempFilePath = $tempDirPath . '/' . $fileKey . '.pdf';
+            File::put($tempFilePath, $fileContent);
+
+            $updatedForms[$displayName] = static::appendSignatureToPDF($fileKey, $tempFilePath, $user, $websiteId, $locale);
+        }
+
         // we only need to update the legal_docs_signed_at on registration with default forms
-        if (count($updatedForms) > 0 && empty($formKeys)) {
+        if (count($updatedForms) > 0 && empty($formKeys) && empty($rawFiles)) {
             if (!$user->userExtra) {
                 $user->userExtra = new UserExtra();
                 $user->userExtra->user_id = $user->id;
@@ -70,6 +83,17 @@ class DocumentHelper
         }
 
         File::deleteDirectory($tempDirPath);
+
+        if ($store && !blank($updatedForms)) {
+            $storagePath = 'storage/signed-legal-forms/' . $user->application_id;
+            foreach ($updatedForms as $name => $filePath) {
+                if (!File::exists($filePath)) {
+                    continue;
+                }
+                $sanitizedName = preg_replace('/[^\p{L}\p{N}_\-\(\) ]/u', '', $name);
+                Storage::put("{$storagePath}/{$sanitizedName}.pdf", File::get($filePath));
+            }
+        }
 
         return $updatedForms;
     }
@@ -243,7 +267,7 @@ class DocumentHelper
         }
 
         // Prepare output path
-        $outputDir = public_path("legal-forms-temp/signed/{$user->application_id}");
+        $outputDir = public_path('legal-forms-temp/signed') . '/' . $user->application_id;
         File::ensureDirectoryExists($outputDir, 0775, true);
 
         $outputPath = "{$outputDir}/{$fileName}.pdf";

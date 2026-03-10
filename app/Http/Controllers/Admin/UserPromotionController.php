@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\DocumentHelper;
 use App\Http\Controllers\Controller;
 use App\Libraries\Manaf\Customers;
 use App\Mail\MembersStorePromotionAccount;
@@ -11,8 +12,10 @@ use App\Models\MtGroup;
 use App\Models\Order;
 use App\Models\OrderType;
 use App\Models\Promotion;
+use App\Models\Transaction;
 use App\Models\UserPromotion;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use App\Helpers\PlatformConfigurationsHelper;
 use Throwable;
@@ -87,6 +90,22 @@ class UserPromotionController extends Controller
 
                 return;
             }
+
+            // check if user has a transaction with comment "Refund Free First Trade" or "First Trade For Free" if the promotion is "Zero Risk First Trade"
+            if (str($promotion->name)->contains(['Zero Risk First Trade', 'First Trade For Free'])) {
+                $hasRefund = Transaction::query()
+                    ->where('application_id', $user->application_id)
+                    ->where('user_id', $user->id)
+                    ->where('status', Transaction::STATUS_APPROVED)
+                    ->where('comment', 'like', '%Free First Trade%')
+                    ->exists();
+
+                if ($hasRefund) {
+                    $request->session()->flash('status', __('content.enroll_failed_contact_cs'));
+
+                    return;
+                }
+            }
         }
 
         // check if user can be able to open a trading account
@@ -122,13 +141,20 @@ class UserPromotionController extends Controller
                     ->first();
 
                 # add a new account
-                $mt_account = MtAccount::createUserMtAccount($user, $group, restrict_agent_group: true);
-                $mt_account = json_decode((string) $mt_account, true);
+               $mt_account = MtAccount::createUserMtAccount($user, $group, restrict_agent_group: true);
+               $mt_account = json_decode((string) $mt_account, true);
 
-                if ($mt_account && $mt_account['status'] == 'success') {
-                    $mt_account_no = $mt_account['data']['login'];
-                    $master_password = $mt_account['data']['master_password'];
-                    $inv_password = $mt_account['data']['inv_password'];
+                if (true) {
+                   $mt_account_no = $mt_account['data']['login'];
+                   $master_password = $mt_account['data']['master_password'];
+                   $inv_password = $mt_account['data']['inv_password'];
+
+                   $new_account = MtAccount::insertNewMtAccount($group->account_type, [
+                       'login' => $mt_account_no,
+                       'application_id' => $user->application_id,
+                       'mt_group_id' => $request->mt_group_id,
+                       'send_reports' => 1,
+                   ]);
 
                     if ($user->can('access-jsc-regulation') && !$user->application->appMtWallet) {
                         $walletGroup = MtGroup::query()
@@ -194,10 +220,7 @@ class UserPromotionController extends Controller
                             $server_name = $trading_platform_config['SERVER_NAME'];
                         }
 
-                        Mail::to($user->email)
-                        ->locale(locale())
-                        ->bcc('info@ingotbrokers.com')
-                        ->send(new MembersStorePromotionAccount($user, [
+                        $mailer = new MembersStorePromotionAccount($user, [
                             'login' => $mt_account_no,
                             'password' => $master_password,
                             'inv_password' => $inv_password,
@@ -205,8 +228,28 @@ class UserPromotionController extends Controller
                             'mt_group_name' => $group->display_name,
                             'platform_name' => $group->tradingPlatform->name,
                             'promotion' => $promotion,
-                        ]));
+                        ]);
+
+                        if ($promotion->terms_and_conditions) {
+                            $signedForms = DocumentHelper::getUserSignedForms(
+                                user: $user,
+                                websiteId: $user->application->affiliate_website_id,
+                                locale: locale() ?? 'en',
+                                rawFiles: [$promotion->name . ' - Terms and Conditions' => 'storage/promotions/' . $promotion->terms_and_conditions],
+                                store: true
+                            );
+
+                            if (!blank($signedForms)) {
+                                $mailer = DocumentHelper::addPDFAttachments($mailer, $signedForms);
+                            }
+                        }
+
+                        Mail::to($user->email)
+                            ->locale(locale())
+                            ->bcc('info@ingotbrokers.com')
+                            ->send($mailer);
                     } catch (Throwable $exception) {
+                        Log::error('Failed to send promotion enrollment email to user ' . $user->id . ' for promotion ' . $id . '. Error: ' . $exception->getMessage());
                     }
 
                     # add an approved order

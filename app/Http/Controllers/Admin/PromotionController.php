@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\DocumentHelper;
 use App\Models\MtAccount;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Country;
 use App\Models\MtGroup;
 use App\Models\Promotion;
+use App\Models\Transaction;
+use App\Models\UserPromotion;
 use App\Models\Application;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -33,13 +36,13 @@ class PromotionController extends Controller
     public function index()
     {
         $promotions = Promotion::query()
-        ->with([
-            'regulationEntity:id,name',
-        ])
-        ->withCount([
-            'applications',
-        ])
-        ->latest('id')->paginate();
+            ->with([
+                'regulationEntity:id,name',
+            ])
+            ->withCount([
+                'applications',
+            ])
+            ->latest('id')->paginate();
 
         return view('templates.crm.admin.promotions.index', compact('promotions'));
     }
@@ -62,12 +65,12 @@ class PromotionController extends Controller
         $mtAccountsLimit = MtAccount::MAX_NUM_ACCOUNTS;
 
         $agents = User::query()
-        ->whereHas('role', function ($query) {
-            $query->whereIn('name', Role::$agent_roles);
-        })
-        ->select(DB::raw("CONCAT(first_name, ' ', last_name) AS agent_name"), 'id')
-        ->pluck('agent_name', 'id')
-        ->toArray();
+            ->whereHas('role', function ($query) {
+                $query->whereIn('name', Role::$agent_roles);
+            })
+            ->select(DB::raw("CONCAT(first_name, ' ', last_name) AS agent_name"), 'id')
+            ->pluck('agent_name', 'id')
+            ->toArray();
 
         return view('templates.crm.admin.promotions.create', compact(['mtAccountsLimit','citizenship', 'mt_groups', 'countries', 'entities', 'agents']));
     }
@@ -194,12 +197,12 @@ class PromotionController extends Controller
         $entities = resolve(RegulationEntityRepositoryInterface::class)->getAllActivePluckNameAndId();
 
         $agents = User::query()
-        ->whereHas('role', function ($query) {
-            $query->whereIn('name', Role::$agent_roles);
-        })
-        ->select(DB::raw("CONCAT(first_name, ' ', last_name) AS agent_name"), 'application_id')
-        ->pluck('agent_name', 'application_id')
-        ->toArray();
+            ->whereHas('role', function ($query) {
+                $query->whereIn('name', Role::$agent_roles);
+            })
+            ->select(DB::raw("CONCAT(first_name, ' ', last_name) AS agent_name"), 'application_id')
+            ->pluck('agent_name', 'application_id')
+            ->toArray();
 
         $mtAccountsLimit = MtAccount::MAX_NUM_ACCOUNTS;
 
@@ -315,21 +318,87 @@ class PromotionController extends Controller
 
     public function enableForApp(Request $request, $app_id)
     {
+        $request->validate([
+            'promotion_ids' => 'required|array',
+            'promotion_ids.*' => 'required|numeric|exists:promotions,id,deleted_at,NULL',
+        ]);
+
         $application = Application::findOrFail($app_id);
+        $user = $application->mainUser;
+        $locale = $user->language->abbreviation ?? 'en';
 
         $promotion_ids = $request->input('promotion_ids', []);
 
-        $application->enabledPromotions()->syncWithoutDetaching($promotion_ids);
+        // Validate each promotion is available and user is not already enrolled
+        $validPromotionIds = [];
+        foreach ($promotion_ids as $promotion_id) {
+            $promotion = Promotion::getAvailablePromotionsPerApp(promotion_id: $promotion_id, user: $user);
+            if (!$promotion) {
+                continue;
+            }
+
+            // Skip if already enrolled and multiple enrollments not allowed, also check if empty array
+            if (empty($promotion->filters['allow_multiple_enrollments']) || $promotion->filters['allow_multiple_enrollments'] != '1') {
+                $alreadyEnrolled = UserPromotion::query()
+                    ->where('application_id', $user->application_id)
+                    ->where('promotion_id', $promotion_id)
+                    ->exists();
+
+                if ($alreadyEnrolled) {
+                    continue;
+                }
+
+                // Skip "Zero Risk First Trade" if user has no qualifying refund transaction
+                if (str($promotion->name)->contains(['Zero Risk First Trade', 'First Trade For Free'])) {
+                    $hasRefund = Transaction::query()
+                        ->where('application_id', $user->application_id)
+                        ->where('user_id', $user->id)
+                        ->where('status', Transaction::STATUS_APPROVED)
+                        ->where('comment', 'like', '%Free First Trade%')
+                        ->exists();
+
+                    if ($hasRefund) {
+                        continue;
+                    }
+                }
+            }
+
+            $validPromotionIds[] = $promotion_id;
+        }
+
+        if (empty($validPromotionIds)) {
+            return redirect()->back()->withErrors([
+                'promotion_ids' => __('content.enroll_failed_contact_cs'),
+            ]);
+        }
+
+        $application->enabledPromotions()->syncWithoutDetaching($validPromotionIds);
 
         $promotions = Promotion::query()
             ->translated()
-            ->whereIn('id', $promotion_ids)
+            ->whereIn('id', $validPromotionIds)
             ->get();
 
         foreach ($promotions as $promotion) {
-            Mail::to($application->mainUser->email)
-                ->locale($application->mainUser->language->abbreviation ?? 'en')
-                ->send(new PromotionEnabledForAppMail($application, $promotion));
+            $mailer = new PromotionEnabledForAppMail($application, $promotion);
+
+            if ($promotion->terms_and_conditions) {
+                $signedForms = DocumentHelper::getUserSignedForms(
+                    user: $user,
+                    websiteId: $application->affiliate_website_id,
+                    locale: $locale,
+                    rawFiles: [$promotion->name . ' - Terms and Conditions' => 'storage/promotions/' . $promotion->terms_and_conditions],
+                    store: true
+                );
+
+                if (!blank($signedForms)) {
+                    $mailer = DocumentHelper::addPDFAttachments($mailer, $signedForms);
+                }
+            }
+
+            Mail::to($user->email)
+                ->locale($locale)
+                ->send($mailer);
         }
 
         return to_route('manage-applications.show', [$app_id, 'promotions']);
