@@ -12,7 +12,7 @@ class HasRedFlagRule extends BaseHedgingRule
 
     public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
     {
-        if ($user->application->latestFlag) {
+        if ($user->application?->latestFlag?->color === '0') {
             return $this->fail(self::ASSIGNEE_ROLE, 'Account flagged for suspicious trading behavior');
         }
 
