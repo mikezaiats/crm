@@ -50,7 +50,6 @@ class MatchExpectedBalanceRule extends BaseHedgingRule
             ->where('status', Transaction::STATUS_APPROVED)
             ->sum('req_amount');
 
-
             $totalCommissions = $application->commissionTransactions
                 ->where('paid', CommissionTransaction::COMMISSION_PAID)
                 ->sum('commission');
