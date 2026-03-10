@@ -17,7 +17,7 @@ class HasRedFlagRuleByPayment extends BaseHedgingRule
 
         if (
             $latestFlag &&
-            $latestFlag->color === 0 &&
+            $latestFlag->color == '2' &&
             in_array($latestFlag?->commenter?->role?->name, Role::$payment_analysis_roles)
         ) {
             return $this->fail(self::ASSIGNEE_ROLE, 'Account flagged for suspicious trading behavior');
