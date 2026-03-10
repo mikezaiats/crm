@@ -46,7 +46,10 @@ class MatchExpectedBalanceRule extends BaseHedgingRule
         if (in_array($application->appType->name, AppType::$partnerAppTypes)) {
             $cxCommissions = (float) $application->transaction()->whereHas('transactionType', function ($type) {
                 $type->whereIn('name', ['commission']);
-            })->where('status', Transaction::STATUS_APPROVED)->sum('req_amount');
+            })
+            ->where('status', Transaction::STATUS_APPROVED)
+            ->sum('req_amount');
+
 
             $totalCommissions = $application->commissionTransactions
                 ->where('paid', CommissionTransaction::COMMISSION_PAID)
@@ -66,7 +69,7 @@ class MatchExpectedBalanceRule extends BaseHedgingRule
 
         $pendingWithdrawals = (float) $application->transaction()->whereHas('transactionType', function ($type) {
             $type->whereIn('key', ['withdrawal', 'withdrawal_correction']);
-        })->where('status', Transaction::STATUS_PENDING)->sum('req_amount');
+        })->whereIn('status', [Transaction::STATUS_PENDING,Transaction::STATUS_PROCESSING])->sum('req_amount');
 
         $expectedBalance = ($totalIn + $totalCommissions + $totalOfHeld) - $totalOut - $pendingWithdrawals;
 
