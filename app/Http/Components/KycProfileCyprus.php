@@ -19,6 +19,8 @@ use App\Rules\UnsignedInteger;
 use Illuminate\Validation\Rule;
 use App\Jobs\UpdateMtAccountInfoJob;
 use App\Mail\ChangePasswordNotifyCS;
+use App\Models\Order;
+use App\Models\OrderType;
 use App\Models\SourceOfFundQuestion;
 use Illuminate\Support\Facades\Mail;
 use App\Traits\WithCustomFileUploads;
@@ -794,16 +796,6 @@ class KycProfileCyprus extends Component
                 Application::updateApplicationStrength('source_of_income', $this->user);
             }
 
-            $sourceOfIncomeScore = $this->calculateSourceOfIncomeScore();
-
-            if ($sourceOfIncomeScore > 3 && $this->multiSteps) {
-                $this->user->application->approved = Application::REJECTED;
-                $this->user->application->completed = Application::NOT_COMPLETED;
-                $this->user->application->save();
-                
-                return redirect()->route('dashboard'); 
-            }
-
             if (!$this->multiSteps) {
                 if ($this->checkRequiredFields($this->form)) {
                     // update strength after check required fields
@@ -821,7 +813,12 @@ class KycProfileCyprus extends Component
         if ($this->form == 'trading_experience' || !$this->multiSteps) {
             $questions_answers = [];
             foreach ($this->trading_experience_question as $eligibility) {
-                foreach ($eligibility->asicQuestion->asicAnswer as $item) {
+                $answers = $eligibility->asicQuestion?->asicAnswer;
+                if (blank($answers)) {
+                    continue;
+                }
+                
+                foreach ($answers as $item) {
                     $questions_answers[$eligibility->asicQuestion->id][$item->id] = $item->correct;
                 }
             }
@@ -843,7 +840,11 @@ class KycProfileCyprus extends Component
         if ($this->form == 'investment_knowledge' || !$this->multiSteps) {
             $questions_answers = [];
             foreach ($this->investment_knowledge_question as $eligibility) {
-                foreach ($eligibility->asicQuestion->asicAnswer as $item) {
+                $answers = $eligibility->asicQuestion?->asicAnswer;
+                if (blank($answers)) {
+                    continue;
+                }
+                foreach ($answers as $item) {
                     $questions_answers[$eligibility->asicQuestion->id][$item->id] = $item->correct;
                 }
             }
@@ -864,7 +865,11 @@ class KycProfileCyprus extends Component
         if ($this->form == 'ability_to_bear_losses' || !$this->multiSteps) {
             $questions_answers = [];
             foreach ($this->ability_question as $eligibility) {
-                foreach ($eligibility->asicQuestion->asicAnswer as $item) {
+                $answers = $eligibility->asicQuestion?->asicAnswer;
+                if (blank($answers)) {
+                    continue;
+                }
+                foreach ($answers as $item) {
                     $questions_answers[$eligibility->asicQuestion->id][$item->id] = $item->correct;
                 }
             }
@@ -881,16 +886,7 @@ class KycProfileCyprus extends Component
                 Application::updateApplicationStrength('ability_to_bear_losses', $this->user);
             }
         }
-
-        if ($this->multiSteps) {
-            $tradingExperienceQuestions  = $this->trading_experience_question;
-            $investmentKnowledgeQuestions = $this->investment_knowledge_question;
-            $abilityQuestions = $this->ability_question;
-
-            $questionsScore = $this->calculateQuestionBasedScore($tradingExperienceQuestions, $investmentKnowledgeQuestions, $abilityQuestions);
-        }
        
-
         if ($this->form == 'documents' || !$this->multiSteps) {
             if ($this->front_id) {
                 $path = $this->storeFile($this->front_id, 'storage/user-documents');
@@ -1043,6 +1039,10 @@ class KycProfileCyprus extends Component
                 $this->markStepCompleted();
                 Application::updateApplicationStrength('terms_and_conditions', $this->user);
             }
+        }
+
+        if ($this->currentStep == $this->numberOfSteps - 1 && $this->multiSteps) {
+            $this->calculateApplicationQuestion();
         }
     }
 
@@ -1518,5 +1518,68 @@ class KycProfileCyprus extends Component
         }
 
         return $score;
+    }
+
+    private function calculateApplicationQuestion()
+    {
+        $sourceOfIncomeScore = $this->calculateSourceOfIncomeScore();
+
+        if ($sourceOfIncomeScore > 3 && $this->multiSteps) {
+            $this->user->application->approved = Application::REJECTED;
+            $this->user->application->completed = Application::NOT_COMPLETED;
+            $this->user->application->save();
+
+            $comment = trans('content.reason_client_failed_source_of_income');
+
+            $this->createOrder($comment);
+            
+            return redirect()->route('dashboard'); 
+        }
+
+        $tradingExperienceQuestions  = $this->trading_experience_question;
+        $investmentKnowledgeQuestions = $this->investment_knowledge_question;
+        $abilityQuestions = $this->ability_question;
+
+        $questionsScore = $this->calculateQuestionBasedScore($tradingExperienceQuestions, $investmentKnowledgeQuestions, $abilityQuestions);
+
+        // Score range logic
+        if ($questionsScore >= 0 && $questionsScore <= 14) {
+            $this->user->application->approved = Application::REJECTED;
+            $this->user->application->completed = Application::NOT_COMPLETED;
+            $this->user->application->save();
+
+            $comment = trans('content.reason_client_failed_source_of_income');
+
+            $this->createOrder($comment);
+            
+            return redirect()->route('dashboard'); 
+        } elseif ($questionsScore >= 15 && $questionsScore <= 20) { 
+            // here and show model 
+        } elseif ($questionsScore > 30) {
+            // any score outside range — rejected
+            $this->user->application->approved = Application::REJECTED;
+            $this->user->application->completed = Application::NOT_COMPLETED;
+            $this->user->application->save();
+
+            $comment = trans('content.reason_client_failed_source_of_income');
+
+            $this->createOrder($comment);
+            
+            return redirect()->route('dashboard'); 
+        }
+    }
+
+    private function createOrder($comment)
+    {
+        return Order::query()->create([
+            'order_type_id' => OrderType::query()->where('key', 'application_verification')->value('id'),
+            'user_id' => $this->user->id,
+            'application_id' => $this->user->application_id,
+            'role_id' => $this->user->role_id,
+            'status' => Order::STATUS_REJECTED,
+            'ip_address' => ip_address(),
+            'executed_by' => $this->user->id,
+            'comment' => $comment
+        ]);
     }
 }
