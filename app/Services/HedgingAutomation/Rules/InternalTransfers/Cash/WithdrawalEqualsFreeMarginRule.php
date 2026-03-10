@@ -23,8 +23,8 @@ class WithdrawalEqualsFreeMarginRule extends BaseHedgingRule
 
         $freeMargin = $senderAccount->free_margin ?? 0;
 
-        if ($amount == $freeMargin) {
-            return $this->fail(self::ASSIGNEE_ROLE, 'Cash account withdrawal exceeds available free margin (credit not included)');
+        if ($amount >= $freeMargin) {
+            return $this->fail(self::ASSIGNEE_ROLE, 'Cash account withdrawal exceeds or equal available free margin (credit not included)');
         }
 
         return false;
