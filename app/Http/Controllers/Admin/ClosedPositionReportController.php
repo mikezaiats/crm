@@ -62,7 +62,7 @@ class ClosedPositionReportController extends Controller
         $login_selected = $request->get('login');
         $trading_platform_selected = $request->get('trading_platform');
 
-        if (($trading_platform_selected && array_key_exists($trading_platform_selected, $trading_platforms)) || $login_selected) {
+        if ($trading_platform_selected && array_key_exists($trading_platform_selected, $trading_platforms)) {
             $mt_accounts_list = MtAccount::query();
 
             $mt_accounts_list->whereHas('application', function ($a) {
@@ -284,18 +284,6 @@ class ClosedPositionReportController extends Controller
     {
         try {
             $trading_platform_selected = $request->get('trading_platform');
-
-            if (!$trading_platform_selected && $request->get('login')) {
-                $trading_platform_selected = MtAccount::query()
-                    ->where('login', $request->get('login'))
-                    ->whereHas('mtGroup', function ($q) {
-                        $q->whereIn('account_type', ['real']);
-                    })
-                    ->with('mtGroup:id,trading_platform_id')
-                    ->first()
-                    ?->mtGroup
-                    ?->trading_platform_id;
-            }
 
             $query = $this->index(request: $request, export: true);
 
