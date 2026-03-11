@@ -806,7 +806,7 @@ class ProfileController extends Controller
 
     public function assignCyprusRiskWarning(Request $request)
     {
-         try {
+        try {
             $user = User::query()->findOrFail(auth()->user()->id);
 
             $rules = [

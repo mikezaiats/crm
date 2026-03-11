@@ -1543,31 +1543,22 @@ class KycProfileCyprus extends Component
         $questionsScore = $this->calculateQuestionBasedScore($tradingExperienceQuestions, $investmentKnowledgeQuestions, $abilityQuestions);
 
         // Score range logic
-        if ($questionsScore >= 0 && $questionsScore <= 14) {
+        $isRejected = $questionsScore <= 14 || $questionsScore > 30;
+
+        if ($isRejected) {
             $this->user->application->approved = Application::REJECTED;
             $this->user->application->completed = Application::NOT_COMPLETED;
             $this->user->application->save();
 
-            $comment = trans('content.reason_client_failed_knowledge');
+            $this->createOrder(trans('content.reason_client_failed_knowledge'));
 
-            $this->createOrder($comment);
-            
-            return redirect()->route('dashboard'); 
-        } elseif ($questionsScore >= 15 && $questionsScore <= 20) { 
+            return redirect()->route('dashboard');
+        }
+
+        if ($questionsScore >= 15 && $questionsScore <= 20) {
             $this->user->userExtra->score_docs_signed_at = null;
             $this->user->userExtra->show_knowledge_score = true;
             $this->user->userExtra->save();
-        } elseif ($questionsScore > 30) {
-            // any score outside range — rejected
-            $this->user->application->approved = Application::REJECTED;
-            $this->user->application->completed = Application::NOT_COMPLETED;
-            $this->user->application->save();
-
-            $comment = trans('content.reason_client_failed_knowledge');
-
-            $this->createOrder($comment);
-            
-            return redirect()->route('dashboard'); 
         }
     }
 

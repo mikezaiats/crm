@@ -383,6 +383,11 @@
                                             <input value="1" type="checkbox" class="custom-control-input @error('confirm') is-invalid @enderror" name="confirm" id="confirm">
                                             <label class="lh-1-8 custom-control-label small" data-for="confirm">
                                                 {{ __('content.open_account_risk_warning') }}
+                                                @isset($ingot_forms['risk-warning-cyprus'])
+                                                    <a class="dashed-border" target="_blank"  href="{{ $ingot_forms['risk-warning-cyprus']['path'] }}">
+                                                        {{ $ingot_forms['risk-warning-cyprus']['name'] }}
+                                                    </a>
+                                                @endisset
                                             </label>
                                             <span class="help-block" for="confirm"></span>
                                         </div>
