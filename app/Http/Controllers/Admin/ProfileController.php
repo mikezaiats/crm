@@ -846,4 +846,61 @@ class ProfileController extends Controller
             ], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
+
+    public function assignCyprusRiskWarning(Request $request)
+    {
+         try {
+            $user = User::query()->findOrFail(auth()->user()->id);
+
+            $rules = [
+                'confirm' => 'required|accepted',
+            ];
+
+            $validatedData = Validator::make($request->all(), $rules);
+
+            if ($validatedData->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $validatedData->messages(),
+                    'message' => 'Please correct the highlighted fields.',
+                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
+            if ($user) {
+                $locale = locale() ?? 'en';
+                $appType = $user->application->appType->name;
+
+                //new email
+                $registrationMailer = new RegisterWelcome(
+                    user: $user,
+                    userLocale: $locale
+                );
+
+                // new job or use same job
+                dispatch(new RegisterWithLegalDocumentsJob(
+                    $user,
+                    $registrationMailer,
+                    null,
+                    $appType
+                ))->onQueue(config('queue.queues_names.web.notify'));
+
+                $user->extra()->updateOrCreate([], ['score_docs_signed_at' => now()]);
+
+                return response()->json([
+                    'success' => true,
+                    'refresh' => true,
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to save user data.',
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Something went wrong. Please try again.',
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
 }

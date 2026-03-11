@@ -1548,20 +1548,22 @@ class KycProfileCyprus extends Component
             $this->user->application->completed = Application::NOT_COMPLETED;
             $this->user->application->save();
 
-            $comment = trans('content.reason_client_failed_source_of_income');
+            $comment = trans('content.reason_client_failed_knowledge');
 
             $this->createOrder($comment);
             
             return redirect()->route('dashboard'); 
         } elseif ($questionsScore >= 15 && $questionsScore <= 20) { 
-            // here and show model 
+            $this->user->userExtra->score_docs_signed_at = null;
+            $this->user->userExtra->show_knowledge_score = true;
+            $this->user->userExtra->save();
         } elseif ($questionsScore > 30) {
             // any score outside range — rejected
             $this->user->application->approved = Application::REJECTED;
             $this->user->application->completed = Application::NOT_COMPLETED;
             $this->user->application->save();
 
-            $comment = trans('content.reason_client_failed_source_of_income');
+            $comment = trans('content.reason_client_failed_knowledge');
 
             $this->createOrder($comment);
             

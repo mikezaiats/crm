@@ -369,6 +369,35 @@
                 </div>
             </div>
         @endcan
+      
+        @can('risk-warning-cyprus')
+            <div class="modal fade" id="risk-warning-cyprus-modal" tabindex="-1" role="dialog" aria-hidden="true" @if (!$is_impersonating) data-backdrop="static" data-keyboard="false" @endif>
+                <form id="reg-step-two-form" class="form-horizontal ajax_form" method="POST" action="{{ route('risk-warning-cyprus') }}">
+                    <div class="modal-dialog modal-lg" role="document">
+                        @csrf
+                        <div class="modal-content">
+                            <div class="modal-body p-md-4 p-2">
+                                <div class="form-group row mb-0">
+                                    <div class="offset-md-3 col-md-9">
+                                        <div class="custom-control custom-checkbox custom-control">
+                                            <input value="1" type="checkbox" class="custom-control-input @error('confirm') is-invalid @enderror" name="confirm" id="confirm">
+                                            <label class="lh-1-8 custom-control-label small" data-for="confirm">
+                                                {{ __('content.open_account_risk_warning') }}
+                                            </label>
+                                            <span class="help-block" for="confirm"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="modal-footer">
+                                <x-button type="submit" class="btn btn-dark">{{ __('content.submit') }}</x-button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        @endcan
     @endif
 @endhideOnMobileMode
 

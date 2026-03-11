@@ -20,7 +20,13 @@ $(function () {
     } else if ($("#legal-versions-modal").length != 0) {
         $('#legal-versions-modal').modal('show');
     } else if (current_url.includes('dashboard')) {
-        if ($("#global-ramadan-campaign-modal").length != 0) {
+        if ($("#risk-warning-cyprus-modal").length != 0) {
+            setTimeout(function () {
+                if ($('.modal.show').length == false) {
+                    $('#risk-warning-cyprus-modal').modal('show');
+                }
+            }, 5000);
+        } else if ($("#global-ramadan-campaign-modal").length != 0) {
             setTimeout(function () {
                 if ($('.modal.show').length == false) {
                     $('#global-ramadan-campaign-modal').modal('show');

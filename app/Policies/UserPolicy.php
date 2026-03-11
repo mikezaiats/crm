@@ -1324,4 +1324,13 @@ class UserPolicy
 
         return !$hasMtAccountInKurdistan;
     }
+
+    public function risk_warning_cyprus(User $user): bool
+    {
+        if ($user->userExtra->show_knowledge_score == '1' && $user->userExtra->score_docs_signed_at == null) {
+            return true;
+        }
+
+       return false;
+    }
 }

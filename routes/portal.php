@@ -399,4 +399,5 @@ Route::group([
 
     Route::post('/verify-financial-information', 'UserTransactionController@verifyFinancialInformation')->name('verify-financial-information');
     Route::post('/step-two-submit', 'ProfileController@storeStepTwoRegistration')->name('step-two-submit');
+    Route::post('/risk-warning-cyprus', 'ProfileController@assignCyprusRiskWarning')->name('risk-warning-cyprus');
 });
