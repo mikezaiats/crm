@@ -2896,7 +2896,7 @@ return [
     'server_name' => 'Server Name',
     'trading_server_configs' => 'Trading Server Configs',
     'trading_server_config' => 'Trading Server Config',
-    'account_is_hidden' => 'The MetaTrader account was hidden or disabled',
+    'account_is_hidden' => 'The account is disabled',
     'zain_cash_iraq' => 'Zain Cash Iraq',
     'wallet_after_trans' => 'Wallet Balance After Transaction',
     'otp_has_sent' => 'OTP has been sent to your mobile number',
@@ -4282,5 +4282,7 @@ return [
     'reg_confirm_1_au' => 'I have read and agree to be bound by the',
     'reg_confirm_2_au' => 'I acknowledge that I have been provided access to ( and can download ) the',
     'signed_internal_event' => 'Signed Event',
+    'verifying' => 'Verifying',
+    'otp_resent_successfully' => 'OTP has been resent successfully',
     'application_type' => 'Application Type',
 ];

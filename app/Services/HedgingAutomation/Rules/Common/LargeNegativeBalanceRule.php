@@ -16,6 +16,13 @@ class LargeNegativeBalanceRule extends BaseHedgingRule
 
     public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
     {
+        $affWebsiteName = $user->application?->affiliateWebsite->name ?? null;
+        $hasMtConfig = site_config('mt_statistics', $affWebsiteName);
+
+        if ($hasMtConfig === 'no') {
+            return false;
+        }
+
         if ($transactionType === 'internal_transfer') {
             $applicationId = $transaction->senderMtAccount->application_id;
         } else {

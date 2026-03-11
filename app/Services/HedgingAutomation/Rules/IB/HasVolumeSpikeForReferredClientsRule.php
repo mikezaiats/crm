@@ -22,6 +22,13 @@ class HasVolumeSpikeForReferredClientsRule extends BaseHedgingRule
 
     public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
     {
+        $affWebsiteName = $user->application?->affiliateWebsite->name ?? null;
+        $hasMtConfig = site_config('mt_statistics', $affWebsiteName);
+
+        if ($hasMtConfig === 'no') {
+            return false;
+        }
+
         $applicationId = $user->application_id;
         $referredClientIds = $this->queryHelper->getReferredClientApplicationIds($applicationId);
 

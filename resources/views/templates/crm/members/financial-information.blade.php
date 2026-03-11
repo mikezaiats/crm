@@ -12,6 +12,10 @@
 
     @include('templates.crm.partials.financial-list')
 
+    @if(session('show_financial_otp_modal'))
+        @include('templates.crm.partials.financial-otp-modal')
+    @endif
+
     @session('fail')
         <script>
             $(document).ready(function(){

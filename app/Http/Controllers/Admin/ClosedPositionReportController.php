@@ -62,7 +62,7 @@ class ClosedPositionReportController extends Controller
         $login_selected = $request->get('login');
         $trading_platform_selected = $request->get('trading_platform');
 
-        if (($trading_platform_selected && array_key_exists($trading_platform_selected, $trading_platforms)) || $login_selected) {
+        if ($trading_platform_selected && array_key_exists($trading_platform_selected, $trading_platforms)) {
             $mt_accounts_list = MtAccount::query();
 
             $mt_accounts_list->whereHas('application', function ($a) {
@@ -287,25 +287,16 @@ class ClosedPositionReportController extends Controller
 
             $query = $this->index(request: $request, export: true);
 
-            if ($trading_platform_selected == '1') {
-                ProcessDataExportJob::dispatch(
-                    exportType: 'mt4_close_positions',
-                    baseQuery: $query->toSql(),
-                    bindings: $query->getBindings(),
-                    filters: $request->all(),
-                    user: auth()->user(),
-                    fileName: 'Closed Positions Report'
-                );
-            } else {
-                ProcessDataExportJob::dispatch(
-                    exportType: 'mt5_close_positions',
-                    baseQuery: $query->toSql(),
-                    bindings: $query->getBindings(),
-                    filters: $request->all(),
-                    user: auth()->user(),
-                    fileName: 'Closed Positions Report'
-                );
-            }
+            $isMt4 = $trading_platform_selected == '1';
+
+            ProcessDataExportJob::dispatch(
+                exportType: $isMt4 ? 'mt4_close_positions' : 'mt5_close_positions',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: array_merge($request->all(), ['trading_platform' => $isMt4 ? '1' : '2']),
+                user: auth()->user(),
+                fileName: 'Closed Positions Report'
+            );
 
             session()->flash('info', __('content.export_send_by_mail'));
         } catch (Exception $e) {

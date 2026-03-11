@@ -20,6 +20,13 @@ class TradingVolumeSpikeRule extends BaseHedgingRule
 
     public function matches(User $user, float $amount, string $transactionType, ?Transaction $transaction = null): bool
     {
+        $affWebsiteName = $user->application?->affiliateWebsite->name ?? null;
+        $hasMtConfig = site_config('mt_statistics', $affWebsiteName);
+
+        if ($hasMtConfig === 'no') {
+            return false;
+        }
+
         $mtAccounts = MtAccount::query()
             ->realAccounts()
             ->where('application_id', $user->application_id)

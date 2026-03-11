@@ -58,6 +58,20 @@ class AppServiceProvider extends ServiceProvider
                 $app['config']['app.asset_url']
             );
         });
+
+        class_alias(\Mcamara\LaravelLocalization\Facades\LaravelLocalization::class, 'LaravelLocalization');
+        class_alias(\Laravel\Socialite\Facades\Socialite::class, 'Socialite');
+        class_alias(\App\Helpers\IngotHelper::class, 'IngotHelper');
+        class_alias(\App\Helpers\ExchangeRateHelper::class, 'ExchangeRateHelper');
+        class_alias(\App\Helpers\PlatformConfigurationsHelper::class, 'PlatformConfigHelper');
+        class_alias(\App\Helpers\SiteLicenseHelper::class, 'SiteLicenseHelper');
+        class_alias(\App\Helpers\ArrayStufZerosHelper::class, 'ArrayStufZerosHelper');
+        class_alias(\App\Helpers\ArrayPaginationHelper::class, 'ArrayPaginationHelper');
+        class_alias(\App\Helpers\LocationHelper::class, 'LocationHelper');
+        class_alias(\Barryvdh\DomPDF\Facade\Pdf::class, 'DomPDF');
+        class_alias(\Intervention\Image\Laravel\Facades\Image::class, 'Image');
+        class_alias(\Mews\Captcha\Facades\Captcha::class, 'Captcha');
+        class_alias(\Maatwebsite\Excel\Facades\Excel::class, 'Excel');
     }
 
     public function boot()
@@ -108,30 +122,29 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(120)->by($request->user()?->id ?: ip_address());
         });
 
-        // register class aliases
-        class_alias(\Mcamara\LaravelLocalization\Facades\LaravelLocalization::class, 'LaravelLocalization');
-        class_alias(\Laravel\Socialite\Facades\Socialite::class, 'Socialite');
-        class_alias(\App\Helpers\IngotHelper::class, 'IngotHelper');
-        class_alias(\App\Helpers\ExchangeRateHelper::class, 'ExchangeRateHelper');
-        class_alias(\App\Helpers\PlatformConfigurationsHelper::class, 'PlatformConfigHelper');
-        class_alias(\App\Helpers\SiteLicenseHelper::class, 'SiteLicenseHelper');
-        class_alias(\App\Helpers\ArrayStufZerosHelper::class, 'ArrayStufZerosHelper');
-        class_alias(\App\Helpers\ArrayPaginationHelper::class, 'ArrayPaginationHelper');
-        class_alias(\App\Helpers\LocationHelper::class, 'LocationHelper');
-        class_alias(\Barryvdh\DomPDF\Facade\Pdf::class, 'DomPDF');
-        class_alias(\Intervention\Image\Laravel\Facades\Image::class, 'Image');
-        class_alias(\Mews\Captcha\Facades\Captcha::class, 'Captcha');
-        class_alias(\Maatwebsite\Excel\Facades\Excel::class, 'Excel');
-
         Blade::if('hideOnMobileMode', function () {
             return !has_mobile_token();
         });
     }
 
-    public function getEntities()
+    private function isReferralSignUp(): bool
+    {
+        return !empty(request()->route('token'))
+            || !empty(request()->query('token'))
+            || !empty(request()->cookie('reg_referral'));
+    }
+
+    private function getEntities()
     {
         $entitiesList = [];
         $siteCurrent = null;
+
+        if ($this->isReferralSignUp()) {
+            return [
+                'entitiesList' => $entitiesList,
+                'siteCurrent' => $siteCurrent,
+            ];
+        }
 
         $currentWebsiteIso = site_current()?->iso;
         $locale = app()->getLocale();

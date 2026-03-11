@@ -147,7 +147,6 @@ Route::group([
     Route::get('/profile-information', 'ProfileController@profileInformation', )->name('profile-information');
     Route::put('/store-profile-information', 'ProfileController@storeProfileInformation')->name('store-profile-information');
     Route::get('/profile-password', 'ProfileController@profilePassword')->name('profile-password');
-    Route::put('/store-profile-password', 'ProfileController@storeProfilePassword')->name('store-profile-password');
     Route::get('/profile-preferences', 'ProfileController@profilePreferences')->name('profile-preferences');
     Route::put('/store-profile-preferences', 'ProfileController@storeProfilePreferences')->name('store-profile-preferences');
     Route::put('/store-profile-image', 'ProfileController@storeProfileImage')->name('store-profile-image');
@@ -399,5 +398,8 @@ Route::group([
 
     Route::post('/verify-financial-information', 'UserTransactionController@verifyFinancialInformation')->name('verify-financial-information');
     Route::post('/step-two-submit', 'ProfileController@storeStepTwoRegistration')->name('step-two-submit');
+    Route::post('/verify-financial-information-otp', 'UserTransactionController@verifyFinancialOtp')->name('submit-financial-otp');
+    Route::post('/resend-financial-otp', 'UserTransactionController@resendFinancialOtp')->name('resend-financial-otp');
+    Route::post('/cancel-financial-otp', 'UserTransactionController@cancelFinancialOtp')->name('cancel-financial-otp');
     Route::post('/risk-warning-cyprus', 'ProfileController@assignCyprusRiskWarning')->name('risk-warning-cyprus');
 });

@@ -161,7 +161,7 @@ class MtAccountController extends Controller
 
         $referrer = AppServiceProvider::getRefererUrl(request());
 
-        $covering_mt_account_ids = $selected_excluded_symbols = $selcted_fifty_covered_symbols = [];
+        $covering_mt_account_ids = $selected_excluded_symbols = $selected_fifty_covered_symbols = [];
 
         $has_covering = in_array($mt_account->mtGroup?->account_type, ['real']);
 
@@ -178,7 +178,7 @@ class MtAccountController extends Controller
             }
 
             if ($mt_account->coveringSymbols?->fifty_covered_symbol_ids) {
-                $selcted_fifty_covered_symbols = Symbol::query()
+                $selected_fifty_covered_symbols = Symbol::query()
                 ->whereIn('id', json_decode($mt_account->coveringSymbols->fifty_covered_symbol_ids))
                 ->pluck('name', 'id')
                 ->toArray();
@@ -192,7 +192,7 @@ class MtAccountController extends Controller
             'covering_mt_account_ids',
             'has_covering',
             'selected_excluded_symbols',
-            'selcted_fifty_covered_symbols'
+            'selected_fifty_covered_symbols'
         ));
     }
 
@@ -209,6 +209,7 @@ class MtAccountController extends Controller
             'fifty_covered_symbol_ids.*' => 'numeric|exists:symbols,id,deleted_at,NULL',
             'excluded_symbol_ids' => 'nullable|array',
             'excluded_symbol_ids.*' => 'numeric|exists:symbols,id,deleted_at,NULL',
+            'mt_group_id' => 'required|numeric|exists:mt_groups,id,deleted_at,NULL',
         ]);
 
         if ($request->has('covered_mt_accounts')) {
@@ -230,6 +231,8 @@ class MtAccountController extends Controller
 
             $coveringAccountSymbol->save();
         }
+
+        $mt_account->mt_group_id = $request->get('mt_group_id');
 
         $mt_account->save();
 
