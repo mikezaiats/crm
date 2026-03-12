@@ -159,7 +159,7 @@ class ClosedPositionReportController extends Controller
                 ->whereIntegerInRaw('mt_account_id', $mt_accounts_list)
                 ->pluck('id')
                 ->toArray();
-            
+
             if ($trading_platform_selected == '1') {
                 $platform = 'mt4';
 
@@ -187,7 +187,7 @@ class ClosedPositionReportController extends Controller
                         $query->where('volume', '>=', $number_of_lots_selected);
                     })
                     ->whereDate('close_time', '>', MetaTrader4Enum::OPENED_TRADE_DATE)
-                    ->whereIn('account_id',  $metaAccountsList)
+                    ->whereIn('account_id', $metaAccountsList)
                     ->whereIn('action', array_keys($this->actions[$platform]))
                     ->with([
                         'account.mtAccount.mtGroup.tradingPlatform:id,name',
@@ -229,7 +229,7 @@ class ClosedPositionReportController extends Controller
                     ->when($number_of_lots_selected, function ($query) use ($number_of_lots_selected) {
                         $query->where('volume_closed', '>=', $number_of_lots_selected);
                     })
-                    ->whereIn('account_id',  $metaAccountsList)
+                    ->whereIn('account_id', $metaAccountsList)
                     ->where('volume_closed', '>', 0)
                     ->where('entry', 1)
                     ->whereIn('action', array_keys($this->actions[$platform]))

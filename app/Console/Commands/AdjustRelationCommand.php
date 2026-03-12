@@ -12,7 +12,7 @@ class AdjustRelationCommand extends Command
      *
      * @var string
      */
-    protected $signature = 'app:adjust-relation-command';
+    protected $signature = 'app:adjust-relation';
 
     /**
      * The console command description.
