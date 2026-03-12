@@ -14,6 +14,7 @@ use App\Models\ErrorLog;
 use App\Models\MtAccount;
 use App\Models\MTSync\Real\MT4Trade;
 use App\Models\MTSync\Real\MT5Deal;
+use App\Models\MTSync\Real\MTRealAccount;
 use App\Models\TradingPlatform;
 use App\Models\WatchList;
 use Carbon\Carbon;
@@ -154,6 +155,11 @@ class ClosedPositionReportController extends Controller
 
             $mt_accounts_list = $mt_accounts_list->pluck('id')->toArray();
 
+            $metaAccountsList = MTRealAccount::query()
+                ->whereIntegerInRaw('mt_account_id', $mt_accounts_list)
+                ->pluck('id')
+                ->toArray();
+
             if ($trading_platform_selected == '1') {
                 $platform = 'mt4';
 
@@ -181,7 +187,7 @@ class ClosedPositionReportController extends Controller
                         $query->where('volume', '>=', $number_of_lots_selected);
                     })
                     ->whereDate('close_time', '>', MetaTrader4Enum::OPENED_TRADE_DATE)
-                    ->whereRelation('account', 'mt_account_id', $mt_accounts_list)
+                    ->whereIn('account_id', $metaAccountsList)
                     ->whereIn('action', array_keys($this->actions[$platform]))
                     ->with([
                         'account.mtAccount.mtGroup.tradingPlatform:id,name',
@@ -223,7 +229,7 @@ class ClosedPositionReportController extends Controller
                     ->when($number_of_lots_selected, function ($query) use ($number_of_lots_selected) {
                         $query->where('volume_closed', '>=', $number_of_lots_selected);
                     })
-                    ->whereRelation('account', 'mt_account_id', $mt_accounts_list)
+                    ->whereIn('account_id', $metaAccountsList)
                     ->where('volume_closed', '>', 0)
                     ->where('entry', 1)
                     ->whereIn('action', array_keys($this->actions[$platform]))

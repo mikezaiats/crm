@@ -16,6 +16,10 @@ class Registration extends BaseModel
 
     public static function createNewRegistration(Application $app)
     {
+        if (site_config('report_ae_db', $app->affiliateWebsite?->name) !== 'true') {
+            return;
+        }
+
         $app->refresh();
 
         if (!$app || !$app->isEligibleForIngotAe()) {
