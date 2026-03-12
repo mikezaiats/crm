@@ -201,7 +201,12 @@
                 $none_global_scenario   = $scenario_group->offerScenarioGroup->noneGlobalScenario;
                 $ordered_scenarios      = $global_entity_scenario->merge($none_global_scenario);
                 $global_entity_scenario = $scenario_group->offerScenarioGroup->globalScenario()->first();
-                $relation               = $global_entity_scenario->calculation_model ==  $global_entity_scenario::BASED_SECURITY ? 'Security': 'Symbol' ;
+
+                if (! $global_entity_scenario) {
+                    continue;
+                }
+
+                $relation = $global_entity_scenario->calculation_model ==  $global_entity_scenario::BASED_SECURITY ? 'Security': 'Symbol' ;
                 $user_name = $app_offer::getApplicationUserName($child_id);
             @endphp
 
