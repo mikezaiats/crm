@@ -13,7 +13,21 @@ return Application::configure(basePath: dirname(__DIR__))
         then: function () {
             $namespace = 'App\\Http\\Controllers';
 
-            Route::namespace($namespace)->group(base_path('routes/health.php'));
+            Route::namespace($namespace)
+                ->withoutMiddleware([
+                    \Illuminate\Cookie\Middleware\EncryptCookies::class,
+                    \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+                    \App\Http\Middleware\SetTenantSessionCookie::class,
+                    \Illuminate\Session\Middleware\StartSession::class,
+                    \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+                    \App\Http\Middleware\ClientOriginalIpMiddleware::class,
+                    \App\Http\Middleware\SetAppTimezoneMiddleware::class,
+                    \App\Http\Middleware\MobileAppParamsMiddleware::class,
+                    \App\Http\Middleware\GlobalConfigMiddleware::class,
+                    \App\Http\Middleware\IngotbrokersMiddleware::class,
+                    \App\Http\Middleware\StripEmptyParams::class,
+                ])
+                ->group(base_path('routes/health.php'));
 
             Route::middleware(['api'])
                 ->prefix('api')
