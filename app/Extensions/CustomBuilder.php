@@ -3,84 +3,64 @@
 namespace App\Extensions;
 
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Closure;
 
 class CustomBuilder extends EloquentBuilder
 {
-    protected int $chunkSize = 5000;
-
-    protected ?array $chunkedWhereIn = null;
-
-    protected ?array $chunkedWhereNotIn = null;
+    protected int $chunkSize = 10000;
 
     public function whereIn($column, $values, $boolean = 'and', $not = false)
     {
-        $values = $this->flattenValues($values);
-
-        if (count($values) > $this->chunkSize) {
-            $this->chunkedWhereIn = [$column, $values, $boolean, $not];
-
-            return $this;
+        if ($values instanceof Closure || $values instanceof EloquentBuilder || $values instanceof QueryBuilder) {
+            return parent::whereIn($column, $values, $boolean, $not);
         }
 
-        return parent::whereIn($column, $values, $boolean, $not);
+        $values = $this->flattenValues($values);
+
+        if (count($values) <= $this->chunkSize) {
+            return parent::whereIn($column, $values, $boolean, $not);
+        }
+
+        if ($not) {
+            // NOT IN all chunks: AND(NOT IN chunk1 AND NOT IN chunk2 ...) — grouped by boolean
+            return $this->where(function (self $query) use ($column, $values) {
+                foreach (array_chunk($values, $this->chunkSize) as $chunk) {
+                    $query->whereNotIn($column, $chunk);
+                }
+            }, boolean: $boolean);
+        }
+
+        // IN any chunk: AND/OR(IN chunk1 OR IN chunk2 ...) — grouped by boolean
+        return $this->where(function (self $query) use ($column, $values) {
+            foreach (array_chunk($values, $this->chunkSize) as $chunk) {
+                $query->orWhereIn($column, $chunk);
+            }
+        }, boolean: $boolean);
     }
 
     public function whereNotIn($column, $values, $boolean = 'and')
     {
+        if ($values instanceof Closure || $values instanceof EloquentBuilder || $values instanceof QueryBuilder) {
+            return parent::whereNotIn($column, $values, $boolean);
+        }
+
         $values = $this->flattenValues($values);
 
-        if (count($values) > $this->chunkSize) {
-            $this->chunkedWhereNotIn = [$column, $values, $boolean];
-
-            return $this;
+        if (count($values) <= $this->chunkSize) {
+            return parent::whereNotIn($column, $values, $boolean);
         }
 
-        return parent::whereNotIn($column, $values, $boolean);
-    }
-
-    public function get($columns = ['*'])
-    {
-        if (empty($this->chunkedWhereIn) && empty($this->chunkedWhereNotIn)) {
-            return parent::get($columns); 
-        }
-
-        $allResults = $this->model->newCollection();
-
-        if ($this->chunkedWhereIn) {
-            [$column, $values, $boolean, $not] = $this->chunkedWhereIn;
-            $chunks = array_chunk($values, $this->chunkSize);
-            $mode = 'in';
-        } else {
-            [$column, $values, $boolean] = $this->chunkedWhereNotIn;
-            $chunks = array_chunk($values, $this->chunkSize);
-            $mode = 'not_in';
-        }
-
-        foreach ($chunks as $chunk) {
-            $query = clone $this;
-            $query->chunkedWhereIn = null;
-            $query->chunkedWhereNotIn = null;
-
-            if ($mode === 'in') {
-                $chunkResults = $query->whereIn($column, $chunk, $boolean, $not)->get($columns);
-            } else {
-                $chunkResults = $query->whereNotIn($column, $chunk, $boolean)->get($columns);
+        // NOT IN all chunks: AND/OR(NOT IN chunk1 AND NOT IN chunk2 ...) — grouped by boolean
+        return $this->where(function (self $query) use ($column, $values) {
+            foreach (array_chunk($values, $this->chunkSize) as $chunk) {
+                $query->whereNotIn($column, $chunk);
             }
-
-            // push model instances into the Eloquent collection
-            foreach ($chunkResults as $model) {
-                $allResults->push($model);
-            }
-        }
-
-        return $allResults; 
+        }, boolean: $boolean);
     }
 
     protected function flattenValues($values): array
     {
-        return collect($values)
-            ->flatten()
-            ->map(fn ($v) => is_array($v) ? reset($v) : $v)
-            ->all();
+        return collect($values)->flatten()->all();
     }
 }
