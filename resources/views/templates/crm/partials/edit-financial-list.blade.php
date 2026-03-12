@@ -458,4 +458,8 @@
         </form>
     </x-page-card>
 
+    @if(session('show_financial_otp_modal'))
+        @include('templates.crm.partials.financial-otp-modal')
+    @endif
+
 @endsection

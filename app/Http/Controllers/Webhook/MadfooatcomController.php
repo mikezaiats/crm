@@ -81,7 +81,8 @@ class MadfooatcomController extends Controller
         $mtAccount = MtAccount::query()->activeAccount()->realAccounts()
             ->whereHas('application', function ($app) use ($birthYear, $websites, $countries) {
                 $app->whereHas('mainUser', function ($user) use ($birthYear, $countries) {
-                    $user->whereYear('birthdate', $birthYear)->whereIn('country_id', $countries);
+                    $user->whereYear('birthdate', $birthYear)
+                        ->when(!in_array('all', $countries), fn ($query) => $query->whereIn('country_id', $countries));
                 })->whereIn('affiliate_website_id', $websites);
             })
             ->where('login', $loginNumber)
@@ -98,9 +99,32 @@ class MadfooatcomController extends Controller
             ]);
         }
 
+        $deposit = $request->dueAmt;
+        $application = $mtAccount->application;
+
+        // Also allow if the user has approved account regardless of the deposit amount
+        if ($application?->mainUser?->can('approved-account')) {
+            return response()->json([
+                'status' => 1,
+                'customerName' => $mtAccount->application->mainUser->getUserHolderName(),
+            ]);
+        }
+
+        $max_deposit_cap = PaymentGateway::MAX_DEPOSIT_PRE_APPROVED;
+        $canDirectDeposit = $application?->mainUser?->can('direct-deposit-account');
+
+        // Allow deposit if user is eligible for direct deposit and the deposit amount is less than the max deposit cap
+        if ($canDirectDeposit && $deposit < $max_deposit_cap) {
+            return response()->json([
+                'status' => 1,
+                'customerName' => $mtAccount->application->mainUser->getUserHolderName(),
+            ]);
+        }
+
         return response()->json([
-            'status' => 1,
-            'customerName' => $mtAccount->application->mainUser->getUserHolderName(),
+            'status' => 0,
+            'customerName' => '',
+            'message' => 'User is not eligible for deposit.',
         ]);
     }
 

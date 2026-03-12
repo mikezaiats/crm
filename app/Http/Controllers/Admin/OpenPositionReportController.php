@@ -310,13 +310,15 @@ class OpenPositionReportController extends Controller
     public function export(Request $request)
     {
         try {
-            $query = $this->index(request: $request, export: true);
+            $result = $this->index(request: $request, export: true);
+
+            $isMt4 = ($result['platform'] ?? null) === 'mt4';
 
             ProcessDataExportJob::dispatch(
-                exportType: 'open_positions',
-                baseQuery: $query->toSql(),
-                bindings: $query->getBindings(),
-                filters: $request->all(),
+                exportType: $isMt4 ? 'mt4_open_positions' : 'mt5_open_positions',
+                baseQuery: $result['data']->toSql(),
+                bindings: $result['data']->getBindings(),
+                filters: array_merge($request->all(), ['trading_platform' => $isMt4 ? '1' : '2']),
                 user: auth()->user(),
                 fileName: 'Open Positions Report'
             );

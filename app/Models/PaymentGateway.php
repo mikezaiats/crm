@@ -132,6 +132,15 @@ class PaymentGateway extends TranslationModel
         'tron-usdt'
     ];
 
+    public static $all_crypto_gateways = [
+        'bitcoin',
+        'ethereum',
+        'tether-usdt',
+        'tron-usdt',
+        'new-age-crypto',
+        'deus-x-pay',
+    ];
+
     public static $has_amount_in_currency = [
         'wire-transfer-kmd',
         'wmd-kuwait',

@@ -4273,6 +4273,8 @@ return [
     'retrieved_after_execution' => 'Retrieved After Execution',
     'disclaimer_deusxpay' => 'Please ensure that all transactions are sent using the selected asset and a supported network of your choice. Deposits made via unsupported assets or networks may be permanently lost and cannot be recovered. We support USDT (<b>BEP20, TRC20, ERC20</b>), USDC (<b>BEP20, ERC20</b>), Bitcoin (<b>BTC</b>), and Ethereum (<b>ETH</b>) ONLY.',
     'confirm_deusxpay_payment' => 'Confirm Instant Crypto Payment',
+    'verifying' => 'Verifying',
+    'otp_resent_successfully' => 'OTP has been resent successfully',
     'app_register_entity' => 'Applications by Entity',
     'reg_confirm_1_au' => 'I have read and agree to be bound by the',
     'reg_confirm_2_au' => 'I acknowledge that I have been provided access to ( and can download ) the',

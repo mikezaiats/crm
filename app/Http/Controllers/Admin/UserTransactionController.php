@@ -48,6 +48,10 @@ use Illuminate\Support\Facades\DB;
 use App\Helpers\ExchangeRateHelper;
 use App\Models\MTSync\Real\MT5Deal;
 use App\Models\OriginalTransaction;
+use App\Models\User2FADevice;
+use App\Services\OtpService;
+use App\Mail\OTPMail;
+use Illuminate\Support\Facades\Mail;
 use App\Http\Controllers\Controller;
 use App\Models\MTSync\Real\MT4Trade;
 use App\Models\PaymentGatewayConfig;
@@ -147,6 +151,12 @@ class UserTransactionController extends Controller
         $validated_data = $request->validated();
 
         $payment_slug = $validated_data['slugname'];
+
+        // OTP verification for crypto
+        if ((in_array($payment_slug, PaymentGateway::$all_crypto_gateways)) && !$request->session()->has('financial_otp_verified')) {
+            return $this->initiateFinancialOtpVerification($request, $validated_data, 'store');
+        }
+
         if (array_key_exists('bank_name_select', $validated_data) && !is_null($validated_data['bank_name_select'])) {
             $validated_data['bank_name'] = $validated_data['bank_name_select'];
         }
@@ -393,6 +403,11 @@ class UserTransactionController extends Controller
 
         $request->session()->flash('success', trans('content.financial_information_added'));
 
+        // Clear OTP verification flag for crypto
+        if (in_array($payment_slug, PaymentGateway::$all_crypto_gateways)) {
+            $request->session()->forget('financial_otp_verified');
+        }
+
         $slug = $new_info->paymentGateway->slug;
         $referar = $request->get('referar');
         if (in_array($referar, ['withdraw-fund', 'deposit-fund'])) {
@@ -445,7 +460,7 @@ class UserTransactionController extends Controller
             affiliateName: $this->user->application->getLeadSource()
         );
 
-        if ($payment_type == 'new-age-crypto') {
+        if (in_array($payment_type, PaymentGateway::$all_crypto_gateways)) {
             $newAgePayment = resolve(NewAgeCryptoPay::class, [
                 'paymentConfig' => $paymentConfig
             ]);
@@ -673,6 +688,13 @@ class UserTransactionController extends Controller
     {
         $validated_data = $request->validated();
 
+        // OTP verification for crypto
+        if ((in_array($payment_type, PaymentGateway::$all_crypto_gateways)) && !$request->session()->has('financial_otp_verified')) {
+            $validated_data['_record_id'] = $id;
+
+            return $this->initiateFinancialOtpVerification($request, $validated_data, 'update', $payment_type);
+        }
+
         if (array_key_exists('bank_name_select', $validated_data) && !is_null($validated_data['bank_name_select'])) {
             $validated_data['bank_name'] = $validated_data['bank_name_select'];
         }
@@ -827,6 +849,11 @@ class UserTransactionController extends Controller
         }
 
         $request->session()->flash('success', trans('content.updated_successfully'));
+
+        // Clear OTP verification flag for crypto
+        if (in_array($payment_type, PaymentGateway::$all_crypto_gateways)) {
+            $request->session()->forget('financial_otp_verified');
+        }
 
         return redirect()->route('financial-information');
     }
@@ -5166,5 +5193,234 @@ class UserTransactionController extends Controller
         }
 
         return null;
+    }
+
+    private function initiateFinancialOtpVerification(Request $request, array $validated_data, string $action, ?string $payment_type = null): mixed
+    {
+        // Store form data in session
+        $request->session()->put('financial_data_pending', [
+            'data' => $validated_data,
+            'action' => $action,
+            'payment_type' => $payment_type ?? $validated_data['slugname'],
+        ]);
+
+        // Get user's preferred OTP channel
+        $otpChannel = $this->getUserPreferredOtpChannel();
+
+        // Send OTP
+        $otpResult = $this->sendFinancialOtp($otpChannel);
+
+        if (!$otpResult['sent']) {
+            $request->session()->flash('fail', trans('content.failed_to_send_otp'));
+
+            return redirect()->back()->withInput();
+        }
+
+        // Store actual OTP channel used in session (might be different from preferred if fallback occurred)
+        $request->session()->put('financial_otp_channel', $otpResult['channel']);
+        $request->session()->put('show_financial_otp_modal', true);
+
+        // Return back with flag to show modal
+        return redirect()->back()->withInput();
+    }
+
+    private function getUserPreferredOtpChannel(): string
+    {
+        $user = auth()->user();
+
+        // Get the primary 2FA device
+        $primaryDevice = User2FADevice::query()
+            ->where('user_id', $user->id)
+            ->confirmed(true)
+            ->isPrimary(true)
+            ->first();
+
+        if ($primaryDevice) {
+            // Map the device type to OTP channel
+            // Note: 'app' type falls back to email for financial OTP
+            return match ($primaryDevice->type) {
+                'sms' => 'sms',
+                'email' => 'email',
+                default => 'email', // fallback to email (including 'app' type)
+            };
+        }
+
+        // No primary device found, use email as fallback
+        return 'email';
+    }
+
+    private function sendFinancialOtp(string $channel): array
+    {
+        $user = auth()->user();
+        $otpService = new OtpService();
+
+        try {
+            if ($channel === 'email') {
+                $otp = $otpService->generateOtp($user->email);
+
+                Mail::to($user->email)
+                    ->locale($user->language->abbreviation ?? 'en')
+                    ->send(new OTPMail($otp, $user));
+
+                return ['sent' => true, 'channel' => 'email'];
+            } elseif ($channel === 'sms') {
+                try {
+                    $twilioService = new TwilioService();
+                    $smsResponse = $twilioService->sendVerificationCode($user->phone);
+
+                    if (!empty($smsResponse['status'])) {
+                        return ['sent' => true, 'channel' => 'sms'];
+                    }
+
+                    // SMS failed, fallback to email
+                    $emailOtp = $otpService->generateOtp($user->email);
+
+                    Mail::to($user->email)
+                        ->locale($user->language->abbreviation ?? 'en')
+                        ->send(new OTPMail($emailOtp, $user));
+
+                    return ['sent' => true, 'channel' => 'email'];
+                } catch (Throwable $e) {
+                    // SMS service failed, fallback to email
+                    $emailOtp = $otpService->generateOtp($user->email);
+
+                    Mail::to($user->email)
+                        ->locale($user->language->abbreviation ?? 'en')
+                        ->send(new OTPMail($emailOtp, $user));
+
+                    return ['sent' => true, 'channel' => 'email'];
+                }
+            }
+        } catch (Throwable $e) {
+            return ['sent' => false, 'channel' => $channel];
+        }
+
+        return ['sent' => false, 'channel' => $channel];
+    }
+
+    public function verifyFinancialOtp(Request $request)
+    {
+        $request->validate([
+            'otp' => 'required|string|min:6|max:6',
+        ]);
+
+        if (!session()->has('financial_data_pending')) {
+            return redirect()->route('financial-information');
+        }
+
+        $otpChannel = session('financial_otp_channel', 'email');
+        $user = auth()->user();
+
+        // Validate OTP based on channel (only email and sms supported)
+        if ($otpChannel === 'sms') {
+            $isValid = resolve(TwilioService::class)->verifyVerificationCode(
+                code: $request->otp,
+                to: $user->phone,
+            );
+        } else {
+            // Email or any other fallback
+            $isValid = resolve(OtpService::class)->validateOtp(
+                identifier: $user->email,
+                otp: $request->otp
+            );
+        }
+
+        if (!$isValid) {
+            return redirect()->route('financial-information')
+                ->withErrors(['otp' => trans('validation.invalid_otp')])
+                ->with('show_financial_otp_modal', true)
+                ->withInput();
+        }
+
+        // OTP is valid - mark as verified and proceed with the original action
+        $request->session()->put('financial_otp_verified', true);
+        $pendingData = session('financial_data_pending');
+
+        // Clear OTP session data
+        $request->session()->forget(['financial_otp_channel', 'financial_data_pending', 'show_financial_otp_modal']);
+
+        // Process the financial information based on action
+        if ($pendingData['action'] === 'store') {
+            return $this->saveCryptoPaymentFinancialInfo($pendingData['data'], $request);
+        } elseif ($pendingData['action'] === 'update') {
+            $recordId = $pendingData['data']['_record_id'] ?? null;
+
+            return $this->updateCryptoPaymentFinancialInfo($pendingData['data'], $recordId, $pendingData['payment_type'], $request);
+        }
+
+        return redirect()->route('financial-information');
+    }
+
+    public function resendFinancialOtp(Request $request)
+    {
+        if (!session()->has('financial_data_pending')) {
+            return response()->json(['success' => false, 'message' => trans('content.session_expired')], 400);
+        }
+
+        $otpChannel = session('financial_otp_channel', 'email');
+
+        // Send OTP
+        $otpResult = $this->sendFinancialOtp($otpChannel);
+
+        if (!$otpResult['sent']) {
+            return response()->json(['success' => false, 'message' => trans('content.failed_to_send_otp')], 500);
+        }
+
+        // Update session with actual channel used (in case of fallback)
+        $request->session()->put('financial_otp_channel', $otpResult['channel']);
+
+        return response()->json(['success' => true, 'message' => trans('content.otp_resent_successfully')]);
+    }
+
+    public function cancelFinancialOtp(Request $request)
+    {
+        // Clear all OTP-related session data
+        $request->session()->forget([
+            'financial_data_pending',
+            'financial_otp_channel',
+            'show_financial_otp_modal',
+            'financial_otp_verified'
+        ]);
+
+        return response()->json(['success' => true]);
+    }
+
+    private function saveCryptoPaymentFinancialInfo(array $data, Request $request)
+    {
+        // For crypto, create the payment gateway record
+        $new_info = AppPaymentGateway::query()->create([
+            'application_id' => auth()->user()->application_id,
+            'payment_gateway_id' => $data['payment_gateway_id'],
+            'account_number' => $data['account_number'],
+            'extra_data' => ['coin' => $data['coin'] ?? null],
+        ]);
+
+        $request->session()->flash('success', trans('content.financial_information_added'));
+        $request->session()->forget('financial_otp_verified');
+
+        $slug = $new_info->paymentGateway->slug;
+        $referar = $data['referar'] ?? null;
+
+        if ($referar && in_array($referar, ['withdraw-fund', 'deposit-fund'])) {
+            return redirect()->route($referar, $slug);
+        }
+
+        return redirect()->route('financial-information');
+    }
+
+    private function updateCryptoPaymentFinancialInfo(array $data, $id, string $payment_type, Request $request)
+    {
+        $app_payment_gateway = auth()->user()->application->appPaymentGateway()->findOrFail($id);
+
+        abort_if(!auth()->user()->can('edit-financial', $app_payment_gateway), 403);
+
+        $app_payment_gateway->account_number = $data['account_number'];
+        $app_payment_gateway->extra_data = ['coin' => $data['coin'] ?? null];
+        $app_payment_gateway->save();
+
+        $request->session()->flash('success', trans('content.updated_successfully'));
+        $request->session()->forget('financial_otp_verified');
+
+        return redirect()->route('financial-information');
     }
 }

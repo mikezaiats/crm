@@ -62,7 +62,7 @@ class ClosedPositionReportController extends Controller
         $login_selected = $request->get('login');
         $trading_platform_selected = $request->get('trading_platform');
 
-        if (($trading_platform_selected && array_key_exists($trading_platform_selected, $trading_platforms)) || $login_selected) {
+        if ($trading_platform_selected && array_key_exists($trading_platform_selected, $trading_platforms)) {
             $mt_accounts_list = MtAccount::query();
 
             $mt_accounts_list->whereHas('application', function ($a) {
@@ -152,7 +152,7 @@ class ClosedPositionReportController extends Controller
                 $symbol_selected = explode(', ', $symbol_selected);
             }
 
-            $mt_accounts_list = $mt_accounts_list->pluck('login')->toArray();
+            $mt_accounts_list = $mt_accounts_list->pluck('id')->toArray();
 
             if ($trading_platform_selected == '1') {
                 $platform = 'mt4';
@@ -181,7 +181,7 @@ class ClosedPositionReportController extends Controller
                         $query->where('volume', '>=', $number_of_lots_selected);
                     })
                     ->whereDate('close_time', '>', MetaTrader4Enum::OPENED_TRADE_DATE)
-                    ->whereIntegerInRaw('login', $mt_accounts_list)
+                    ->whereRelation('account', 'mt_account_id', $mt_accounts_list)
                     ->whereIn('action', array_keys($this->actions[$platform]))
                     ->with([
                         'account.mtAccount.mtGroup.tradingPlatform:id,name',
@@ -223,7 +223,7 @@ class ClosedPositionReportController extends Controller
                     ->when($number_of_lots_selected, function ($query) use ($number_of_lots_selected) {
                         $query->where('volume_closed', '>=', $number_of_lots_selected);
                     })
-                    ->whereIntegerInRaw('login', $mt_accounts_list)
+                    ->whereRelation('account', 'mt_account_id', $mt_accounts_list)
                     ->where('volume_closed', '>', 0)
                     ->where('entry', 1)
                     ->whereIn('action', array_keys($this->actions[$platform]))
@@ -251,10 +251,10 @@ class ClosedPositionReportController extends Controller
             }
 
             if ($export) {
-                return $mt_positions_obj->latest('id');
+                return $mt_positions_obj->latest($mt_positions_obj->getModel()->getKeyName());
             }
 
-            $mt_positions_list = $mt_positions_obj->latest('id')->paginate();
+            $mt_positions_list = $mt_positions_obj->latest($mt_positions_obj->getModel()->getKeyName())->paginate();
         }
 
         $watch_lists = WatchList::query()->where('user_id', $user->id)->pluck('name', 'id')->toArray();
@@ -287,25 +287,16 @@ class ClosedPositionReportController extends Controller
 
             $query = $this->index(request: $request, export: true);
 
-            if ($trading_platform_selected == '1') {
-                ProcessDataExportJob::dispatch(
-                    exportType: 'mt4_close_positions',
-                    baseQuery: $query->toSql(),
-                    bindings: $query->getBindings(),
-                    filters: $request->all(),
-                    user: auth()->user(),
-                    fileName: 'Closed Positions Report'
-                );
-            } else {
-                ProcessDataExportJob::dispatch(
-                    exportType: 'mt5_close_positions',
-                    baseQuery: $query->toSql(),
-                    bindings: $query->getBindings(),
-                    filters: $request->all(),
-                    user: auth()->user(),
-                    fileName: 'Closed Positions Report'
-                );
-            }
+            $isMt4 = $trading_platform_selected == '1';
+
+            ProcessDataExportJob::dispatch(
+                exportType: $isMt4 ? 'mt4_close_positions' : 'mt5_close_positions',
+                baseQuery: $query->toSql(),
+                bindings: $query->getBindings(),
+                filters: array_merge($request->all(), ['trading_platform' => $isMt4 ? '1' : '2']),
+                user: auth()->user(),
+                fileName: 'Closed Positions Report'
+            );
 
             session()->flash('info', __('content.export_send_by_mail'));
         } catch (Exception $e) {

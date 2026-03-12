@@ -12,19 +12,18 @@
                 <div class="col-lg-6 col-md-8 col-sm-10 col-12">
                     <div>
                         <div class="text-center mb-3">
-                            <a class="site-logo" href="{{ route('login') }}">
+                            <span class="site-logo">
                                 <img class="img-fluid" src="{{ asset_local('/templates/pub/imgs/light-logo.png') }}" alt="{{ __('content.ingot_brokers') }}">
-                            </a>
+                            </span>
                         </div>
 
                         <div class="d-flex justify-content-between mb-1">
                             @if ($entitiesList && count($entitiesList) > 1)
                                 <div class="dropdown entity-nav">
-                                    <a class="dropdown-toggle text-white" type="button" id="dropdownMenu2"
-                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <a class="dropdown-toggle text-white" type="button" id="dropdownMenuEntity" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         {{ $siteCurrent ?? __('content.entity') }}
                                     </a>
-                                    <div class="dropdown-menu" aria-labelledby="dropdownMenu2">
+                                    <div class="dropdown-menu" aria-labelledby="dropdownMenuEntity">
                                         @foreach ($entitiesList as $e_name => $e_host)
                                             <a class="dropdown-item" href="{{ $e_host ?? '#' }}" rel="alternate"
                                                 type="button">{{ $e_name }}</a>
@@ -35,8 +34,7 @@
 
                             @if ($site_langs && count($site_langs) > 1)
                                 <div class="dropdown lang-nav ml-auto">
-                                    <a class="dropdown-toggle text-white" type="button" id="dropdownMenuLang"
-                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <a class="dropdown-toggle text-white" type="button" id="dropdownMenuLang" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         {{ __('content.language') }}
                                     </a>
                                     <div class="dropdown-menu" aria-labelledby="dropdownMenuLang">
