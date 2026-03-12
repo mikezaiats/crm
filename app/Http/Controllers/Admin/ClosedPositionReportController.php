@@ -251,10 +251,10 @@ class ClosedPositionReportController extends Controller
             }
 
             if ($export) {
-                return $mt_positions_obj->latest('id');
+                return $mt_positions_obj->latest($mt_positions_obj->getModel()->getKeyName());
             }
 
-            $mt_positions_list = $mt_positions_obj->latest('id')->paginate();
+            $mt_positions_list = $mt_positions_obj->latest($mt_positions_obj->getModel()->getKeyName())->paginate();
         }
 
         $watch_lists = WatchList::query()->where('user_id', $user->id)->pluck('name', 'id')->toArray();
