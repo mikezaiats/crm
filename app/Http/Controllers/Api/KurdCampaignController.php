@@ -41,8 +41,12 @@ class KurdCampaignController extends Controller
         [$startDate, $endDate, $targetedLots] = $dateRange;
 
         // Fetch accounts with at least targeted lots efficiently
+        $conn = (new MT5Deal())->getConnectionName();
+        $pgsql = config("database.connections.{$conn}.driver") === 'pgsql';
+        $volExpr = $pgsql ? 'volume::numeric / sl_size::numeric' : 'volume / sl_size';
+
         $accounts = MT5Deal::query()
-            ->selectRaw('login, ROUND(SUM(volume / sl_size), 4) as total_standard_lots')
+            ->selectRaw("login, ROUND(SUM({$volExpr}), 4) as total_standard_lots")
             ->fromSub(function ($query) use ($startDate, $endDate) {
                 $query->select('mt5_deals.id', 'mt5_deals.login', 'mt5_deals.volume', 'mt5_symbols.sl_size')
                     ->from('mt5_deals')
