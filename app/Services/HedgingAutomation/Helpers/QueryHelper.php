@@ -333,6 +333,7 @@ class QueryHelper
     public function getMT5FullyClosedScalpingCount(array $mt5MetaIds): int
     {
         $pgsql = config('database.connections.' . self::MT_CONNECTION . '.driver') === 'pgsql';
+        $volume = $pgsql ? 'volume::numeric' : 'volume';
         $diffExpr = $pgsql
             ? 'EXTRACT(EPOCH FROM (closes.last_close_time - opens.time)) / 60'
             : 'TIME_TO_SEC(TIMEDIFF(closes.last_close_time, opens.time)) / 60';
@@ -346,16 +347,18 @@ class QueryHelper
 
         // Subquery: per-position closing aggregates (last close time + total closed volume)
         $closes = MT5Deal::query()
-            ->selectRaw('position_id, MAX(time) as last_close_time, SUM(volume) as total_close_volume')
+            ->selectRaw("position_id, MAX(time) as last_close_time, SUM({$volume}) as total_close_volume")
             ->whereIn('account_id', $mt5MetaIds)
             ->whereIn('action', ['0', '1'])
             ->where('entry', '1')
             ->groupBy('position_id');
 
+        $openVolumeExpr = $pgsql ? 'opens.volume::numeric' : 'opens.volume';
+
         return MT5Deal::query()
             ->fromSub($opens, 'opens')
             ->joinSub($closes, 'closes', 'opens.position_id', '=', 'closes.position_id')
-            ->whereRaw('closes.total_close_volume >= opens.volume') // fully closed
+            ->whereRaw("closes.total_close_volume >= {$openVolumeExpr}") // fully closed
             ->whereRaw("{$diffExpr} >= 0")
             ->whereRaw("{$diffExpr} <= 2")
             ->count();
