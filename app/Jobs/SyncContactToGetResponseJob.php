@@ -9,6 +9,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Support\Facades\Log;
 use Propaganistas\LaravelPhone\PhoneNumber;
 use Exception;
 
@@ -24,6 +25,13 @@ class SyncContactToGetResponseJob implements ShouldQueue
     public $backoff = [60, 120, 180];
 
     public $timeout = 120;
+
+    public CONST TARGETED_CAMPAIGN_ID = [
+        'au' => 'Pq',
+        'jsc' => 'Pc',
+        'global' => 'Pl',
+        'africa' => 'Po',
+    ];
 
     /**
      * Create a new job instance.
@@ -41,11 +49,15 @@ class SyncContactToGetResponseJob implements ShouldQueue
     public function handle()
     {
         if (is_local_env()) {
-            return;
+             return; // remove after testing
         }
 
-        // default campaign id, all leads
-        $targetedCampId = '7x';
+        $entityId = $this->user->application?->affiliateWebsite?->iso;
+        $targetedCampId = $entityId ? (self::TARGETED_CAMPAIGN_ID[$entityId] ?? null) : null;
+
+        if (!$targetedCampId) {
+            return;
+        }
 
         $user = User::query()->with([
             'application.appRelation.followerApplication.mainUser',
@@ -98,10 +110,8 @@ class SyncContactToGetResponseJob implements ShouldQueue
         // Check if the user is already in the campaign
         $contact = $getResponseService->getContactByEmailAndCampaignId($email, $targetedCampId);
 
-        if ($contact) {
-            if (array_key_exists('contactId', $contact)) {
-                $getResponseService->updateContactById($contact['contactId'], $contact);
-            }
+        if ($contact && array_key_exists('contactId', $contact)) {
+            $getResponseService->updateContactById($contact['contactId'], $data);
         } else {
             if (isset($customFieldArray['registration_date'])) {
                 // registration_date

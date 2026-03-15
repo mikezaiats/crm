@@ -2,6 +2,7 @@
 
 namespace App\Http\Components;
 
+use App\Events\User\UserProfileInformationUpdated;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 use App\Traits\KYCSubmission;
 use Exception;
@@ -1657,6 +1658,8 @@ class KycProfileAsic extends Component
             $userExtraDetails->contact_method = $this->contact_method;
             $userExtraDetails->save();
         }
+
+        UserProfileInformationUpdated::dispatch($this->user->application);
     }
 
     public function updatedPoliticallyPerson()

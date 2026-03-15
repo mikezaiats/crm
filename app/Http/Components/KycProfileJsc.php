@@ -2,6 +2,7 @@
 
 namespace App\Http\Components;
 
+use App\Events\User\UserProfileInformationUpdated;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 use App\Traits\KYCSubmission;
 use Exception;
@@ -974,6 +975,9 @@ class KycProfileJsc extends Component
                 Application::updateApplicationStrength('terms_and_conditions', $this->user);
             }
         }
+
+        UserProfileInformationUpdated::dispatch($this->user->application);
+
     }
 
     public function checkRequiredFields($form)

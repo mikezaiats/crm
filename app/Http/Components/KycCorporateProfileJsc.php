@@ -2,6 +2,7 @@
 
 namespace App\Http\Components;
 
+use App\Events\User\UserProfileInformationUpdated;
 use App\Jobs\IdwiseUploadTemporaryUserDocumentJob;
 use App\Models\CompanyDocument;
 use App\Models\UserDocument;
@@ -2179,6 +2180,8 @@ class KycCorporateProfileJsc extends Component
                 Application::updateApplicationStrength('terms_and_conditions', $this->user);
             }
         }
+
+        UserProfileInformationUpdated::dispatch($this->user->application);
     }
 
     public function mount(User $user, $multiSteps = false)

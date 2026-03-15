@@ -6,6 +6,7 @@ use App\Models\User;
 use Exception;
 use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class GetResponseService
 {
@@ -54,11 +55,15 @@ class GetResponseService
             if (in_array($response->getStatusCode(), $this->acceptedStatusCodes)) {
                 return json_decode($response->getBody(), true);
             }
-        } catch (Exception $e) {
+        } catch (\GuzzleHttp\Exception\ClientException $e) {
+            $error = $e->getResponse()->getBody()->getContents();
+            return [
+                'error' => json_decode($error, true)
+            ];
         }
 
         return [
-            'error' => 'Something went wrong!'
+            'error' => 'Unexpected API response'
         ];
     }
 

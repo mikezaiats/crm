@@ -2,6 +2,7 @@
 
 namespace App\Http\Components;
 
+use App\Events\User\UserProfileInformationUpdated;
 use App\Helpers\DocumentHelper;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
 use App\Traits\KYCSubmission;
@@ -828,6 +829,8 @@ class KycProfileAfrica extends Component
                 }
             }
         }
+
+        UserProfileInformationUpdated::dispatch($this->user->application);
     }
 
     public function updatedProfessionalism($value)

@@ -2,6 +2,7 @@
 
 namespace App\Http\Components;
 
+use App\Events\User\UserProfileInformationUpdated;
 use App\Jobs\UpdateMtAccountInfoJob;
 use App\Mail\ChangePasswordNotifyCS;
 use App\Models\Application;
@@ -546,6 +547,8 @@ class KycPartnerProfile extends Component
                 Application::updateApplicationStrength('documents->' . $this->user->id, $this->user);
             }
         }
+
+        UserProfileInformationUpdated::dispatch($this->user->application);
     }
 
     public function mount(User $user, $multiSteps = false)

@@ -2,6 +2,7 @@
 
 namespace App\Http\Components;
 
+use App\Events\User\UserProfileInformationUpdated;
 use App\Jobs\UpdateMtAccountInfoJob;
 use App\Libraries\ServicesApi\Sumsub\Sumsub;
 use App\Mail\ChangePasswordNotifyCS;
@@ -1703,6 +1704,7 @@ class KycCorporateProfileAsic extends Component
                 $this->pass = true;
             }
         }
+        UserProfileInformationUpdated::dispatch($this->user->application);
     }
 
     public function mount(User $user, $multiSteps = false)

@@ -2,6 +2,7 @@
 
 namespace App\Http\Components;
 
+use App\Events\User\UserProfileInformationUpdated;
 use App\Jobs\IdwiseUploadTemporaryUserDocumentJob;
 use App\Jobs\UpdateMtAccountInfoJob;
 use App\Mail\ChangePasswordNotifyCS;
@@ -890,6 +891,7 @@ class KycCorporateProfileAfrica extends Component
                 Application::updateApplicationStrength('company_holders', $this->user, '0');
             }
         }
+        UserProfileInformationUpdated::dispatch($this->user->application);
     }
 
     public function mount(User $user, $multiSteps = false)

@@ -2,6 +2,7 @@
 
 namespace App\Http\Components;
 
+use App\Events\User\UserProfileInformationUpdated;
 use Exception;
 use Carbon\Carbon;
 use App\Models\Role;
@@ -1027,6 +1028,9 @@ class KycProfileCyprus extends Component
                 Application::updateApplicationStrength('terms_and_conditions', $this->user);
             }
         }
+
+        UserProfileInformationUpdated::dispatch($this->user->application);
+
     }
 
     public function updatedTradingExperienceAnswers($value)

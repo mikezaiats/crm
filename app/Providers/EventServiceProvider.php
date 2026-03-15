@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use App\Events\User\UserApplicationApproved;
+use App\Events\User\UserProfileInformationUpdated;
+use App\Events\User\UserRegistered;
 use App\Listeners\AdjustSubscriber;
 use App\Listeners\CustomerIOSubscriber;
+use App\Listeners\SyncUserToGetResponseListener;
 use App\Models\AppOffer;
 use App\Models\AppRelation;
 use App\Models\Comment;
@@ -28,6 +31,7 @@ use App\Observers\TransactionObserver;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
+use SocialiteProviders\Manager\SocialiteWasCalled;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -46,12 +50,20 @@ class EventServiceProvider extends ServiceProvider
         'Illuminate\Mail\Events\MessageSending' => [
             'App\Listeners\MailSendingListener',
         ],
-        \SocialiteProviders\Manager\SocialiteWasCalled::class => [
+        SocialiteWasCalled::class => [
             'SocialiteProviders\\Microsoft\\MicrosoftExtendSocialite@handle',
         ],
         UserApplicationApproved::class => [
             'App\Listeners\SendMobileWebhookEventListener',
             'App\Listeners\DeleteTempUserDocumentsListener',
+        ],
+
+        UserRegistered::class => [
+            SyncUserToGetResponseListener::class,
+        ],
+
+        UserProfileInformationUpdated::class => [
+            SyncUserToGetResponseListener::class,
         ],
     ];
 
