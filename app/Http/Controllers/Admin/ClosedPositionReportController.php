@@ -197,6 +197,7 @@ class ClosedPositionReportController extends Controller
                         'account.mtAccount.application.appRelation.closerApplication.mainUser',
                     ])
                     ->select([
+                        'id',
                         'volume',
                         'login',
                         'ticket',
@@ -241,6 +242,7 @@ class ClosedPositionReportController extends Controller
                         'account.mtAccount.application.appRelation.closerApplication.mainUser',
                     ])
                     ->select([
+                        'id',
                         'deal',
                         'volume',
                         'login',
