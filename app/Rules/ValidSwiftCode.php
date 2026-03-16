@@ -32,7 +32,9 @@ class ValidSwiftCode implements Rule
             return true;
         }
 
-        if (!preg_match('/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$|^[A-Z0-9]{8}$/', $value)) {
+        $value = strtoupper($value);
+
+        if (!preg_match('/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/i', $value)) {
             $this->valid_format = false;
 
             return false;
