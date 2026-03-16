@@ -518,6 +518,10 @@ class ApplicationManagementController extends Controller
             });
         }
 
+        if ($request->has('has_not_mt_wallet')) {
+            $applications->doesntHaveMtWallet();
+        }
+
         if ($request->has('has_not_wallet_balance')) {
             $applications->hasNotWalletBalance();
         }

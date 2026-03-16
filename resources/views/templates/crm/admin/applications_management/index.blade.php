@@ -787,6 +787,13 @@
                                         for="has_not_wallet">{{ __('content.has_not_wallet') }}</label>
                                 </div>
 
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" value="1" class="custom-control-input" id="has_not_mt_wallet"
+                                        name="has_not_mt_wallet" @if ($request->get('has_not_mt_wallet')) checked @endif>
+                                    <label class="custom-control-label text-capitalize"
+                                        for="has_not_mt_wallet">{{ __('content.has_not_mt_wallet') }}</label>
+                                </div>
+
                                 @can('view-app_relation')
                                     <div>
                                         <h6 class="card-title font-weight-bold mb-05 text-uppercase text-secondary mt-2">{{ __('content.app_relations') }}</h6>
