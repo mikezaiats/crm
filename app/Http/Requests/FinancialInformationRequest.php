@@ -95,8 +95,7 @@ class FinancialInformationRequest extends FormRequest
                         return in_array($this->method(), ['POST']);
                     }),
                     'file',
-                    'image',
-                    'mimes:jpeg,png,jpg,gif',
+                    'mimes:jpeg,png,jpg,gif,pdf',
                     'max:2048'
                 ];
             }
