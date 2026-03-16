@@ -34,6 +34,8 @@ Route::withoutMiddleware(['localeSessionRedirect', 'localizationRedirectIfNotEna
         Route::get('/{slug}', 'PublicController@portfolio')->name('portfolio.index');
         Route::get('/{portfolio}/vcard', 'PublicController@vcard')->name('portfolio.vcard');
     });
+
+    Route::get('/sharepoint-redirect', 'PublicController@sharepointRedirect')->name('sharepoint-redirect');
 });
 
 Route::group([

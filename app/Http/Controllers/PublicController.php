@@ -140,4 +140,9 @@ class PublicController extends Controller
             'Pragma' => 'no-cache',
         ]);
     }
+
+    public function sharepointRedirect(): \Illuminate\Contracts\View\View
+    {
+        return view('templates.site.sharepoint-redirect');
+    }
 }
