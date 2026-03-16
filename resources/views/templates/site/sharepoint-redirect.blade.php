@@ -70,19 +70,15 @@
                 return;
             }
 
-            try {
-                new URL(value.match(/^https?:\/\//i) ? value : 'https://' + value);
-            } catch (e) {
-                showError('The text you pasted does not appear to be a valid URL.');
-                return;
-            }
-
-            if (value.indexOf('_ingotbrokers_com') === -1) {
+if (value.indexOf('_ingotbrokers_com') === -1) {
                 showError('The URL is not a valid SharePoint URL.');
                 return;
             }
 
             var fixed = value.split('_ingotbrokers_com').join('_ingot_io');
+            if (!/^https?:\/\//i.test(fixed)) {
+                fixed = 'https://' + fixed;
+            }
 
             hideError();
             newUrl.value = fixed;
@@ -109,11 +105,7 @@
         });
 
         openBtn.addEventListener('click', function () {
-            var url = newUrl.value.trim();
-            if (!/^https?:\/\//i.test(url)) {
-                url = 'https://' + url;
-            }
-            window.open(url, '_blank', 'noopener,noreferrer');
+            window.open(newUrl.value.trim(), '_blank', 'noopener,noreferrer');
         });
     })();
 </script>
