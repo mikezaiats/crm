@@ -4285,4 +4285,5 @@ return [
     'verifying' => 'Verifying',
     'otp_resent_successfully' => 'OTP has been resent successfully',
     'application_type' => 'Application Type',
+    'has_not_mt_wallet' => 'Has Not MT Wallet',
 ];
