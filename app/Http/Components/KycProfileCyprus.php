@@ -1532,6 +1532,8 @@ class KycProfileCyprus extends Component
             $comment = trans('content.reason_client_failed_source_of_income');
 
             $this->createOrder($comment);
+
+            session()->put('show_source_of_income_modal', true);
             
             return redirect()->route('dashboard'); 
         }
@@ -1550,14 +1552,18 @@ class KycProfileCyprus extends Component
             $this->user->application->completed = Application::NOT_COMPLETED;
             $this->user->application->save();
 
-            $this->createOrder(trans('content.reason_client_failed_knowledge'));
+            $comment = trans('content.reason_client_failed_knowledge');
+
+            $this->createOrder($comment);
+
+            session()->put('show_client_knowledge_modal', true);
 
             return redirect()->route('dashboard');
         }
 
         if ($questionsScore >= 15 && $questionsScore <= 20) {
             $this->user->userExtra->score_docs_signed_at = null;
-            $this->user->userExtra->show_knowledge_score = true;
+            $this->user->userExtra->show_marginal_pass = true;
             $this->user->userExtra->save();
         }
     }

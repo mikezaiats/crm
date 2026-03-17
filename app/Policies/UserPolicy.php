@@ -1333,4 +1333,13 @@ class UserPolicy
 
        return false;
     }
+
+    public function marginal_pass_cyprus(User $user): bool
+    {
+        if ($user?->userExtra?->show_marginal_pass == '1' && $user?->userExtra?->score_docs_signed_at == null) {
+            return true;
+        }
+
+       return false;
+    }
 }

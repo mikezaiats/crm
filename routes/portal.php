@@ -402,4 +402,5 @@ Route::group([
     Route::post('/resend-financial-otp', 'UserTransactionController@resendFinancialOtp')->name('resend-financial-otp');
     Route::post('/cancel-financial-otp', 'UserTransactionController@cancelFinancialOtp')->name('cancel-financial-otp');
     Route::post('/risk-warning-cyprus', 'ProfileController@assignCyprusRiskWarning')->name('risk-warning-cyprus');
+    Route::post('/marginal-pass-cyprus', 'ProfileController@assignCyprusMarginalPass')->name('marginal-pass-cyprus');
 });

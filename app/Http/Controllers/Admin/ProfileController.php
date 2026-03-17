@@ -28,6 +28,7 @@ use App\Models\Timezone;
 use App\Models\User;
 use App\Models\UserDocument;
 use App\Models\UserEligibilityTrial;
+use App\Models\UserExtra;
 use App\Models\UserPhone;
 use App\Models\UserPreference;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
@@ -842,6 +843,33 @@ class ProfileController extends Controller
                 ))->onQueue(config('queue.queues_names.web.notify'));
 
                 $user->extra()->updateOrCreate([], ['score_docs_signed_at' => now()]);
+
+                return response()->json([
+                    'success' => true,
+                    'refresh' => true,
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to save user data.',
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Something went wrong. Please try again.',
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    public function assignCyprusMarginalPass(Request $request)
+    {
+        try {
+            $user = UserExtra::query()->where('user_id', auth()->user()->id)->first();
+           
+            if ($user) {
+                $user->show_knowledge_score =true;
+                $user->save();
 
                 return response()->json([
                     'success' => true,

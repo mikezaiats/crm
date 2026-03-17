@@ -26,6 +26,12 @@ $(function () {
                     $('#risk-warning-cyprus-modal').modal('show');
                 }
             }, 5000);
+        } else if ($("#cyprus-modal-step-modal").length != 0) {
+            setTimeout(function () {
+                if ($('.modal.show').length == false) {
+                    $('#cyprus-modal-step-modal').modal('show');
+                }
+            }, 5000);
         } else if ($("#global-ramadan-campaign-modal").length != 0) {
             setTimeout(function () {
                 if ($('.modal.show').length == false) {

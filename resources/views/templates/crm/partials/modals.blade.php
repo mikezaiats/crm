@@ -382,12 +382,7 @@
                                         <div class="custom-control custom-checkbox custom-control">
                                             <input value="1" type="checkbox" class="custom-control-input @error('confirm') is-invalid @enderror" name="confirm" id="confirm">
                                             <label class="lh-1-8 custom-control-label small" data-for="confirm">
-                                                {{ __('content.open_account_risk_warning') }}
-                                                @isset($ingot_forms['risk-warning-cyprus'])
-                                                    <a class="dashed-border" target="_blank"  href="{{ $ingot_forms['risk-warning-cyprus']['path'] }}">
-                                                        {{ $ingot_forms['risk-warning-cyprus']['name'] }}
-                                                    </a>
-                                                @endisset
+                                                {!!__('content.open_account_risk_warning_step') !!}
                                             </label>
                                             <span class="help-block" for="confirm"></span>
                                         </div>
@@ -403,6 +398,85 @@
                 </form>
             </div>
         @endcan
+
+        @can('marginal-pass-cyprus')
+            <div class="modal fade" id="cyprus-modal-step-modal" tabindex="-1" role="dialog" aria-hidden="true" @if (!$is_impersonating) data-backdrop="static" data-keyboard="false" @endif>
+                <form id="reg-step-two-form" class="form-horizontal ajax_form" method="POST" action="{{ route('marginal-pass-cyprus') }}">
+                    <div class="modal-dialog modal-lg" role="document">
+                        @csrf
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">{{ __('content.marginal_pass') }}</h5>
+                            </div>
+                            <div class="modal-body text-justify">
+                                <p>{!! __('content.reason_marginal_pass') !!}</p>
+                                {{-- here add file in content --}}
+                                @isset($ingot_forms['risk-warning-cyprus'])
+                                    <a class="dashed-border" target="_blank"  href="{{ $ingot_forms['risk-warning-cyprus']['path'] }}">
+                                        {{ $ingot_forms['risk-warning-cyprus']['name'] }}
+                                    </a>
+                                @endisset
+                            </div>
+                            <div class="modal-footer">
+                                <x-button type="submit" class="btn btn-dark">{{ __('content.next') }}</x-button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        @endcan
+
+        @if (session()->pull('show_source_of_income_modal'))
+            <div class="modal fade" id="source-of-income-modal" tabindex="-1" role="dialog" aria-hidden="true">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content map-w-100">
+                        <div class="modal-header">
+                            <h5 class="modal-title">{{ __('content.account_rejected_message') }}</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body text-justify">
+                            <p>{{ __('content.reason_client_failed_source_of_income') }}</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger" data-dismiss="modal"  aria-label="Close">{{ __('content.close') }}</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <script>
+                $(document).ready(function () {
+                    $('#source-of-income-modal').modal('show');
+                });
+            </script>
+        @endif
+
+        @if (session()->pull('show_client_knowledge_modal'))
+            <div class="modal fade" id="client-knowledge-modal" tabindex="-1" role="dialog" aria-hidden="true">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content map-w-100">
+                        <div class="modal-header">
+                            <h5 class="modal-title">{{ __('content.account_rejected_message') }}</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body text-justify">
+                            <p>{{ __('content.reason_client_failed_knowledge') }}</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger" data-dismiss="modal"  aria-label="Close">{{ __('content.close') }}</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <script>
+                $(document).ready(function () {
+                    $('#client-knowledge-modal').modal('show');
+                });
+            </script>
+        @endif
     @endif
 @endhideOnMobileMode
 
