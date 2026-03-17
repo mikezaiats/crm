@@ -10,6 +10,7 @@ on:
         options:
           - prod
           - dev
+          - stg
       version:
         description: 'New version value'
         required: true
@@ -41,11 +42,11 @@ jobs:
 
   sync:
     needs: update-version
-    runs-on: ${{ inputs.environment == 'prod' && 'prod-arc-runner-set' || 'wh-dev-runner' }}
+    runs-on: ${{ (inputs.environment == 'prod' || inputs.environment == 'stg') && 'prod-arc-runner-set' || 'wh-dev-runner' }}
     steps:
       - name: Choose secret
         id: token
-        run: echo "argo_tkn=${{ inputs.environment == 'prod' && secrets.WH_ARGOCD_PROD_TOKEN || secrets.WH_ARGOCD_DEV_TOKEN }}" >> $GITHUB_OUTPUT
+        run: echo "argo_tkn=${{(inputs.environment == 'prod' || inputs.environment == 'stg') && secrets.WH_ARGOCD_PROD_TOKEN || secrets.WH_ARGOCD_DEV_TOKEN }}" >> $GITHUB_OUTPUT
 
       - name: Sync ArgoCD app
         run: |
@@ -56,8 +57,10 @@ jobs:
           ARGOCD_TOKEN: ${{ steps.token.outputs.argo_tkn }}
   update-command:
     runs-on: wh-dev-runner
+    if: ${{ inputs.environment == 'prod' }}
     steps:
       - name: change image version for artisan tasks
+        
         uses: ti/github-actions-update-helm-values@v1.0.0
         with:
           repository: IngotWholesale/wh-helm
