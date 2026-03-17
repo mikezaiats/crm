@@ -24,4 +24,5 @@ class HasRedFlagRuleByPayment extends BaseHedgingRule
         }
 
         return $this->pass(self::ASSIGNEE_ROLE, 'Checks have been completed successfully.');
-    }}
+    }
+}
