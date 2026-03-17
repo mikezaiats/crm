@@ -1615,6 +1615,16 @@ class OrderManagementController extends Controller
 
                     if ($tempUserInformation) {
                         $data_to_edit = json_decode($tempUserInformation->new, true);
+
+                        foreach (['country_id', 'business_country_id'] as $countryField) {
+                            if (isset($data_to_edit[$countryField]) && !is_numeric($data_to_edit[$countryField])) {
+                                $data_to_edit[$countryField] = Country::query()
+                                    ->whereHas('translations', fn ($q) => $q->where('field_name', 'name')->where('value', $data_to_edit[$countryField]))
+                                    ->orWhere('name', $data_to_edit[$countryField])
+                                    ->value('id');
+                            }
+                        }
+
                         $user = User::query()->with(['userExtra'])->find($order->user_id);
                         $userAttributes = $user->getAttributes();
 
