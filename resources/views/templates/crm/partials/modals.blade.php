@@ -382,7 +382,13 @@
                                         <div class="custom-control custom-checkbox custom-control">
                                             <input value="1" type="checkbox" class="custom-control-input @error('confirm') is-invalid @enderror" name="confirm" id="confirm">
                                             <label class="lh-1-8 custom-control-label small" data-for="confirm">
-                                                {!!__('content.open_account_risk_warning_step') !!}
+                                                {!!__('content.risk_warning_cyprus_step_1') !!}
+                                                {!!__('content.risk_warning_cyprus_step_2') !!}
+                                                {!!__('content.risk_warning_cyprus_step_3') !!}
+                                                {!!__('content.risk_warning_cyprus_step_4') !!}
+                                                {!!__('content.risk_warning_cyprus_step_5') !!}
+                                                {!!__('content.risk_warning_cyprus_step_6') !!}
+                                                {!!__('content.risk_warning_cyprus_step_7') !!}
                                             </label>
                                             <span class="help-block" for="confirm"></span>
                                         </div>
@@ -409,13 +415,11 @@
                                 <h5 class="modal-title">{{ __('content.marginal_pass') }}</h5>
                             </div>
                             <div class="modal-body text-justify">
-                                <p>{!! __('content.reason_marginal_pass') !!}</p>
-                                {{-- here add file in content --}}
-                                @isset($ingot_forms['risk-warning-cyprus'])
-                                    <a class="dashed-border" target="_blank"  href="{{ $ingot_forms['risk-warning-cyprus']['path'] }}">
-                                        {{ $ingot_forms['risk-warning-cyprus']['name'] }}
-                                    </a>
-                                @endisset
+                                @php
+                                    $agreement2Path = isset($ingot_forms['risk-warning-cyprus']) ? $ingot_forms['risk-warning-cyprus']['path'] : '';
+                                    $agreement2Link = '<a target="_blank" href="' . $agreement2Path . '">' . __('content.risk_acknowledgment_statement') . '</a>';
+                                @endphp
+                                <p>{!! __('content.reason_marginal_pass', ['agreement2Link' => $agreement2Link]) !!}</p>
                             </div>
                             <div class="modal-footer">
                                 <x-button type="submit" class="btn btn-dark">{{ __('content.next') }}</x-button>

@@ -10,6 +10,7 @@ use App\Jobs\RegisterWithLegalDocumentsJob;
 use App\Jobs\UpdateMtAccountInfoJob;
 use App\Mail\DocumentUpdated;
 use App\Mail\RegisterWelcome;
+use App\Mail\RiskWarningCyprusMailer;
 use App\Mail\UserInformationUpdated;
 use App\Models\Application;
 use App\Models\AppWallet;
@@ -808,7 +809,7 @@ class ProfileController extends Controller
     public function assignCyprusRiskWarning(Request $request)
     {
         try {
-            $user = User::query()->findOrFail(auth()->user()->id);
+            $user = User::query()->with('userExtra')->findOrFail(auth()->user()->id);
 
             $rules = [
                 'confirm' => 'required|accepted',
@@ -828,8 +829,11 @@ class ProfileController extends Controller
                 $locale = locale() ?? 'en';
                 $appType = $user->application->appType->name;
 
+                $user->score_docs_signed_at = now();
+                $user->save();
+
                 //new email
-                $registrationMailer = new RegisterWelcome(
+                $cyprusRiskWarningMailer = new RiskWarningCyprusMailer(
                     user: $user,
                     userLocale: $locale
                 );
@@ -837,7 +841,7 @@ class ProfileController extends Controller
                 // new job or use same job
                 dispatch(new RegisterWithLegalDocumentsJob(
                     $user,
-                    $registrationMailer,
+                    $cyprusRiskWarningMailer,
                     null,
                     $appType
                 ))->onQueue(config('queue.queues_names.web.notify'));

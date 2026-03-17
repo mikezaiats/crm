@@ -3371,6 +3371,6 @@ class Application extends BaseModel implements RecipientInterface, CommentInterf
     {
         $user = auth()->user();
         
-        return $user?->can('risk-warning-cyprus') && $user?->can('access-cyprus-regulation');
+        return $user?->can('marginal-pass-cyprus') && $user?->can('access-cyprus-regulation');
     }
 }
