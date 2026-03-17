@@ -699,9 +699,9 @@ class MtAccount extends BaseModel
             }
 
             // remove 0 from middle index of the string $mt_account->login substr_replace
-            // if under agent, we will remove the 5th position, retail we will remove 4th one
+            // if under agent, we will remove the 5th position, retail we will remove 3th one
             if ($create_wallet) {
-                $position = ($agent ? 5 : 4);
+                $position = ($agent ? 5 : 3);
                 $new_login = substr_replace($mt_login, '', $position, 1);
             }
 
