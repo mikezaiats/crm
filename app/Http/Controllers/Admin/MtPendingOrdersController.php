@@ -104,13 +104,18 @@ class MtPendingOrdersController extends Controller
                     ]);
             } else {
                 $platform = 'mt5';
+
+                $conn = (new MT5Order())->getConnectionName();
+                $isPgsql = config("database.connections.{$conn}.driver") === 'pgsql';
+                $volume_initialColumn = $isPgsql ? 'volume_initial::numeric/10000 as volume' : 'volume/10000 as volume';
+
                 $pending_orders = MT5Order::query()
                     ->whereNot('symbol', '')
                     ->whereIn('login', $login_selected)
                     ->when($symbol_selected, function ($query) use ($symbol_selected) {
                         $query->whereIn('symbol', $symbol_selected);
                     })->select([
-                        DB::raw('volume_initial/10000 as volume'),
+                        DB::raw($volume_initialColumn),
                         'login',
                         'order as ticket',
                         'symbol',

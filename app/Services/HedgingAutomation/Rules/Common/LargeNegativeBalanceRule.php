@@ -35,10 +35,13 @@ class LargeNegativeBalanceRule extends BaseHedgingRule
             ->pluck('id')
             ->toArray();
 
+        $pgsql = config('database.connections.meta_trader_real.driver') === 'pgsql';
+        $balanceExpr = $pgsql ? 'balance::numeric' : 'balance';
+
         $hasLargeNegativeBalance = MTRealAccount::query()
             ->whereIn('mt_account_id', $mtAccounts)
-            ->where('balance', '<', 0)
-            ->whereRaw('ABS(balance) > ?', [self::NEGATIVE_BALANCE_THRESHOLD_USD])
+            ->whereRaw("{$balanceExpr} < 0")
+            ->whereRaw("ABS({$balanceExpr}) > ?", [self::NEGATIVE_BALANCE_THRESHOLD_USD])
             ->exists();
 
         if ($hasLargeNegativeBalance) {
