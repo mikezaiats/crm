@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Helpers\WithdrawalLimitHelper;
 use App\Models\TemporaryFund;
 use App\Payments\DeusXPayCrypto;
+use Illuminate\Support\Facades\Cache;
 use stdClass;
 use Exception;
 use Throwable;
@@ -1768,6 +1769,7 @@ class UserTransactionController extends Controller
 
     public function storeGateToPayWithdraw(Request $request)
     {
+
         $user = $this->user;
 
         $authorization = $this->checkWithAuthorization($user);
@@ -1777,6 +1779,14 @@ class UserTransactionController extends Controller
         }
 
         $slug = 'gate-to-pay';
+
+        $lock = Cache::lock($slug . '-withdrawal-lock-' . $user->id , 15);
+
+        if (!$lock->get()) {
+            $request->session()->flash('status', trans('content.transaction_already_in_progress'));
+
+            return redirect()->back();
+        }
 
         $payment_gateway = PaymentGateway::query()->where('slug', $slug)->firstOrFail();
         $withdraw = $payment_gateway->getPaymentGatewayException();
@@ -1808,7 +1818,7 @@ class UserTransactionController extends Controller
 
             if ($request->mt_account == 'wallet') {
                 unset($rules['mt_account']);
-
+                $lock->release();
                 return;
             }
 
@@ -1843,6 +1853,7 @@ class UserTransactionController extends Controller
         );
 
         if ($limitCheckResult !== null) {
+            $lock->release();
             return $limitCheckResult;
         }
 
@@ -1863,7 +1874,7 @@ class UserTransactionController extends Controller
                 'request' => json_encode($request->request->all()),
             ]);
             $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
-
+            $lock->release();
             return redirect()->back()->withInput();
         }
 
@@ -1906,7 +1917,7 @@ class UserTransactionController extends Controller
                     'request' => json_encode($request->request->all()),
                 ]);
                 $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
-
+                $lock->release();
                 return redirect()->back()->withInput();
             }
 
@@ -1919,12 +1930,14 @@ class UserTransactionController extends Controller
         $account_balance = $this->getTotalBalance($this->user->application, $account_balance);
 
         if ($account_balance < $req_amount) {
+            $lock->release();
             return redirect()->back()->withErrors(['amount' => trans('content.no_enough_amount')]);
         }
 
         $otpStatus = $this->handleOtpVerification($request, $user->phone, $payment_gateway);
 
         if ($otpStatus) {
+            $lock->release();
             return $otpStatus;
         }
 
@@ -1951,7 +1964,7 @@ class UserTransactionController extends Controller
                 'request' => json_encode($request->request->all()),
             ]);
             $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
-
+            $lock->release();
             return redirect()->back()->withInput();
         }
 
@@ -1978,7 +1991,7 @@ class UserTransactionController extends Controller
                     'request' => json_encode($request->request->all()),
                 ]);
                 $request->session()->flash('fail', trans('content.cant_process_your_transaction'));
-
+                $lock->release();
                 return redirect()->back()->withInput();
             }
 
@@ -2032,6 +2045,7 @@ class UserTransactionController extends Controller
         } catch (Exception $e) {
         }
 
+        $lock->release();
         return redirect(route('success-withdraw', $payment_gateway->slug));
     }
 
