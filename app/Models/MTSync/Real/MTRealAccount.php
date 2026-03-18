@@ -284,6 +284,9 @@ class MTRealAccount extends BaseModel
             return 0;
         }
 
+        $pgsql = config('database.connections.meta_trader_real.driver') === 'pgsql';
+        $profit = $pgsql ? 'profit::numeric' : 'profit';
+
         if (!empty($accountsPerPlatform['mt5'])) {
             $mt5RealAccountIds = self::query()
                 ->whereIn('mt_account_id', $accountsPerPlatform['mt5'])
@@ -294,7 +297,8 @@ class MTRealAccount extends BaseModel
                 ->whereIn('account_id', $mt5RealAccountIds)
                 ->whereIn('action', [0, 1])
                 ->where('entry', 1)
-                ->sum('profit');
+                ->selectRaw("COALESCE(SUM({$profit}), 0) as total")
+                ->value('total');
         }
 
         if (!empty($accountsPerPlatform['mt4'])) {
@@ -306,7 +310,8 @@ class MTRealAccount extends BaseModel
             $mt4Profit = MT4Trade::query()
                 ->whereIn('account_id', $mt4RealAccountIds)
                 ->whereIn('action', [0, 1])
-                ->sum('profit');
+                ->selectRaw("COALESCE(SUM({$profit}), 0) as total")
+                ->value('total');
         }
 
         return $mt5Profit + $mt4Profit;
@@ -409,21 +414,26 @@ class MTRealAccount extends BaseModel
             return 0;
         }
 
+        $pgsql = config('database.connections.meta_trader_real.driver') === 'pgsql';
+        $profit = $pgsql ? 'profit::numeric' : 'profit';
+
         if (!empty($accountsPerPlatform['mt5'])) {
             $mt5Deposits = MT5Deal::query()
                 ->whereIntegerInRaw('account_id', $accountsPerPlatform['mt5'])
                 ->whereIn('comment', ['Deposit'])
-                ->sum('profit');
+                ->selectRaw("COALESCE(SUM({$profit}), 0) as total")
+                ->value('total');
         }
 
         if (!empty($accountsPerPlatform['mt4'])) {
             $mt4Deposits = MT4Trade::query()
                 ->whereIntegerInRaw('account_id', $accountsPerPlatform['mt4'])
                 ->whereIn('comment', ['Deposit'])
-                ->sum('profit');
+                ->selectRaw("COALESCE(SUM({$profit}), 0) as total")
+                ->value('total');
         }
 
-        return  $mt4Deposits + $mt5Deposits;
+        return $mt4Deposits + $mt5Deposits;
     }
 
     public function historicalEquityBatch(array $dates): array
