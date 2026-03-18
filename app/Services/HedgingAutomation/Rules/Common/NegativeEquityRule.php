@@ -33,9 +33,12 @@ class NegativeEquityRule extends BaseHedgingRule
             ->pluck('id')
             ->toArray();
 
+        $pgsql = config('database.connections.meta_trader_real.driver') === 'pgsql';
+        $equityExpr = $pgsql ? 'equity::numeric' : 'equity';
+
         $hasNegativeEquity = MTRealAccount::query()
             ->whereIn('mt_account_id', $mtAccounts)
-            ->where('equity', '<', 0)
+            ->whereRaw("{$equityExpr} < 0")
             ->exists();
 
         if ($hasNegativeEquity) {
