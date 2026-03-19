@@ -20,6 +20,15 @@ trait FlagTypeScopes
         $paymentRoles = Role::$payment_analysis_roles;
         $complianceRoles = Role::$compliance;
 
+        $isAccountManager = in_array($roleName, $salesRoles);
+
+        // if the auth user is an account manager, only show flags created by sales roles
+        if ($isAccountManager) {
+            return $query->whereHas('commenter.role', function ($q) use ($salesRoles) {
+                $q->whereIn('name', $salesRoles);
+            });
+        }
+
         $allowedRoles = match (true) {
             // if auth user is one of the following roles, allow access flags for the following roles
             // CS, or sales can see CS + compliance + sales
@@ -31,21 +40,13 @@ trait FlagTypeScopes
             default => $salesRoles,
         };
 
-        $isAccountManager = in_array($roleName, $salesRoles);
-
-        return $query->where(function ($q) use ($allowedRoles, $isAccountManager) {
-            // Always include flags created by allowed roles
+        return $query->where(function ($q) use ($allowedRoles) {
             $q->whereHas('commenter.role', function ($q) use ($allowedRoles) {
                 $q->whereIn('name', $allowedRoles);
-            });
-
-            // Include system-generated flags (null admin_user_id) for all roles EXCEPT account managers
-            if (!$isAccountManager) {
-                $q->orWhereNull('admin_user_id');
-            }
+            })
+            ->orWhereNull('admin_user_id');
         });
     }
-
     public function scopeTitle($query, $title)
     {
         return $query->where('title', 'like', '%' . $title . '%');
