@@ -14,6 +14,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
+use App\Traits\TracksJobMemory;
 
 class CorrectTransactionsBalanceJob implements ShouldQueue
 {
@@ -21,6 +22,7 @@ class CorrectTransactionsBalanceJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     public function __construct(private $app_id)
     {
@@ -29,13 +31,20 @@ class CorrectTransactionsBalanceJob implements ShouldQueue
 
     public function handle(): void
     {
+        $this->startMemoryTracking();
+
         $application = Application::query()->find($this->app_id);
 
         $this->correctTransactionsBalance();
 
+        $this->logMemoryCheckpoint('after correctTransactionsBalance');
+
         if ($application->mainAppWallet) {
             $this->fillAppWalletDailies();
+            $this->logMemoryCheckpoint('after fillAppWalletDailies');
         }
+
+        $this->stopMemoryTracking();
     }
 
     private function correctTransactionsBalance(): void
@@ -94,6 +103,8 @@ class CorrectTransactionsBalanceJob implements ShouldQueue
                 ->where('status', Transaction::STATUS_APPROVED)
                 ->orderBy('id')
                 ->get();
+
+            $this->logMemoryCheckpoint('after loading all transactions', $transactions->count());
 
             # loop through the days between the application created date and yesterday
             $loop = Carbon::parse($start_period);

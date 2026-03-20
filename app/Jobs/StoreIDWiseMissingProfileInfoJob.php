@@ -17,6 +17,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Fluent;
+use App\Traits\TracksJobMemory;
 
 class StoreIDWiseMissingProfileInfoJob implements ShouldQueue
 {
@@ -24,6 +25,7 @@ class StoreIDWiseMissingProfileInfoJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     private const EXTRACTABLE_DOCUMENTS = [
         'Identity Card',
@@ -50,21 +52,26 @@ class StoreIDWiseMissingProfileInfoJob implements ShouldQueue
      */
     public function handle(): void
     {
-        if (blank($this->journeyResult->applicant) || blank($this->journeyResult->documents)) {
-            return;
-        }
+        $this->startMemoryTracking();
+        try {
+            if (blank($this->journeyResult->applicant) || blank($this->journeyResult->documents)) {
+                return;
+            }
 
-        $user = $this->loadUser();
-        if (!$user) {
-            return;
-        }
+            $user = $this->loadUser();
+            if (!$user) {
+                return;
+            }
 
-        $documentsData = $this->extractDocumentsData();
-        if (!$documentsData) {
-            return;
-        }
+            $documentsData = $this->extractDocumentsData();
+            if (!$documentsData) {
+                return;
+            }
 
-        $this->processProfileUpdate($user, $documentsData);
+            $this->processProfileUpdate($user, $documentsData);
+        } finally {
+            $this->stopMemoryTracking();
+        }
     }
 
     /**

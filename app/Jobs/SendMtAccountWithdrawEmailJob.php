@@ -9,6 +9,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use App\Traits\TracksJobMemory;
 
 class SendMtAccountWithdrawEmailJob implements ShouldQueue
 {
@@ -16,6 +17,7 @@ class SendMtAccountWithdrawEmailJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     protected $user;
 
@@ -46,6 +48,8 @@ class SendMtAccountWithdrawEmailJob implements ShouldQueue
      */
     public function handle()
     {
+        $this->startMemoryTracking();
+
         Mail::to($this->user->email)
             ->locale(app()->getLocale())
             ->send(new MtAccountWithdraw(
@@ -55,5 +59,7 @@ class SendMtAccountWithdrawEmailJob implements ShouldQueue
                 user: $this->user,
                 transfer_to: $this->transferTo
             ));
+
+        $this->stopMemoryTracking();
     }
 }

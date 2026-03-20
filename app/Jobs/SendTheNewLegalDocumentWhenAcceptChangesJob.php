@@ -14,6 +14,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use App\Traits\TracksJobMemory;
 
 class SendTheNewLegalDocumentWhenAcceptChangesJob implements ShouldQueue
 {
@@ -21,6 +22,7 @@ class SendTheNewLegalDocumentWhenAcceptChangesJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     /**
      * Create a new job instance.
@@ -37,6 +39,8 @@ class SendTheNewLegalDocumentWhenAcceptChangesJob implements ShouldQueue
      */
     public function handle(): void
     {
+        $this->startMemoryTracking();
+
         $signedForms = DocumentHelper::getUserSignedForms(
             user: $this->user,
             websiteId: $this->user->application->affiliate_website_id,
@@ -55,6 +59,8 @@ class SendTheNewLegalDocumentWhenAcceptChangesJob implements ShouldQueue
             ));
 
         $this->storeSignedDocuments($signedForms);
+
+        $this->stopMemoryTracking();
     }
 
     /**

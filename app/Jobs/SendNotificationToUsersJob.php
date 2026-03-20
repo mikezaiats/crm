@@ -10,6 +10,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use App\Traits\TracksJobMemory;
 use Throwable;
 
 class SendNotificationToUsersJob implements ShouldQueue
@@ -18,6 +19,7 @@ class SendNotificationToUsersJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     protected $userIds;
 
@@ -33,6 +35,7 @@ class SendNotificationToUsersJob implements ShouldQueue
 
     public function handle()
     {
+        $this->startMemoryTracking();
         $users = User::query()
               ->whereIn('id', $this->userIds)
               ->with([
@@ -40,6 +43,7 @@ class SendNotificationToUsersJob implements ShouldQueue
                   'language:id,abbreviation',
               ])
               ->get();
+        $this->logMemoryCheckpoint('after loading users', $users->count());
 
         foreach ($users as $user) {
             try {
@@ -68,5 +72,6 @@ class SendNotificationToUsersJob implements ShouldQueue
                 continue;
             }
         }
+        $this->stopMemoryTracking();
     }
 }

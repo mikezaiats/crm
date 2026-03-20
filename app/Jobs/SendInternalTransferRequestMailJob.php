@@ -10,6 +10,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
+use App\Traits\TracksJobMemory;
 
 class SendInternalTransferRequestMailJob implements ShouldQueue
 {
@@ -17,6 +18,7 @@ class SendInternalTransferRequestMailJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     /**
      * Create a new job instance.
@@ -35,6 +37,8 @@ class SendInternalTransferRequestMailJob implements ShouldQueue
      */
     public function handle()
     {
+        $this->startMemoryTracking();
+
         $transaction = $this->transaction;
 
         // Gather recipient emails based on role and account manager presence
@@ -58,5 +62,7 @@ class SendInternalTransferRequestMailJob implements ShouldQueue
             } catch (Throwable $e) {
             }
         }
+
+        $this->stopMemoryTracking();
     }
 }

@@ -14,6 +14,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use App\Traits\TracksJobMemory;
 
 class HandleSubscribeGlobalRamadanCampaignJob implements ShouldQueue
 {
@@ -21,6 +22,7 @@ class HandleSubscribeGlobalRamadanCampaignJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     protected $lang;
 
@@ -37,6 +39,8 @@ class HandleSubscribeGlobalRamadanCampaignJob implements ShouldQueue
 
     public function handle(): void
     {
+        $this->startMemoryTracking();
+
         $signedForms = DocumentHelper::getUserSignedForms(
             user: $this->userObj,
             websiteId: $this->userObj?->application?->affiliate_website_id,
@@ -56,6 +60,8 @@ class HandleSubscribeGlobalRamadanCampaignJob implements ShouldQueue
             ->send($mailerWithAttachments);
 
         $this->storeLegalFormsTemporarily($signedForms);
+
+        $this->stopMemoryTracking();
     }
 
     /**

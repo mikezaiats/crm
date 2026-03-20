@@ -13,6 +13,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Throwable;
+use App\Traits\TracksJobMemory;
 
 class HedgingAutomaticWithdrawJob implements ShouldQueue, ShouldBeUnique
 {
@@ -20,6 +21,7 @@ class HedgingAutomaticWithdrawJob implements ShouldQueue, ShouldBeUnique
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     public $isCashAccount;
 
@@ -61,46 +63,51 @@ class HedgingAutomaticWithdrawJob implements ShouldQueue, ShouldBeUnique
      */
     public function handle(): void
     {
-        $transaction = $this->transaction;
-
-        if (site_config('hedging_automation', $transaction->application?->affiliateWebsite?->name) !== 'true') {
-            return;
-        }
-
-        $transaction->refresh();
-
-        if ($transaction->status != Transaction::STATUS_PENDING) {
-            Log::channel('tx_automation')->notice("Transaction {$transaction->id}: skipping the automation, status is {$transaction->status}");
-
-            return;
-        }
-
-        if ($transaction->role_id != $this->initialRoleId) {
-            Log::channel('tx_automation')->notice("Transaction {$transaction->id}: skipping the automation, role was manually changed from {$this->initialRoleId} to {$transaction->role_id}");
-
-            return;
-        }
-
-        $transaction->status = Transaction::STATUS_PROCESSING;
-        $transaction->save();
-
+        $this->startMemoryTracking();
         try {
-            $amount = array_key_exists('amount', $this->request)
-                ? $this->request['amount']
-                : $this->request['transfer_amount'];
+            $transaction = $this->transaction;
 
-            resolve(HedgingAutomationService::class)->evaluate(
-                transaction: $transaction,
-                amount: $amount,
-                currencyId: $this->request['currency'] ?? null
-            );
-        } catch (Throwable $exception) {
-            Log::channel('tx_automation')->error("Transaction {$transaction->id}: Unexpected exception: {$exception->getMessage()}");
+            if (site_config('hedging_automation', $transaction->application?->affiliateWebsite?->name) !== 'true') {
+                return;
+            }
 
-            $transaction->status = Transaction::STATUS_PENDING;
+            $transaction->refresh();
+
+            if ($transaction->status != Transaction::STATUS_PENDING) {
+                Log::channel('tx_automation')->notice("Transaction {$transaction->id}: skipping the automation, status is {$transaction->status}");
+
+                return;
+            }
+
+            if ($transaction->role_id != $this->initialRoleId) {
+                Log::channel('tx_automation')->notice("Transaction {$transaction->id}: skipping the automation, role was manually changed from {$this->initialRoleId} to {$transaction->role_id}");
+
+                return;
+            }
+
+            $transaction->status = Transaction::STATUS_PROCESSING;
             $transaction->save();
 
-            $this->addComment('Unexpected error: '.$exception->getMessage());
+            try {
+                $amount = array_key_exists('amount', $this->request)
+                    ? $this->request['amount']
+                    : $this->request['transfer_amount'];
+
+                resolve(HedgingAutomationService::class)->evaluate(
+                    transaction: $transaction,
+                    amount: $amount,
+                    currencyId: $this->request['currency'] ?? null
+                );
+            } catch (Throwable $exception) {
+                Log::channel('tx_automation')->error("Transaction {$transaction->id}: Unexpected exception: {$exception->getMessage()}");
+
+                $transaction->status = Transaction::STATUS_PENDING;
+                $transaction->save();
+
+                $this->addComment('Unexpected error: '.$exception->getMessage());
+            }
+        } finally {
+            $this->stopMemoryTracking();
         }
     }
 

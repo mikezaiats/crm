@@ -9,6 +9,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
+use App\Traits\TracksJobMemory;
 
 class NotifyUserOfCompletedExport implements ShouldQueue
 {
@@ -16,6 +17,7 @@ class NotifyUserOfCompletedExport implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     /**
      * Create a new job instance.
@@ -37,6 +39,10 @@ class NotifyUserOfCompletedExport implements ShouldQueue
      */
     public function handle()
     {
+        $this->startMemoryTracking();
+
         Mail::to($this->userEmail)->send(new SendExportedExcelMail($this->filePath, $this->fileName));
+
+        $this->stopMemoryTracking();
     }
 }

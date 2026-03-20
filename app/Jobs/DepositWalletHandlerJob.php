@@ -15,6 +15,7 @@ use App\Libraries\Manaf\AccountsTransfer;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use stdClass;
+use App\Traits\TracksJobMemory;
 
 class DepositWalletHandlerJob implements ShouldQueue
 {
@@ -23,6 +24,7 @@ class DepositWalletHandlerJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
     use ManafIntegration;
+    use TracksJobMemory;
 
     public $tries = 1;
 
@@ -41,99 +43,104 @@ class DepositWalletHandlerJob implements ShouldQueue
      */
     public function handle(): void
     {
-        $transaction = $this->transaction;
-        $amount = $this->amount;
+        $this->startMemoryTracking();
+        try {
+            $transaction = $this->transaction;
+            $amount = $this->amount;
 
-        $user = $transaction->user;
-        $application = $transaction->application;
-        $appWallet = $application->mainAppWallet;
-        $mtWallet = $application->appMtWallet;
+            $user = $transaction->user;
+            $application = $transaction->application;
+            $appWallet = $application->mainAppWallet;
+            $mtWallet = $application->appMtWallet;
 
-        // Selected MetaTrader account
-        $recMtAccount = $this->recMtAccount;
-        $recCurrencyCode = $recMtAccount?->mtGroup?->currency?->code;
-        $receiverPlatformName = $recMtAccount?->mtGroup->tradingPlatform?->name;
-        $withdrawStatus = null;
-        $withdrawResult = null;
-        if ($appWallet) {
-            $withdrawStatus = TransactionService::walletWithdraw($appWallet, $amount);
-        } elseif ($mtWallet) {
-            $fromComment = 'To ' . $recMtAccount->login . ' #' . $receiverPlatformName;
-            $withdrawResult = TransactionService::mtWithdraw($mtWallet->id, $amount, $fromComment);
-            $withdrawStatus = $withdrawResult['status'] ?? null;
-        }
-
-        if ($withdrawStatus !== 'success') {
-            $this->addComment('Auto withdraw from wallet failed');
-
-            return;
-        }
-
-        // Currency conversion and final deposit to MT account
-        $fromCurrency = $appWallet?->currency?->code ?? $mtWallet?->mtGroup?->currency?->code;
-
-        $exchange = ExchangeRateHelper::getExchangeRate([
-            'transfer_amount' => $amount,
-            'from_currency' => $fromCurrency,
-            'to_currency' => $recCurrencyCode,
-        ]);
-
-        if ($exchange['status'] != 'success') {
-            $this->addComment('Exchange rate retrieval failed: ' . ($exchange['message'] ?? 'Unknown error'));
-
-            return;
-        }
-
-        $netAmount = $exchange['data']['net_amount'];
-        $exchangeRate = $exchange['data']['exchange_rate'] ?? null;
-        $transferComment = 'From ' . ($mtWallet ? $mtWallet->login : 'Wallet');
-
-        $transferResult = TransactionService::mtDeposit($recMtAccount->id, $netAmount, $transferComment);
-        if ($transferResult['status'] != 'success') {
-            // Refund if MT deposit fails
+            // Selected MetaTrader account
+            $recMtAccount = $this->recMtAccount;
+            $recCurrencyCode = $recMtAccount?->mtGroup?->currency?->code;
+            $receiverPlatformName = $recMtAccount?->mtGroup->tradingPlatform?->name;
+            $withdrawStatus = null;
+            $withdrawResult = null;
             if ($appWallet) {
-                TransactionService::walletDeposit($appWallet, $amount);
+                $withdrawStatus = TransactionService::walletWithdraw($appWallet, $amount);
             } elseif ($mtWallet) {
-                TransactionService::mtDeposit($mtWallet->id, $amount, 'Refund');
+                $fromComment = 'To ' . $recMtAccount->login . ' #' . $receiverPlatformName;
+                $withdrawResult = TransactionService::mtWithdraw($mtWallet->id, $amount, $fromComment);
+                $withdrawStatus = $withdrawResult['status'] ?? null;
             }
 
-            // add comment to transaction
-            $this->addComment("Auto deposit to MetaTrader account {$recMtAccount->login} has failed: " . $transferResult['message'] ?? 'Unknown error');
+            if ($withdrawStatus !== 'success') {
+                $this->addComment('Auto withdraw from wallet failed');
 
-            return;
-        }
+                return;
+            }
 
-        $withdrawTypeId = TransactionType::query()->where('key', 'withdraw_from_wallet')->value('id');
+            // Currency conversion and final deposit to MT account
+            $fromCurrency = $appWallet?->currency?->code ?? $mtWallet?->mtGroup?->currency?->code;
 
-        // create a new sub transaction record
-        $subTransaction = Transaction::query()->create([
-            'application_id' => $application->id,
-            'user_id' => $user->id,
-            'account_manager_id' => $user->application?->getAccountManager()?->id,
-            'transaction_type_id' => $withdrawTypeId,
-            'sender_mt_account_id' => $mtWallet?->id,
-            'rec_mt_account_id' => $recMtAccount->id,
-            'status' => Transaction::STATUS_APPROVED,
-            'exchange_rate' => $exchangeRate,
-            'req_amount' => $amount,
-            'req_currency' => $appWallet?->currency?->id ?? $mtWallet?->mtGroup?->currency?->id,
-            'rec_amount' => $netAmount,
-            'rec_currency' => $recMtAccount?->mtGroup?->currency?->id,
-            'role_id' => $user->role_id,
-            'executed_by' => $user->id,
-            'ip_address' => ip_address(),
-            'comment' => isset($transferResult['ticket']) ? "MetaTrader Ticket No: {$transferResult['ticket']}" : null,
-        ]);
+            $exchange = ExchangeRateHelper::getExchangeRate([
+                'transfer_amount' => $amount,
+                'from_currency' => $fromCurrency,
+                'to_currency' => $recCurrencyCode,
+            ]);
 
-        if ($application->isEligibleForManaf()) {
-            $manafTxObj = new stdClass();
-            $manafTxObj->transaction = $subTransaction;
-            $manafTxObj->transactions_number = [
-                'withdraw' => $withdrawResult['ticket'] ?? null,
-                'deposit' => $transferResult['ticket'] ?? null,
-            ];
+            if ($exchange['status'] != 'success') {
+                $this->addComment('Exchange rate retrieval failed: ' . ($exchange['message'] ?? 'Unknown error'));
 
-            $this->integrationWithManaf(class: AccountsTransfer::class, object: $manafTxObj, method: 'transferByTradeNumbers');
+                return;
+            }
+
+            $netAmount = $exchange['data']['net_amount'];
+            $exchangeRate = $exchange['data']['exchange_rate'] ?? null;
+            $transferComment = 'From ' . ($mtWallet ? $mtWallet->login : 'Wallet');
+
+            $transferResult = TransactionService::mtDeposit($recMtAccount->id, $netAmount, $transferComment);
+            if ($transferResult['status'] != 'success') {
+                // Refund if MT deposit fails
+                if ($appWallet) {
+                    TransactionService::walletDeposit($appWallet, $amount);
+                } elseif ($mtWallet) {
+                    TransactionService::mtDeposit($mtWallet->id, $amount, 'Refund');
+                }
+
+                // add comment to transaction
+                $this->addComment("Auto deposit to MetaTrader account {$recMtAccount->login} has failed: " . $transferResult['message'] ?? 'Unknown error');
+
+                return;
+            }
+
+            $withdrawTypeId = TransactionType::query()->where('key', 'withdraw_from_wallet')->value('id');
+
+            // create a new sub transaction record
+            $subTransaction = Transaction::query()->create([
+                'application_id' => $application->id,
+                'user_id' => $user->id,
+                'account_manager_id' => $user->application?->getAccountManager()?->id,
+                'transaction_type_id' => $withdrawTypeId,
+                'sender_mt_account_id' => $mtWallet?->id,
+                'rec_mt_account_id' => $recMtAccount->id,
+                'status' => Transaction::STATUS_APPROVED,
+                'exchange_rate' => $exchangeRate,
+                'req_amount' => $amount,
+                'req_currency' => $appWallet?->currency?->id ?? $mtWallet?->mtGroup?->currency?->id,
+                'rec_amount' => $netAmount,
+                'rec_currency' => $recMtAccount?->mtGroup?->currency?->id,
+                'role_id' => $user->role_id,
+                'executed_by' => $user->id,
+                'ip_address' => ip_address(),
+                'comment' => isset($transferResult['ticket']) ? "MetaTrader Ticket No: {$transferResult['ticket']}" : null,
+            ]);
+
+            if ($application->isEligibleForManaf()) {
+                $manafTxObj = new stdClass();
+                $manafTxObj->transaction = $subTransaction;
+                $manafTxObj->transactions_number = [
+                    'withdraw' => $withdrawResult['ticket'] ?? null,
+                    'deposit' => $transferResult['ticket'] ?? null,
+                ];
+
+                $this->integrationWithManaf(class: AccountsTransfer::class, object: $manafTxObj, method: 'transferByTradeNumbers');
+            }
+        } finally {
+            $this->stopMemoryTracking();
         }
     }
 

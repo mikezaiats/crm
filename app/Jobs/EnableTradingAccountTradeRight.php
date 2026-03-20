@@ -9,6 +9,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use App\Libraries\Mt5Api\MTEnUsersRights;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use App\Traits\TracksJobMemory;
 
 class EnableTradingAccountTradeRight implements ShouldQueue
 {
@@ -16,6 +17,7 @@ class EnableTradingAccountTradeRight implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     public $tries = 3;
 
@@ -34,6 +36,8 @@ class EnableTradingAccountTradeRight implements ShouldQueue
      */
     public function handle(): void
     {
+        $this->startMemoryTracking();
+
         $tradingAccount = $this->user->application->realMtAccount()->with([
             'mtGroup.tradingPlatform:id,name',
         ])->get();
@@ -62,5 +66,7 @@ class EnableTradingAccountTradeRight implements ShouldQueue
                     continue 2;
             }
         }
+
+        $this->stopMemoryTracking();
     }
 }

@@ -9,6 +9,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
+use App\Traits\TracksJobMemory;
 
 class SendMarketReportEmailJob implements ShouldQueue
 {
@@ -16,6 +17,7 @@ class SendMarketReportEmailJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     public function __construct(protected $id, protected $lang, protected $user_email, protected $source, protected $user_name)
     {
@@ -24,8 +26,12 @@ class SendMarketReportEmailJob implements ShouldQueue
 
     public function handle(): void
     {
+        $this->startMemoryTracking();
+
         Mail::to($this->user_email)
             ->locale($this->lang)
             ->send(new NotifyMarketReportMail($this->id, $this->lang, $this->source, $this->user_email, $this->user_name));
+
+        $this->stopMemoryTracking();
     }
 }

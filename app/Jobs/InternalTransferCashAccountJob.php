@@ -16,6 +16,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Throwable;
+use App\Traits\TracksJobMemory;
 
 class InternalTransferCashAccountJob implements ShouldQueue, ShouldBeUnique
 {
@@ -23,6 +24,7 @@ class InternalTransferCashAccountJob implements ShouldQueue, ShouldBeUnique
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     protected $transaction;
 
@@ -57,7 +59,9 @@ class InternalTransferCashAccountJob implements ShouldQueue, ShouldBeUnique
 
     public function handle(): void
     {
-        $transaction = $this->transaction;
+        $this->startMemoryTracking();
+        try {
+            $transaction = $this->transaction;
 
         if (site_config('hedging_automation', $transaction->application?->affiliateWebsite?->name) !== 'true') {
             return;
@@ -186,9 +190,12 @@ class InternalTransferCashAccountJob implements ShouldQueue, ShouldBeUnique
             $this->addComment('Execution is progressing automatically without manual intervention.');
 
             Log::channel('tx_automation')->info("Transaction {$transaction->id}: Internal transfer cash account job completed");
-        } catch (Throwable $exception) {
-            Log::channel('tx_automation')->error("Transaction {$transaction->id}: Unexpected exception: {$exception->getMessage()}");
-            $this->failTransaction('Unexpected error: '.$exception->getMessage());
+            } catch (Throwable $exception) {
+                Log::channel('tx_automation')->error("Transaction {$transaction->id}: Unexpected exception: {$exception->getMessage()}");
+                $this->failTransaction('Unexpected error: '.$exception->getMessage());
+            }
+        } finally {
+            $this->stopMemoryTracking();
         }
     }
 

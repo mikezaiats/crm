@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Mail\NotifyJobFailed;
 use App\Models\MtAccount;
+use App\Traits\TracksJobMemory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -17,6 +18,7 @@ class BulkHideMtAccountIdJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     /**
      * Create a new job instance.
@@ -39,11 +41,13 @@ class BulkHideMtAccountIdJob implements ShouldQueue
      */
     public function handle(): void
     {
+        $this->startMemoryTracking();
         $disable = MtAccount::query()
             ->activeAccount()
             ->whereIn('id', $this->mt_ids)
             ->get()
             ->chunk(100);
+        $this->logMemoryCheckpoint('after loading mt accounts', $disable->flatten()->count());
 
         foreach ($disable as $apps) {
             foreach ($apps as $app) {
@@ -52,6 +56,7 @@ class BulkHideMtAccountIdJob implements ShouldQueue
                 $app->save();
             }
         }
+        $this->stopMemoryTracking();
     }
 
     public function failed(Throwable $exception): void

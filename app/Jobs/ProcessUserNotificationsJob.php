@@ -11,6 +11,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
+use App\Traits\TracksJobMemory;
 
 class ProcessUserNotificationsJob implements ShouldQueue
 {
@@ -18,6 +19,7 @@ class ProcessUserNotificationsJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     protected AccountFormVersion $accountFormVersion;
 
@@ -39,6 +41,8 @@ class ProcessUserNotificationsJob implements ShouldQueue
      */
     public function handle(): void
     {
+        $this->startMemoryTracking();
+
         $userIds = [];
 
         foreach ($this->users as $user) {
@@ -59,5 +63,7 @@ class ProcessUserNotificationsJob implements ShouldQueue
                 ->whereIn('id', $userIds)
                 ->update(['notified' => true]);
         }
+
+        $this->stopMemoryTracking();
     }
 }

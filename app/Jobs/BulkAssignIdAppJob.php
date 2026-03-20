@@ -8,6 +8,7 @@ use App\Mail\NotifyJobFailed;
 use App\Models\Application;
 use App\Models\AppRelation;
 use App\Models\User;
+use App\Traits\TracksJobMemory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -24,6 +25,7 @@ class BulkAssignIdAppJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     public $request;
 
@@ -43,6 +45,7 @@ class BulkAssignIdAppJob implements ShouldQueue
      */
     public function handle()
     {
+        $this->startMemoryTracking();
         $request = $this->request;
 
         $auth_user = $this->user;
@@ -58,6 +61,7 @@ class BulkAssignIdAppJob implements ShouldQueue
         ->with([
             'appRelation.childApplication.mainUser',
         ])->get()->chunk(100);
+        $this->logMemoryCheckpoint('after loading applications', $reassign->flatten()->count());
 
         $acquisition_counter = 0;
         $to_acquisitions = $request->to_acq ?? [];
@@ -135,9 +139,11 @@ class BulkAssignIdAppJob implements ShouldQueue
                 # Notify finished assign for assigner
                 Mail::to($auth_user->email)->locale('en')->send(new BulkAssignFinished($auth_user));
             } catch (Throwable $e) {
+                $this->stopMemoryTracking();
                 return;
             }
         }
+        $this->stopMemoryTracking();
     }
 
     public function failed(Throwable $exception): void

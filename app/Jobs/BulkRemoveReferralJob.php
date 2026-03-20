@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Mail\NotifyJobFailed;
 use App\Models\AppRelation;
+use App\Traits\TracksJobMemory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -17,6 +18,7 @@ class BulkRemoveReferralJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     /**
      * Create a new job instance.
@@ -31,10 +33,12 @@ class BulkRemoveReferralJob implements ShouldQueue
      */
     public function handle(): void
     {
+        $this->startMemoryTracking();
         $applications = AppRelation::query()
             ->whereIn('parent_app_id', $this->app_ids)
             ->get()
             ->chunk(100);
+        $this->logMemoryCheckpoint('after loading relations', $applications->flatten()->count());
 
         foreach ($applications as $apps) {
             foreach ($apps as $app) {
@@ -43,6 +47,7 @@ class BulkRemoveReferralJob implements ShouldQueue
                 $app->save();
             }
         }
+        $this->stopMemoryTracking();
     }
 
     public function failed(Throwable $exception): void

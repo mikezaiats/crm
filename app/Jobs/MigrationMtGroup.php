@@ -9,6 +9,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use App\Traits\TracksJobMemory;
 
 class MigrationMtGroup implements ShouldQueue
 {
@@ -16,6 +17,7 @@ class MigrationMtGroup implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     private $fromMtGroup;
 
@@ -46,9 +48,11 @@ class MigrationMtGroup implements ShouldQueue
      */
     public function handle()
     {
+        $this->startMemoryTracking();
         $accounts = MtAccount::query()
             ->whereIn('mt_group_id', (array) $this->fromMtGroup)
             ->get();
+        $this->logMemoryCheckpoint('after loading mt accounts', $accounts->count());
 
         foreach ($accounts as $a) {
             $a->mt_group_id = $this->toMtGroup;
@@ -60,6 +64,7 @@ class MigrationMtGroup implements ShouldQueue
 
             if ($this->options == 'migrate') {
                 $accounts = $appAvailableGroup->get();
+                $this->logMemoryCheckpoint('after loading available groups', $accounts->count());
                 foreach ($accounts as $a) {
                     $a->mt_group_id = $this->toMtGroup;
                     $a->save();
@@ -68,5 +73,6 @@ class MigrationMtGroup implements ShouldQueue
                 $appAvailableGroup->delete();
             }
         }
+        $this->stopMemoryTracking();
     }
 }

@@ -14,6 +14,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
+use App\Traits\TracksJobMemory;
 
 class HandleStopOutGroupAdjustmentsJob extends MailingJob implements ShouldQueue
 {
@@ -21,6 +22,7 @@ class HandleStopOutGroupAdjustmentsJob extends MailingJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     protected $lang;
 
@@ -42,44 +44,49 @@ class HandleStopOutGroupAdjustmentsJob extends MailingJob implements ShouldQueue
 
     public function handle(): void
     {
-        if ($this->changeMtGroups) {
-            if (empty($this->mtAccounts)) {
-                return;
+        $this->startMemoryTracking();
+        try {
+            if ($this->changeMtGroups) {
+                if (empty($this->mtAccounts)) {
+                    return;
+                }
+
+                $changedLogins = collect($this->mtAccounts)
+                    ->map(fn ($account) => $this->changeMtGroup($account))
+                    ->filter()
+                    ->values()
+                    ->all();
+
+                if (empty($changedLogins)) {
+                    return;
+                }
             }
 
-            $changedLogins = collect($this->mtAccounts)
-                ->map(fn ($account) => $this->changeMtGroup($account))
-                ->filter()
-                ->values()
-                ->all();
+            $signedForms = DocumentHelper::getUserSignedForms(
+                user: $this->userObj,
+                websiteId: $this->userObj?->application?->affiliate_website_id,
+                locale: $this->lang,
+                formKeys: ['stop-out-five-percent']
+            );
 
-            if (empty($changedLogins)) {
-                return;
-            }
+            $mailer = new StopOutLevelChangedMail(
+                user: $this->userObj,
+                changedLogins: $changedLogins ?? null,
+                requestStatus: $this->requestStatus,
+                comment: $this->comment,
+                lang: $this->lang
+            );
+
+            $mailerWithAttachments = DocumentHelper::addPDFAttachments($mailer, $signedForms);
+
+            Mail::to($this->userObj->email)
+                ->locale($this->lang)
+                ->send($mailerWithAttachments);
+
+            $this->storeLegalFormsTemporarily($signedForms);
+        } finally {
+            $this->stopMemoryTracking();
         }
-
-        $signedForms = DocumentHelper::getUserSignedForms(
-            user: $this->userObj,
-            websiteId: $this->userObj?->application?->affiliate_website_id,
-            locale: $this->lang,
-            formKeys: ['stop-out-five-percent']
-        );
-
-        $mailer = new StopOutLevelChangedMail(
-            user: $this->userObj,
-            changedLogins: $changedLogins ?? null,
-            requestStatus: $this->requestStatus,
-            comment: $this->comment,
-            lang: $this->lang
-        );
-
-        $mailerWithAttachments = DocumentHelper::addPDFAttachments($mailer, $signedForms);
-
-        Mail::to($this->userObj->email)
-            ->locale($this->lang)
-            ->send($mailerWithAttachments);
-
-        $this->storeLegalFormsTemporarily($signedForms);
     }
 
     /**

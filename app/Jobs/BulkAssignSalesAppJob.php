@@ -9,6 +9,7 @@ use App\Models\Application;
 use App\Models\AppRelation;
 use App\Models\Role;
 use App\Models\User;
+use App\Traits\TracksJobMemory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -25,6 +26,7 @@ class BulkAssignSalesAppJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     public $request;
 
@@ -41,6 +43,7 @@ class BulkAssignSalesAppJob implements ShouldQueue
 
     public function handle()
     {
+        $this->startMemoryTracking();
         $request = $this->request;
 
         $auth_user = $this->user;
@@ -139,6 +142,7 @@ class BulkAssignSalesAppJob implements ShouldQueue
             'appRelation.childApplication.mainUser.role:roles.id,name',
             'appRelation.parentApplication.mainUser.role:roles.id,name',
         ])->get();
+        $this->logMemoryCheckpoint('after loading applications', $reassign->count());
 
         $map_data = [];
         foreach ($reassign as $app) {
@@ -246,6 +250,7 @@ class BulkAssignSalesAppJob implements ShouldQueue
                         Mail::to($manager_email)->locale('en')->send(new NewAssignedUser($assigned_users));
                     }
                 } catch (Throwable $e) {
+                    $this->stopMemoryTracking();
                     return;
                 }
             }
@@ -254,9 +259,11 @@ class BulkAssignSalesAppJob implements ShouldQueue
                 # Notify finished assign for assigner
                 Mail::to($auth_user->email)->locale('en')->send(new BulkAssignFinished($auth_user));
             } catch (Throwable $e) {
+                $this->stopMemoryTracking();
                 return;
             }
         }
+        $this->stopMemoryTracking();
     }
 
     public function failed(Throwable $exception): void

@@ -11,6 +11,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Propaganistas\LaravelPhone\PhoneNumber;
 use Exception;
+use App\Traits\TracksJobMemory;
 
 class SyncContactToGetResponseJob implements ShouldQueue
 {
@@ -18,6 +19,7 @@ class SyncContactToGetResponseJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     public $tries = 3;
 
@@ -40,78 +42,83 @@ class SyncContactToGetResponseJob implements ShouldQueue
      */
     public function handle()
     {
-        if (is_local_env()) {
-            return;
-        }
-
-        // default campaign id, all leads
-        $targetedCampId = '7x';
-
-        $user = User::query()->with([
-            'application.appRelation.followerApplication.mainUser',
-            'application.appRelation.closerApplication.mainUser',
-            'application.appType:id,display_name',
-            'application.affiliateWebsite.regulationEntity:id,name',
-            'country:id,name,country_code',
-            'userCitizenship:id,name',
-            'language:id,name',
-            'latestLogin'
-        ])->find($this->user->id);
-
-        if (!$user) {
-            return;
-        }
-
-        $application = $user->application;
-        $email = $user->email;
-        $getResponseService = new GetResponseService();
-
-        // Get custom fields
-        $customFields = $getResponseService->getCustomFields();
-        if (!is_array($customFields) || array_key_exists('error', $customFields)) {
-            throw new Exception('Error getting custom fields from GetResponse');
-        }
-
-        $customFieldArray = [];
-        foreach ($customFields as $field) {
-            $customFieldArray[$field['name']] = [
-                'id' => $field['customFieldId'],
-                'format' => $field['format'],
-                'values' => $field['values'],
-            ];
-        }
-
-        if (!$customFieldArray) {
-            return;
-        }
-
-        $mainFieldValues = [
-            'name' => $user->getUserHolderName(),
-            'email' => $email,
-            'campaign' => ['campaignId' => $targetedCampId],
-        ];
-
-        $customFieldValues = $this->getCustomFieldValues($customFieldArray, $user);
-
-        $data = array_merge(array_filter($mainFieldValues), array_filter($customFieldValues));
-
-        // Check if the user is already in the campaign
-        $contact = $getResponseService->getContactByEmailAndCampaignId($email, $targetedCampId);
-
-        if ($contact) {
-            if (array_key_exists('contactId', $contact)) {
-                $getResponseService->updateContactById($contact['contactId'], $contact);
+        $this->startMemoryTracking();
+        try {
+            if (is_local_env()) {
+                return;
             }
-        } else {
-            if (isset($customFieldArray['registration_date'])) {
-                // registration_date
-                $data['customFieldValues'][] = [
-                    'customFieldId' => $customFieldArray['registration_date']['id'],
-                    'value' => [$application->created_at->format('Y-m-d H:i:s')]
+
+            // default campaign id, all leads
+            $targetedCampId = '7x';
+
+            $user = User::query()->with([
+                'application.appRelation.followerApplication.mainUser',
+                'application.appRelation.closerApplication.mainUser',
+                'application.appType:id,display_name',
+                'application.affiliateWebsite.regulationEntity:id,name',
+                'country:id,name,country_code',
+                'userCitizenship:id,name',
+                'language:id,name',
+                'latestLogin'
+            ])->find($this->user->id);
+
+            if (!$user) {
+                return;
+            }
+
+            $application = $user->application;
+            $email = $user->email;
+            $getResponseService = new GetResponseService();
+
+            // Get custom fields
+            $customFields = $getResponseService->getCustomFields();
+            if (!is_array($customFields) || array_key_exists('error', $customFields)) {
+                throw new Exception('Error getting custom fields from GetResponse');
+            }
+
+            $customFieldArray = [];
+            foreach ($customFields as $field) {
+                $customFieldArray[$field['name']] = [
+                    'id' => $field['customFieldId'],
+                    'format' => $field['format'],
+                    'values' => $field['values'],
                 ];
             }
 
-            $getResponseService->createContact($data);
+            if (!$customFieldArray) {
+                return;
+            }
+
+            $mainFieldValues = [
+                'name' => $user->getUserHolderName(),
+                'email' => $email,
+                'campaign' => ['campaignId' => $targetedCampId],
+            ];
+
+            $customFieldValues = $this->getCustomFieldValues($customFieldArray, $user);
+
+            $data = array_merge(array_filter($mainFieldValues), array_filter($customFieldValues));
+
+            // Check if the user is already in the campaign
+            $contact = $getResponseService->getContactByEmailAndCampaignId($email, $targetedCampId);
+
+            if ($contact) {
+                if (array_key_exists('contactId', $contact)) {
+                    $getResponseService->updateContactById($contact['contactId'], $contact);
+                }
+            } else {
+                if (isset($customFieldArray['registration_date'])) {
+                    // registration_date
+                    $data['customFieldValues'][] = [
+                        'customFieldId' => $customFieldArray['registration_date']['id'],
+                        'value' => [$application->created_at->format('Y-m-d H:i:s')]
+                    ];
+                }
+
+                $getResponseService->createContact($data);
+            }
+        } finally {
+            $this->stopMemoryTracking();
         }
     }
 

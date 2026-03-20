@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Log;
 use Twilio\Exceptions\ConfigurationException;
 use Twilio\Exceptions\TwilioException;
 use Twilio\Rest\Client;
+use App\Traits\TracksJobMemory;
 
 class SendBulkSMS implements ShouldQueue
 {
@@ -19,6 +20,7 @@ class SendBulkSMS implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     public function __construct(public array $payload)
     {
@@ -30,6 +32,8 @@ class SendBulkSMS implements ShouldQueue
      */
     public function handle(): void
     {
+        $this->startMemoryTracking();
+
         # send SMS Notifier using twilio
         $s_id = config('twilio.account_sid');
         $auth_token = config('twilio.auth_token');
@@ -65,6 +69,8 @@ class SendBulkSMS implements ShouldQueue
                 }
             }
         }
+
+        $this->stopMemoryTracking();
     }
 
     protected function isPhoneBlocked(string $phoneNumber): bool

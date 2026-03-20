@@ -10,6 +10,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use App\Traits\TracksJobMemory;
 
 class MailingJob implements ShouldQueue
 {
@@ -17,6 +18,7 @@ class MailingJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     protected $user;
 
@@ -52,6 +54,8 @@ class MailingJob implements ShouldQueue
      */
     public function handle()
     {
+        $this->startMemoryTracking();
+
         $recipients = array_filter(array_unique((array) $this->to));
 
         Mail::to($recipients)
@@ -59,5 +63,7 @@ class MailingJob implements ShouldQueue
             ->cc($this->cc)
             ->bcc($this->bcc)
             ->send($this->mailer);
+
+        $this->stopMemoryTracking();
     }
 }

@@ -22,6 +22,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Storage;
+use App\Traits\TracksJobMemory;
 
 class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
 {
@@ -29,6 +30,7 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     public $tries = 3;
 
@@ -64,11 +66,13 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
 
     public function handle(): void
     {
+        $this->startMemoryTracking();
         if ($this->isCorporateApplication()) {
             $this->handleCorporateDocuments();
         } else {
             $this->handleIndividualDocuments();
         }
+        $this->stopMemoryTracking();
     }
 
     private function handleCorporateDocuments(): void
@@ -170,6 +174,7 @@ class IdwiseUploadTemporaryUserDocumentJob implements ShouldQueue
         }
 
         $imageData = Storage::get($imagePath);
+        $this->logMemoryCheckpoint('after loading image', strlen($imageData));
         $mimeType = Storage::mimeType($imagePath);
 
         if (!$this->isSupportedMimeType($mimeType)) {

@@ -10,6 +10,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
+use App\Traits\TracksJobMemory;
 
 class NewAssignedUserJob implements ShouldQueue
 {
@@ -17,6 +18,7 @@ class NewAssignedUserJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     /**
      * Create a new job instance.
@@ -35,19 +37,24 @@ class NewAssignedUserJob implements ShouldQueue
      */
     public function handle()
     {
-        if (!$this->appRelation) {
-            return;
-        }
+        $this->startMemoryTracking();
+        try {
+            if (!$this->appRelation) {
+                return;
+            }
 
-        $this->appRelation->loadMissing('childApplication.user');
-        $assignedUsers = $this->appRelation->childApplication?->user;
+            $this->appRelation->loadMissing('childApplication.user');
+            $assignedUsers = $this->appRelation->childApplication?->user;
 
-        // notify sales
-        $receivers = array_filter($this->receivers);
-        if ($receivers) {
-            $relatedUserEmails = User::query()->whereIntegerInRaw('application_id', array_unique($receivers))->pluck('email')->toArray();
-            $userLocale = 'en';
-            Mail::to($relatedUserEmails)->locale($userLocale)->send(new NewAssignedUser($assignedUsers, $userLocale));
+            // notify sales
+            $receivers = array_filter($this->receivers);
+            if ($receivers) {
+                $relatedUserEmails = User::query()->whereIntegerInRaw('application_id', array_unique($receivers))->pluck('email')->toArray();
+                $userLocale = 'en';
+                Mail::to($relatedUserEmails)->locale($userLocale)->send(new NewAssignedUser($assignedUsers, $userLocale));
+            }
+        } finally {
+            $this->stopMemoryTracking();
         }
     }
 }

@@ -157,5 +157,13 @@ return [
             'days' => 7,
             'permission' => '0755',
         ],
+
+        'jobs' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/jobs/memory.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'days' => 14,
+            'permission' => '0755',
+        ],
     ],
 ];

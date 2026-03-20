@@ -10,6 +10,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use App\Traits\TracksJobMemory;
 
 class MigrateAppAvailableGroups implements ShouldQueue
 {
@@ -17,6 +18,7 @@ class MigrateAppAvailableGroups implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     private $fromMtGroupId;
 
@@ -49,11 +51,13 @@ class MigrateAppAvailableGroups implements ShouldQueue
      */
     public function handle()
     {
+        $this->startMemoryTracking();
         if (in_array($this->options, ['add'])) {
             $this->addGroupsToClients();
         } elseif (in_array($this->options, ['migrate', 'delete'])) {
             $this->migrateOrDeleteGroups();
         }
+        $this->stopMemoryTracking();
     }
 
     /**
@@ -72,6 +76,7 @@ class MigrateAppAvailableGroups implements ShouldQueue
                 })
                 ->where('affiliate_website_id', $mtGroupEntityId)
                 ->get();
+            $this->logMemoryCheckpoint('after loading applications', $applications->count());
 
             // add the applications to the group
             foreach ($applications as $application) {
@@ -96,6 +101,7 @@ class MigrateAppAvailableGroups implements ShouldQueue
                 });
             })
             ->get();
+        $this->logMemoryCheckpoint('after loading accounts', $accounts->count());
 
         if ($this->options === 'delete') {
             foreach ($accounts as $account) {

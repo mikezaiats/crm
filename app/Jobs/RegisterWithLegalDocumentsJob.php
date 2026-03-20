@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 use Exception;
+use App\Traits\TracksJobMemory;
 
 class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
 {
@@ -24,6 +25,7 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     protected $lang;
 
@@ -59,6 +61,8 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
      */
     public function handle()
     {
+        $this->startMemoryTracking();
+
         $signedForms = [];
 
         // There is no documents for partners from sign up page
@@ -138,6 +142,8 @@ class RegisterWithLegalDocumentsJob extends MailingJob implements ShouldQueue
                 File::deleteDirectory($tempDir);
             }
         }
+
+        $this->stopMemoryTracking();
     }
 
     public function failed(Throwable $exception)

@@ -10,6 +10,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Throwable;
+use App\Traits\TracksJobMemory;
 
 class StoreActivityLogJob implements ShouldQueue
 {
@@ -17,6 +18,7 @@ class StoreActivityLogJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     public int $tries = 5;
 
@@ -30,6 +32,7 @@ class StoreActivityLogJob implements ShouldQueue
 
     public function handle(): void
     {
+        $this->startMemoryTracking();
         try {
             ActivityLog::setSavingFromJob(true);
 
@@ -45,6 +48,7 @@ class StoreActivityLogJob implements ShouldQueue
             throw $e;
         } finally {
             ActivityLog::setSavingFromJob(false);
+            $this->stopMemoryTracking();
         }
     }
 }

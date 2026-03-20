@@ -8,6 +8,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use App\Traits\TracksJobMemory;
 
 class UpdateMtAccountInfoJob implements ShouldQueue
 {
@@ -15,6 +16,7 @@ class UpdateMtAccountInfoJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     protected $data;
 
@@ -46,6 +48,10 @@ class UpdateMtAccountInfoJob implements ShouldQueue
      */
     public function handle()
     {
+        $this->startMemoryTracking();
+
         MtAccount::updateMtAccountInfo($this->data, $this->application);
+
+        $this->stopMemoryTracking();
     }
 }

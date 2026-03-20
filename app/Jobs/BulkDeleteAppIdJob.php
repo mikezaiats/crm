@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Mail\NotifyJobFailed;
 use App\Models\Application;
+use App\Traits\TracksJobMemory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -17,6 +18,7 @@ class BulkDeleteAppIdJob implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     /**
      * Create a new job instance.
@@ -39,13 +41,16 @@ class BulkDeleteAppIdJob implements ShouldQueue
      */
     public function handle(): void
     {
+        $this->startMemoryTracking();
         $disable = Application::query()->whereIn('id', $this->app_ids)->get()->chunk(100);
+        $this->logMemoryCheckpoint('after loading applications', $disable->flatten()->count());
 
         foreach ($disable as $apps) {
             foreach ($apps as $app) {
                 $app->delete();
             }
         }
+        $this->stopMemoryTracking();
     }
 
     public function failed(Throwable $exception): void

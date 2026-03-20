@@ -24,6 +24,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use App\Models\Cellxpert\Account as CellxpertAccount;
 use App\Models\Cellxpert\Affiliate as CellxpertAffiliate;
 use App\Models\Cellxpert\Registration as CellxpertRegistration;
+use App\Traits\TracksJobMemory;
 
 class MigrateCellxpertAffiliate implements ShouldQueue
 {
@@ -31,6 +32,7 @@ class MigrateCellxpertAffiliate implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+    use TracksJobMemory;
 
     protected $application_id;
 
@@ -57,6 +59,7 @@ class MigrateCellxpertAffiliate implements ShouldQueue
      */
     public function handle()
     {
+        $this->startMemoryTracking();
         $cellxpert = Application::query()
             ->whereIn('id', (array) $this->application_id)
             ->with([
@@ -67,6 +70,7 @@ class MigrateCellxpertAffiliate implements ShouldQueue
             ])
             ->withAggregate('affiliateWebsite', 'name')
             ->get();
+        $this->logMemoryCheckpoint('after loading applications', $cellxpert->count());
 
         foreach ($cellxpert as $agent) {
             // create a cellxpert user
@@ -161,6 +165,7 @@ class MigrateCellxpertAffiliate implements ShouldQueue
                         'childApplication.mtAccount.mtGroup.tradingPlatform',
                     ])
                     ->get();
+                $this->logMemoryCheckpoint('after loading partner relations', $relations->count());
 
                 foreach ($relations as $lead) {
                     $userObj = $lead->childApplication->mainUser;
@@ -197,5 +202,6 @@ class MigrateCellxpertAffiliate implements ShouldQueue
                 ]);
             }
         }
+        $this->stopMemoryTracking();
     }
 }
