@@ -159,11 +159,12 @@ return [
         ],
 
         'jobs' => [
-            'driver' => 'daily',
-            'path' => storage_path('logs/jobs/memory.log'),
+            'driver' => 'monolog',
+            'handler' => StreamHandler::class,
+            'with' => [
+                'stream' => 'php://stdout',
+            ],
             'level' => env('LOG_LEVEL', 'debug'),
-            'days' => 14,
-            'permission' => '0755',
         ],
     ],
 ];
