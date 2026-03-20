@@ -1,7 +1,7 @@
 name: build image
 on:
   push:
-    branches: [ "feature/add-memory-logging" ]
+    branches: [ "main" ]
 jobs:
   build:
     runs-on: ubuntu-latest
