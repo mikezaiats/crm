@@ -3,12 +3,18 @@
 namespace App\Traits;
 
 use Illuminate\Support\Facades\Log;
+use Prometheus\CollectorRegistry;
+use Prometheus\PushGateway;
+use Prometheus\Storage\InMemory;
+use Throwable;
 
 trait TracksJobMemory
 {
     private float $jobStartTime;
 
     private int $jobStartMemory;
+
+    private ?CollectorRegistry $prometheusRegistry = null;
 
     /**
      * Boot memory tracking — call at the beginning of handle().
@@ -46,13 +52,11 @@ trait TracksJobMemory
         ]);
 
         $this->warnIfHighMemory($peakMemory);
+        $this->pushMetricsToPrometheus($duration, $peakMemory, $memoryDelta);
     }
 
     /**
      * Log memory at a specific checkpoint inside the job.
-     *
-     * @param  string  $label  A short label describing the checkpoint (e.g., "after query", "before loop").
-     * @param  int|null  $recordCount  Optional count of records being processed.
      */
     protected function logMemoryCheckpoint(string $label, ?int $recordCount = null): void
     {
@@ -76,6 +80,71 @@ trait TracksJobMemory
         Log::channel('jobs')->info(static::class . ' checkpoint', $context);
 
         $this->warnIfHighMemory($peak);
+    }
+
+    /**
+     * Push job metrics to Prometheus Pushgateway.
+     */
+    private function pushMetricsToPrometheus(float $duration, int $peakMemoryBytes, int $memoryDeltaBytes): void
+    {
+        $pushgatewayUrl = config('services.prometheus.pushgateway_url');
+
+        if (!$pushgatewayUrl) {
+            return;
+        }
+
+        try {
+            $registry = new CollectorRegistry(new InMemory());
+            $jobName = class_basename(static::class);
+            $queue = $this->queue ?? 'default';
+
+            $registry->getOrRegisterGauge(
+                'portal_jobs',
+                'duration_seconds',
+                'Job execution duration in seconds',
+                ['job_name', 'queue']
+            )->set($duration, [$jobName, $queue]);
+
+            $registry->getOrRegisterGauge(
+                'portal_jobs',
+                'memory_peak_bytes',
+                'Peak memory usage in bytes',
+                ['job_name', 'queue']
+            )->set($peakMemoryBytes, [$jobName, $queue]);
+
+            $registry->getOrRegisterGauge(
+                'portal_jobs',
+                'memory_delta_bytes',
+                'Memory delta (allocated during job) in bytes',
+                ['job_name', 'queue']
+            )->set($memoryDeltaBytes, [$jobName, $queue]);
+
+            $limitBytes = $this->parseMemoryLimit();
+            if ($limitBytes > 0) {
+                $usagePct = round($peakMemoryBytes / $limitBytes * 100, 1);
+                $registry->getOrRegisterGauge(
+                    'portal_jobs',
+                    'memory_usage_percent',
+                    'Peak memory as percentage of PHP memory limit',
+                    ['job_name', 'queue']
+                )->set($usagePct, [$jobName, $queue]);
+            }
+
+            $registry->getOrRegisterCounter(
+                'portal_jobs',
+                'completed_total',
+                'Total completed job executions',
+                ['job_name', 'queue']
+            )->incBy(1, [$jobName, $queue]);
+
+            $pushGateway = new PushGateway($pushgatewayUrl);
+            $pushGateway->push($registry, 'portal_background_jobs', ['instance' => gethostname()]);
+        } catch (Throwable $e) {
+            Log::channel('jobs')->warning('Failed to push metrics to Prometheus', [
+                'job' => class_basename(static::class),
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     /**

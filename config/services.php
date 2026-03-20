@@ -144,4 +144,8 @@ return [
         'api_key' => env('SCAMALYTICS_API_KEY'),
         'base_url' => env('SCAMALYTICS_BASE_URL')
     ],
+
+    'prometheus' => [
+        'pushgateway_url' => env('PROMETHEUS_PUSHGATEWAY_URL'),
+    ],
 ];
