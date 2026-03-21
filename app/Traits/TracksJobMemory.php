@@ -4,7 +4,7 @@ namespace App\Traits;
 
 use Illuminate\Support\Facades\Log;
 use Prometheus\CollectorRegistry;
-use Prometheus\PushGateway;
+use PrometheusPushGateway\PushGateway;
 use Prometheus\Storage\InMemory;
 use Throwable;
 
