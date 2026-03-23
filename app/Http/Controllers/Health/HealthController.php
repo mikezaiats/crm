@@ -197,6 +197,9 @@ final class HealthController extends Controller
         // System metrics
         $lines = array_merge($lines, $this->systemPromLines($payload, $labels));
 
+        // PHP-FPM pool metrics
+        $lines = array_merge($lines, $this->fpmPromLines($labels));
+
         return response(implode("\n", $lines) . "\n", 200)
           ->header('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
     }
@@ -454,6 +457,111 @@ final class HealthController extends Controller
             if ($val !== null) {
                 $lines[] = $this->promLine('ingot_system_memory_bytes', (int) $val, array_merge($labels, ['kind' => $kind]));
             }
+        }
+
+        return $lines;
+    }
+
+    /*
+     PHP-FPM POOL METRICS
+     */
+    private function fpmPromLines(array $labels): array
+    {
+        $json = @file_get_contents('http://localhost:8080/fpm-status?json&full');
+
+        if ($json === false) {
+            return [];
+        }
+
+        $s = json_decode($json, true);
+
+        if (!is_array($s)) {
+            return [];
+        }
+
+        $pool = $s['pool'] ?? 'www';
+        $pl = array_merge($labels, ['pool' => $pool]);
+
+        $lines = [];
+
+        $lines[] = '# HELP ingot_fpm_active_processes Number of active FPM workers';
+        $lines[] = '# TYPE ingot_fpm_active_processes gauge';
+        $lines[] = $this->promLine('ingot_fpm_active_processes', (int) ($s['active processes'] ?? 0), $pl);
+
+        $lines[] = '# HELP ingot_fpm_idle_processes Number of idle FPM workers';
+        $lines[] = '# TYPE ingot_fpm_idle_processes gauge';
+        $lines[] = $this->promLine('ingot_fpm_idle_processes', (int) ($s['idle processes'] ?? 0), $pl);
+
+        $lines[] = '# HELP ingot_fpm_total_processes Total FPM workers';
+        $lines[] = '# TYPE ingot_fpm_total_processes gauge';
+        $lines[] = $this->promLine('ingot_fpm_total_processes', (int) ($s['total processes'] ?? 0), $pl);
+
+        $lines[] = '# HELP ingot_fpm_max_active_processes Max active workers since start';
+        $lines[] = '# TYPE ingot_fpm_max_active_processes gauge';
+        $lines[] = $this->promLine('ingot_fpm_max_active_processes', (int) ($s['max active processes'] ?? 0), $pl);
+
+        $lines[] = '# HELP ingot_fpm_listen_queue Requests waiting in listen queue';
+        $lines[] = '# TYPE ingot_fpm_listen_queue gauge';
+        $lines[] = $this->promLine('ingot_fpm_listen_queue', (int) ($s['listen queue'] ?? 0), $pl);
+
+        $lines[] = '# HELP ingot_fpm_max_listen_queue Max listen queue since start';
+        $lines[] = '# TYPE ingot_fpm_max_listen_queue gauge';
+        $lines[] = $this->promLine('ingot_fpm_max_listen_queue', (int) ($s['max listen queue'] ?? 0), $pl);
+
+        $lines[] = '# HELP ingot_fpm_max_children_reached Times max_children was hit';
+        $lines[] = '# TYPE ingot_fpm_max_children_reached counter';
+        $lines[] = $this->promLine('ingot_fpm_max_children_reached', (int) ($s['max children reached'] ?? 0), $pl);
+
+        $lines[] = '# HELP ingot_fpm_accepted_connections_total Total accepted connections';
+        $lines[] = '# TYPE ingot_fpm_accepted_connections_total counter';
+        $lines[] = $this->promLine('ingot_fpm_accepted_connections_total', (int) ($s['accepted conn'] ?? 0), $pl);
+
+        $lines[] = '# HELP ingot_fpm_slow_requests Total slow requests';
+        $lines[] = '# TYPE ingot_fpm_slow_requests counter';
+        $lines[] = $this->promLine('ingot_fpm_slow_requests', (int) ($s['slow requests'] ?? 0), $pl);
+
+        $lines[] = '# HELP ingot_fpm_memory_peak_bytes Pool memory peak';
+        $lines[] = '# TYPE ingot_fpm_memory_peak_bytes gauge';
+        $lines[] = $this->promLine('ingot_fpm_memory_peak_bytes', (int) ($s['memory peak'] ?? 0), $pl);
+
+        $processes = $s['processes'] ?? [];
+
+        if (!empty($processes)) {
+            $totalMemory = 0;
+            $maxMemory = 0;
+            $maxDuration = 0;
+
+            foreach ($processes as $proc) {
+                $mem = (int) ($proc['last request memory'] ?? 0);
+                $dur = (int) ($proc['request duration'] ?? 0);
+                $totalMemory += $mem;
+
+                if ($mem > $maxMemory) {
+                    $maxMemory = $mem;
+                }
+
+                if ($dur > $maxDuration) {
+                    $maxDuration = $dur;
+                }
+            }
+
+            $avgMemory = count($processes) > 0 ? (int) ($totalMemory / count($processes)) : 0;
+
+            $lines[] = '# HELP ingot_fpm_worker_avg_memory_bytes Average memory per worker';
+            $lines[] = '# TYPE ingot_fpm_worker_avg_memory_bytes gauge';
+            $lines[] = $this->promLine('ingot_fpm_worker_avg_memory_bytes', $avgMemory, $pl);
+
+            $lines[] = '# HELP ingot_fpm_worker_max_memory_bytes Largest memory by a single worker';
+            $lines[] = '# TYPE ingot_fpm_worker_max_memory_bytes gauge';
+            $lines[] = $this->promLine('ingot_fpm_worker_max_memory_bytes', $maxMemory, $pl);
+
+            $lines[] = '# HELP ingot_fpm_worker_max_request_duration_microseconds Longest running request';
+            $lines[] = '# TYPE ingot_fpm_worker_max_request_duration_microseconds gauge';
+            $lines[] = $this->promLine('ingot_fpm_worker_max_request_duration_microseconds', $maxDuration, $pl);
+
+            $lines[] = '# HELP ingot_fpm_estimated_pool_memory_bytes Estimated total pool memory';
+            $lines[] = '# TYPE ingot_fpm_estimated_pool_memory_bytes gauge';
+            $lines[] = $this->promLine('ingot_fpm_estimated_pool_memory_bytes', $avgMemory * count($processes), $pl);
         }
 
         return $lines;
