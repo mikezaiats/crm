@@ -12,7 +12,7 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Bump version and push tag
         uses: anothrNick/github-tag-action@1.75.0
@@ -22,14 +22,14 @@ jobs:
           DEFAULT_BUMP: patch
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           aws-access-key-id: ${{ secrets.WHOLESALE_DEV_AWS_ACCESS_KEY }}
           aws-secret-access-key: ${{ secrets.WHOLESALE_DEV_AWS_SECRET_ACCESS_KEY }}
           aws-region: eu-central-1
 
       - name: Login to Amazon ECR
-        uses: aws-actions/amazon-ecr-login@v2
+        uses: aws-actions/amazon-ecr-login@v2.1.0
         
       - name: portal image
         run: docker build . --file Dockerfile --tag 183300739804.dkr.ecr.eu-central-1.amazonaws.com/portal:${{ steps.tag.outputs.new_tag }}
