@@ -97,10 +97,60 @@ class PushQueueMetricsCommand extends Command
                 )->set(max(0, $waitSeconds), []);
             }
 
+            $pendingByJob = DB::table('jobs')
+                ->selectRaw("queue, JSON_UNQUOTE(JSON_EXTRACT(payload, '$.displayName')) as job_class, count(*) as cnt")
+                ->groupBy('queue', 'job_class')
+                ->orderByDesc('cnt')
+                ->get();
+
+            $pendingJobGauge = $registry->getOrRegisterGauge(
+                'portal_queue',
+                'pending_by_job',
+                'Pending jobs by queue and job class',
+                ['queue', 'job_name']
+            );
+
+            foreach ($pendingByJob as $row) {
+                $jobName = class_basename($row->job_class ?? 'Unknown');
+                $pendingJobGauge->set($row->cnt, [$row->queue, $jobName]);
+            }
+
+            $failedByJob = DB::table('failed_jobs')
+                ->selectRaw("queue, JSON_UNQUOTE(JSON_EXTRACT(payload, '$.displayName')) as job_class, count(*) as cnt")
+                ->groupBy('queue', 'job_class')
+                ->orderByDesc('cnt')
+                ->get();
+
+            $failedJobGauge = $registry->getOrRegisterGauge(
+                'portal_queue',
+                'failed_by_job',
+                'Failed jobs by queue and job class',
+                ['queue', 'job_name']
+            );
+
+            foreach ($failedByJob as $row) {
+                $jobName = class_basename($row->job_class ?? 'Unknown');
+                $failedJobGauge->set($row->cnt, [$row->queue, $jobName]);
+            }
+
             $pushGateway = new PushGateway($pushgatewayUrl);
             $pushGateway->push($registry, 'portal_queue_metrics', ['instance' => gethostname()]);
 
             $this->info("Pushed queue metrics: {$totalDepth} pending, {$failedCount} failed");
+
+            if ($pendingByJob->isNotEmpty()) {
+                $this->info('Pending:');
+                foreach ($pendingByJob as $row) {
+                    $this->line("  {$row->queue} / " . class_basename($row->job_class ?? 'Unknown') . ": {$row->cnt}");
+                }
+            }
+
+            if ($failedByJob->isNotEmpty()) {
+                $this->info('Failed:');
+                foreach ($failedByJob as $row) {
+                    $this->line("  {$row->queue} / " . class_basename($row->job_class ?? 'Unknown') . ": {$row->cnt}");
+                }
+            }
         } catch (Throwable $e) {
             Log::channel('jobs')->warning('Failed to push queue metrics', [
                 'error' => $e->getMessage(),
