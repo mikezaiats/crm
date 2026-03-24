@@ -7,6 +7,10 @@ use App\Jobs\ProcessDataExportJob;
 use App\Models\Application;
 use App\Models\Country;
 use App\Models\ErrorLog;
+use App\Models\MtAccount;
+use App\Models\MTSync\Real\MT4Trade;
+use App\Models\MTSync\Real\MT5Deal;
+use App\Models\MTSync\Real\MTRealAccount;
 use App\Models\RegulationEntity;
 use Illuminate\Http\Request;
 use Throwable;
@@ -74,6 +78,58 @@ class ClientActivityReportController extends Controller
             $applications->whereHas('affiliateWebsite', function ($query) use ($entity) {
                 $query->where('regulation_entity_id', $entity);
             });
+        }
+
+        if ($request->filled('trade_date_from') || $request->filled('trade_date_to')) {
+            $tradeDateFrom = $request->get('trade_date_from');
+            $tradeDateTo = $request->get('trade_date_to') ? $request->get('trade_date_to').' 23:59:59' : null;
+
+            // Filter at the MT DB level using HAVING — only accounts whose last trade
+            // falls in range are returned, so no large data loads into PHP.
+            $mt4Query = MT4Trade::query()
+                ->whereIn('action', [0, 1])
+                ->selectRaw('account_id')
+                ->groupBy('account_id');
+
+            if ($tradeDateFrom) {
+                $mt4Query->havingRaw('MAX(close_time) >= ?', [$tradeDateFrom]);
+            }
+            if ($tradeDateTo) {
+                $mt4Query->havingRaw('MAX(close_time) <= ?', [$tradeDateTo]);
+            }
+
+            $mt5Query = MT5Deal::query()
+                ->whereIn('action', [0, 1])
+                ->selectRaw('account_id')
+                ->groupBy('account_id');
+
+            if ($tradeDateFrom) {
+                $mt5Query->havingRaw('MAX(time) >= ?', [$tradeDateFrom]);
+            }
+            if ($tradeDateTo) {
+                $mt5Query->havingRaw('MAX(time) <= ?', [$tradeDateTo]);
+            }
+
+            $matchedRealAccountIds = $mt4Query->pluck('account_id')
+                ->merge($mt5Query->pluck('account_id'))
+                ->unique();
+
+            if ($matchedRealAccountIds->isEmpty()) {
+                $applications->whereRaw('1 = 0');
+            } else {
+                $mtAccountIds = MTRealAccount::query()
+                    ->whereIn('id', $matchedRealAccountIds)
+                    ->whereNotNull('mt_account_id')
+                    ->pluck('mt_account_id');
+
+                $filteredAppIds = MtAccount::withTrashed()
+                    ->whereIn('id', $mtAccountIds)
+                    ->pluck('application_id')
+                    ->unique()
+                    ->toArray();
+
+                $applications->whereIn('id', $filteredAppIds);
+            }
         }
 
         if ($export) {

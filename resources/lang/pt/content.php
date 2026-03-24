@@ -1009,6 +1009,8 @@ return [
     'highest_profitable_trade' => 'Highest Profitable Trade',
     'highest_losing_trade' => 'Highest Losing Trade',
     'last_trade_date' => 'Last Trade Date',
+    'trade_date_from' => 'Trade Date From',
+    'trade_date_to' => 'Trade Date To',
     'last_access_date' => 'Last Access',
     'thirty_days_total_trades' => '30 Days Trades Count',
     'week_total_trades' => '7 Days Trades Count',

@@ -1009,6 +1009,8 @@ return [
     'highest_profitable_trade' => 'أعلى ربح محققة',
     'highest_losing_trade' => 'أعلى خسارة محققة',
     'last_trade_date' => 'تاريخ اخر تداول',
+    'trade_date_from' => 'تاريخ التداول من',
+    'trade_date_to' => 'تاريخ التداول إلى',
     'last_access_date' => 'اخر دخول',
     'thirty_days_total_trades' => 'اجمالي الصفقات خلال ٣٠ يوم',
     'week_total_trades' => 'اجمالي الصفقات خلال 7 ايام',

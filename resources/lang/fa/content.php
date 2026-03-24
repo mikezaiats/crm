@@ -1009,6 +1009,8 @@ return [
     'highest_profitable_trade' => 'سودآورترین معامله',
     'highest_losing_trade' => 'زیان ده ترین معامله',
     'last_trade_date' => 'آخرین تاریخ معامله',
+    'trade_date_from' => 'تاریخ معامله از',
+    'trade_date_to' => 'تاریخ معامله تا',
     'last_access_date' => 'آخرین دسترسی',
     'thirty_days_total_trades' => 'تعداد معاملات 30 روزه',
     'week_total_trades' => 'تعداد معاملات 7 روزه',
