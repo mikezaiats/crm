@@ -1009,6 +1009,8 @@ return [
     'highest_profitable_trade' => 'การเทรดที่ทำกำไรสูงสุด',
     'highest_losing_trade' => 'การเทรดที่ขาดทุนสูงสุด',
     'last_trade_date' => 'วันที่เทรดล่าสุด',
+    'trade_date_from' => 'วันที่เทรดตั้งแต่',
+    'trade_date_to' => 'วันที่เทรดถึง',
     'last_access_date' => 'เข้าใช้ล่าสุด',
     'thirty_days_total_trades' => 'ผลรวมการเทรดใน 30 วัน',
     'week_total_trades' => 'ผลรวมการเทรดใน 7 วัน',

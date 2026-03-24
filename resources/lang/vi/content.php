@@ -1009,6 +1009,8 @@ return [
     'highest_profitable_trade' => 'Giao dịch sinh lời cao nhất',
     'highest_losing_trade' => 'Giao dịch thua lỗ cao nhất',
     'last_trade_date' => 'Ngày giao dịch gần nhất',
+    'trade_date_from' => 'Ngày giao dịch từ',
+    'trade_date_to' => 'Ngày giao dịch đến',
     'last_access_date' => 'Truy cập gần nhất',
     'thirty_days_total_trades' => 'Số giao dịch 30 ngày',
     'week_total_trades' => 'Số giao dịch 7 ngày',

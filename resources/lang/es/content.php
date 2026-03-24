@@ -1009,6 +1009,8 @@ return [
     'highest_profitable_trade' => 'El comercio más rentable',
     'highest_losing_trade' => 'Operación con mayor pérdida',
     'last_trade_date' => 'Fecha de la última operación',
+    'trade_date_from' => 'Fecha de operación desde',
+    'trade_date_to' => 'Fecha de operación hasta',
     'last_access_date' => 'Último acceso',
     'thirty_days_total_trades' => 'Las operaciones de 30 días cuentan',
     'week_total_trades' => 'Las operaciones de 7 días cuentan',

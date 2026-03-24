@@ -57,6 +57,22 @@
                                 <input type="date" class="form-control" name="equity_date" aria-describedby="equity_date" value="{{ $request->equity_date ?? '' }}">
                             </div>
                         </div>
+                        <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">{{ __('content.trade_date_from') }}</span>
+                                </div>
+                                <input type="date" class="form-control" name="trade_date_from" value="{{ $request->trade_date_from ?? '' }}">
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">{{ __('content.trade_date_to') }}</span>
+                                </div>
+                                <input type="date" class="form-control" name="trade_date_to" value="{{ $request->trade_date_to ?? '' }}">
+                            </div>
+                        </div>
 
                         <div class="col-xl-3 col-lg-4 col-md-4 mb-1">
                             <div class="custom-control custom-checkbox">
