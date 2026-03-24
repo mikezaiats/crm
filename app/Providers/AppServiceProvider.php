@@ -301,6 +301,11 @@ class AppServiceProvider extends ServiceProvider
             $cacheKey .= '_global_ramadan_campaign';
         }
 
+        if ($user?->application?->isQuestionsScore()) {
+            $formKeys = ['risk-warning-cyprus'];
+            $cacheKey .= '_risk_warning_cyprus';
+        }
+
         $ingotForms = app(CacheHelper::class)->remember(
             key: $cacheKey,
             callback: function () use ($formKeys, $siteId, $countryId, $lang) {

@@ -19,6 +19,8 @@ use App\Rules\UnsignedInteger;
 use Illuminate\Validation\Rule;
 use App\Jobs\UpdateMtAccountInfoJob;
 use App\Mail\ChangePasswordNotifyCS;
+use App\Models\Order;
+use App\Models\OrderType;
 use App\Models\SourceOfFundQuestion;
 use Illuminate\Support\Facades\Mail;
 use App\Traits\WithCustomFileUploads;
@@ -338,6 +340,7 @@ class KycProfileCyprus extends Component
                             'is_text' => $answer->is_text,
                             'sort_order' => $answer->sort_order ?? 0,
                             'placeholder' => $answer->placeholder,
+                            'score' => $answer->score ?? 0,
                         ];
                     }
                 }
@@ -393,6 +396,7 @@ class KycProfileCyprus extends Component
                             'question_answer' => $answer->question_answer,
                             'correct' => $answer->correct,
                             'sort_order' => $answer->sort_order ?? 0,
+                            'score' => $answer->score ?? 0,
                         ];
                     }
                 }
@@ -448,6 +452,7 @@ class KycProfileCyprus extends Component
                             'question_answer' => $answer->question_answer,
                             'correct' => $answer->correct,
                             'sort_order' => $answer->sort_order ?? 0,
+                            'score' => $answer->score ?? 0,
                         ];
                     }
                 }
@@ -785,12 +790,7 @@ class KycProfileCyprus extends Component
                     }
                 }
             }
-
-            if ($this->source_of_fund_answers) {
-                if (count(array_merge($this->source_of_fund_answers, $this->source_of_fund_multi_answers)) != count($this->source_of_fund_questions)) {
-                    $answers_data = false;
-                }
-            }
+          
             if ($user->userSourceOfFundAnswers()->exists()) {
                 $this->markStepCompleted();
                 Application::updateApplicationStrength('source_of_income', $this->user);
@@ -813,7 +813,12 @@ class KycProfileCyprus extends Component
         if ($this->form == 'trading_experience' || !$this->multiSteps) {
             $questions_answers = [];
             foreach ($this->trading_experience_question as $eligibility) {
-                foreach ($eligibility->asicQuestion->asicAnswer as $item) {
+                $answers = $eligibility->asicQuestion?->asicAnswer;
+                if (blank($answers)) {
+                    continue;
+                }
+                
+                foreach ($answers as $item) {
                     $questions_answers[$eligibility->asicQuestion->id][$item->id] = $item->correct;
                 }
             }
@@ -835,7 +840,11 @@ class KycProfileCyprus extends Component
         if ($this->form == 'investment_knowledge' || !$this->multiSteps) {
             $questions_answers = [];
             foreach ($this->investment_knowledge_question as $eligibility) {
-                foreach ($eligibility->asicQuestion->asicAnswer as $item) {
+                $answers = $eligibility->asicQuestion?->asicAnswer;
+                if (blank($answers)) {
+                    continue;
+                }
+                foreach ($answers as $item) {
                     $questions_answers[$eligibility->asicQuestion->id][$item->id] = $item->correct;
                 }
             }
@@ -856,7 +865,11 @@ class KycProfileCyprus extends Component
         if ($this->form == 'ability_to_bear_losses' || !$this->multiSteps) {
             $questions_answers = [];
             foreach ($this->ability_question as $eligibility) {
-                foreach ($eligibility->asicQuestion->asicAnswer as $item) {
+                $answers = $eligibility->asicQuestion?->asicAnswer;
+                if (blank($answers)) {
+                    continue;
+                }
+                foreach ($answers as $item) {
                     $questions_answers[$eligibility->asicQuestion->id][$item->id] = $item->correct;
                 }
             }
@@ -873,7 +886,7 @@ class KycProfileCyprus extends Component
                 Application::updateApplicationStrength('ability_to_bear_losses', $this->user);
             }
         }
-
+       
         if ($this->form == 'documents' || !$this->multiSteps) {
             if ($this->front_id) {
                 $path = $this->storeFile($this->front_id, 'storage/user-documents');
@@ -1026,6 +1039,10 @@ class KycProfileCyprus extends Component
                 $this->markStepCompleted();
                 Application::updateApplicationStrength('terms_and_conditions', $this->user);
             }
+        }
+
+        if ($this->currentStep == $this->numberOfSteps - 1 && $this->multiSteps) {
+            $this->calculateApplicationQuestion();
         }
     }
 
@@ -1435,5 +1452,133 @@ class KycProfileCyprus extends Component
         }
 
         return $rules[$this->form] ?? [];
+    }
+
+    private function calculateSourceOfIncomeScore(): int
+    {
+        $score = 0;
+
+        $questions = collect($this->source_of_fund_questions)->keyBy('id');
+
+        // Single answers
+        foreach ($this->source_of_fund_answers as $key => $answerId) {
+            if (!$answerId) continue;
+
+            $parts = explode('-', $key);
+            if ($parts[0] !== 'source_of_fund_answer_id') continue;
+
+            $questionId = $parts[1];
+            $question = $questions->get((int) $questionId);
+            if (!$question) continue;
+
+            $answer = collect($question['answers'])->firstWhere('id', (int) $answerId);
+            if ($answer) {
+                $score += (float) ($answer['score'] ?? 0);
+            }
+        }
+
+        // Multi answers
+        foreach ($this->source_of_fund_multi_answers as $questionId => $answerIds) {
+            $answerIds = array_filter($answerIds);
+            if (empty($answerIds)) continue;
+
+            $question = $questions->get((int) $questionId);
+            if (!$question) continue;
+
+            foreach ($answerIds as $answerId) {
+                $answer = collect($question['answers'])->firstWhere('id', (int) $answerId);
+                if ($answer) {
+                    $score +=  $answer['score'] ?? 0;
+                }
+            }
+        }
+
+        return $score;
+    }
+
+    private function calculateQuestionBasedScore($questions1, $questions2, $questions3): int
+    {
+        $score = 0;
+
+        //merge all questions
+        $questions = collect($questions1)->merge($questions2)->merge($questions3);
+
+        foreach ($questions as $eligibility) {
+            $answerId = $eligibility->asic_answer_id; 
+
+            if (! $answerId) {
+                continue;
+            }
+
+            $answer = AsicAnswer::query()->where('id', $answerId)->first();
+
+            if ($answer) {
+                $score +=  $answer->score;
+            }
+        }
+
+        return $score;
+    }
+
+    private function calculateApplicationQuestion()
+    {
+        $sourceOfIncomeScore = $this->calculateSourceOfIncomeScore();
+
+        if ($sourceOfIncomeScore > 3 && $this->multiSteps) {
+            $this->user->application->approved = Application::REJECTED;
+            $this->user->application->completed = Application::NOT_COMPLETED;
+            $this->user->application->save();
+
+            $comment = trans('content.reason_client_failed_source_of_income');
+
+            $this->createOrder($comment);
+
+            session()->put('show_source_of_income_modal', true);
+            
+            return redirect()->route('dashboard'); 
+        }
+
+        $tradingExperienceQuestions  = $this->trading_experience_question;
+        $investmentKnowledgeQuestions = $this->investment_knowledge_question;
+        $abilityQuestions = $this->ability_question;
+
+        $questionsScore = $this->calculateQuestionBasedScore($tradingExperienceQuestions, $investmentKnowledgeQuestions, $abilityQuestions);
+
+        // Score range logic
+        $isRejected = $questionsScore <= 14 || $questionsScore > 30;
+
+        if ($isRejected) {
+            $this->user->application->approved = Application::REJECTED;
+            $this->user->application->completed = Application::NOT_COMPLETED;
+            $this->user->application->save();
+
+            $comment = trans('content.reason_client_failed_knowledge');
+
+            $this->createOrder($comment);
+
+            session()->put('show_client_knowledge_modal', true);
+
+            return redirect()->route('dashboard');
+        }
+
+        if ($questionsScore >= 15 && $questionsScore <= 20) {
+            $this->user->userExtra->score_docs_signed_at = null;
+            $this->user->userExtra->show_marginal_pass = true;
+            $this->user->userExtra->save();
+        }
+    }
+
+    private function createOrder($comment)
+    {
+        return Order::query()->create([
+            'order_type_id' => OrderType::query()->where('key', 'application_verification')->value('id'),
+            'user_id' => $this->user->id,
+            'application_id' => $this->user->application_id,
+            'role_id' => $this->user->role_id,
+            'status' => Order::STATUS_REJECTED,
+            'ip_address' => ip_address(),
+            'executed_by' => $this->user->id,
+            'comment' => $comment
+        ]);
     }
 }

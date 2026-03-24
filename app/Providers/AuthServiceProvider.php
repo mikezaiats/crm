@@ -156,5 +156,7 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('confirm-partnership-registration', 'App\Policies\UserPolicy@confirm_partnership_registration');
         Gate::define('confirm-cpa-regulation', 'App\Policies\UserPolicy@confirm_cpa_regulation');
         Gate::define('confirm-referral-regulation', 'App\Policies\UserPolicy@confirm_referral_regulation');
+        Gate::define('risk-warning-cyprus', 'App\Policies\UserPolicy@risk_warning_cyprus');
+        Gate::define('marginal-pass-cyprus', 'App\Policies\UserPolicy@marginal_pass_cyprus');
     }
 }

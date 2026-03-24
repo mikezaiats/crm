@@ -20,7 +20,19 @@ $(function () {
     } else if ($("#legal-versions-modal").length != 0) {
         $('#legal-versions-modal').modal('show');
     } else if (current_url.includes('dashboard')) {
-        if ($("#global-ramadan-campaign-modal").length != 0) {
+        if ($("#risk-warning-cyprus-modal").length != 0) {
+            setTimeout(function () {
+                if ($('.modal.show').length == false) {
+                    $('#risk-warning-cyprus-modal').modal('show');
+                }
+            }, 5000);
+        } else if ($("#cyprus-modal-step-modal").length != 0) {
+            setTimeout(function () {
+                if ($('.modal.show').length == false) {
+                    $('#cyprus-modal-step-modal').modal('show');
+                }
+            }, 5000);
+        } else if ($("#global-ramadan-campaign-modal").length != 0) {
             setTimeout(function () {
                 if ($('.modal.show').length == false) {
                     $('#global-ramadan-campaign-modal').modal('show');
@@ -697,7 +709,7 @@ $(function () {
                 $(".answers_section").hide();
                 break;
             case "file":
-                $(".answers_section").fadeIn();
+                $(".answers_section").hide();
                 $(".file_question").show();
                 break;
 
@@ -1085,13 +1097,16 @@ $(function () {
             <div class="form-group row answer-row" data-index="${index}">
                 <div class="col-12 col-md-9 offset-md-3">
                     <div class="row align-items-center">
-                        <div class="col-12 col-md-4 mb-2 mb-md-0">
+                        <div class="col-12 col-md-3 mb-2 mb-md-0">
                             <input type="text" name="answers[${index}]" class="form-control">
                         </div>
-                        <div class="col-12 col-md-4 mb-2 mb-md-0">
+                        <div class="col-12 col-md-3 mb-2 mb-md-0">
                             <input type="text" name="placeholders[${index}]" value="Please specify" class="form-control">
                         </div>
-                        <div class="col-12 col-md-4 d-flex align-items-center">
+                        <div class="col-12 col-md-2 mb-2 mb-md-0">
+                            <input type="text" name="scores[${index}]" value="0" class="form-control">
+                        </div>
+                        <div class="col-12 col-md-3 d-flex align-items-center">
                             <div class="custom-control custom-checkbox custom-control-inline">
                                 <input type="hidden" name="is_text[${index}]" value="0">
                                 <input type="checkbox" class="custom-control-input" id="is_text_${index}" name="is_text[${index}]" value="1">
@@ -3887,7 +3902,7 @@ $('body').on('change', 'input[type=radio][name=type]', function () {
             break;
 
         case "file":
-            $(".answers_section").fadeIn();
+            $(".answers_section").hide();
             $(".file_question").show();
             break;
         default:

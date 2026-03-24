@@ -77,6 +77,7 @@ class AsicAnswerController extends Controller
             'correct' => 'required',
             'is_text' => 'nullable',
             'is_selected' => 'nullable',
+            'score' => 'nullable|numeric',
             'select_question_id' => 'nullable|numeric|exists:asic_questions,id,deleted_at,NULL'. Rule::requiredIf($request->is_selected == 1),
             'asic_answer' => 'nullable|numeric|exists:asic_answers,id,deleted_at,NULL'. Rule::requiredIf($request->is_selected == 1),
         ];
@@ -146,6 +147,7 @@ class AsicAnswerController extends Controller
                 Rule::exists('asic_answers', 'id')->whereNull('deleted_at'),
                 Rule::requiredIf($request->is_selected == 1),
             ];
+            $rules['score'] = 'nullable|numeric';
         }
 
         $this->validate(request(), $rules);
@@ -165,6 +167,7 @@ class AsicAnswerController extends Controller
         $asicAnswers->select_question_id = $request->get('select_question_id');
         $asicAnswers->asic_answer = $request->get('asic_answer');
         $asicAnswers->locale = $request->get('locale');
+        $asicAnswers->score = $request->get('score');
         $asicAnswers->save();
 
         $request->session()->flash('success', trans('content.updated_successfully'));

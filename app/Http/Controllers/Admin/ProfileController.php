@@ -10,6 +10,7 @@ use App\Jobs\RegisterWithLegalDocumentsJob;
 use App\Jobs\UpdateMtAccountInfoJob;
 use App\Mail\DocumentUpdated;
 use App\Mail\RegisterWelcome;
+use App\Mail\RiskWarningCyprusMailer;
 use App\Mail\UserInformationUpdated;
 use App\Models\Application;
 use App\Models\AppWallet;
@@ -28,6 +29,7 @@ use App\Models\Timezone;
 use App\Models\User;
 use App\Models\UserDocument;
 use App\Models\UserEligibilityTrial;
+use App\Models\UserExtra;
 use App\Models\UserPhone;
 use App\Models\UserPreference;
 use App\Repositories\Interfaces\CountryRepositoryInterface;
@@ -785,6 +787,93 @@ class ProfileController extends Controller
                 IngotAeRegistration::createNewRegistration($user->application);
 
                 session()->put('step_two_completed', true);
+
+                return response()->json([
+                    'success' => true,
+                    'refresh' => true,
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to save user data.',
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Something went wrong. Please try again.',
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    public function assignCyprusRiskWarning(Request $request)
+    {
+        try {
+            $user = User::query()->with('userExtra')->findOrFail(auth()->user()->id);
+
+            $rules = [
+                'confirm' => 'required|accepted',
+            ];
+
+            $validatedData = Validator::make($request->all(), $rules);
+
+            if ($validatedData->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $validatedData->messages(),
+                    'message' => 'Please correct the highlighted fields.',
+                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
+            if ($user) {
+                $locale = locale() ?? 'en';
+                $appType = $user->application->appType->name;
+
+                $user->score_docs_signed_at = now();
+                $user->save();
+
+                //new email
+                $cyprusRiskWarningMailer = new RiskWarningCyprusMailer(
+                    user: $user,
+                    userLocale: $locale
+                );
+
+                // new job or use same job
+                dispatch(new RegisterWithLegalDocumentsJob(
+                    $user,
+                    $cyprusRiskWarningMailer,
+                    null,
+                    $appType
+                ))->onQueue(config('queue.queues_names.web.notify'));
+
+                $user->extra()->updateOrCreate([], ['score_docs_signed_at' => now()]);
+
+                return response()->json([
+                    'success' => true,
+                    'refresh' => true,
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to save user data.',
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Something went wrong. Please try again.',
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    public function assignCyprusMarginalPass(Request $request)
+    {
+        try {
+            $user = UserExtra::query()->where('user_id', auth()->user()->id)->first();
+           
+            if ($user) {
+                $user->show_knowledge_score =true;
+                $user->save();
 
                 return response()->json([
                     'success' => true,

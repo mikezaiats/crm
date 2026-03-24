@@ -3366,4 +3366,11 @@ class Application extends BaseModel implements RecipientInterface, CommentInterf
     {
         return $user->application?->archivedApplication;
     }
+
+    public function isQuestionsScore()
+    {
+        $user = auth()->user();
+        
+        return $user?->can('marginal-pass-cyprus') && $user?->can('access-cyprus-regulation');
+    }
 }

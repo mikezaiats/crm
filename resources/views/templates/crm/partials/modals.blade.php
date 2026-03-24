@@ -369,6 +369,118 @@
                 </div>
             </div>
         @endcan
+      
+        @can('risk-warning-cyprus')
+            <div class="modal fade" id="risk-warning-cyprus-modal" tabindex="-1" role="dialog" aria-hidden="true" @if (!$is_impersonating) data-backdrop="static" data-keyboard="false" @endif>
+                <form id="reg-step-two-form" class="form-horizontal ajax_form" method="POST" action="{{ route('risk-warning-cyprus') }}">
+                    <div class="modal-dialog modal-lg" role="document">
+                        @csrf
+                        <div class="modal-content">
+                            <div class="modal-body p-md-4 p-2">
+                                <div class="form-group row mb-0">
+                                    <div class="offset-md-3 col-md-9">
+                                        <div class="custom-control custom-checkbox custom-control">
+                                            <input value="1" type="checkbox" class="custom-control-input @error('confirm') is-invalid @enderror" name="confirm" id="confirm">
+                                            <label class="lh-1-8 custom-control-label small" data-for="confirm">
+                                                {!!__('content.risk_warning_cyprus_step_1') !!}
+                                                {!!__('content.risk_warning_cyprus_step_2') !!}
+                                                {!!__('content.risk_warning_cyprus_step_3') !!}
+                                                {!!__('content.risk_warning_cyprus_step_4') !!}
+                                                {!!__('content.risk_warning_cyprus_step_5') !!}
+                                                {!!__('content.risk_warning_cyprus_step_6') !!}
+                                                {!!__('content.risk_warning_cyprus_step_7') !!}
+                                            </label>
+                                            <span class="help-block" for="confirm"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="modal-footer">
+                                <x-button type="submit" class="btn btn-dark">{{ __('content.submit') }}</x-button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        @endcan
+
+        @can('marginal-pass-cyprus')
+            <div class="modal fade" id="cyprus-modal-step-modal" tabindex="-1" role="dialog" aria-hidden="true" @if (!$is_impersonating) data-backdrop="static" data-keyboard="false" @endif>
+                <form id="reg-step-two-form" class="form-horizontal ajax_form" method="POST" action="{{ route('marginal-pass-cyprus') }}">
+                    <div class="modal-dialog modal-lg" role="document">
+                        @csrf
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">{{ __('content.marginal_pass') }}</h5>
+                            </div>
+                            <div class="modal-body text-justify">
+                                @php
+                                    $agreement2Path = isset($ingot_forms['risk-warning-cyprus']) ? $ingot_forms['risk-warning-cyprus']['path'] : '';
+                                    $agreement2Link = '<a target="_blank" href="' . $agreement2Path . '">' . __('content.risk_acknowledgment_statement') . '</a>';
+                                @endphp
+                                <p>{!! __('content.reason_marginal_pass', ['agreement2Link' => $agreement2Link]) !!}</p>
+                            </div>
+                            <div class="modal-footer">
+                                <x-button type="submit" class="btn btn-dark">{{ __('content.next') }}</x-button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        @endcan
+
+        @if (session()->pull('show_source_of_income_modal'))
+            <div class="modal fade" id="source-of-income-modal" tabindex="-1" role="dialog" aria-hidden="true">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content map-w-100">
+                        <div class="modal-header">
+                            <h5 class="modal-title">{{ __('content.account_rejected_message') }}</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body text-justify">
+                            <p>{{ __('content.reason_client_failed_source_of_income') }}</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger" data-dismiss="modal"  aria-label="Close">{{ __('content.close') }}</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <script>
+                $(document).ready(function () {
+                    $('#source-of-income-modal').modal('show');
+                });
+            </script>
+        @endif
+
+        @if (session()->pull('show_client_knowledge_modal'))
+            <div class="modal fade" id="client-knowledge-modal" tabindex="-1" role="dialog" aria-hidden="true">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content map-w-100">
+                        <div class="modal-header">
+                            <h5 class="modal-title">{{ __('content.account_rejected_message') }}</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body text-justify">
+                            <p>{{ __('content.reason_client_failed_knowledge') }}</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger" data-dismiss="modal"  aria-label="Close">{{ __('content.close') }}</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <script>
+                $(document).ready(function () {
+                    $('#client-knowledge-modal').modal('show');
+                });
+            </script>
+        @endif
     @endif
 @endhideOnMobileMode
 
