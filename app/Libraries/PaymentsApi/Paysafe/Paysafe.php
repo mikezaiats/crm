@@ -144,7 +144,7 @@ class Paysafe
 
     private function getIP()
     {
-        return file_get_contents('http://whatismyip.akamai.com');
+        return file_get_contents('https://whatismyip.akamai.com');
     }
 
     private function authorizationHeader()

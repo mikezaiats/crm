@@ -62,7 +62,7 @@ class CliQGate2Pay
                 'transactionTypeCode' => 96,
             ];
 
-            $response = Http::withoutVerifying()
+            $response = Http::when(is_local_env(), fn ($http) => $http->withoutVerifying())
                 ->withHeaders([
                     'API-KEY' => $paymentConfig['API_KEY'],
                 ])
@@ -119,7 +119,7 @@ class CliQGate2Pay
                 'alias' => $account_number,
             ];
 
-            $response = Http::withoutVerifying()
+            $response = Http::when(is_local_env(), fn ($http) => $http->withoutVerifying())
                 ->withHeaders([
                     'API-KEY' => $paymentConfig['API_KEY'],
                 ])
@@ -175,7 +175,7 @@ class CliQGate2Pay
         ];
 
         try {
-            $response = Http::withoutVerifying()
+            $response = Http::when(is_local_env(), fn ($http) => $http->withoutVerifying())
                 ->withHeaders([
                     'API-KEY' => $paymentConfig['API_KEY'],
                 ])

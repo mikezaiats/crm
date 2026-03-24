@@ -724,7 +724,7 @@ return [
     'your_acceptance_of_legal_update_two' => 'Attached to this email, you will find a reference to the document you have just agreed to',
     'your_acceptance_of_legal_update_three' => 'Thank you once again for your attention to this matter.',
     'complete_account_pre_approved_subject' => 'Successful Submission of Your IB Offer',
-    'new_account_form_version_part_1' => 'We wanted to take a moment to inform you of an update we\'ve made to one of our legal documents, and we\'d greatly appreciate your kind attention to it..',
+    'new_account_form_version_part_1' => 'We wanted to take a moment to inform you of an update we\'ve made to one of our legal documents, and we\'d greatly appreciate your kind attention to it.',
     'new_account_form_version_part_2' => 'Please click the link below to log in to your portal and review the update:',
     'new_account_form_version_part_3' => 'Upon logging into your portal, you\'ll be greeted by a popup prompting you to review and accept the update. Your swift action on this matter is vital for ensuring our compliance.',
     'new_account_form_version_part_4' => 'We genuinely appreciate your cooperation in this matter. Should you have any questions or require assistance, please do not hesitate to contact our helpful customer support team, you can email us at <b> :SUPPORT_EMAIL </b>  or use the Live Chat. You may also find useful answers to your questions in our FAQ section.',

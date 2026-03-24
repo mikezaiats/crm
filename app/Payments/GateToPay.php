@@ -531,7 +531,7 @@ class GateToPay
             'email' => $data->email,
         ];
 
-        $response = Http::withoutVerifying()
+        $response = Http::when(is_local_env(), fn ($http) => $http->withoutVerifying())
             ->withHeaders([
                 'API-KEY' => $this->getAppId()
             ])

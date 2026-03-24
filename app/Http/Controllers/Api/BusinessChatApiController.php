@@ -20,7 +20,7 @@ class BusinessChatApiController extends Controller
                     'message' => 'phone number must be numbers only.',
                 ];
             } else {
-                $user = User::query()->whereRaw("replace(phone, '-','') like $phoneNumber")->first();
+                $user = User::query()->whereRaw("replace(phone, '-','') like ?", [$phoneNumber])->first();
                 if ($user) {
                     $accountManager = User::getAccountManager($user->application_id);
                     if ($accountManager) {

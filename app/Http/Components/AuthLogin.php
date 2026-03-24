@@ -18,9 +18,9 @@ class AuthLogin extends Component
 
     public string $email = '';
 
-    public string $password = '';
+    public $password = '';
 
-    public bool $remember = false;
+    public $remember = false;
 
     /**
      * The maximum number of attempts to allow.

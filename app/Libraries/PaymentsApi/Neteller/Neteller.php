@@ -19,7 +19,7 @@ class Neteller
 
     public function getIP()
     {
-        return file_get_contents('http://whatismyip.akamai.com');
+        return file_get_contents('https://whatismyip.akamai.com');
     }
 
     public function get($path, $queryParams, $headers)

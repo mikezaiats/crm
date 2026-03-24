@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -41,7 +42,8 @@ class LogRequestMiddleware
         }
 
         $responseData = [
-            'responsePathInfo', $request->getPathInfo(),
+            'requestId' => $requestId,
+            'responsePathInfo' => $request->getPathInfo(),
             'responseStatusCode' => $response->getStatusCode(),
             'responseHeaders' => $responseHeaders,
         ];
@@ -50,5 +52,7 @@ class LogRequestMiddleware
         if (!$request->is('*/lookup')) {
             $responseData['responseBody'] = json_decode($response->getContent(), true);
         }
+
+        Log::error('HTTP error response', $responseData);
     }
 }

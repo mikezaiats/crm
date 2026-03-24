@@ -12,7 +12,7 @@
 
     @if (!empty($comment))
         <p style='font-family: calibri; line-height: 1.8em; font-size: 14px;color:#dc3545'>
-            {!!$comment !!}
+            {{ $comment }}
         </p>
     @endif
 

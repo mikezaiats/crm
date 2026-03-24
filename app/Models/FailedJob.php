@@ -22,7 +22,7 @@ class FailedJob extends BaseModel
     {
         $payload = json_decode($this->payload);
 
-        return unserialize($payload['data']['command']);
+        return unserialize($payload['data']['command'], ['allowed_classes' => true]);
     }
 
     public function getPayloadDisplayName()

@@ -6,6 +6,7 @@ use App\Models\Role;
 use Closure;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class ImpersonationMiddleware
@@ -37,6 +38,11 @@ class ImpersonationMiddleware
                 return redirect()->back();
             }
         } catch (Throwable $e) {
+            Log::error('ImpersonationMiddleware error', [
+                'message' => $e->getMessage(),
+                'user_id' => auth()->id(),
+                'path' => $request->getPathInfo(),
+            ]);
         }
 
         return $next($request);

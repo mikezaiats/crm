@@ -15,7 +15,6 @@ trait FullTextSearch
     {
         $columns = implode(',', (array) $this->searchable);
 
-        echo $this->fullTextWildcards($term);
         $query->whereRaw("MATCH ({$columns}) AGAINST (? IN BOOLEAN MODE)", $this->fullTextWildcards($term));
 
         return $query;
